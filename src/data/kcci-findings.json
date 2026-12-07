@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "id": "F1",
+      "text": "Heritage held its place in the centre's programme: it featured in roughly three of every ten programme editions before the pandemic and four of ten afterwards, and by 2022–26 it was the most frequent domain. Hallyu grew beside heritage rather than displacing it.",
+      "variables": ["heritage_programmed", "hallyu_role"],
+      "draft": true
+    },
+    {
+      "id": "F2",
+      "text": "The heritage on offer was a narrow set of forms, headed by hanbok and samulnori, and it was presented more and more as something audiences took part in.",
+      "variables": ["heritage_element"],
+      "draft": true
+    },
+    {
+      "id": "F3",
+      "text": "From 2020, and mostly from 2022, heritage was increasingly introduced through Hallyu, with K-pop either part of how a practice was taught or shown, or present in the text around it.",
+      "variables": ["heritage_programmed", "bridge_or_umbrella"],
+      "draft": true
+    },
+    {
+      "id": "F4",
+      "text": "Most posts used no India–Korea device beyond a generic mention of two cultures. Comparisons of Korean and Indian festivals entered the centre's texts only in 2022, and a programme built on such a pairing only in 2026.",
+      "variables": ["localisation_device"],
+      "draft": true
+    }
+  ],
+  "links": {
+    "dataset_concept_doi": "10.5281/zenodo.23410329",
+    "dataset_doi": "10.5281/zenodo.24889380"
+  }
+}

@@ -1,0 +1,394 @@
+id,section,label,value,result_file,locator,script,variables,alpha_v3a,alpha_v3b,status
+C001,Ⅱ.2,Ⅱ.2: cache / collection / holds,"4,012",results/POSTHOC_REVIEW_CHECKS.md,line:191,scripts/posthoc_review_checks.py,corpus_count,,,deposited
+C002,Ⅱ.2,Ⅱ.2: holds / language / english,"2,197",,,,,,,unmapped
+C003,Ⅱ.2,Ⅱ.2: language / english / korean,"1,815",,,,,,,unmapped
+C004,Ⅱ.2,Ⅱ.2: language / english / korean,"2,472",,,,,,,unmapped
+C005,Ⅱ.2,Ⅱ.2: share / post / number,"1,540",results/RESULTS_H1-H5.md,line:60,scripts/analyse.py,corpus_count,,,reproduced
+C006,Ⅱ.2,Ⅱ.2: posts / date / onwards,925,,,,,,,unmapped
+C007,Ⅱ.2,Ⅱ.2: archive's / index / holds,138,,,,,,,unmapped
+C008,Ⅱ.2,Ⅱ.2: addresses / longer / site,121,,,,,,,unmapped
+C009,Ⅱ.2,Ⅱ.2: post / dated / neighbours,89,,,,,,,unmapped
+C010,Ⅱ.2,Ⅱ.2: dated / neighbours / fall,30,,,,,,,unmapped
+C011,Ⅱ.2,Ⅱ.2: dated / neighbours / fall,19,,,,,,,unmapped
+C012,Ⅱ.2,Ⅱ.2: table / archived / copies,71,,,,,,,unmapped
+C013,Ⅱ.2,Ⅱ.2: copies / could / retrieved,44,,,,,,,unmapped
+C014,Ⅱ.2,Ⅱ.2: copies / could / retrieved,26,,,,,,,unmapped
+C015,Ⅱ.3,Ⅱ.3: occurrence / activity / year,"1,092",,,,,,,unmapped
+C016,Ⅱ.3,Ⅱ.3: programme-related / posts / linked,589,results/RESULTS_H1-H5.md,line:7,scripts/analyse.py,corpus_count,,,reproduced
+C017,Ⅱ.3,Ⅱ.3: documented / fully / average,2.2,results/POSTHOC_REVIEW_CHECKS.md,line:30~,scripts/posthoc_review_checks.py,corpus_count,,,deposited
+C018,Ⅱ.3,Ⅱ.3: average / linked / language,5.0,results/POSTHOC_REVIEW_CHECKS.md,line:31~,scripts/posthoc_review_checks.py,corpus_count,,,deposited
+C019,Ⅱ.3,Ⅱ.3: average / linked / language,4.0,results/POSTHOC_REVIEW_CHECKS.md,line:32~,scripts/posthoc_review_checks.py,corpus_count,,,deposited
+C020,Ⅱ.3,Ⅱ.3: codebook / records / column,31,,,,,,,unmapped
+C021,Ⅱ.3,Ⅱ.3: processed / separate / instances,81,,,,,,,unmapped
+C022,Ⅱ.3,Ⅱ.3: codebook / drafted / model,50,results/POSTHOC_REVIEW_CHECKS.md,line:13,scripts/posthoc_review_checks.py,corpus_count,,,deposited
+C023,Ⅱ.3,Ⅱ.3: pilot / coded / codings,60,,,,,,,unmapped
+C024,Ⅱ.3,Ⅱ.3: first / author / verified,26,,,,,,,unmapped
+C025,Ⅱ.3,Ⅱ.3: india / korea / device,5,,,,,,,unmapped
+C026,Ⅱ.3,Ⅱ.3: device / random / sample,201,validation/V3/V3A/RESULTS.md,line:8,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C027,Ⅱ.3,Ⅱ.3: random / sample / english,124,validation/V3/V3A/RESULTS.md,line:33,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C028,Ⅱ.3,Ⅱ.3: sample / english / korean,77,validation/V3/V3A/RESULTS.md,line:58,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C029,Ⅱ.3,Ⅱ.3: drawn / coding / supplement,64,validation/V3/V3B/RESULTS.md,line:8,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C030,Ⅱ.3,Ⅱ.3: codes / reported / krippendorff's,95,,,,,,,unmapped
+C031,Ⅱ.3,Ⅱ.3: table / random / sample,0.94,,,,,,,unmapped
+C032,Ⅱ.3,Ⅱ.3: higher / presence / heritage,0.96,validation/V3/V3A/RESULTS.md,line:12,scripts/v3_compare.py --as-coded,heritage_any,0.96,0.64,reproduced
+C033,Ⅱ.3,Ⅱ.3: presence / programmed / heritage,0.95,validation/V3/V3A/RESULTS.md,line:13,scripts/v3_compare.py --as-coded,heritage_programmed,0.95,0.80,reproduced
+C034,Ⅱ.3,Ⅱ.3: programmed / heritage / class,0.94,validation/V3/V3A/RESULTS.md,line:17,scripts/v3_compare.py --as-coded,heritage_class,0.94,0.79,reproduced
+C035,Ⅱ.3,Ⅱ.3: class / presence / hallyu,0.99,validation/V3/V3A/RESULTS.md,line:15,scripts/v3_compare.py --as-coded,hallyu_any,0.99,0.97,reproduced
+C036,Ⅱ.3,Ⅱ.3: presence / hallyu / element,0.97,validation/V3/V3A/RESULTS.md,line:20,scripts/v3_compare.py --as-coded,hallyu_element,0.97,0.90,reproduced
+C037,Ⅱ.3,Ⅱ.3: element / hallyu / role,0.94,validation/V3/V3A/RESULTS.md,line:19,scripts/v3_compare.py --as-coded,hallyu_role,0.94,0.71,reproduced
+C038,Ⅱ.3,Ⅱ.3: element / hallyu / role,0.87,validation/V3/V3A/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C039,Ⅱ.3,Ⅱ.3: element / hallyu / role,0.69,validation/V3/V3A/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C040,Ⅱ.3,Ⅱ.3: element / hallyu / role,1.00,validation/V3/V3A/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C041,Ⅱ.3,Ⅱ.3: india / korea / devices,0.73,validation/V3/V3A/RESULTS.md,line:21,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C042,Ⅱ.3,Ⅱ.3: india / korea / devices,0.60,validation/V3/V3A/RESULTS.md,line:21,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C043,Ⅱ.3,Ⅱ.3: india / korea / devices,0.86,validation/V3/V3A/RESULTS.md,line:21,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C044,Ⅱ.3,Ⅱ.3: korea / devices / korean,0.65,validation/V3/V3A/RESULTS.md,line:71,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C045,Ⅱ.3,Ⅱ.3: names / heritage / elements,0.63,validation/V3/V3A/RESULTS.md,line:18,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C046,Ⅱ.3,Ⅱ.3: names / heritage / elements,0.55,validation/V3/V3A/RESULTS.md,line:18,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C047,Ⅱ.3,Ⅱ.3: names / heritage / elements,0.71,validation/V3/V3A/RESULTS.md,line:18,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C048,Ⅱ.3,Ⅱ.3: heritage / elements / english,0.80,validation/V3/V3A/RESULTS.md,line:43,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C049,Ⅱ.3,Ⅱ.3: elements / english / korean,0.40,validation/V3/V3A/RESULTS.md,line:68,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C050,Ⅱ.3,Ⅱ.3: author / therefore / judged,92,,,,,,,unmapped
+C051,Ⅱ.3,Ⅱ.3: judgement / blind / counting,86,validation/V3/V3A/RESULTS_with_aliases.md,line:1,scripts/v3_compare.py (alias table),corpus_count,,,deposited
+C052,Ⅱ.3,Ⅱ.3: judged / agreement / gives,0.86,validation/V3/V3A/RESULTS_with_aliases.md,line:14,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C053,Ⅱ.3,Ⅱ.3: judged / agreement / gives,0.79,validation/V3/V3A/RESULTS_with_aliases.md,line:14,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C054,Ⅱ.3,Ⅱ.3: judged / agreement / gives,0.92,validation/V3/V3A/RESULTS_with_aliases.md,line:14,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C055,Ⅱ.3,Ⅱ.3: agreement / gives / english,0.91,validation/V3/V3A/RESULTS_with_aliases.md,line:39,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C056,Ⅱ.3,Ⅱ.3: gives / english / korean,0.78,validation/V3/V3A/RESULTS_with_aliases.md,line:64,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C057,Ⅱ.3,Ⅱ.3: categories / representative / agreement,0.94,validation/V3/V3B/RESULTS.md,line:14,scripts/v3_compare.py --as-coded,designation,1.00,0.94,reproduced
+C058,Ⅱ.3,Ⅱ.3: categories / representative / agreement,0.78,validation/V3/V3B/RESULTS.md,line:14,scripts/v3_compare.py --as-coded,designation,1.00,0.94,reproduced
+C059,Ⅱ.3,Ⅱ.3: categories / representative / agreement,1.00,validation/V3/V3B/RESULTS.md,line:14,scripts/v3_compare.py --as-coded,designation,1.00,0.94,reproduced
+C060,Ⅱ.3,Ⅱ.3: representative / agreement / designation,63,,,,,,,unmapped
+C061,Ⅱ.3,Ⅱ.3: representative / agreement / designation,64,validation/V3/V3B/RESULTS.md,line:8,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C062,Ⅱ.3,Ⅱ.3: festival / pairing / four,0.65,validation/V3/V3B/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C063,Ⅱ.3,Ⅱ.3: festival / pairing / four,0.41,validation/V3/V3B/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C064,Ⅱ.3,Ⅱ.3: festival / pairing / four,0.84,validation/V3/V3B/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C065,Ⅱ.3,Ⅱ.3: coder / presence / heritage,0.64,validation/V3/V3B/RESULTS.md,line:12,scripts/v3_compare.py --as-coded,heritage_any,0.96,0.64,reproduced
+C066,Ⅱ.3,Ⅱ.3: coder / presence / heritage,60,,,,,,,unmapped
+C067,Ⅱ.3,Ⅱ.3: coder / presence / heritage,64,validation/V3/V3B/RESULTS.md,line:8,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C068,Ⅱ.3,Ⅱ.3: heritage / element / names,0.25,validation/V3/V3B/RESULTS.md,line:18,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C069,Ⅱ.3,Ⅱ.3: element / names / written,0.63,validation/V3/V3B/RESULTS_with_aliases.md,line:14,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C070,Ⅱ.3,Ⅱ.3: instance / runs / agreed,0.79,results/DRIFT_REPORT.md,row=95;col=4~,none (no deposited script writes it),heritage_element,0.63,0.25,deposited
+C071,Ⅱ.3,Ⅱ.3: instance / runs / agreed,0.98,results/DRIFT_REPORT.md,row=88;col=4~,none (no deposited script writes it),text_basis,,,deposited
+C072,Ⅱ.3,Ⅱ.3: korean / heritage / elements,0.60,results/DRIFT_REPORT.md,row=57;col=4~,none (no deposited script writes it),heritage_element,0.63,0.25,deposited
+C073,Ⅱ.3,Ⅱ.3: korean / heritage / elements,14,,,,,,,unmapped
+C074,Ⅱ.3,Ⅱ.3: korean / heritage / elements,19,,,,,,,unmapped
+C075,Ⅱ.3,Ⅱ.3: counting / agreement / gives,0.89,,,,,,,unmapped
+C076,Ⅱ.3,Ⅱ.3: author / reviewed / codes,15,,,,,,,unmapped
+C077,Ⅱ.3,Ⅱ.3: codes / test / sample,345,,,,,,,unmapped
+C078,Ⅱ.3,Ⅱ.3: observed / requests / october,"4,012",results/POSTHOC_REVIEW_CHECKS.md,line:191,scripts/posthoc_review_checks.py,corpus_count,,,deposited
+C079,Ⅱ.3,Ⅱ.3: requests / october / language,"2,472",,,,,,,unmapped
+C080,Ⅱ.3,Ⅱ.3: october / language / posts,"2,197",,,,,,,unmapped
+C081,Ⅱ.3,Ⅱ.3: october / language / posts,"1,815",,,,,,,unmapped
+C082,Ⅱ.3,Ⅱ.3: october / language / posts,11,,,,,,,unmapped
+C083,Ⅱ.3,Ⅱ.3: coding / codebook / october,"4,012",results/POSTHOC_REVIEW_CHECKS.md,line:191,scripts/posthoc_review_checks.py,corpus_count,,,deposited
+C084,Ⅱ.3,Ⅱ.3: coding / codebook / october,81,,,,,,,unmapped
+C085,Ⅱ.3,Ⅱ.3: harmonisation / logged / rules,702,,,,,,,unmapped
+C086,Ⅱ.3,Ⅱ.3: cell / changes / substantive,572,,,,,,,unmapped
+C087,Ⅱ.3,Ⅱ.3: substantive / privacy / flags,123,,,,,,,unmapped
+C088,Ⅱ.3,Ⅱ.3: linking / posts / programme,"1,092",,,,,,,unmapped
+C089,Ⅱ.3,Ⅱ.3: linking / programme / posts,589,results/RESULTS_H1-H5.md,line:7,scripts/analyse.py,corpus_count,,,reproduced
+C090,Ⅱ.3,Ⅱ.3: coding / content / domains,589,results/RESULTS_H1-H5.md,line:7,scripts/analyse.py,corpus_count,,,reproduced
+C091,Ⅱ.3,Ⅱ.3: korean / discordant / pairs,241,,,,,,,unmapped
+C092,Ⅱ.3,Ⅱ.3: names / recognised / explanation,26,,,,,,,unmapped
+C093,Ⅱ.3,Ⅱ.3: recognised / explanation / names,395,,,,,,,unmapped
+C094,Ⅱ.3,Ⅱ.3: validation / random / sample,201,validation/V3/V3A/RESULTS.md,line:8,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C095,Ⅱ.3,Ⅱ.3: validation / random / sample,0.87,validation/V3/V3A/RESULTS.md,line:16~,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C096,Ⅱ.3,Ⅱ.3: validation / random / sample,0.99,validation/V3/V3A/RESULTS.md,line:15~,scripts/v3_compare.py --as-coded,hallyu_any,0.99,0.97,reproduced
+C097,Ⅱ.3,Ⅱ.3: sample / seven / variables,0.73,validation/V3/V3A/RESULTS.md,line:21,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C098,Ⅱ.3,Ⅱ.3: india / korea / devices,0.63,validation/V3/V3A/RESULTS.md,line:18,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C099,Ⅱ.3,Ⅱ.3: names / written / korean,0.40,validation/V3/V3A/RESULTS.md,line:68,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C100,Ⅱ.3,Ⅱ.3: names / written / korean,0.86,validation/V3/V3A/RESULTS_with_aliases.md,line:14,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C101,Ⅱ.3,Ⅱ.3: variants / merged / korean,0.78,validation/V3/V3A/RESULTS_with_aliases.md,line:64,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C102,Ⅱ.3,Ⅱ.3: merged / korean / supplement,64,validation/V3/V3B/RESULTS.md,line:8,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C103,Ⅱ.3,Ⅱ.3: merged / korean / supplement,0.25,validation/V3/V3B/RESULTS.md,line:18~,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C104,Ⅱ.3,Ⅱ.3: merged / korean / supplement,0.97,validation/V3/V3B/RESULTS.md,line:15~,scripts/v3_compare.py --as-coded,hallyu_any,0.99,0.97,reproduced
+C105,Ⅱ.3,Ⅱ.3: sample / second / instance,201,results/DRIFT_REPORT.md,line:83,none (no deposited script writes it),corpus_count,,,deposited
+C106,Ⅱ.3,Ⅱ.3: sample / second / instance,0.79,results/DRIFT_REPORT.md,row=95;col=4~,none (no deposited script writes it),heritage_element,0.63,0.25,deposited
+C107,Ⅱ.3,Ⅱ.3: sample / second / instance,0.98,results/DRIFT_REPORT.md,row=88;col=4~,none (no deposited script writes it),text_basis,,,deposited
+C108,Ⅱ.3,Ⅱ.3: korean / heritage / elements,0.60,results/DRIFT_REPORT.md,row=57;col=4~,none (no deposited script writes it),heritage_element,0.63,0.25,deposited
+C109,Ⅱ.3,Ⅱ.3: review / test / sample,15,,,,,,,unmapped
+C110,Ⅱ.3,Ⅱ.3: review / test / sample,345,,,,,,,unmapped
+C111,Ⅱ.3,Ⅱ.3: posts / sensitivity / analysis,71,,,,,,,unmapped
+C112,Ⅱ.3,Ⅱ.3: posts / sensitivity / analysis,138,,,,,,,unmapped
+C113,Ⅱ.3,Ⅱ.3: content / excluded / shares,65,results/RESULTS_RQ1.md,line:5,scripts/rq1_domains.py,corpus_count,,,reproduced
+C114,Ⅱ.3,Ⅱ.3: excluded / shares / heritage,46,results/RESULTS_RQ1.md,line:5,scripts/rq1_domains.py,corpus_count,,,reproduced
+C115,Ⅱ.4,Ⅱ.4: heritage / share / every,50,results/RESULTS_H1-H5.md,line:21,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C116,Ⅱ.4,Ⅱ.4: every / period / range,10,results/RESULTS_H1-H5.md,line:21,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C117,Ⅱ.4,Ⅱ.4: mode / periods / heritage,29.4,results/RESULTS_H1-H5.md,line:17,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C118,Ⅱ.4,Ⅱ.4: mode / periods / heritage,18.3,results/RESULTS_H1-H5.md,line:18,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C119,Ⅱ.4,Ⅱ.4: mode / periods / heritage,39.2,results/RESULTS_H1-H5.md,line:19,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C120,Ⅱ.4,Ⅱ.4: periods / heritage / range,20.9,results/RESULTS_H1-H5.md,line:21,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C121,Ⅱ.4,Ⅱ.4: heritage / share / down,10,,,,,,,unmapped
+C122,Ⅱ.4,Ⅱ.4: points / bridge / umbrella,0.0,results/RESULTS_H1-H5.md,line:28,scripts/analyse.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C123,Ⅱ.4,Ⅱ.4: points / bridge / umbrella,23.5,results/RESULTS_H1-H5.md,line:29,scripts/analyse.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C124,Ⅱ.4,Ⅱ.4: points / bridge / umbrella,31.9,results/RESULTS_H1-H5.md,line:30,scripts/analyse.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C125,Ⅱ.4,Ⅱ.4: bridge / umbrella / heritage,9.8,results/RESULTS_H1-H5.md,line:32,scripts/analyse.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C126,Ⅱ.4,Ⅱ.4: pairings / total / rare,10,results/RESULTS_H1-H5.md,line:37,scripts/analyse.py,localisation_device,0.73,0.81,reproduced
+C127,Ⅱ.4,Ⅱ.4: designation / named / presenting,10,results/RESULTS_H1-H5.md,line:54,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C128,Ⅱ.4,Ⅱ.4: related / element / language,11,results/RESULTS_H1-H5.md,line:51,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C129,Ⅱ.4,Ⅱ.4: related / element / language,110,results/RESULTS_H1-H5.md,line:51,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C130,Ⅱ.4,Ⅱ.4: related / element / language,10.0,results/RESULTS_H1-H5.md,line:51,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C131,Ⅱ.4,Ⅱ.4: related / element / language,11,results/RESULTS_H1-H5.md,line:52,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C132,Ⅱ.4,Ⅱ.4: related / element / language,126,results/RESULTS_H1-H5.md,line:52,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C133,Ⅱ.4,Ⅱ.4: related / element / language,8.7,results/RESULTS_H1-H5.md,line:52,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C134,Ⅱ.4,Ⅱ.4: tradition / claims / glosses,23,results/RESULTS_H1-H5.md,line:64,scripts/analyse.py,heritage_context,,,reproduced
+C135,Ⅱ.4,Ⅱ.4: tradition / claims / glosses,14,results/RESULTS_H1-H5.md,line:64,scripts/analyse.py,heritage_context,,,reproduced
+C136,Ⅱ.4,Ⅱ.4: claims / glosses / branding,36,results/RESULTS_H1-H5.md,line:65,scripts/analyse.py,diplomacy_markers,,,reproduced
+C137,Ⅱ.4,Ⅱ.4: claims / glosses / branding,51,results/RESULTS_H1-H5.md,line:65,scripts/analyse.py,diplomacy_markers,,,reproduced
+C138,Ⅱ.4,Ⅱ.4: branding / tradition / claims,20,results/RESULTS_H1-H5.md,row=66;col=7,scripts/analyse.py,tradition_claim,,,reproduced
+C139,Ⅱ.4,Ⅱ.4: branding / tradition / claims,20,results/RESULTS_H1-H5.md,row=66;col=8,scripts/analyse.py,tradition_claim,,,reproduced
+C140,Ⅱ.4,Ⅱ.4: post / informed / pilot,50,results/POSTHOC_REVIEW_CHECKS.md,line:13,scripts/posthoc_review_checks.py,corpus_count,,,deposited
+C141,Ⅱ.4,Ⅱ.4: schedules / excluded / denominators,65,results/RESULTS_RQ1.md,line:5,scripts/rq1_domains.py,corpus_count,,,reproduced
+C142,Ⅱ.4,Ⅱ.4: excluded / denominators / heritage,46,results/RESULTS_RQ1.md,line:5,scripts/rq1_domains.py,corpus_count,,,reproduced
+C143,Ⅱ.4,Ⅱ.4: post / supplementary / file,71,,,,,,,unmapped
+C144,Ⅲ.1,Ⅲ.1: korean / heritage / appeared,29.4,results/RESULTS_H1-H5.md,line:17,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C145,Ⅲ.1,Ⅲ.1: korean / heritage / appeared,75,results/RESULTS_H1-H5.md,line:17,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C146,Ⅲ.1,Ⅲ.1: korean / heritage / appeared,255,results/RESULTS_H1-H5.md,line:17,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C147,Ⅲ.1,Ⅲ.1: content / known,18.3,results/RESULTS_H1-H5.md,line:18,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C148,Ⅲ.1,Ⅲ.1: content / known,17,results/RESULTS_H1-H5.md,line:18,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C149,Ⅲ.1,Ⅲ.1: content / known,93,results/RESULTS_H1-H5.md,line:18,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C150,Ⅲ.1,Ⅲ.1: content / known / pres,39.2,results/RESULTS_H1-H5.md,line:19,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C151,Ⅲ.1,Ⅲ.1: known / present / larger,69,results/RESULTS_H1-H5.md,line:19,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C152,Ⅲ.1,Ⅲ.1: known / present / larger,176,results/RESULTS_H1-H5.md,line:19,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C153,Ⅲ.1,Ⅲ.1: frequent / primary / domain,17.7,results/RESULTS_RQ1.md,line:40,scripts/rq1_domains.py,heritage_programmed,0.95,0.80,reproduced
+C154,Ⅲ.1,Ⅲ.1: contemporary / first / period,23.6,results/RESULTS_RQ1.md,line:39,scripts/rq1_domains.py,primary_domain,,,reproduced
+C155,Ⅲ.1,Ⅲ.1: language / teaching / second,26.3,results/RESULTS_RQ1.md,line:41,scripts/rq1_domains.py,primary_domain,,,reproduced
+C156,Ⅲ.1,Ⅲ.1: heritage / classes / shares,23.9,results/POSTHOC_REVIEW_CHECKS.md,line:54,scripts/posthoc_review_checks.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,deposited
+C157,Ⅲ.1,Ⅲ.1: heritage / classes / shares,10.8,results/POSTHOC_REVIEW_CHECKS.md,line:55,scripts/posthoc_review_checks.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,deposited
+C158,Ⅲ.1,Ⅲ.1: heritage / classes / shares,36.4,results/POSTHOC_REVIEW_CHECKS.md,line:56,scripts/posthoc_review_checks.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,deposited
+C159,Ⅲ.1,Ⅲ.1: content / excluded / heritage,255,results/RESULTS_RQ1.md,line:30,scripts/rq1_domains.py,corpus_count,,,reproduced
+C160,Ⅲ.1,Ⅲ.1: content / excluded / heritage,93,results/RESULTS_RQ1.md,line:30,scripts/rq1_domains.py,corpus_count,,,reproduced
+C161,Ⅲ.1,Ⅲ.1: content / excluded / heritage,176,results/RESULTS_RQ1.md,line:30,scripts/rq1_domains.py,corpus_count,,,reproduced
+C162,Ⅲ.1,Ⅲ.1: asian / artists / fell,28.8,results/RESULTS_RQ1.md,line:15,scripts/rq1_domains.py,domains,,,reproduced
+C163,Ⅲ.1,Ⅲ.1: asian / artists / fell,12.2,results/RESULTS_RQ1.md,line:15,scripts/rq1_domains.py,domains,,,reproduced
+C164,Ⅲ.1,Ⅲ.1: fell / film / screenings,9.4,results/RESULTS_RQ1.md,line:17,scripts/rq1_domains.py,domains,,,reproduced
+C165,Ⅲ.1,Ⅲ.1: fell / film / screenings,4.4,results/RESULTS_RQ1.md,line:17,scripts/rq1_domains.py,domains,,,reproduced
+C166,Ⅲ.1,Ⅲ.1: site / hallyu / doubled,14.6,results/RESULTS_RQ1.md,line:14,scripts/rq1_domains.py,hallyu_role,0.94,0.71,reproduced
+C167,Ⅲ.1,Ⅲ.1: site / hallyu / doubled,30.2,results/RESULTS_RQ1.md,line:14,scripts/rq1_domains.py,hallyu_role,0.94,0.71,reproduced
+C168,Ⅲ.1,Ⅲ.1: having / reached / level,29.8,results/RESULTS_RQ1.md,line:14,scripts/rq1_domains.py,hallyu_role,0.94,0.71,reproduced
+C169,Ⅲ.1,Ⅲ.1: arts / sport / rose,7.5,results/RESULTS_RQ1.md,line:21,scripts/rq1_domains.py,domains,,,reproduced
+C170,Ⅲ.1,Ⅲ.1: arts / sport / rose,16.6,results/RESULTS_RQ1.md,line:21,scripts/rq1_domains.py,domains,,,reproduced
+C171,Ⅲ.1,Ⅲ.1: commemorative / diplomatic / events,6.0,results/RESULTS_RQ1.md,line:24,scripts/rq1_domains.py,domains,,,reproduced
+C172,Ⅲ.1,Ⅲ.1: commemorative / diplomatic / events,14.9,results/RESULTS_RQ1.md,line:24,scripts/rq1_domains.py,domains,,,reproduced
+C173,Ⅲ.1,Ⅲ.1: language / teaching / peaked,29.5,results/RESULTS_RQ1.md,line:19,scripts/rq1_domains.py,domains,,,reproduced
+C174,Ⅲ.1,Ⅲ.1: asian / culture / stayed,9,results/RESULTS_RQ1.md,line:26~,scripts/rq1_domains.py,domains,,,reproduced
+C175,Ⅲ.1,Ⅲ.1: below / share / moved,20.9,results/RESULTS_H1-H5.md,line:21,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C176,Ⅲ.1,Ⅲ.1: posts / included / share,29.1,results/sensitivity_wayback/RESULTS_H1-H5.md,line:18,scripts/analyse.py (KCCI_WAYBACK=1),heritage_programmed,0.95,0.80,reproduced
+C177,Ⅲ.1,Ⅲ.1: posts / included / share,30,results/sensitivity_wayback/RESULTS_H1-H5.md,line:18,scripts/analyse.py (KCCI_WAYBACK=1),heritage_programmed,0.95,0.80,reproduced
+C178,Ⅲ.1,Ⅲ.1: posts / included / share,103,results/sensitivity_wayback/RESULTS_H1-H5.md,line:18,scripts/analyse.py (KCCI_WAYBACK=1),heritage_programmed,0.95,0.80,reproduced
+C179,Ⅲ.1,Ⅲ.1: posts / included / share,21.4,results/sensitivity_wayback/RESULTS_H1-H5.md,line:228,scripts/analyse.py (KCCI_WAYBACK=1),heritage_programmed,0.95,0.80,reproduced
+C180,Ⅲ.1,Ⅲ.1: programme / range / narrows,11.6,results/sensitivity_wayback/RESULTS_H1-H5.md,line:21,scripts/analyse.py (KCCI_WAYBACK=1),heritage_programmed,0.95,0.80,reproduced
+C181,Ⅲ.2,Ⅲ.2: offer / concentrated / elements,161,results/RESULTS_RQ2-RQ4.md,line:31,scripts/rq2_rq4_descriptives.py,heritage_programmed,0.95,0.80,reproduced
+C182,Ⅲ.2,Ⅲ.2: concentrated / elements / heritage,43,results/RESULTS_RQ2-RQ4.md,line:11,scripts/rq2_rq4_descriptives.py,heritage_element,0.63,0.25,reproduced
+C183,Ⅲ.2,Ⅲ.2: hanbok / traditional / dress,38,results/RESULTS_RQ2-RQ4.md,line:12,scripts/rq2_rq4_descriptives.py,heritage_element,0.63,0.25,reproduced
+C184,Ⅲ.2,Ⅲ.2: well / validated / variable,0.63,validation/V3/V3A/RESULTS.md,line:18,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C185,Ⅲ.2,Ⅲ.2: validated / variable / written,0.86,validation/V3/V3A/RESULTS_with_aliases.md,line:14,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C186,Ⅲ.2,Ⅲ.2: variants / merged / korean,0.40,validation/V3/V3A/RESULTS.md,line:68,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C187,Ⅲ.2,Ⅲ.2: variants / merged / korean,0.78,validation/V3/V3A/RESULTS_with_aliases.md,line:64,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C188,Ⅲ.2,Ⅲ.2: used / next / paragraph,0.94,validation/V3/V3A/RESULTS.md,line:17,scripts/v3_compare.py --as-coded,heritage_class,0.94,0.79,reproduced
+C189,Ⅲ.2,Ⅲ.2: thin / republic / korea,23,,,,,,,unmapped
+C190,Ⅲ.2,Ⅲ.2: cultural / heritage / humanity,11.8,results/RESULTS_RQ2-RQ4.md,row=39;col=5,scripts/rq2_rq4_descriptives.py,heritage_class,0.94,0.79,reproduced
+C191,Ⅲ.2,Ⅲ.2: festival / yeondeunghoe / five,39.1,results/RESULTS_RQ2-RQ4.md,line:38,scripts/rq2_rq4_descriptives.py,heritage_class,0.94,0.79,reproduced
+C192,Ⅲ.2,Ⅲ.2: three / four / heritage,75.8,results/RESULTS_RQ2-RQ4.md,line:37,scripts/rq2_rq4_descriptives.py,heritage_class,0.94,0.79,reproduced
+C193,Ⅲ.2,Ⅲ.2: predicted / fewer / presenting,10,results/RESULTS_H1-H5.md,line:54,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C194,Ⅲ.2,Ⅲ.2: national / designation / share,10.0,results/RESULTS_H1-H5.md,line:51,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C195,Ⅲ.2,Ⅲ.2: designation / share / english,11,results/RESULTS_H1-H5.md,line:51,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C196,Ⅲ.2,Ⅲ.2: designation / share / english,110,results/RESULTS_H1-H5.md,line:51,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C197,Ⅲ.2,Ⅲ.2: designation / share / english,8.7,results/RESULTS_H1-H5.md,line:52,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C198,Ⅲ.2,Ⅲ.2: share / english / korean,11,results/RESULTS_H1-H5.md,line:52,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C199,Ⅲ.2,Ⅲ.2: hare / english / korean,126,results/RESULTS_H1-H5.md,line:52,scripts/analyse.py,heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C200,Ⅲ.2,Ⅲ.2: english / share / falls,9.5,results/sensitivity_wayback/RESULTS_H1-H5.md,line:51,scripts/analyse.py (KCCI_WAYBACK=1),heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C201,Ⅲ.2,Ⅲ.2: english / share / falls,11,results/sensitivity_wayback/RESULTS_H1-H5.md,line:51,scripts/analyse.py (KCCI_WAYBACK=1),heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C202,Ⅲ.2,Ⅲ.2: english / share / falls,116,results/sensitivity_wayback/RESULTS_H1-H5.md,line:51,scripts/analyse.py (KCCI_WAYBACK=1),heritage_class;designation,0.94;1.00,0.79;0.94,reproduced
+C203,Ⅲ.2,Ⅲ.2: presented / status / named,36,results/POSTHOC_REVIEW_CHECKS.md,line:73~,scripts/posthoc_review_checks.py,heritage_class;designation,0.94;1.00,0.79;0.94,deposited
+C204,Ⅲ.2,Ⅲ.2: status / named / english,25,results/POSTHOC_REVIEW_CHECKS.md,line:73,scripts/posthoc_review_checks.py,heritage_class;designation,0.94;1.00,0.79;0.94,deposited
+C205,Ⅲ.2,Ⅲ.2: status / named / english,22,results/POSTHOC_REVIEW_CHECKS.md,line:74~,scripts/posthoc_review_checks.py,heritage_class;designation,0.94;1.00,0.79;0.94,deposited
+C206,Ⅲ.2,Ⅲ.2: english / korean / ones,41,results/POSTHOC_REVIEW_CHECKS.md,line:74,scripts/posthoc_review_checks.py,heritage_class;designation,0.94;1.00,0.79;0.94,deposited
+C207,Ⅲ.2,Ⅲ.2: themselves / inscribed / figure,2.4,results/POSTHOC_REVIEW_CHECKS.md,line:73,scripts/posthoc_review_checks.py,heritage_class;designation,0.94;1.00,0.79;0.94,deposited
+C208,Ⅲ.2,Ⅲ.2: model / agreed / designation,63,,,,,,,unmapped
+C209,Ⅲ.2,Ⅲ.2: model / agreed / designation,64,validation/V3/V3B/RESULTS.md,line:8,scripts/v3_compare.py --as-coded,corpus_count,,,reproduced
+C210,Ⅲ.2,Ⅲ.2: model / agreed / designation,0.94,validation/V3/V3B/RESULTS.md,line:14,scripts/v3_compare.py --as-coded,designation,1.00,0.94,reproduced
+C211,Ⅲ.2,Ⅲ.2: model / agreed / designation,0.78,validation/V3/V3B/RESULTS.md,line:14,scripts/v3_compare.py --as-coded,designation,1.00,0.94,reproduced
+C212,Ⅲ.2,Ⅲ.2: model / agreed / designation,1.00,validation/V3/V3B/RESULTS.md,line:14,scripts/v3_compare.py --as-coded,designation,1.00,0.94,reproduced
+C213,Ⅲ.3,Ⅲ.3: single / session / rose,41.3,results/RESULTS_RQ2-RQ4.md,line:48,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C214,Ⅲ.3,Ⅲ.3: session / rose / heritage,60.9,results/RESULTS_RQ2-RQ4.md,line:48,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C215,Ⅲ.3,Ⅲ.3: food / consumption / rose,4.0,results/RESULTS_RQ2-RQ4.md,line:54,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C216,Ⅲ.3,Ⅲ.3: food / consumption / rose,24.6,results/RESULTS_RQ2-RQ4.md,line:54,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C217,Ⅲ.3,Ⅲ.3: contemporary / popular / forms,4.0,results/RESULTS_RQ2-RQ4.md,line:51,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C218,Ⅲ.3,Ⅲ.3: contemporary / popular / forms,14.5,results/RESULTS_RQ2-RQ4.md,line:51,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C219,Ⅲ.3,Ⅲ.3: several / sessions / fell,28.0,results/RESULTS_RQ2-RQ4.md,line:53,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C220,Ⅲ.3,Ⅲ.3: several / sessions / fell,18.8,results/RESULTS_RQ2-RQ4.md,line:53,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C221,Ⅲ.3,Ⅲ.3: practitioners / form / held,31,results/RESULTS_RQ2-RQ4.md,line:52~,scripts/rq2_rq4_descriptives.py,heritage_mode,,,reproduced
+C222,Ⅲ.3,Ⅲ.3: contextualisation / shares / heritage,75,results/RESULTS_RQ2-RQ4.md,line:57,scripts/rq2_rq4_descriptives.py,heritage_programmed,0.95,0.80,reproduced
+C223,Ⅲ.3,Ⅲ.3: contextualisation / shares / heritage,17,results/RESULTS_RQ2-RQ4.md,line:57,scripts/rq2_rq4_descriptives.py,heritage_programmed,0.95,0.80,reproduced
+C224,Ⅲ.3,Ⅲ.3: contextualisation / shares / heritage,69,results/RESULTS_RQ2-RQ4.md,line:57,scripts/rq2_rq4_descriptives.py,heritage_programmed,0.95,0.80,reproduced
+C225,Ⅲ.3,Ⅲ.3: element / explained / falls,62.7,results/RESULTS_RQ2-RQ4.md,line:67,scripts/rq2_rq4_descriptives.py,heritage_context,,,reproduced
+C226,Ⅲ.3,Ⅲ.3: element / explained / falls,40.6,results/RESULTS_RQ2-RQ4.md,line:67,scripts/rq2_rq4_descriptives.py,heritage_context,,,reproduced
+C227,Ⅲ.3,Ⅲ.3: falls / glosses / rise,22.7,results/RESULTS_RQ2-RQ4.md,line:63,scripts/rq2_rq4_descriptives.py,heritage_context,,,reproduced
+C228,Ⅲ.3,Ⅲ.3: falls / glosses / rise,36.2,results/RESULTS_RQ2-RQ4.md,line:63,scripts/rq2_rq4_descriptives.py,heritage_context,,,reproduced
+C229,Ⅲ.3,Ⅲ.3: rise / cultural-historical / explanations,21.3,results/RESULTS_RQ2-RQ4.md,line:64,scripts/rq2_rq4_descriptives.py,heritage_context,,,reproduced
+C230,Ⅲ.3,Ⅲ.3: rise / cultural-historical / explanations,46.4,results/RESULTS_RQ2-RQ4.md,line:64,scripts/rq2_rq4_descriptives.py,heritage_context,,,reproduced
+C231,Ⅲ.3,Ⅲ.3: designation / stayed / rare,2.7,results/RESULTS_RQ2-RQ4.md,line:65,scripts/rq2_rq4_descriptives.py,designation,1.00,0.94,reproduced
+C232,Ⅲ.3,Ⅲ.3: designation / stayed / rare,11.8,results/RESULTS_RQ2-RQ4.md,line:65,scripts/rq2_rq4_descriptives.py,designation,1.00,0.94,reproduced
+C233,Ⅲ.3,Ⅲ.3: designation / stayed / rare,7.2,results/RESULTS_RQ2-RQ4.md,line:65,scripts/rq2_rq4_descriptives.py,designation,1.00,0.94,reproduced
+C234,Ⅲ.3,Ⅲ.3: column / rests / heritage,17,results/RESULTS_RQ2-RQ4.md,line:68,scripts/rq2_rq4_descriptives.py,heritage_programmed,0.95,0.80,reproduced
+C235,Ⅳ.1,Ⅳ.1: anything / else / record,78.7,results/RESULTS_RQ2-RQ4.md,line:82,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C236,Ⅳ.1,Ⅳ.1: mostly / staged / side,18.7,results/RESULTS_RQ2-RQ4.md,line:84,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C237,Ⅳ.1,Ⅳ.1: staged / side / co-located,2.7,results/RESULTS_RQ2-RQ4.md,line:83,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C238,Ⅳ.1,Ⅳ.1: heritage / hallyu / umbrella,36.2,results/RESULTS_RQ2-RQ4.md,line:82,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C239,Ⅳ.1,Ⅳ.1: heritage / free / hallyu,23.2,results/RESULTS_RQ2-RQ4.md,line:85,scripts/rq2_rq4_descriptives.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C240,Ⅳ.1,Ⅳ.1: served / bridge / further,8.7,results/RESULTS_RQ2-RQ4.md,line:86,scripts/rq2_rq4_descriptives.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C241,Ⅳ.1,Ⅳ.1: hallyu / contained / heritage,37.8,results/RESULTS_RQ2-RQ4.md,line:93,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C242,Ⅳ.1,Ⅳ.1: hallyu / contained / heritage,25.9,results/RESULTS_RQ2-RQ4.md,line:93,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C243,Ⅳ.1,Ⅳ.1: hallyu / contained / heritage,56.9,results/RESULTS_RQ2-RQ4.md,line:93,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C244,Ⅳ.1,Ⅳ.1: heritage / three / periods,37,results/RESULTS_RQ2-RQ4.md,line:94,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C245,Ⅳ.1,Ⅳ.1: heritage / three / periods,27,results/RESULTS_RQ2-RQ4.md,line:94,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C246,Ⅳ.1,Ⅳ.1: heritage / three / periods,51,results/RESULTS_RQ2-RQ4.md,line:94,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C247,Ⅳ.1,Ⅳ.1: hallyu / heritage / period,75,results/RESULTS_RQ2-RQ4.md,line:87,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C248,Ⅳ.1,Ⅳ.1: hallyu / heritage / period,17,results/RESULTS_RQ2-RQ4.md,line:87,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C249,Ⅳ.1,Ⅳ.1: hallyu / heritage / period,69,results/RESULTS_RQ2-RQ4.md,line:87,scripts/rq2_rq4_descriptives.py,heritage_programmed;hallyu_role,0.95;0.94,0.80;0.71,reproduced
+C250,Ⅳ.1,Ⅳ.1: bridge-or-umbrella / share / rose,0.0,results/RESULTS_H1-H5.md,line:28,scripts/analyse.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C251,Ⅳ.1,Ⅳ.1: bridge-or-umbrella / share / rose,31.9,results/RESULTS_H1-H5.md,line:30,scripts/analyse.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C252,Ⅳ.1,Ⅳ.1: heritage's / share / rose,9.8,results/RESULTS_H1-H5.md,line:32,scripts/analyse.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C253,Ⅳ.1,Ⅳ.1: rule / single / programme,16,results/POSTHOC_REVIEW_CHECKS.md,row=64;col=5~,scripts/posthoc_review_checks.py,heritage_any;bridge_or_umbrella;heritage_context,0.96;0.87,0.64;0.65,deposited
+C254,Ⅳ.1,Ⅳ.1: rule / single / programme,20,results/POSTHOC_REVIEW_CHECKS.md,row=67;col=5~,scripts/posthoc_review_checks.py,heritage_any;bridge_or_umbrella;heritage_context,0.96;0.87,0.64;0.65,deposited
+C255,Ⅳ.1,Ⅳ.1: agreed / combined / role,0.87,validation/V3/V3A/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C256,Ⅳ.1,Ⅳ.1: agreed / combined / role,0.69,validation/V3/V3A/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C257,Ⅳ.1,Ⅳ.1: agreed / combined / role,1.00,validation/V3/V3A/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C258,Ⅳ.1,Ⅳ.1: role / random / sample,0.65,validation/V3/V3B/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C259,Ⅳ.1,Ⅳ.1: role / random / sample,0.41,validation/V3/V3B/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C260,Ⅳ.1,Ⅳ.1: role / random / sample,0.84,validation/V3/V3B/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C261,Ⅳ.1,Ⅳ.1: bridge / alone / gives,23.2,results/RESULTS_H1-H5.md,line:288,scripts/analyse.py,heritage_programmed;bridge_or_umbrella,0.95;0.87,0.80;0.65,reproduced
+C262,Ⅳ.1,Ⅳ.1: model / read / bridge,22,results/POSTHOC_REVIEW_CHECKS.md,line:155,scripts/posthoc_review_checks.py,bridge_or_umbrella,0.87,0.65,deposited
+C263,Ⅳ.2,Ⅳ.2: india / korea / device,71.4,results/RESULTS_RQ2-RQ4.md,line:111,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C264,Ⅳ.2,Ⅳ.2: korea / device / english,76.3,results/RESULTS_RQ2-RQ4.md,line:127,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C265,Ⅳ.2,Ⅳ.2: cultures / framing / rose,13.5,results/RESULTS_RQ2-RQ4.md,line:102,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C266,Ⅳ.2,Ⅳ.2: cultures / framing / rose,18.9,results/RESULTS_RQ2-RQ4.md,line:102,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C267,Ⅳ.2,Ⅳ.2: framing / rose / english,11.8,results/RESULTS_RQ2-RQ4.md,line:118,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C268,Ⅳ.2,Ⅳ.2: framing / rose / english,14.7,results/RESULTS_RQ2-RQ4.md,line:118,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C269,Ⅳ.2,Ⅳ.2: rang / korea / rose,3.0,results/RESULTS_RQ2-RQ4.md,line:103,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C270,Ⅳ.2,Ⅳ.2: rang / korea / rose,11.2,results/RESULTS_RQ2-RQ4.md,line:103,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C271,Ⅳ.2,Ⅳ.2: korea / rose / english,1.0,results/RESULTS_RQ2-RQ4.md,line:119,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C272,Ⅳ.2,Ⅳ.2: korea / rose / english,8.0,results/RESULTS_RQ2-RQ4.md,line:119,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C273,Ⅳ.2,Ⅳ.2: bollywood / songs / stars,1.2,results/RESULTS_RQ2-RQ4.md,line:104,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C274,Ⅳ.2,Ⅳ.2: bollywood / songs / stars,6.0,results/RESULTS_RQ2-RQ4.md,line:104,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C275,Ⅳ.2,Ⅳ.2: none,79.2,results/RESULTS_RQ2-RQ4.md,row=111;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C276,Ⅳ.2,Ⅳ.2: none,71.9,results/RESULTS_RQ2-RQ4.md,row=111;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C277,Ⅳ.2,Ⅳ.2: none,63.4,results/RESULTS_RQ2-RQ4.md,row=111;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C278,Ⅳ.2,Ⅳ.2: none,84.2,results/RESULTS_RQ2-RQ4.md,row=127;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C279,Ⅳ.2,Ⅳ.2: none,77.3,results/RESULTS_RQ2-RQ4.md,row=127;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C280,Ⅳ.2,Ⅳ.2: none,72.6,results/RESULTS_RQ2-RQ4.md,row=127;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C281,Ⅳ.2,Ⅳ.2: generic / cultures,13.5,results/RESULTS_RQ2-RQ4.md,row=102;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C282,Ⅳ.2,Ⅳ.2: generic / cultures,17.3,results/RESULTS_RQ2-RQ4.md,row=102;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C283,Ⅳ.2,Ⅳ.2: generic / cultures,18.9,results/RESULTS_RQ2-RQ4.md,row=102;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C284,Ⅳ.2,Ⅳ.2: generic / cultures,11.8,results/RESULTS_RQ2-RQ4.md,row=118;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C285,Ⅳ.2,Ⅳ.2: generic / cultures,14.3,results/RESULTS_RQ2-RQ4.md,row=118;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C286,Ⅳ.2,Ⅳ.2: generic / cultures,14.7,results/RESULTS_RQ2-RQ4.md,row=118;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C287,Ⅳ.2,Ⅳ.2: indian / language / hindi,3.0,results/RESULTS_RQ2-RQ4.md,row=103;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C288,Ⅳ.2,Ⅳ.2: indian / language / hindi,6.5,results/RESULTS_RQ2-RQ4.md,row=103;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C289,Ⅳ.2,Ⅳ.2: indian / language / hindi,11.2,results/RESULTS_RQ2-RQ4.md,row=103;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C290,Ⅳ.2,Ⅳ.2: indian / language / hindi,1.0,results/RESULTS_RQ2-RQ4.md,row=119;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C291,Ⅳ.2,Ⅳ.2: indian / language / hindi,4.2,results/RESULTS_RQ2-RQ4.md,row=119;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C292,Ⅳ.2,Ⅳ.2: indian / language / hindi,8.0,results/RESULTS_RQ2-RQ4.md,row=119;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C293,Ⅳ.2,Ⅳ.2: indian / bridge / bollywood,1.2,results/RESULTS_RQ2-RQ4.md,row=104;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C294,Ⅳ.2,Ⅳ.2: indian / bridge / bollywood,4.9,results/RESULTS_RQ2-RQ4.md,row=104;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C295,Ⅳ.2,Ⅳ.2: indian / bridge / bollywood,6.0,results/RESULTS_RQ2-RQ4.md,row=104;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C296,Ⅳ.2,Ⅳ.2: indian / bridge / bollywood,1.3,results/RESULTS_RQ2-RQ4.md,row=120;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C297,Ⅳ.2,Ⅳ.2: indian / bridge / bollywood,1.6,results/RESULTS_RQ2-RQ4.md,row=120;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C298,Ⅳ.2,Ⅳ.2: indian / bridge / bollywood,5.6,results/RESULTS_RQ2-RQ4.md,row=120;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C299,Ⅳ.2,Ⅳ.2: indian / occasion,1.5,results/RESULTS_RQ2-RQ4.md,row=105;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C300,Ⅳ.2,Ⅳ.2: indian / occasion,1.0,results/RESULTS_RQ2-RQ4.md,row=105;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C301,Ⅳ.2,Ⅳ.2: indian / occasion,3.8,results/RESULTS_RQ2-RQ4.md,row=105;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C302,Ⅳ.2,Ⅳ.2: indian / occasion,1.0,results/RESULTS_RQ2-RQ4.md,row=121;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C303,Ⅳ.2,Ⅳ.2: indian / occasion,0.6,results/RESULTS_RQ2-RQ4.md,row=121;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C304,Ⅳ.2,Ⅳ.2: indian / occasion,2.5,results/RESULTS_RQ2-RQ4.md,row=121;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C305,Ⅳ.2,Ⅳ.2: shared / history,0.5,results/RESULTS_RQ2-RQ4.md,row=106;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C306,Ⅳ.2,Ⅳ.2: shared / history,2.6,results/RESULTS_RQ2-RQ4.md,row=106;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C307,Ⅳ.2,Ⅳ.2: shared / history,2.2,results/RESULTS_RQ2-RQ4.md,row=106;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C308,Ⅳ.2,Ⅳ.2: shared / history,0.7,results/RESULTS_RQ2-RQ4.md,row=122;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C309,Ⅳ.2,Ⅳ.2: shared / history,2.6,results/RESULTS_RQ2-RQ4.md,row=122;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C310,Ⅳ.2,Ⅳ.2: shared / history,1.4,results/RESULTS_RQ2-RQ4.md,row=122;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C311,Ⅳ.2,Ⅳ.2: named-item / pairing,0.8,results/RESULTS_RQ2-RQ4.md,row=107;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C312,Ⅳ.2,Ⅳ.2: named-item / pairing,0.7,results/RESULTS_RQ2-RQ4.md,row=107;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C313,Ⅳ.2,Ⅳ.2: named-item / pairing,2.4,results/RESULTS_RQ2-RQ4.md,row=107;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C314,Ⅳ.2,Ⅳ.2: named-item / pairing,1.0,results/RESULTS_RQ2-RQ4.md,row=123;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C315,Ⅳ.2,Ⅳ.2: named-item / pairing,0.3,results/RESULTS_RQ2-RQ4.md,row=123;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C316,Ⅳ.2,Ⅳ.2: named-item / pairing,1.1,results/RESULTS_RQ2-RQ4.md,row=123;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C317,Ⅳ.2,Ⅳ.2: commemoration / pairing,1.0,results/RESULTS_RQ2-RQ4.md,row=108;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C318,Ⅳ.2,Ⅳ.2: commemoration / pairing,0.7,results/RESULTS_RQ2-RQ4.md,row=108;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C319,Ⅳ.2,Ⅳ.2: commemoration / pairing,0.7,results/RESULTS_RQ2-RQ4.md,row=108;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C320,Ⅳ.2,Ⅳ.2: commemoration / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=124;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C321,Ⅳ.2,Ⅳ.2: commemoration / pairing,0.3,results/RESULTS_RQ2-RQ4.md,row=124;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C322,Ⅳ.2,Ⅳ.2: commemoration / pairing,0.7,results/RESULTS_RQ2-RQ4.md,row=124;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C323,Ⅳ.2,Ⅳ.2: festival / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=109;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C324,Ⅳ.2,Ⅳ.2: festival / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=109;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C325,Ⅳ.2,Ⅳ.2: festival / pairing,0.5,results/RESULTS_RQ2-RQ4.md,row=109;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C326,Ⅳ.2,Ⅳ.2: festival / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=125;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C327,Ⅳ.2,Ⅳ.2: festival / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=125;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C328,Ⅳ.2,Ⅳ.2: festival / pairing,0.3,results/RESULTS_RQ2-RQ4.md,row=125;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C329,Ⅳ.2,Ⅳ.2: food / dress / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=110;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C330,Ⅳ.2,Ⅳ.2: food / dress / pairing,1.0,results/RESULTS_RQ2-RQ4.md,row=110;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C331,Ⅳ.2,Ⅳ.2: food / dress / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=110;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C332,Ⅳ.2,Ⅳ.2: food / dress / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=126;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C333,Ⅳ.2,Ⅳ.2: food / dress / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=126;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C334,Ⅳ.2,Ⅳ.2: food / dress / pairing,0.0,results/RESULTS_RQ2-RQ4.md,row=126;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C335,Ⅳ.2,Ⅳ.2: ,400,results/RESULTS_RQ2-RQ4.md,row=112;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C336,Ⅳ.2,Ⅳ.2: ,306,results/RESULTS_RQ2-RQ4.md,row=112;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C337,Ⅳ.2,Ⅳ.2: ,418,results/RESULTS_RQ2-RQ4.md,row=112;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C338,Ⅳ.2,Ⅳ.2: ,297,results/RESULTS_RQ2-RQ4.md,row=128;col=2,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C339,Ⅳ.2,Ⅳ.2: ,308,results/RESULTS_RQ2-RQ4.md,row=128;col=3,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C340,Ⅳ.2,Ⅳ.2: ,712,results/RESULTS_RQ2-RQ4.md,row=128;col=4,scripts/rq2_rq4_descriptives.py,localisation_device,0.73,0.81,reproduced
+C341,Ⅳ.2,Ⅳ.2: devices / whole / lower,0.73,validation/V3/V3A/RESULTS.md,line:21,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C342,Ⅳ.2,Ⅳ.2: lower / random / sample,0.65,validation/V3/V3A/RESULTS.md,line:71,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C343,Ⅳ.2,Ⅳ.2: buddhism / tagore / appeared,66,results/RESULTS_RQ2-RQ4.md,line:176,scripts/rq2_rq4_descriptives.py,ancient_ties,,,reproduced
+C344,Ⅳ.2,Ⅳ.2: buddhism / tagore / appeared,50,,,,,,,unmapped
+C345,Ⅳ.2,Ⅳ.2: one-way / direction / field,78.8,results/RESULTS_RQ2-RQ4.md,line:149,scripts/rq2_rq4_descriptives.py,exchange_direction,,,reproduced
+C346,Ⅳ.2,Ⅳ.2: culture / going / india,7.9,results/RESULTS_RQ2-RQ4.md,line:150,scripts/rq2_rq4_descriptives.py,exchange_direction,,,reproduced
+C347,Ⅳ.2,Ⅳ.2: india / two-way / exchange,1.9,results/RESULTS_RQ2-RQ4.md,line:151,scripts/rq2_rq4_descriptives.py,exchange_direction,,,reproduced
+C348,Ⅳ.2,Ⅳ.2: culture / going / korea,11.2,results/RESULTS_RQ2-RQ4.md,line:153,scripts/rq2_rq4_descriptives.py,exchange_direction,,,reproduced
+C349,Ⅳ.2,Ⅳ.2: direction / korea-to-india / accounts,89,,,,,,,unmapped
+C350,Ⅳ.2,Ⅳ.2: time / audience / addressed,5.6,results/RESULTS_RQ2-RQ4.md,line:160,scripts/rq2_rq4_descriptives.py,indian_role,,,reproduced
+C351,Ⅳ.2,Ⅳ.2: time / audience / addressed,15.7,results/RESULTS_RQ2-RQ4.md,line:160,scripts/rq2_rq4_descriptives.py,indian_role,,,reproduced
+C352,Ⅳ.2,Ⅳ.2: addressed / initiators / activities,0.4,results/RESULTS_RQ2-RQ4.md,line:164,scripts/rq2_rq4_descriptives.py,indian_role,,,reproduced
+C353,Ⅳ.2,Ⅳ.2: addressed / initiators / activities,8.3,results/RESULTS_RQ2-RQ4.md,line:164,scripts/rq2_rq4_descriptives.py,indian_role,,,reproduced
+C354,Ⅳ.2,Ⅳ.2: initiators / activities / still,59.3,results/RESULTS_RQ2-RQ4.md,line:171,scripts/rq2_rq4_descriptives.py,indian_role,,,reproduced
+C355,Ⅳ.3,Ⅳ.3: brand / test / compared,"1,540",results/RESULTS_H1-H5.md,line:60,scripts/analyse.py,corpus_count,,,reproduced
+C356,Ⅳ.3,Ⅳ.3: glosses / appeared / english,23,results/RESULTS_H1-H5.md,line:64,scripts/analyse.py,heritage_context,,,reproduced
+C357,Ⅳ.3,Ⅳ.3: english / pairs / korean,14,results/RESULTS_H1-H5.md,line:64,scripts/analyse.py,heritage_context,,,reproduced
+C358,Ⅳ.3,Ⅳ.3: pairs / korean / nation-branding,36,results/RESULTS_H1-H5.md,line:65,scripts/analyse.py,diplomacy_markers,,,reproduced
+C359,Ⅳ.3,Ⅳ.3: pairs / korean / nation-branding,51,results/RESULTS_H1-H5.md,line:65,scripts/analyse.py,diplomacy_markers,,,reproduced
+C360,Ⅳ.3,Ⅳ.3: nation-branding / tradition / claims,20,results/RESULTS_H1-H5.md,row=66;col=7,scripts/analyse.py,tradition_claim,,,reproduced
+C361,Ⅳ.3,Ⅳ.3: nation-branding / tradition / claims,20,results/RESULTS_H1-H5.md,row=66;col=8,scripts/analyse.py,tradition_claim,,,reproduced
+C362,Ⅳ.3,Ⅳ.3: articles / korean / summarises,761,results/RESULTS_H1-H5.md,line:295,scripts/analyse.py,corpus_count,,,reproduced
+C363,Ⅳ.3,Ⅳ.3: alone / carried / glosses,13,results/RESULTS_H1-H5.md,line:299,scripts/analyse.py,heritage_context,,,reproduced
+C364,Ⅳ.3,Ⅳ.3: posts / substantial / text,21,results/RESULTS_H1-H5.md,line:312,scripts/analyse.py,heritage_context,,,reproduced
+C365,Ⅳ.3,Ⅳ.3: nation-branding / appeared / english,15,results/RESULTS_H1-H5.md,line:300,scripts/analyse.py,diplomacy_markers,,,reproduced
+C366,Ⅳ.3,Ⅳ.3: english / pairs / korean,14,,,,,,,unmapped
+C367,Ⅳ.3,Ⅳ.3: english / pairs / korean,15,results/POSTHOC_REVIEW_CHECKS.md,line:95,scripts/posthoc_review_checks.py,diplomacy_markers,,,deposited
+C368,Ⅳ.3,Ⅳ.3: claims / appeared / english,13,results/RESULTS_H1-H5.md,line:301,scripts/analyse.py,tradition_claim,,,reproduced
+C369,Ⅳ.3,Ⅳ.3: martial / history / almost,"2,000",results/POSTHOC_REVIEW_CHECKS.md,line:90,scripts/posthoc_review_checks.py,tradition_claim,,,deposited
+C370,Ⅴ.1,Ⅴ.1: bidirectional / share / rose,6.9,results/RESULTS_RQ2-RQ4.md,line:150,scripts/rq2_rq4_descriptives.py,exchange_direction,,,reproduced
+C371,Ⅴ.1,Ⅴ.1: bidirectional / share / rose,11.2,results/RESULTS_RQ2-RQ4.md,line:150,scripts/rq2_rq4_descriptives.py,exchange_direction,,,reproduced
+C372,Ⅴ.1,Ⅴ.1: sparingly / designation / named,22,results/POSTHOC_REVIEW_CHECKS.md,line:74~,scripts/posthoc_review_checks.py,heritage_class;designation,0.94;1.00,0.79;0.94,deposited
+C373,Ⅴ.1,Ⅴ.1: sparingly / designation / named,36,results/POSTHOC_REVIEW_CHECKS.md,line:73~,scripts/posthoc_review_checks.py,heritage_class;designation,0.94;1.00,0.79;0.94,deposited
+C374,Ⅴ.1,Ⅴ.1: appear / seven / heritage,16,results/POSTHOC_REVIEW_CHECKS.md,line:184~,scripts/posthoc_review_checks.py,heritage_any;tradition_claim,0.96,0.64,deposited
+C375,Ⅴ.1,Ⅴ.1: seven / heritage / english,13,results/POSTHOC_REVIEW_CHECKS.md,line:185~,scripts/posthoc_review_checks.py,heritage_any;tradition_claim,0.96,0.64,deposited
+C376,Ⅴ.2,Ⅴ.2: designation / festival / pairing,0.94,,,,,,,unmapped
+C377,Ⅴ.2,Ⅴ.2: designation / festival / pairing,0.99,validation/V3/V3A/RESULTS.md,line:15~,scripts/v3_compare.py --as-coded,hallyu_any,0.99,0.97,reproduced
+C378,Ⅴ.2,Ⅴ.2: pairing / random / sample,0.94,validation/V3/V3B/RESULTS.md,line:14,scripts/v3_compare.py --as-coded,designation,1.00,0.94,reproduced
+C379,Ⅴ.2,Ⅴ.2: element / names / agreed,0.63,validation/V3/V3A/RESULTS.md,line:18,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C380,Ⅴ.2,Ⅴ.2: names / agreed / written,0.86,validation/V3/V3A/RESULTS_with_aliases.md,line:14,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C381,Ⅴ.2,Ⅴ.2: author / merged / korean,0.40,validation/V3/V3A/RESULTS.md,line:68,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C382,Ⅴ.2,Ⅴ.2: author / merged / korean,0.78,validation/V3/V3A/RESULTS_with_aliases.md,line:64,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C383,Ⅴ.2,Ⅴ.2: merged / korean / supplement,0.25,validation/V3/V3B/RESULTS.md,line:18,scripts/v3_compare.py --as-coded,heritage_element,0.63,0.25,reproduced
+C384,Ⅴ.2,Ⅴ.2: merged / korean / supplement,0.63,validation/V3/V3B/RESULTS_with_aliases.md,line:14,scripts/v3_compare.py (alias table),heritage_element,0.63,0.25,reproduced
+C385,Ⅴ.2,Ⅴ.2: coder / supplement / bridge-or-umbrella,0.65,validation/V3/V3B/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C386,Ⅴ.2,Ⅴ.2: coder / supplement / bridge-or-umbrella,0.87,validation/V3/V3A/RESULTS.md,line:16,scripts/v3_compare.py --as-coded,bridge_or_umbrella,0.87,0.65,reproduced
+C387,Ⅴ.2,Ⅴ.2: korea / devices / agreed,0.73,validation/V3/V3A/RESULTS.md,line:21,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C388,Ⅴ.2,Ⅴ.2: devices / agreed / korean,0.65,validation/V3/V3A/RESULTS.md,line:71,scripts/v3_compare.py --as-coded,localisation_device,0.73,0.81,reproduced
+C389,Ⅴ.2,Ⅴ.2: retired / boards / missing,71,,,,,,,unmapped
+C390,Ⅴ.2,Ⅴ.2: retired / boards / missing,138,,,,,,,unmapped
+C391,Ⅴ.2,Ⅴ.2: coverage / uneven / periods,19,,,,,,,unmapped
+C392,Ⅴ.2,Ⅴ.2: visual / remain / under-recorded,49,results/RESULTS_H1-H5.md,line:13,scripts/analyse.py,heritage_programmed,0.95,0.80,reproduced
+C393,Ⅴ.3,Ⅴ.3: explain / heritage / often,13,results/RESULTS_H1-H5.md,line:299,scripts/analyse.py,heritage_context,,,reproduced

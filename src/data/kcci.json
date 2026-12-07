@@ -1,0 +1,318 @@
+{
+  "alpha": {
+    "V3A": {
+      "bridge_or_umbrella": {
+        "a": 0.87,
+        "hi": 1,
+        "lo": 0.69,
+        "n": 201,
+        "n_pos_ai": 12,
+        "n_pos_human": 13
+      },
+      "designation": {
+        "a": 1,
+        "hi": 1,
+        "lo": 1,
+        "n": 201,
+        "n_pos_ai": 1,
+        "n_pos_human": 1
+      },
+      "hallyu_any": {
+        "a": 0.99,
+        "hi": 1,
+        "lo": 0.96,
+        "n": 201,
+        "n_pos_ai": 64,
+        "n_pos_human": 63
+      },
+      "hallyu_element": {
+        "a": 0.97,
+        "hi": 0.99,
+        "lo": 0.94,
+        "n": 201,
+        "n_pos_ai": 64,
+        "n_pos_human": 63
+      },
+      "hallyu_role": {
+        "a": 0.94,
+        "hi": 0.98,
+        "lo": 0.9,
+        "n": 201,
+        "n_pos_ai": 64,
+        "n_pos_human": 63
+      },
+      "heritage_any": {
+        "a": 0.96,
+        "hi": 1,
+        "lo": 0.9,
+        "n": 201,
+        "n_pos_ai": 44,
+        "n_pos_human": 47
+      },
+      "heritage_class": {
+        "a": 0.94,
+        "hi": 0.98,
+        "lo": 0.88,
+        "n": 201,
+        "n_pos_ai": 44,
+        "n_pos_human": 47
+      },
+      "heritage_element": {
+        "a": 0.63,
+        "hi": 0.71,
+        "lo": 0.55,
+        "n": 201,
+        "n_pos_ai": 44,
+        "n_pos_human": 47
+      },
+      "heritage_programmed": {
+        "a": 0.95,
+        "hi": 1,
+        "lo": 0.88,
+        "n": 201,
+        "n_pos_ai": 34,
+        "n_pos_human": 37
+      },
+      "localisation_device": {
+        "a": 0.73,
+        "hi": 0.86,
+        "lo": 0.6,
+        "n": 201,
+        "n_pos_ai": 24,
+        "n_pos_human": 22
+      }
+    },
+    "V3A_aliased": {
+      "heritage_element": {
+        "a": 0.86,
+        "hi": 0.92,
+        "lo": 0.79,
+        "n": 201,
+        "n_pos_ai": 44,
+        "n_pos_human": 47
+      }
+    },
+    "V3B": {
+      "bridge_or_umbrella": {
+        "a": 0.65,
+        "hi": 0.84,
+        "lo": 0.41,
+        "n": 64,
+        "n_pos_ai": 20,
+        "n_pos_human": 15
+      },
+      "designation": {
+        "a": 0.94,
+        "hi": 1,
+        "lo": 0.78,
+        "n": 64,
+        "n_pos_ai": 10,
+        "n_pos_human": 9
+      },
+      "hallyu_any": {
+        "a": 0.97,
+        "hi": 1,
+        "lo": 0.9,
+        "n": 64,
+        "n_pos_ai": 34,
+        "n_pos_human": 35
+      },
+      "hallyu_element": {
+        "a": 0.9,
+        "hi": 0.95,
+        "lo": 0.83,
+        "n": 64,
+        "n_pos_ai": 34,
+        "n_pos_human": 35
+      },
+      "hallyu_role": {
+        "a": 0.71,
+        "hi": 0.81,
+        "lo": 0.6,
+        "n": 64,
+        "n_pos_ai": 34,
+        "n_pos_human": 35
+      },
+      "heritage_any": {
+        "a": 0.64,
+        "hi": 0.93,
+        "lo": 0.11,
+        "n": 64,
+        "n_pos_ai": 59,
+        "n_pos_human": 57
+      },
+      "heritage_class": {
+        "a": 0.79,
+        "hi": 0.89,
+        "lo": 0.68,
+        "n": 64,
+        "n_pos_ai": 59,
+        "n_pos_human": 57
+      },
+      "heritage_element": {
+        "a": 0.25,
+        "hi": 0.34,
+        "lo": 0.14,
+        "n": 64,
+        "n_pos_ai": 59,
+        "n_pos_human": 57
+      },
+      "heritage_programmed": {
+        "a": 0.8,
+        "hi": 0.96,
+        "lo": 0.62,
+        "n": 64,
+        "n_pos_ai": 47,
+        "n_pos_human": 46
+      },
+      "localisation_device": {
+        "a": 0.81,
+        "hi": 0.93,
+        "lo": 0.66,
+        "n": 64,
+        "n_pos_ai": 21,
+        "n_pos_human": 22
+      }
+    },
+    "V3B_aliased": {
+      "heritage_element": {
+        "a": 0.63,
+        "hi": 0.73,
+        "lo": 0.51,
+        "n": 64,
+        "n_pos_ai": 59,
+        "n_pos_human": 57
+      }
+    }
+  },
+  "counts": {
+    "archived_missing": 138,
+    "archived_recovered": 71,
+    "collected": "2026-10-14",
+    "editions": 589,
+    "posts": 2472,
+    "versions": 4012,
+    "versions_en": 2197,
+    "versions_ko": 1815
+  },
+  "figure": [
+    {
+      "2012–19": 29.4,
+      "2020–21": 18.3,
+      "2022–26": 39.2,
+      "domain": "Heritage"
+    },
+    {
+      "2012–19": 14.6,
+      "2020–21": 29.8,
+      "2022–26": 30.2,
+      "domain": "Hallyu"
+    },
+    {
+      "2012–19": 7.5,
+      "2020–21": 13.7,
+      "2022–26": 16.6,
+      "domain": "Martial arts and sport"
+    },
+    {
+      "2012–19": 9,
+      "2020–21": 29.5,
+      "2022–26": 16,
+      "domain": "Language"
+    },
+    {
+      "2012–19": 6,
+      "2020–21": 5.3,
+      "2022–26": 14.9,
+      "domain": "Commemorative or diplomatic"
+    },
+    {
+      "2012–19": 28.8,
+      "2020–21": 16.8,
+      "2022–26": 12.2,
+      "domain": "Contemporary arts"
+    },
+    {
+      "2012–19": 9.7,
+      "2020–21": 9.5,
+      "2022–26": 9.4,
+      "domain": "Indian or South Asian culture"
+    },
+    {
+      "2012–19": 9.4,
+      "2020–21": 3.2,
+      "2022–26": 4.4,
+      "domain": "Film"
+    }
+  ],
+  "findings": [
+    {
+      "detail": "Lowest α 0.71. heritage_programmed: random sample 0.95, supplement 0.80; hallyu_role: random sample 0.94, supplement 0.71.",
+      "draft": true,
+      "id": "F1",
+      "mark": "tentative",
+      "text": "Heritage held its place in the centre's programme: it featured in roughly three of every ten programme editions before the pandemic and four of ten afterwards, and by 2022–26 it was the most frequent domain. Hallyu grew beside heritage rather than displacing it.",
+      "variables": [
+        "heritage_programmed",
+        "hallyu_role"
+      ]
+    },
+    {
+      "detail": "Lowest α 0.25. heritage_element: random sample 0.63, supplement 0.25. With spelling variants merged (judged by the first author, not blind), heritage_element: random sample 0.86, supplement 0.63; the mark uses the names as written.",
+      "draft": true,
+      "id": "F2",
+      "mark": "caution",
+      "text": "The heritage on offer was a narrow set of forms, headed by hanbok and samulnori, and it was presented more and more as something audiences took part in.",
+      "variables": [
+        "heritage_element"
+      ]
+    },
+    {
+      "detail": "Lowest α 0.65. heritage_programmed: random sample 0.95, supplement 0.80; bridge_or_umbrella: random sample 0.87, supplement 0.65.",
+      "draft": true,
+      "id": "F3",
+      "mark": "caution",
+      "text": "From 2020, and mostly from 2022, heritage was increasingly introduced through Hallyu, with K-pop either part of how a practice was taught or shown, or present in the text around it.",
+      "variables": [
+        "heritage_programmed",
+        "bridge_or_umbrella"
+      ]
+    },
+    {
+      "detail": "Lowest α 0.73. localisation_device: random sample 0.73, supplement 0.81.",
+      "draft": true,
+      "id": "F4",
+      "mark": "tentative",
+      "text": "Most posts used no India–Korea device beyond a generic mention of two cultures. Comparisons of Korean and Indian festivals entered the centre's texts only in 2022, and a programme built on such a pairing only in 2026.",
+      "variables": [
+        "localisation_device"
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "verdict": "REFUTED / QUALIFIED"
+    },
+    {
+      "id": "H2",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "id": "H3",
+      "verdict": "REFUTED / QUALIFIED (device too rare: ≤ 2 programmes in total)"
+    },
+    {
+      "id": "H4",
+      "verdict": "REFUTED (≥ 10% in a language)"
+    },
+    {
+      "id": "H5",
+      "verdict": "REFUTED (no systematic asymmetry)"
+    }
+  ],
+  "links": {
+    "dataset_concept_doi": "10.5281/zenodo.23410329",
+    "dataset_doi": "10.5281/zenodo.24889380"
+  }
+}
