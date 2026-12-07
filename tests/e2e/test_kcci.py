@@ -11,9 +11,11 @@ URL = BASE + "/projects/kcci-heritage/"
 
 
 def value(key):
-    """Resolve a data-k path in kcci.json; two keys are counts over the hypotheses."""
+    """Resolve a data-k path in kcci.json; three keys are computed (hypotheses, blind-checked total)."""
     if key == "hypotheses.length":
         return len(D["hypotheses"])
+    if key == "alpha.blind_checked":  # random sample + supplement
+        return D["alpha"]["V3A"]["heritage_element"]["n"] + D["alpha"]["V3B"]["heritage_element"]["n"]
     if key == "hypotheses.refuted":
         return sum(h["verdict"].startswith("REFUTED") for h in D["hypotheses"])
     x = D

@@ -25,6 +25,7 @@ const refuted = D.hypotheses.filter((h) => h.verdict.startsWith('REFUTED')).leng
 const doi = (x: string) => `https://doi.org/${x}`;
 const dataset = doi(L.dataset_concept_doi!);
 const titleKo = '주인도한국문화원의 한국 유산과 문화 프로그램 운영에 관한 내용분석(2012~2026)';
+const ver = p.version.replace(/^Dataset v/, ''); // projects.ts says 'Dataset v1.2' for the status line
 const datasetTitle = 'Korean Cultural Centre India website programme corpus, 2012–2026: identifiers, AI codes, codebook and analysis scripts';
 
 const scale = [
@@ -32,7 +33,7 @@ const scale = [
   { n: n(C.posts), unit: 'posts, the whole website', k: 'counts.posts' },
   { n: n(C.editions), unit: 'programme editions', k: 'counts.editions' },
   { n: String(D.hypotheses.length), unit: 'propositions fixed before coding', k: 'hypotheses.length' },
-  { n: String(A.V3A.heritage_element.n), unit: 'versions blind-checked by a human coder', k: 'alpha.V3A.heritage_element.n' },
+  { n: String(A.V3A.heritage_element.n + A.V3B.heritage_element.n), unit: 'versions blind-checked by a human coder (random sample and supplement)', k: 'alpha.blind_checked' },
 ];
 
 const sections = [
@@ -60,14 +61,15 @@ const jsonld = {
     '@type': 'Dataset',
     name: datasetTitle,
     creator: authors,
-    version: p.version,
+    version: ver,
     license: 'https://creativecommons.org/licenses/by/4.0/',
     ...(L.dataset_concept_doi && { identifier: dataset, url: dataset }),
   },
 };
 ---
 <Project title={p.title} description={p.description} citationTitle={p.title}
-  citationAuthors={['Bilal, Mohd', 'Ranjan, Santosh Kumar']} jsonld={jsonld}>
+  citationAuthors={['Bilal, Mohd', 'Ranjan, Santosh Kumar']} jsonld={jsonld}
+  citationDoi={L.article_doi} citationJournal={L.article_journal} citationVolume={L.article_volume}>
 
   <div class="wrap">
     <ProjectHeader project={p} scale={scale} titleKo={titleKo}
@@ -105,10 +107,12 @@ const jsonld = {
         <!-- DRAFT: author check (O4) -->
         <p>
           Each mark gives the lowest random-sample Krippendorff’s α between the AI codes and the
-          human coder for the variables a finding rests on: reliable from
-          <span data-k="thresholds.reliable">{D.thresholds.reliable.toFixed(2)}</span>, tentative from
-          <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, otherwise read with caution,
-          as in the article. A low α in the supplement of rare categories is shown beside the mark.
+          human coder for the variables a finding rests on, labelled by Krippendorff’s conventional
+          cut-offs (2004): reliable from <span data-k="thresholds.reliable">{D.thresholds.reliable.toFixed(2)}</span>,
+          tentative from <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, otherwise read
+          with caution. When α in the supplement of rare categories falls below
+          <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, it is shown beside the mark and
+          the mark goes no higher than tentative.
         </p>
         <ol class="findlist">
           {D.findings.map((f) => (
@@ -143,7 +147,7 @@ const jsonld = {
           versions and a supplement of <span data-k="alpha.V3B.heritage_element.n">{A.V3B.heritage_element.n}</span>
           chosen for rare categories, blind to the AI codes. Agreement was high for the presence of
           heritage (α <span data-k="alpha.V3A.heritage_any.a">{A.V3A.heritage_any.a.toFixed(2)}</span>) and of
-          Hallyu (<span data-k="alpha.V3A.hallyu_any.a">{A.V3A.hallyu_any.a.toFixed(2)}</span>), and lowest for the
+          Hallyu (<span data-k="alpha.V3A.hallyu_any.a">{A.V3A.hallyu_any.a.toFixed(2)}</span>) in the random sample, and lowest for the
           names of heritage elements (<span data-k="alpha.V3A.heritage_element.a">{A.V3A.heritage_element.a.toFixed(2)}</span>
           in the random sample, <span data-k="alpha.V3B.heritage_element.a">{A.V3B.heritage_element.a.toFixed(2)}</span>
           in the supplement), so the order of the repertoire is less firm than its classes.
@@ -161,10 +165,18 @@ const jsonld = {
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
-          The AI model drafted the codebook from a pilot, coded every document, linked the posts into
-          programme editions and coded the programmes. The first author decided the first codebook’s
-          open questions, delegated the choices in its later clarifications to the model without
-          overriding them, and verified names the coding had to recognise; the full record is the <a href={dataset}>authors’ AI-use log in the dataset</a>.
+          The AI model (Claude, Anthropic) drafted the design documents, including the codebook and its
+          clarifications, from the authors’ decisions and decided the clarifications’ open choices under the
+          authors’ delegation; it searched the literature, wrote reading notes, checked bibliographic data and
+          quotations, wrote the collection and analysis code, coded the pilot, every post, the programme
+          editions, a stability sample and the recovered archived posts, checked English–Korean discrepancies,
+          gave first readings of two post-hoc checks, produced the figures and tables, prepared the
+          human-validation materials and listed candidate spelling variants of element names. It also drafted
+          the manuscript and both abstracts at the authors’ request, simulated peer reviews of the drafts and
+          edited the prose. The authors decided the research questions, the design and the first codebook’s
+          open questions, verified the reference names, judged the spelling variants, checked samples of the
+          coding, revised the drafts and checked every reference, figure and quotation against its source;
+          the full record is the <a href={dataset}>authors’ AI-use log in the dataset</a>.
         </p>
       </div>
     </section>
@@ -190,14 +202,13 @@ const jsonld = {
       </div>
     </section>
 
-    <section class="section" aria-labelledby="cite-h">
+    <section class="section" id="cite" aria-labelledby="cite-h">
       <h2 id="cite-h" class="visually-hidden">Citation</h2>
-      <p class="footrow">With Santosh Kumar Ranjan · <a href="/publications/">Paper</a> · Dataset citation</p>
+      <p class="footrow">With Santosh Kumar Ranjan{L.article_doi && <> · <a href={doi(L.article_doi)}>Paper</a></>} · <a href="#cite">Dataset citation</a></p>
       <CiteBlock
-        citation={`Bilal, Mohd, and Santosh Kumar Ranjan. ${datasetTitle}. Version ${p.version}. Zenodo, 2026.`}
+        citation={`Bilal, Mohd, and Santosh Kumar Ranjan. ${datasetTitle}. Version ${ver}. Zenodo, 2026.`}
         licence="Data, codebook and documentation: CC BY 4.0. Code: MIT."
         doi={L.dataset_concept_doi}
-        url="https://mohdbilaldh.github.io/projects/kcci-heritage/"
         buildDate={buildDate} />
     </section>
   </div>

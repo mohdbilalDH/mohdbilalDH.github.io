@@ -72,10 +72,11 @@ const alphas = { V3A, V3B, V3A_aliased: { heritage_element: alpha('validation/V3
 const main = read('results/RESULTS_H1-H5.md').split('## Main tests')[1].split('## Sensitivity')[0];
 const hypotheses = main.split(/^### /m).slice(1).map((s) => ({ id: s.slice(0, 2), verdict: s.match(/\*\*Verdict: (.+?)\*\*/)[1] }));
 
-// --- findings: mark = threshold class of the lowest V3A (random-sample) α among the finding's variables;
-// supplement_flag when any variable has V3B α < 0.667 (a variable absent from V3B does not set it) ---
+// --- findings: mark = threshold class of the lowest V3A (random-sample) α among the finding's variables,
+// capped at tentative when supplement_flag is set (any variable with V3B α < 0.667; a variable absent from
+// V3B does not set it), so a finding the supplement does not support never shows "reliable" ---
 const fmt = (x) => x.toFixed(2);
-const thresholds = { reliable: 0.80, tentative: 0.667 }; // the article's thresholds
+const thresholds = { reliable: 0.80, tentative: 0.667 }; // Krippendorff's conventional cut-offs (Krippendorff 2004), applied by this page; the article states none
 const mark = (x) => (x >= thresholds.reliable ? 'reliable' : x >= thresholds.tentative ? 'tentative' : 'caution');
 const src = JSON.parse(readFileSync('src/data/kcci-findings.json', 'utf8'));
 const findings = src.findings.map((f) => {
@@ -89,7 +90,8 @@ const findings = src.findings.map((f) => {
   const merged = f.variables.filter((v) => alphas.V3A_aliased[v])
     .map((v) => ` With spelling variants merged (judged by the first author, not blind), ${v}: random sample ${fmt(alphas.V3A_aliased[v].a)}, supplement ${fmt(alphas.V3B_aliased[v].a)}; the mark uses the names as written.`);
   const head = `Random-sample α ${fmt(low)}${flag ? `; supplement α ${fmt(supLow)}, below ${thresholds.tentative} (the supplement was chosen for rare categories)` : ''}.`;
-  return { ...f, mark: mark(low), supplement_flag: flag, ...(flag && { supplement_alpha: supLow }),
+  const m = mark(low);
+  return { ...f, mark: flag && m === 'reliable' ? 'tentative' : m, supplement_flag: flag, ...(flag && { supplement_alpha: supLow }),
     detail: `${head} ${parts.join('; ')}.${merged.join('')}${f.unvalidated ? ` Not validated: ${f.unvalidated}` : ''}` };
 });
 

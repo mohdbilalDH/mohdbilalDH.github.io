@@ -245,7 +245,7 @@ export const projects: Project[] = [
       'What place did Korean heritage hold in the Korean Cultural Centre India’s public programme, and how was it presented alongside Hallyu?',
     finding:
       'Heritage kept its place beside Hallyu and, after 2020, was increasingly introduced through it; comparisons with Indian festivals came late.',
-    version: '1.2',
+    version: 'Dataset v1.2',
     tags: ['Heritage diplomacy', 'Content analysis', 'Korea–India'],
     category: 'corpora',
     yearLabel: '2012–2026 · Article, 2026',

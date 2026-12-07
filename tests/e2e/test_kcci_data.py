@@ -33,9 +33,9 @@ check([h["id"] for h in d["hypotheses"]] == ["H1", "H2", "H3", "H4", "H5"], "fiv
 check(all(h["verdict"] for h in d["hypotheses"]), "every hypothesis has a verdict")
 check(sum(h["verdict"].startswith("REFUTED") for h in d["hypotheses"]) == 4, "four of five refuted")
 
-# Expected marks pinned from the V3A/V3B "Both languages" tables (mark = lowest V3A α; flag = any V3B α < 0.667)
+# Expected marks pinned from the V3A/V3B "Both languages" tables (mark = lowest V3A α, capped at tentative when flagged; flag = any V3B α < 0.667)
 want_marks = {"F1": ("reliable", False, None), "F2": ("caution", True, 0.25),
-              "F3": ("reliable", True, 0.65), "F4": ("tentative", False, None)}
+              "F3": ("tentative", True, 0.65), "F4": ("tentative", False, None)}
 check([fd["id"] for fd in d["findings"]] == list(want_marks), "four findings F1–F4")
 for fd in d["findings"]:
     m, flag, sup = want_marks[fd["id"]]

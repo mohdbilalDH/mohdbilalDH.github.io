@@ -1,6 +1,7 @@
 ---
 // How far the blind human check supports the codes a finding rests on: the lowest random-sample
-// (V3A) α among its variables, with the article's label. A supplement (V3B) α below the tentative
+// (V3A) α among its variables, labelled by Krippendorff's conventional cut-offs (capped at tentative
+// when the supplement is flagged; see scripts/kcci-views.mjs). A supplement (V3B) α below the tentative
 // threshold is printed beside it, not hidden in the tooltip, because touch users cannot hover.
 import D from '../data/kcci.json';
 interface Props { finding: (typeof D.findings)[number] }
@@ -8,7 +9,13 @@ const { finding: f } = Astro.props;
 const A = D.alpha as Record<string, Record<string, { a: number }>>;
 const a = Math.min(...f.variables.map((v) => A.V3A[v].a));
 const label = { reliable: 'reliable', tentative: 'tentative', caution: 'read with caution' }[f.mark];
-const title = f.variables.map((v) => `${v}: random sample α ${A.V3A[v].a.toFixed(2)}${A.V3B[v] ? `, supplement α ${A.V3B[v].a.toFixed(2)}` : ''}`).join('; ');
+const names: Record<string, string> = {
+  heritage_any: 'presence of heritage', heritage_programmed: 'programmed heritage', heritage_class: 'heritage class',
+  heritage_element: 'heritage element names', designation: 'designation', hallyu_any: 'presence of Hallyu',
+  hallyu_element: 'Hallyu element', hallyu_role: 'Hallyu role', bridge_or_umbrella: 'bridge-or-umbrella role',
+  localisation_device: 'India–Korea device',
+};
+const title = f.variables.map((v) => `${names[v] ?? v}: random sample α ${A.V3A[v].a.toFixed(2)}${A.V3B[v] ? `, supplement α ${A.V3B[v].a.toFixed(2)}` : ''}`).join('; ');
 ---
 <span class="rmark-wrap">
   <span class={`rmark rmark--${f.mark}`} title={title}><span class="rmark-dot" aria-hidden="true"></span>α {a.toFixed(2)} · {label}</span>

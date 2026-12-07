@@ -2,8 +2,10 @@
 // Project pages carry the full site chrome plus optional Google Scholar citation
 // metadata and a Dataset JSON-LD block.
 import Base from './Base.astro';
-interface Props { title: string; description?: string; citationTitle?: string; citationAuthors?: string[]; jsonld?: object }
-const { title, description = 'A Digital Humanities research project by Mohd Bilal.', citationTitle, citationAuthors = ['Bilal, Mohd'], jsonld } = Astro.props;
+interface Props { title: string; description?: string; citationTitle?: string; citationAuthors?: string[]; jsonld?: object;
+  citationDoi?: string; citationJournal?: string; citationVolume?: string }
+const { title, description = 'A Digital Humanities research project by Mohd Bilal.', citationTitle, citationAuthors = ['Bilal, Mohd'], jsonld,
+  citationDoi, citationJournal, citationVolume } = Astro.props;
 const crumbs = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [['Home', '/'], ['Projects', '/projects/'], [title, Astro.url.pathname]].map(([name, path], i) => (
@@ -17,6 +19,9 @@ const crumbs = {
         <meta name="citation_title" content={citationTitle} />
         {citationAuthors.map((a) => <><meta name="citation_author" content={a} /> </>)}
         <meta name="citation_publication_date" content="2026" />
+        {citationJournal && <meta name="citation_journal_title" content={citationJournal} />}
+        {citationVolume && <meta name="citation_volume" content={citationVolume} />}
+        {citationDoi && <meta name="citation_doi" content={citationDoi} />}
       </>
     )}
     <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
