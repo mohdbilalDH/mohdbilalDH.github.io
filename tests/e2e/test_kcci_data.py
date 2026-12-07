@@ -3,7 +3,7 @@
 import csv, json, os, subprocess, tempfile
 from _lib import check
 
-DEP = os.environ.get("KCCI_DEP", "../DH-3 KCCI Heritage Programme/deposit/kcci_programme_corpus_2012-2026")
+DEP = os.environ.get("KCCI_DEP", "../../KCCI_Heritage_Paper/07_zenodo/v1.1/kcci_programme_corpus_2012-2026")  # published v1.1
 d = json.load(open("src/data/kcci.json", encoding="utf-8"))
 
 c = d["counts"]
@@ -59,6 +59,12 @@ with tempfile.TemporaryDirectory() as t:
     out = os.path.join(t, "kcci.json")
     subprocess.run(["node", "scripts/kcci-views.mjs"], check=True,
                    env={**os.environ, "KCCI_TEST_DOI": "10.0000/test", "KCCI_OUT": out})
-    t_links = json.load(open(out, encoding="utf-8"))["links"]
+    regen = json.load(open(out, encoding="utf-8"))
+    t_links = regen.pop("links")
     check(t_links.get("article_doi") == "10.0000/test" and links_ok(t_links), "KCCI_TEST_DOI sets links.article_doi")
+    check(regen == {k: v for k, v in d.items() if k != "links"}, "kcci.json equals a fresh build from the deposit (links aside)")
 check(open("src/data/kcci.json", "rb").read() == before, "test run left src/data/kcci.json byte-identical")
+pub = "public/data/kcci-heritage"
+check(sorted(os.listdir(pub)) == ["fig1_source.csv"], f"only the figure source is copied to public/ ({os.listdir(pub)})")
+check(open(f"{pub}/fig1_source.csv", "rb").read() == open(f"{DEP}/results/figures/source_data/fig1_source.csv", "rb").read(),
+      "public fig1_source.csv is byte-identical to the v1.1 deposit")

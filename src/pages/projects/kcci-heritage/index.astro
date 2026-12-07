@@ -25,7 +25,7 @@ const refuted = D.hypotheses.filter((h) => h.verdict.startsWith('REFUTED')).leng
 const doi = (x: string) => `https://doi.org/${x}`;
 const dataset = doi(L.dataset_concept_doi!);
 const titleKo = '주인도한국문화원의 한국 유산과 문화 프로그램 운영에 관한 내용분석(2012~2026)';
-const ver = p.version.replace(/^Dataset v/, ''); // projects.ts says 'Dataset v1.2' for the status line
+const ver = p.version.replace(/^Dataset v/, ''); // projects.ts gives the status line, 'Dataset v1.1'
 const datasetTitle = 'Korean Cultural Centre India website programme corpus, 2012–2026: identifiers, AI codes, codebook and analysis scripts';
 
 const scale = [
@@ -67,7 +67,8 @@ const jsonld = {
   },
 };
 ---
-<Project title={p.title} description={p.description} citationTitle={p.title}
+<!-- Scholar citation_* tags only once the article has a DOI, so no phantom record is indexed (final review, Minor 4) -->
+<Project title={p.title} description={p.description} citationTitle={L.article_doi && p.title}
   citationAuthors={['Bilal, Mohd', 'Ranjan, Santosh Kumar']} jsonld={jsonld}
   citationDoi={L.article_doi} citationJournal={L.article_journal} citationVolume={L.article_volume}>
 
@@ -78,8 +79,6 @@ const jsonld = {
     <div class="btn-row buttons">
       {L.article_doi && <Button href={doi(L.article_doi)}>Article</Button>}
       <Button href={dataset} variant={L.article_doi ? 'ghost' : 'primary'}>Dataset</Button>
-      {L.code && <Button href={L.code} variant="ghost">Code</Button>}
-      {L.codebook && <Button href={L.codebook} variant="ghost">Codebook</Button>}
     </div>
 
     <KcciDomains />
@@ -108,11 +107,12 @@ const jsonld = {
         <p>
           Each mark gives the lowest random-sample Krippendorff’s α between the AI codes and the
           human coder for the variables a finding rests on, labelled by Krippendorff’s conventional
-          cut-offs (2004): reliable from <span data-k="thresholds.reliable">{D.thresholds.reliable.toFixed(2)}</span>,
+          cut-offs: reliable from <span data-k="thresholds.reliable">{D.thresholds.reliable.toFixed(2)}</span>,
           tentative from <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, otherwise read
           with caution. When α in the supplement of rare categories falls below
           <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, it is shown beside the mark and
-          the mark goes no higher than tentative.
+          the mark goes no higher than tentative. A mark measures agreement on the codes of single
+          documents, not the certainty of a trend across periods.
         </p>
         <ol class="findlist">
           {D.findings.map((f) => (
@@ -141,7 +141,7 @@ const jsonld = {
           coding began, <span data-k="hypotheses.refuted">{refuted}</span> were refuted.
         </p>
         <p>
-          The coding was done by an AI model (Claude, Anthropic) under the authors’ codebook.
+          The coding was done by an AI model (Claude, Anthropic) under the study’s codebook.
           Junhyoung Bang (Graduate School of International Studies, Seoul National University) then
           coded a random sample of <span data-k="alpha.V3A.heritage_element.n">{A.V3A.heritage_element.n}</span>
           versions and a supplement of <span data-k="alpha.V3B.heritage_element.n">{A.V3B.heritage_element.n}</span>
@@ -166,38 +166,33 @@ const jsonld = {
         <!-- DRAFT: author check (O4) -->
         <p>
           The AI model (Claude, Anthropic) drafted the design documents, including the codebook and its
-          clarifications, from the authors’ decisions and decided the clarifications’ open choices under the
-          authors’ delegation; it searched the literature, wrote reading notes, checked bibliographic data and
-          quotations, wrote the collection and analysis code, coded the pilot, every post, the programme
+          clarifications, from the authors’ decisions, and decided the clarifications’ open choices under the
+          authors’ delegation, without item-by-item review; it searched the literature, wrote reading notes, checked bibliographic data and
+          quotations, wrote the collection and analysis code, coded the pilot and, twice, the test sample,
+          whose differences it adjudicated, then every post, the programme
           editions, a stability sample and the recovered archived posts, checked English–Korean discrepancies,
           gave first readings of two post-hoc checks, produced the figures and tables, prepared the
           human-validation materials and listed candidate spelling variants of element names. It also drafted
           the manuscript and both abstracts at the authors’ request, simulated peer reviews of the drafts and
           edited the prose. The authors decided the research questions, the design and the first codebook’s
           open questions, verified the reference names, judged the spelling variants, checked samples of the
-          coding, revised the drafts and checked every reference, figure and quotation against its source;
-          the full record is the <a href={dataset}>authors’ AI-use log in the dataset</a>.
+          coding, revised the drafts and checked every reference, figure and quotation against its source.
+          This summarises the statement on the use of generative AI in {L.article_doi ? <a href={doi(L.article_doi)}>the article</a> : 'the article'}.
         </p>
       </div>
     </section>
 
     <section class="section" id="data" aria-labelledby="data-h">
-      <h2 id="data-h"><span class="mark">Data &amp; code</span>The dataset, and how to rerun it</h2>
+      <h2 id="data-h"><span class="mark">Data &amp; code</span>The published dataset</h2>
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
-          The <a href={dataset}>dataset on Zenodo</a> holds the post identifiers and metadata, the AI
-          codes, both codebook versions, the blind validation and the analysis scripts, but no post
-          titles or texts. Data and documentation are CC BY 4.0, the code MIT. From the dataset
-          folder, three commands rerun the analysis and compare every result with the deposited one:
-        </p>
-        <pre class="cmd"><code>python -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python reproduce.py</code></pre>
-        <p>
-          The audit files: the α tables of the human check (<code>validation/V3/</code>), a ledger
-          tracing every number in the article to its file (<code>results/CLAIMS_LEDGER.csv</code>), the
-          codebooks (<code>design/</code>) and the AI-use log (<code>AI_USE_LOG.md</code>).
+          The <a href={dataset}>dataset on Zenodo</a> (version 1.1) holds the post identifiers and metadata,
+          the AI codes of every language version and programme edition, the codes of the recovered archived
+          posts, both codebook versions, the results tables and figures with their source data, the AI
+          stability check, the first author’s checks and the blind human validation, and all the project’s
+          scripts (Python and R), but no post titles or texts, which remain on the centre’s website.
+          Data, codebooks and documentation are CC BY 4.0; the code is MIT.
         </p>
       </div>
     </section>
@@ -207,7 +202,7 @@ const jsonld = {
       <p class="footrow">With Santosh Kumar Ranjan{L.article_doi && <> · <a href={doi(L.article_doi)}>Paper</a></>} · <a href="#cite">Dataset citation</a></p>
       <CiteBlock
         citation={`Bilal, Mohd, and Santosh Kumar Ranjan. ${datasetTitle}. Version ${ver}. Zenodo, 2026.`}
-        licence="Data, codebook and documentation: CC BY 4.0. Code: MIT."
+        licence="Data, codebooks and documentation: CC BY 4.0. Code: MIT."
         doi={L.dataset_concept_doi}
         buildDate={buildDate} />
     </section>
@@ -221,8 +216,5 @@ const jsonld = {
   .findlist li { margin-bottom: 22px; }
   .findlist li p { margin: 0; }
   .findlist .unvalidated { margin-top: 6px; font: 400 13.5px/1.6 var(--f-ui); color: var(--muted); }
-  .cmd { font: 400 13px/1.7 var(--f-mono); background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-tile);
-    padding: 14px 18px; overflow-x: auto; max-width: 68ch; }
-  .cmd code { font: inherit; background: none; border: 0; padding: 0; }
   .footrow { font: 500 14px/1.6 var(--f-ui); color: var(--heading); margin: 0 0 16px; }
 </style>

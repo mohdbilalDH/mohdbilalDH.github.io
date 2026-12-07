@@ -1,11 +1,11 @@
-// Derive the KCCI heritage page's data from the Zenodo deposit (KCCI_DEP, default: the workspace copy):
+// Derive the KCCI heritage page's data from the published Zenodo deposit v1.1 (KCCI_DEP, default: its folder):
 // counts, the hero figure, the human–AI α tables, the hypothesis verdicts and the findings' reliability
 // marks. Findings and links are hand-authored in src/data/kcci-findings.json. Every number comes from a
-// deposit file. Idempotent: `npm run kcci:views`. KCCI_TEST_DOI sets links.article_doi (tests only);
+// file in the published v1.1 deposit. Idempotent: `npm run kcci:views`. KCCI_TEST_DOI sets links.article_doi (tests only);
 // KCCI_OUT redirects the JSON so a test never overwrites src/data/kcci.json.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 
-const DEP = process.env.KCCI_DEP || '../DH-3 KCCI Heritage Programme/deposit/kcci_programme_corpus_2012-2026';
+const DEP = process.env.KCCI_DEP || '../../KCCI_Heritage_Paper/07_zenodo/v1.1/kcci_programme_corpus_2012-2026';
 const OUT = process.env.KCCI_OUT || 'src/data/kcci.json';
 const PUB = 'public/data/kcci-heritage';
 const read = (f) => readFileSync(`${DEP}/${f}`, 'utf8');
@@ -39,7 +39,7 @@ const counts = {
   archived_recovered: recovery.filter((r) => r.recovered === 'True').length,
   collected: posts.map((p) => p.accessed_utc.slice(0, 10)).sort().at(-1),
 };
-if (counts.archived_recovered !== csv('data/wayback/posts_wayback_metadata.csv').length) throw new Error('recovered posts: recovery_log and posts_wayback_metadata disagree');
+if (counts.archived_recovered !== new Set(csv('data/wayback/wayback_document_codes.csv').map((r) => r.seq)).size) throw new Error('recovered posts: recovery_log and wayback_document_codes disagree');
 
 // --- hero figure ---
 const PERIODS = ['2012–19', '2020–21', '2022–26'];
@@ -76,7 +76,7 @@ const hypotheses = main.split(/^### /m).slice(1).map((s) => ({ id: s.slice(0, 2)
 // capped at tentative when supplement_flag is set (any variable with V3B α < 0.667; a variable absent from
 // V3B does not set it), so a finding the supplement does not support never shows "reliable" ---
 const fmt = (x) => x.toFixed(2);
-const thresholds = { reliable: 0.80, tentative: 0.667 }; // Krippendorff's conventional cut-offs (Krippendorff 2004), applied by this page; the article states none
+const thresholds = { reliable: 0.80, tentative: 0.667 }; // Krippendorff's conventional cut-offs, applied by this page; the article states none
 const mark = (x) => (x >= thresholds.reliable ? 'reliable' : x >= thresholds.tentative ? 'tentative' : 'caution');
 const src = JSON.parse(readFileSync('src/data/kcci-findings.json', 'utf8'));
 const findings = src.findings.map((f) => {
@@ -99,10 +99,9 @@ const links = Object.fromEntries(Object.entries(src.links).filter(([, v]) => v))
 if (process.env.KCCI_TEST_DOI) links.article_doi = process.env.KCCI_TEST_DOI;
 
 // --- public copies and the JSON, keys sorted ---
-// also re-copied on test runs (KCCI_OUT); harmless, the copies are byte-identical to DEP
+// also re-copied on test runs (KCCI_OUT); harmless, the copy is byte-identical to DEP
 mkdirSync(PUB, { recursive: true });
 copyFileSync(`${DEP}/results/figures/source_data/fig1_source.csv`, `${PUB}/fig1_source.csv`);
-copyFileSync(`${DEP}/results/CLAIMS_LEDGER.csv`, `${PUB}/CLAIMS_LEDGER.csv`);
 const sortKeys = (x) => (Array.isArray(x) ? x.map(sortKeys)
   : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sortKeys(x[k])])) : x);
 writeFileSync(OUT, JSON.stringify(sortKeys({ counts, figure, figure_n, alpha: alphas, hypotheses, findings, links, thresholds }), null, 2) + '\n');

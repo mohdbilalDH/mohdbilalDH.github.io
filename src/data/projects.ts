@@ -232,7 +232,7 @@ export const projects: Project[] = [
     href: '/projects/kcci-heritage/',
     shortTitle: 'Heritage at KCC India',
     title: 'Korean Heritage and Cultural Programming: A Content Analysis of the Korean Cultural Centre India, 2012–2026',
-    subtitle: 'What place Korean heritage held in the centre’s programme, and how it was presented alongside Hallyu, read from every post on its English and Korean websites',
+    subtitle: 'What place Korean heritage held in the centre’s programme, and how it was presented alongside Hallyu, read from every post on its live English and Korean websites',
     method: 'content analysis',
     kind: 'article',
     state: 'released',
@@ -240,17 +240,17 @@ export const projects: Project[] = [
     stateShort: 'Article, 2026',
     dates: '2012–2026',
     description:
-      'What place did Korean heritage hold in the programme of the Korean Cultural Centre India, and how was it presented alongside Hallyu? A content analysis of every post on the centre’s English and Korean websites, 2012–2026, with a blind human check of the AI coding and a reproducible dataset.',
+      'What place did Korean heritage hold in the programme of the Korean Cultural Centre India, and how was it presented alongside Hallyu? A content analysis of every post on the centre’s live English and Korean websites, 2012–2026, with a blind human check of the AI coding and a published dataset.',
     question:
       'What place did Korean heritage hold in the Korean Cultural Centre India’s public programme, and how was it presented alongside Hallyu?',
     finding:
       'Heritage kept its place beside Hallyu and, after 2020, was increasingly introduced through it; comparisons with Indian festivals came late.',
-    version: 'Dataset v1.2',
+    version: 'Dataset v1.1',
     tags: ['Heritage diplomacy', 'Content analysis', 'Korea–India'],
     category: 'corpora',
     yearLabel: '2012–2026 · Article, 2026',
     blurb:
-      'A census of the Korean Cultural Centre India’s English and Korean websites, 2012–2026, coded for heritage, Hallyu and India–Korea devices, with a blind human check of the AI coding and a reproducible dataset.',
+      'A census of the Korean Cultural Centre India’s English and Korean websites, 2012–2026, coded for heritage, Hallyu and India–Korea devices, with a blind human check of the AI coding and a published dataset.',
     counts: [
       { n: '4,012', unit: 'language versions' },
       { n: '2,472', unit: 'posts' },

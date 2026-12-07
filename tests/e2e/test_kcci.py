@@ -72,6 +72,10 @@ with Browser() as b:
         body = p.locator("main").inner_text()
         check(body.count("Junhyoung Bang") == 1, f"{w}: the human coder is named once")
         check(not re.search(r"\bpending\b|\bTBD\b", body, re.I), f"{w}: no pending or TBD")
+        # the page describes only the published dataset v1.1 (author decision 2026-12-08: no v1.2)
+        for s in ("1.2", "reproduce.py", "CLAIMS_LEDGER", "AI_USE_LOG"):
+            check(s not in body, f"{w}: page text has no {s!r}")
+        check("version 1.1" in body and "Version 1.1" in body, f"{w}: dataset and citation say version 1.1")
         check("human coding" not in body.lower(), f"{w}: AI codes never called human coding")
         hrefs = p.eval_on_selector_all("a.btn", "els => els.map(e => e.getAttribute('href'))")
         check(all(h and h != "#" for h in hrefs), f"{w}: no empty button ({hrefs})")
@@ -79,6 +83,7 @@ with Browser() as b:
               f"{w}: Dataset button resolves to the concept DOI")
         # run.sh builds once without KCCI_TEST_DOI: the article has no DOI yet, so no Article button.
         check(p.locator("a.btn", has_text="Article").count() == 0, f"{w}: no Article button without a DOI")
+        check(p.locator("a.btn", has_text="Code").count() == 0, f"{w}: no Code or Codebook button")
         check(p.locator("figure.fig details.fig-table table").count() == 1, f"{w}: the figure has a data table")
         check(p.locator("figure.fig a[href='/data/kcci-heritage/fig1_source.csv']").count() == 1, f"{w}: caption links its source CSV")
 
@@ -90,8 +95,9 @@ with Browser() as b:
 
     heads = b.page()
     heads.goto(URL)
-    authors = heads.eval_on_selector_all("meta[name='citation_author']", "els => els.map(e => e.content)")
-    check(authors == ["Bilal, Mohd", "Ranjan, Santosh Kumar"], f"citation_author lists both authors ({authors})")
+    # no article DOI in this build: no Scholar citation_* tags, so no phantom record (final review, Minor 4)
+    tags = heads.eval_on_selector_all("meta[name^='citation_']", "els => els.map(e => e.name)")
+    check(tags == [], f"no citation_* tags without an article DOI ({tags})")
     ld = [json.loads(s) for s in heads.eval_on_selector_all("script[type='application/ld+json']", "els => els.map(e => e.textContent)")]
     art = [x for x in ld if x.get("@type") == "ScholarlyArticle"]
     check(len(art) == 1 and len(art[0]["author"]) == 2 and art[0]["isBasedOn"]["@type"] == "Dataset", "ScholarlyArticle JSON-LD with the dataset")
