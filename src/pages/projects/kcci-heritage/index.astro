@@ -1,0 +1,217 @@
+---
+// A showcase page for a published article (design 2026-12-03 §5.1): identity, buttons, the hero
+// figure, the question, findings with reliability marks, how it was made, AI use, data and code,
+// and the citation. Every number is read from src/data/kcci.json (scripts/kcci-views.mjs, built
+// from the Zenodo deposit); a number in the markup carries its key as data-k for the e2e test.
+import Project from '../../../layouts/Project.astro';
+import ProjectHeader from '../../../components/ProjectHeader.astro';
+import ProjectNav from '../../../components/ProjectNav.astro';
+import ResearchQuestion from '../../../components/ResearchQuestion.astro';
+import Button from '../../../components/Button.astro';
+import CiteBlock from '../../../components/CiteBlock.astro';
+import ReliabilityMark from '../../../components/ReliabilityMark.astro';
+import KcciDomains from '../../../components/figures/KcciDomains.astro';
+import D from '../../../data/kcci.json';
+import { projects } from '../../../data/projects';
+import { buildDate } from '../../../data/build';
+
+const p = projects.find((x) => x.slug === 'kcci-heritage')!;
+const C = D.counts;
+const A = D.alpha;
+const L = D.links as Record<string, string | undefined>;
+const n = (x: number) => x.toLocaleString('en-US');
+const day = new Date(C.collected).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const refuted = D.hypotheses.filter((h) => h.verdict.startsWith('REFUTED')).length;
+const doi = (x: string) => `https://doi.org/${x}`;
+const dataset = doi(L.dataset_concept_doi!);
+const titleKo = '주인도한국문화원의 한국 유산과 문화 프로그램 운영에 관한 내용분석(2012~2026)';
+const datasetTitle = 'Korean Cultural Centre India website programme corpus, 2012–2026: identifiers, AI codes, codebook and analysis scripts';
+
+const scale = [
+  { n: n(C.versions), unit: 'language versions, English and Korean', k: 'counts.versions' },
+  { n: n(C.posts), unit: 'posts, the whole website', k: 'counts.posts' },
+  { n: n(C.editions), unit: 'programme editions', k: 'counts.editions' },
+  { n: String(D.hypotheses.length), unit: 'propositions fixed before coding', k: 'hypotheses.length' },
+  { n: String(A.V3A.heritage_element.n), unit: 'versions blind-checked by a human coder', k: 'alpha.V3A.heritage_element.n' },
+];
+
+const sections = [
+  { id: 'question', label: 'Question' },
+  { id: 'findings', label: 'Findings' },
+  { id: 'method', label: 'Method' },
+  { id: 'ai-use', label: 'AI use' },
+  { id: 'data', label: 'Data & code' },
+];
+
+const authors = [
+  { '@type': 'Person', name: 'Mohd Bilal', affiliation: { '@type': 'CollegeOrUniversity', name: 'The Academy of Korean Studies' } },
+  { '@type': 'Person', name: 'Santosh Kumar Ranjan', affiliation: { '@type': 'CollegeOrUniversity', name: 'Jawaharlal Nehru University' } },
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: p.title,
+  alternativeHeadline: titleKo,
+  description: p.description,
+  author: authors,
+  inLanguage: 'en',
+  ...(L.article_doi && { identifier: doi(L.article_doi), sameAs: doi(L.article_doi) }),
+  isBasedOn: {
+    '@type': 'Dataset',
+    name: datasetTitle,
+    creator: authors,
+    version: p.version,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    ...(L.dataset_concept_doi && { identifier: dataset, url: dataset }),
+  },
+};
+---
+<Project title={p.title} description={p.description} citationTitle={p.title}
+  citationAuthors={['Bilal, Mohd', 'Ranjan, Santosh Kumar']} jsonld={jsonld}>
+
+  <div class="wrap">
+    <ProjectHeader project={p} scale={scale} titleKo={titleKo}
+      kicker={`${p.tags.join(' · ')} · ${p.dates}`} />
+
+    <div class="btn-row buttons">
+      {L.article_doi && <Button href={doi(L.article_doi)}>Article</Button>}
+      <Button href={dataset} variant={L.article_doi ? 'ghost' : 'primary'}>Dataset</Button>
+      {L.code && <Button href={L.code} variant="ghost">Code</Button>}
+      {L.codebook && <Button href={L.codebook} variant="ghost">Codebook</Button>}
+    </div>
+
+    <KcciDomains />
+  </div>
+
+  <ProjectNav sections={sections} />
+
+  <div class="wrap">
+    <!-- DRAFT: author check (O4) -->
+    <ResearchQuestion>
+      <p>
+        What place did Korean heritage hold in the Korean Cultural Centre India’s public programme,
+        and how was it presented alongside Hallyu?
+      </p>
+      <p slot="prior">
+        Studies of Korean cultural centres usually cover one kind of programme or a short period,
+        and work on the New Delhi centre has followed its Hallyu activity. This study follows
+        heritage through the centre’s whole public programme in both of its languages and sets it against Hallyu.
+      </p>
+    </ResearchQuestion>
+
+    <section class="section" id="findings" aria-labelledby="findings-h">
+      <h2 id="findings-h"><span class="mark">Findings</span>What we found</h2>
+      <div class="prose">
+        <!-- DRAFT: author check (O4) -->
+        <p>
+          Each mark gives the lowest random-sample Krippendorff’s α between the AI codes and the
+          human coder for the variables a finding rests on: reliable from
+          <span data-k="thresholds.reliable">{D.thresholds.reliable.toFixed(2)}</span>, tentative from
+          <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, otherwise read with caution,
+          as in the article. A low α in the supplement of rare categories is shown beside the mark.
+        </p>
+        <ol class="findlist">
+          {D.findings.map((f) => (
+            <li class="finding">
+              <p>{f.text}</p>
+              <ReliabilityMark finding={f} />
+              {f.unvalidated && <p class="unvalidated">Not covered by the human check: {f.unvalidated}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="method" aria-labelledby="method-h">
+      <h2 id="method-h"><span class="mark">Method</span>How it was made</h2>
+      <div class="prose">
+        <!-- DRAFT: author check (O4) -->
+        <p>
+          The study is a census. A script collected every post on the centre’s English and Korean
+          websites on <span data-k="counts.collected">{day}</span>: <span data-k="counts.versions">{n(C.versions)}</span>
+          language versions (<span data-k="counts.versions_en">{n(C.versions_en)}</span> English,
+          <span data-k="counts.versions_ko">{n(C.versions_ko)}</span> Korean) of
+          <span data-k="counts.posts">{n(C.posts)}</span> posts, linked into
+          <span data-k="counts.editions">{n(C.editions)}</span> programme editions.
+          Of the <span data-k="hypotheses.length">{D.hypotheses.length}</span> propositions fixed before
+          coding began, <span data-k="hypotheses.refuted">{refuted}</span> were refuted.
+        </p>
+        <p>
+          The coding was done by an AI model (Claude, Anthropic) under the authors’ codebook.
+          Junhyoung Bang (Graduate School of International Studies, Seoul National University) then
+          coded a random sample of <span data-k="alpha.V3A.heritage_element.n">{A.V3A.heritage_element.n}</span>
+          versions and a supplement of <span data-k="alpha.V3B.heritage_element.n">{A.V3B.heritage_element.n}</span>
+          chosen for rare categories, blind to the AI codes. Agreement was high for the presence of
+          heritage (α <span data-k="alpha.V3A.heritage_any.a">{A.V3A.heritage_any.a.toFixed(2)}</span>) and of
+          Hallyu (<span data-k="alpha.V3A.hallyu_any.a">{A.V3A.hallyu_any.a.toFixed(2)}</span>), and lowest for the
+          names of heritage elements (<span data-k="alpha.V3A.heritage_element.a">{A.V3A.heritage_element.a.toFixed(2)}</span>
+          in the random sample, <span data-k="alpha.V3B.heritage_element.a">{A.V3B.heritage_element.a.toFixed(2)}</span>
+          in the supplement), so the order of the repertoire is less firm than its classes.
+        </p>
+        <p>
+          The live site is also incomplete: of <span data-k="counts.archived_missing">{C.archived_missing}</span>
+          archived post addresses no longer on it, only <span data-k="counts.archived_recovered">{C.archived_recovered}</span>
+          could be recovered, and they were used for a sensitivity check, not added to the census.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="ai-use" aria-labelledby="ai-h">
+      <h2 id="ai-h"><span class="mark">AI use</span>What the model did, and what the authors decided</h2>
+      <div class="prose">
+        <!-- DRAFT: author check (O4) -->
+        <p>
+          The AI model drafted the codebook from a pilot, coded every document, linked the posts into
+          programme editions and coded the programmes. The first author decided the first codebook’s
+          open questions, delegated the choices in its later clarifications to the model without
+          overriding them, and verified names the coding had to recognise; the full record is the <a href={dataset}>authors’ AI-use log in the dataset</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="data" aria-labelledby="data-h">
+      <h2 id="data-h"><span class="mark">Data &amp; code</span>The dataset, and how to rerun it</h2>
+      <div class="prose">
+        <!-- DRAFT: author check (O4) -->
+        <p>
+          The <a href={dataset}>dataset on Zenodo</a> holds the post identifiers and metadata, the AI
+          codes, both codebook versions, the blind validation and the analysis scripts, but no post
+          titles or texts. Data and documentation are CC BY 4.0, the code MIT. From the dataset
+          folder, three commands rerun the analysis and compare every result with the deposited one:
+        </p>
+        <pre class="cmd"><code>python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python reproduce.py</code></pre>
+        <p>
+          The audit files: the α tables of the human check (<code>validation/V3/</code>), a ledger
+          tracing every number in the article to its file (<code>results/CLAIMS_LEDGER.csv</code>), the
+          codebooks (<code>design/</code>) and the AI-use log (<code>AI_USE_LOG.md</code>).
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="cite-h">
+      <h2 id="cite-h" class="visually-hidden">Citation</h2>
+      <p class="footrow">With Santosh Kumar Ranjan · <a href="/publications/">Paper</a> · Dataset citation</p>
+      <CiteBlock
+        citation={`Bilal, Mohd, and Santosh Kumar Ranjan. ${datasetTitle}. Version ${p.version}. Zenodo, 2026.`}
+        licence="Data, codebook and documentation: CC BY 4.0. Code: MIT."
+        doi={L.dataset_concept_doi}
+        url="https://mohdbilaldh.github.io/projects/kcci-heritage/"
+        buildDate={buildDate} />
+    </section>
+  </div>
+</Project>
+<style>
+  /* the Korean title under the h1 (ProjectHeader titleKo); styled here so other pages' CSS is unchanged */
+  :global(.phead-ko) { font: 500 17px/1.6 var(--f-body); color: var(--heading); margin: 0 0 16px; max-width: 34em; word-break: keep-all; }
+  .buttons { margin: -8px 0 8px; }
+  .findlist { max-width: var(--w-measure); padding-left: 1.2em; }
+  .findlist li { margin-bottom: 22px; }
+  .findlist li p { margin: 0; }
+  .findlist .unvalidated { margin-top: 6px; font: 400 13.5px/1.6 var(--f-ui); color: var(--muted); }
+  .cmd { font: 400 13px/1.7 var(--f-mono); background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-tile);
+    padding: 14px 18px; overflow-x: auto; max-width: 68ch; }
+  .cmd code { font: inherit; background: none; border: 0; padding: 0; }
+  .footrow { font: 500 14px/1.6 var(--f-ui); color: var(--heading); margin: 0 0 16px; }
+</style>

@@ -341,5 +341,9 @@
   "links": {
     "dataset_concept_doi": "10.5281/zenodo.23410329",
     "dataset_doi": "10.5281/zenodo.24889380"
+  },
+  "thresholds": {
+    "reliable": 0.8,
+    "tentative": 0.667
   }
 }

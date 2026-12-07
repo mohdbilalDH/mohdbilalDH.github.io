@@ -1,0 +1,28 @@
+---
+// How far the blind human check supports the codes a finding rests on: the lowest random-sample
+// (V3A) α among its variables, with the article's label. A supplement (V3B) α below the tentative
+// threshold is printed beside it, not hidden in the tooltip, because touch users cannot hover.
+import D from '../data/kcci.json';
+interface Props { finding: (typeof D.findings)[number] }
+const { finding: f } = Astro.props;
+const A = D.alpha as Record<string, Record<string, { a: number }>>;
+const a = Math.min(...f.variables.map((v) => A.V3A[v].a));
+const label = { reliable: 'reliable', tentative: 'tentative', caution: 'read with caution' }[f.mark];
+const title = f.variables.map((v) => `${v}: random sample α ${A.V3A[v].a.toFixed(2)}${A.V3B[v] ? `, supplement α ${A.V3B[v].a.toFixed(2)}` : ''}`).join('; ');
+---
+<span class="rmark-wrap">
+  <span class={`rmark rmark--${f.mark}`} title={title}><span class="rmark-dot" aria-hidden="true"></span>α {a.toFixed(2)} · {label}</span>
+  {f.supplement_flag && <span class="rmark-sup">supplement α {f.supplement_alpha!.toFixed(2)}, below {D.thresholds.tentative}</span>}
+</span>
+<style>
+  .rmark-wrap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
+  .rmark { display: inline-flex; align-items: center; gap: 0.45em; white-space: nowrap; font: 500 12.5px/1.5 var(--f-ui);
+    border: 1px solid currentColor; border-radius: var(--r-pill); padding: 1px 10px; font-variant-numeric: tabular-nums; }
+  .rmark-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
+  .rmark--reliable { color: var(--grade-high); }
+  .rmark--reliable .rmark-dot { background: currentColor; }
+  .rmark--tentative { color: var(--grade-medium); }
+  .rmark--tentative .rmark-dot { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .rmark--caution { color: var(--negative); }
+  .rmark-sup { white-space: nowrap; font: 400 12.5px/1.5 var(--f-ui); color: var(--negative); }
+</style>

@@ -75,7 +75,8 @@ const hypotheses = main.split(/^### /m).slice(1).map((s) => ({ id: s.slice(0, 2)
 // --- findings: mark = threshold class of the lowest V3A (random-sample) α among the finding's variables;
 // supplement_flag when any variable has V3B α < 0.667 (a variable absent from V3B does not set it) ---
 const fmt = (x) => x.toFixed(2);
-const mark = (x) => (x >= 0.80 ? 'reliable' : x >= 0.667 ? 'tentative' : 'caution');
+const thresholds = { reliable: 0.80, tentative: 0.667 }; // the article's thresholds
+const mark = (x) => (x >= thresholds.reliable ? 'reliable' : x >= thresholds.tentative ? 'tentative' : 'caution');
 const src = JSON.parse(readFileSync('src/data/kcci-findings.json', 'utf8'));
 const findings = src.findings.map((f) => {
   const parts = f.variables.map((v) => {
@@ -84,10 +85,10 @@ const findings = src.findings.map((f) => {
   });
   const low = Math.min(...f.variables.map((v) => V3A[v].a));
   const supLow = Math.min(...f.variables.filter((v) => V3B[v]).map((v) => V3B[v].a));
-  const flag = supLow < 0.667;
+  const flag = supLow < thresholds.tentative;
   const merged = f.variables.filter((v) => alphas.V3A_aliased[v])
     .map((v) => ` With spelling variants merged (judged by the first author, not blind), ${v}: random sample ${fmt(alphas.V3A_aliased[v].a)}, supplement ${fmt(alphas.V3B_aliased[v].a)}; the mark uses the names as written.`);
-  const head = `Random-sample α ${fmt(low)}${flag ? `; supplement α ${fmt(supLow)}, below 0.667 (the supplement was chosen for rare categories)` : ''}.`;
+  const head = `Random-sample α ${fmt(low)}${flag ? `; supplement α ${fmt(supLow)}, below ${thresholds.tentative} (the supplement was chosen for rare categories)` : ''}.`;
   return { ...f, mark: mark(low), supplement_flag: flag, ...(flag && { supplement_alpha: supLow }),
     detail: `${head} ${parts.join('; ')}.${merged.join('')}${f.unvalidated ? ` Not validated: ${f.unvalidated}` : ''}` };
 });
@@ -102,5 +103,5 @@ copyFileSync(`${DEP}/results/figures/source_data/fig1_source.csv`, `${PUB}/fig1_
 copyFileSync(`${DEP}/results/CLAIMS_LEDGER.csv`, `${PUB}/CLAIMS_LEDGER.csv`);
 const sortKeys = (x) => (Array.isArray(x) ? x.map(sortKeys)
   : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sortKeys(x[k])])) : x);
-writeFileSync(OUT, JSON.stringify(sortKeys({ counts, figure, figure_n, alpha: alphas, hypotheses, findings, links }), null, 2) + '\n');
+writeFileSync(OUT, JSON.stringify(sortKeys({ counts, figure, figure_n, alpha: alphas, hypotheses, findings, links, thresholds }), null, 2) + '\n');
 console.log(`kcci: ${counts.versions} versions, ${findings.length} findings → ${OUT}`);

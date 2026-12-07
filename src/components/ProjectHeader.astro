@@ -5,18 +5,20 @@
 import type { Project } from '../data/projects';
 import { kindLabel } from '../data/projects';
 import { buildDate } from '../data/build';
-interface Props { project: Project; scale: { n: string; unit: string }[] }
-const { project: p, scale } = Astro.props;
+// kicker replaces the kind · dates line; titleKo sets a Korean title under the h1; k on a scale
+// cell names its source key (data-k), so a test can check the number against the data.
+interface Props { project: Project; scale: { n: string; unit: string; k?: string }[]; kicker?: string; titleKo?: string }
+const { project: p, scale, kicker, titleKo } = Astro.props;
 ---
 <header class="phead">
-  <p class="phead-kind">{kindLabel[p.kind]} · {p.dates}</p>
-  <h1>{p.title}</h1>
+  <p class="phead-kind">{kicker ?? `${kindLabel[p.kind]} · ${p.dates}`}</p>
+  <h1>{p.title}</h1>{titleKo && <p class="phead-ko" lang="ko">{titleKo}</p>}
   <p class="phead-sub">{p.subtitle}</p>
 
   <dl class="scale">
     {scale.map((s) => (
       <div class="scale-cell">
-        <dt class="scale-n mono">{s.n}</dt>
+        <dt class="scale-n mono" data-k={s.k}>{s.n}</dt>
         <dd class="scale-u">{s.unit}</dd>
       </div>
     ))}

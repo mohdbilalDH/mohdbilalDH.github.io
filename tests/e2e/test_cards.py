@@ -8,7 +8,7 @@ with Browser() as b:
         p.goto(BASE + "/projects/")
         p.wait_for_load_state("networkidle")
         cards = p.locator(".pcard")
-        check(cards.count() == 4, f"{w}: four project entries")
+        check(cards.count() == 5, f"{w}: five project entries")
         xs = p.evaluate("[...document.querySelectorAll('.card-row.cols-2 .pcard')].map(c => Math.round(c.getBoundingClientRect().left))")
         check(len(set(xs)) == cols, f"{w}: {cols} column(s) in the two-up row ({xs})")
 
@@ -23,7 +23,7 @@ with Browser() as b:
         check(c.locator("a.btn").inner_text().strip() == "View project", f"{w}: view-project affordance")
 
         # the image is the project's own material, served and sized
-        for slug in ["janghan", "buddhist-bridges", "hallyu", "hallyu-india-events"]:
+        for slug in ["janghan", "buddhist-bridges", "hallyu", "hallyu-india-events", "kcci-heritage"]:
             r = p.request.get(BASE + f"/art/{slug}.png")
             check(r.status == 200 and len(r.body()) > 6000, f"{w}: art {slug} served")
         alt = c.locator(".pcard-art img").get_attribute("alt")

@@ -3,7 +3,7 @@
 // drive the project pages themselves. Adding a project means one entry here plus its pages.
 
 export type Category = 'editions' | 'networks' | 'corpora';
-export type Kind = 'edition' | 'argument' | 'investigation' | 'register';
+export type Kind = 'edition' | 'argument' | 'investigation' | 'register' | 'article';
 export type State = 'frozen' | 'in-progress' | 'released';
 
 export type Project = {
@@ -55,7 +55,7 @@ export type Project = {
 
 export const categories: { key: Category; title: string }[] = [
   { key: 'editions', title: 'Digital editions and datasets' },
-  { key: 'corpora', title: 'Hallyu in India: the press corpus and the event register' },
+  { key: 'corpora', title: 'Hallyu in India: the press corpus, the event register and the cultural centre' },
 ];
 
 export const kindLabel: Record<Kind, string> = {
@@ -63,6 +63,7 @@ export const kindLabel: Record<Kind, string> = {
   argument: 'Prosopography',
   investigation: 'Corpus in development',
   register: 'Event register',
+  article: 'Research article',
 };
 
 export const projects: Project[] = [
@@ -225,5 +226,40 @@ export const projects: Project[] = [
       blurb:
         'Every documented occurrence on one map, filterable by year, domain, evidence grade and organiser, with a search by place and a list of every record for the keyboard.',
     },
+  },
+  {
+    slug: 'kcci-heritage',
+    href: '/projects/kcci-heritage/',
+    shortTitle: 'Heritage at KCC India',
+    title: 'Korean Heritage and Cultural Programming: A Content Analysis of the Korean Cultural Centre India, 2012–2026',
+    subtitle: 'What place Korean heritage held in the centre’s programme, and how it was presented alongside Hallyu, read from every post on its English and Korean websites',
+    method: 'content analysis',
+    kind: 'article',
+    state: 'released',
+    stateLabel: 'Article, 2026',
+    stateShort: 'Article, 2026',
+    dates: '2012–2026',
+    description:
+      'What place did Korean heritage hold in the programme of the Korean Cultural Centre India, and how was it presented alongside Hallyu? A content analysis of every post on the centre’s English and Korean websites, 2012–2026, with a blind human check of the AI coding and a reproducible dataset.',
+    question:
+      'What place did Korean heritage hold in the Korean Cultural Centre India’s public programme, and how was it presented alongside Hallyu?',
+    finding:
+      'Heritage kept its place beside Hallyu and, after 2020, was increasingly introduced through it; comparisons with Indian festivals came late.',
+    version: '1.2',
+    tags: ['Heritage diplomacy', 'Content analysis', 'Korea–India'],
+    category: 'corpora',
+    yearLabel: '2012–2026 · Article, 2026',
+    blurb:
+      'A census of the Korean Cultural Centre India’s English and Korean websites, 2012–2026, coded for heritage, Hallyu and India–Korea devices, with a blind human check of the AI coding and a reproducible dataset.',
+    counts: [
+      { n: '4,012', unit: 'language versions' },
+      { n: '2,472', unit: 'posts' },
+      { n: '589', unit: 'programme editions' },
+    ],
+    art: '/art/kcci-heritage.png',
+    artAlt: 'Grouped bars of the share of programme editions in eight content domains across three periods; the heritage bar for 2022–26 is the longest in the chart.',
+    overlay: 2,
+    summaryKo:
+      '본고는 주인도한국문화원 웹사이트의 영어·한국어 게시물 전체(2012~2026년, 2,472건)를 분석해 문화원이 한류와 함께 한국 유산을 어떻게 소개했는지 살폈다. 코딩은 연구 코드북에 따라 AI 모델이 했고, 독립 코더가 표본을 블라인드 코딩해 검증했다(유산·한류 유무 α≥0.96, 종목명 0.63). 유산은 한류에 밀려나지 않았고 2022~2026년에는 가장 많은 프로그램이 다룬 분야였다. 종목은 한복과 사물놀이에 치우쳤으며 체험형 프로그램이 크게 늘었다. 유네스코 등재 종목을 소개한 문서 중 등재 사실을 밝힌 것은 영어판 36%, 한국어판 22%에 그쳤다. 2020년 이후 특히 2022년부터 케이팝·드라마를 매개로 하거나 한류의 일부로 유산을 소개하는 사례가 늘었다. 한·인도 문화 요소를 짝지은 소개는 초기부터 있었으나 축제 비유는 2022년에야 글에 나타났다. 문화원이 쓴 글에서는 영어판이 한국어판보다 유산을 자주 설명했다. 끝으로 해외문화홍보원과 국가유산청에 제언했다.',
   },
 ];

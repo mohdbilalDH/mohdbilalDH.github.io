@@ -8,6 +8,7 @@ ROUTES = ["/", "/about/", "/projects/", "/publications/", "/cv/", "/cv/ko/", "/c
           "/projects/hallyu-indian-press/", "/projects/hallyu-indian-press/data/",
           "/projects/hallyu-india-events/", "/projects/hallyu-india-events/explore/",
           "/projects/hallyu-india-events/data/",
+          "/projects/kcci-heritage/",
           "/no-such-page/"]
 
 

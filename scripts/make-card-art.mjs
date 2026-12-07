@@ -27,6 +27,7 @@ const pages = {
   'buddhist-bridges': `<div class="chart">${svgFrom('dist/projects/buddhist-bridges/index.html', 'documented journey routes between Korea')}</div>`,
   hallyu: `<div class="chart">${svgFrom('dist/projects/hallyu-indian-press/index.html', 'Coverage chart, 2000 to 2026')}</div>`,
   'hallyu-india-events': `<div class="chart">${svgFrom('dist/projects/hallyu-india-events/index.html', 'Dot matrix of contest rounds')}</div>`,
+  'kcci-heritage': `<div class="chart">${svgFrom('dist/projects/kcci-heritage/index.html', 'Grouped bars of the share of programme editions')}</div>`,
 };
 const shell = (body) => `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/node_modules/@fontsource-variable/mulish/index.css">

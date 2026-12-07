@@ -8,7 +8,7 @@ SHOTS = {
     "/", "/projects/", "/method/", "/about/", "/writing/",
     "/projects/janghan/", "/projects/janghan/data/",
     "/projects/buddhist-bridges/", "/projects/buddhist-bridges/people/P-0001/",
-    "/projects/hallyu-indian-press/", "/no-such-page/",
+    "/projects/hallyu-indian-press/", "/projects/kcci-heritage/", "/no-such-page/",
 }
 
 os.makedirs("tests/screenshots", exist_ok=True)
