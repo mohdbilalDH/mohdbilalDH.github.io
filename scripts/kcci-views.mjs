@@ -43,8 +43,14 @@ if (counts.archived_recovered !== csv('data/wayback/posts_wayback_metadata.csv')
 
 // --- hero figure ---
 const PERIODS = ['2012–19', '2020–21', '2022–26'];
-const figure = csv('results/figures/source_data/fig1_source.csv')
-  .map((r) => Object.fromEntries([['domain', r.domain], ...PERIODS.map((p) => [p, Number(r[p])])]));
+const figRows = csv('results/figures/source_data/fig1_source.csv');
+const figure = figRows.map((r) => Object.fromEntries([['domain', r.domain], ...PERIODS.map((p) => [p, Number(r[p])])]));
+// n_note ("heritage 255/93/176; Hallyu 254/94/179; ...") holds the per-period denominators; same on every row
+if (new Set(figRows.map((r) => r.n_note)).size !== 1) throw new Error('fig1_source.csv: n_note differs between rows');
+const figure_n = Object.fromEntries(figRows[0].n_note.split(';').map((g) => {
+  const [, name, ns] = g.trim().match(/^(.+) (\d+\/\d+\/\d+)$/);
+  return [name, Object.fromEntries(ns.split('/').map((n, i) => [PERIODS[i], +n]))];
+}));
 
 // --- α tables: the "Both languages" table of each RESULTS file ---
 function alpha(f) {
@@ -66,7 +72,8 @@ const alphas = { V3A, V3B, V3A_aliased: { heritage_element: alpha('validation/V3
 const main = read('results/RESULTS_H1-H5.md').split('## Main tests')[1].split('## Sensitivity')[0];
 const hypotheses = main.split(/^### /m).slice(1).map((s) => ({ id: s.slice(0, 2), verdict: s.match(/\*\*Verdict: (.+?)\*\*/)[1] }));
 
-// --- findings: mark = lowest α of the finding's variables across V3A and V3B ---
+// --- findings: mark = threshold class of the lowest V3A (random-sample) α among the finding's variables;
+// supplement_flag when any variable has V3B α < 0.667 (a variable absent from V3B does not set it) ---
 const fmt = (x) => x.toFixed(2);
 const mark = (x) => (x >= 0.80 ? 'reliable' : x >= 0.667 ? 'tentative' : 'caution');
 const src = JSON.parse(readFileSync('src/data/kcci-findings.json', 'utf8'));
@@ -75,21 +82,25 @@ const findings = src.findings.map((f) => {
     if (!V3A[v]) throw new Error(`${f.id}: ${v} is not in the V3A α table`);
     return V3B[v] ? `${v}: random sample ${fmt(V3A[v].a)}, supplement ${fmt(V3B[v].a)}` : `${v}: random sample ${fmt(V3A[v].a)} (not in the supplement)`;
   });
-  const vals = f.variables.flatMap((v) => [V3A[v].a, ...(V3B[v] ? [V3B[v].a] : [])]);
-  const low = Math.min(...vals);
+  const low = Math.min(...f.variables.map((v) => V3A[v].a));
+  const supLow = Math.min(...f.variables.filter((v) => V3B[v]).map((v) => V3B[v].a));
+  const flag = supLow < 0.667;
   const merged = f.variables.filter((v) => alphas.V3A_aliased[v])
     .map((v) => ` With spelling variants merged (judged by the first author, not blind), ${v}: random sample ${fmt(alphas.V3A_aliased[v].a)}, supplement ${fmt(alphas.V3B_aliased[v].a)}; the mark uses the names as written.`);
-  return { ...f, mark: mark(low), detail: `Lowest α ${fmt(low)}. ${parts.join('; ')}.${merged.join('')}` };
+  const head = `Random-sample α ${fmt(low)}${flag ? `; supplement α ${fmt(supLow)}, below 0.667 (the supplement was chosen for rare categories)` : ''}.`;
+  return { ...f, mark: mark(low), supplement_flag: flag, ...(flag && { supplement_alpha: supLow }),
+    detail: `${head} ${parts.join('; ')}.${merged.join('')}${f.unvalidated ? ` Not validated: ${f.unvalidated}` : ''}` };
 });
 
 const links = Object.fromEntries(Object.entries(src.links).filter(([, v]) => v));
 if (process.env.KCCI_TEST_DOI) links.article_doi = process.env.KCCI_TEST_DOI;
 
 // --- public copies and the JSON, keys sorted ---
+// also re-copied on test runs (KCCI_OUT); harmless, the copies are byte-identical to DEP
 mkdirSync(PUB, { recursive: true });
 copyFileSync(`${DEP}/results/figures/source_data/fig1_source.csv`, `${PUB}/fig1_source.csv`);
 copyFileSync(`${DEP}/results/CLAIMS_LEDGER.csv`, `${PUB}/CLAIMS_LEDGER.csv`);
 const sortKeys = (x) => (Array.isArray(x) ? x.map(sortKeys)
   : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sortKeys(x[k])])) : x);
-writeFileSync(OUT, JSON.stringify(sortKeys({ counts, figure, alpha: alphas, hypotheses, findings, links }), null, 2) + '\n');
+writeFileSync(OUT, JSON.stringify(sortKeys({ counts, figure, figure_n, alpha: alphas, hypotheses, findings, links }), null, 2) + '\n');
 console.log(`kcci: ${counts.versions} versions, ${findings.length} findings → ${OUT}`);

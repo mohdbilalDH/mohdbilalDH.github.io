@@ -245,45 +245,72 @@
       "domain": "Film"
     }
   ],
+  "figure_n": {
+    "Hallyu": {
+      "2012–19": 254,
+      "2020–21": 94,
+      "2022–26": 179
+    },
+    "heritage": {
+      "2012–19": 255,
+      "2020–21": 93,
+      "2022–26": 176
+    },
+    "others": {
+      "2012–19": 267,
+      "2020–21": 95,
+      "2022–26": 181
+    }
+  },
   "findings": [
     {
-      "detail": "Lowest α 0.71. heritage_programmed: random sample 0.95, supplement 0.80; hallyu_role: random sample 0.94, supplement 0.71.",
+      "detail": "Random-sample α 0.94. heritage_programmed: random sample 0.95, supplement 0.80; hallyu_role: random sample 0.94, supplement 0.71. Not validated: the ranking of heritage among the programme domains rests on the domain codes of the programme editions, which were not part of the human validation.",
       "draft": true,
       "id": "F1",
-      "mark": "tentative",
-      "text": "Heritage held its place in the centre's programme: it featured in roughly three of every ten programme editions before the pandemic and four of ten afterwards, and by 2022–26 it was the most frequent domain. Hallyu grew beside heritage rather than displacing it.",
+      "mark": "reliable",
+      "supplement_flag": false,
+      "text": "Heritage held its place in the centre's programme, appearing in about three in ten programme editions before the pandemic and four in ten after it, and in more editions than any other domain in 2022–26. Hallyu did not displace it: heritage was there alongside Hallyu from the start.",
+      "unvalidated": "the ranking of heritage among the programme domains rests on the domain codes of the programme editions, which were not part of the human validation.",
       "variables": [
         "heritage_programmed",
         "hallyu_role"
       ]
     },
     {
-      "detail": "Lowest α 0.25. heritage_element: random sample 0.63, supplement 0.25. With spelling variants merged (judged by the first author, not blind), heritage_element: random sample 0.86, supplement 0.63; the mark uses the names as written.",
+      "detail": "Random-sample α 0.63; supplement α 0.25, below 0.667 (the supplement was chosen for rare categories). heritage_element: random sample 0.63, supplement 0.25. With spelling variants merged (judged by the first author, not blind), heritage_element: random sample 0.86, supplement 0.63; the mark uses the names as written. Not validated: the shift towards participation rests on the presentation-mode code (heritage_mode), which was not part of the human validation.",
       "draft": true,
       "id": "F2",
       "mark": "caution",
+      "supplement_alpha": 0.25,
+      "supplement_flag": true,
       "text": "The heritage on offer was a narrow set of forms, headed by hanbok and samulnori, and it was presented more and more as something audiences took part in.",
+      "unvalidated": "the shift towards participation rests on the presentation-mode code (heritage_mode), which was not part of the human validation.",
       "variables": [
         "heritage_element"
       ]
     },
     {
-      "detail": "Lowest α 0.65. heritage_programmed: random sample 0.95, supplement 0.80; bridge_or_umbrella: random sample 0.87, supplement 0.65.",
+      "detail": "Random-sample α 0.87; supplement α 0.65, below 0.667 (the supplement was chosen for rare categories). heritage_programmed: random sample 0.95, supplement 0.80; bridge_or_umbrella: random sample 0.87, supplement 0.65.",
       "draft": true,
       "id": "F3",
-      "mark": "caution",
-      "text": "From 2020, and mostly from 2022, heritage was increasingly introduced through Hallyu, with K-pop either part of how a practice was taught or shown, or present in the text around it.",
+      "mark": "reliable",
+      "supplement_alpha": 0.65,
+      "supplement_flag": true,
+      "text": "After 2020, and mostly from 2022, heritage was increasingly introduced through Hallyu: in about eight programmes K-pop was part of how heritage was taught or shown, and in a similar number K-pop or K-drama appeared in the text around it. The article notes that the size of this rise may be overstated.",
+      "unvalidated": null,
       "variables": [
         "heritage_programmed",
         "bridge_or_umbrella"
       ]
     },
     {
-      "detail": "Lowest α 0.73. localisation_device: random sample 0.73, supplement 0.81.",
+      "detail": "Random-sample α 0.73. localisation_device: random sample 0.73, supplement 0.81.",
       "draft": true,
       "id": "F4",
       "mark": "tentative",
+      "supplement_flag": false,
       "text": "Most posts used no India–Korea device beyond a generic mention of two cultures. Comparisons of Korean and Indian festivals entered the centre's texts only in 2022, and a programme built on such a pairing only in 2026.",
+      "unvalidated": null,
       "variables": [
         "localisation_device"
       ]
