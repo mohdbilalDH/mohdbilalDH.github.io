@@ -1,7 +1,7 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
 import JhText from '../../../components/JhText.astro';
-import { items, items2, issueOf, slug, plain, mark, pagesOf, kindLabel, personOfItem, personName, WITHHELD, type Item } from '../../../lib/jh';
+import { items, items2, issueOf, versions, slug, plain, mark, pagesOf, kindLabel, personOfItem, personName, WITHHELD, type Item } from '../../../lib/jh';
 import en from '../../../data/jh/titles-en.json';
 
 export function getStaticPaths() {
@@ -12,7 +12,7 @@ const { item, prev, next } = Astro.props;
 const E = en as Record<string, { en: string }>;
 const title = plain(item.title);
 const two = issueOf(item) === 2;
-const enTitle = E[item.id]?.en;
+const enTitle = E[item.id]?.en ?? (versions[item.id] as { title_en?: string } | undefined)?.title_en;
 const withheld = WITHHELD.has(item.id);
 const person = personOfItem.get(item.id);
 const url = `https://mohdbilaldh.github.io/janghan/read/${slug(item.id)}/`;
