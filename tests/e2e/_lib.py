@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:4321"
 ROUTES = ["/", "/about/", "/projects/", "/publications/", "/cv/", "/cv/ko/", "/contact/",
-          "/janghan/", "/janghan/read/", "/janghan/read/jh01-004/", "/janghan/read/issue-2/", "/janghan/people/",
+          "/janghan/", "/janghan/read/", "/janghan/read/jh01-004/", "/janghan/read/issue-2/", "/janghan/read/doubt/", "/janghan/people/",
           "/janghan/people/kim-popae/", "/janghan/places/", "/janghan/reception/", "/janghan/material/",
           "/janghan/essays/", "/janghan/essays/who-made-it/", "/janghan/method/",
           "/projects/buddhist-bridges/", "/projects/buddhist-bridges/explore/",

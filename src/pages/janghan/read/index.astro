@@ -6,6 +6,12 @@ import en from '../../../data/jh/titles-en.json';
 const E = en as Record<string, { en: string }>;
 const texts = items.filter((i) => i.kind === 'item');
 const chars = items.reduce((n, i) => n + i.chars, 0);
+// One cell per scanned page, coloured by what the page mostly carries.
+const cellOf = new Map<number, { cls: string; id: string; label: string }>();
+for (const i of items) for (const b of i.blocks) if (!cellOf.has(b.scan))
+  cellOf.set(b.scan, { cls: i.kind === 'item' ? (i.captions.length && b.scan === i.start ? 'portrait' : 'text') : i.kind === 'supplement' || i.subkind === 'ad' ? 'ad' : 'front', id: i.id, label: plain(i.title || kindLabel(i)) });
+const cells = [...cellOf].sort((a, b) => a[0] - b[0]);
+const tally = (c: string) => cells.filter(([, v]) => v.cls === c).length;
 const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
 ---
 <Janghan
@@ -32,9 +38,29 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
           human reader. Byline means the name printed with the piece, which is not proof of who wrote
           it. <a href="/janghan/method/">How to read the marks</a>.
         </p>
+        <p><a href="/janghan/read/issue-1/">The whole issue on one page</a> · <a href="/janghan/read/doubt/">Register of doubtful readings</a> · <a href="/janghan/read/issue-2/">Issue 2</a></p>
       </div>
     </div>
   </header>
+
+  <section class="jh-band" aria-labelledby="strip-h">
+    <div class="wrap">
+      <figure class="strip">
+        <h2 id="strip-h">The issue, page by page</h2>
+        <ol class="strip__cells">
+          {cells.map(([scan, c]) => <li><a class={`strip__c strip__c--${c.cls}`} href={`/janghan/read/${slug(c.id)}/`} title={`Scan ${scan}: ${c.label}`}><span class="sr-only">Scan {scan}: {c.label}</span></a></li>)}
+        </ol>
+        <figcaption class="jh-note">
+          {cells.length} scanned pages in printed order, left to right. Each square opens the text that starts or runs on that page.
+          <span class="strip__k strip__c--text"></span> text ({tally('text')})
+          <span class="strip__k strip__c--portrait"></span> text opening with a captioned portrait ({tally('portrait')})
+          <span class="strip__k strip__c--ad"></span> advertising ({tally('ad')})
+          <span class="strip__k strip__c--front"></span> cover, contents, notices, colophon ({tally('front')}).
+          The advertising is all at the back; the list below is the same sequence in words.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
 
   <section class="jh-band jh-band--leaf" aria-label="Contents of issue 1">
     <div class="wrap">
@@ -84,6 +110,17 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
 </Janghan>
 
 <style>
+  .strip { margin: 0; }
+  .strip h2 { margin-bottom: 20px; }
+  .strip__cells { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: 4px; }
+  .strip__cells li { margin: 0; }
+  .strip__c { display: block; aspect-ratio: 2 / 3; min-height: 24px; border: 1px solid var(--jh-ink); }
+  .strip__k { display: inline-block; width: 12px; height: 16px; border: 1px solid var(--jh-ink); vertical-align: -3px; margin-left: 10px; }
+  .strip__c--text { background: var(--jh-leaf); }
+  .strip__c--portrait { background: var(--jh-indigo); }
+  .strip__c--ad { background: var(--jh-vermilion); }
+  .strip__c--front { background: var(--jh-rule); }
+  .strip__c:hover, .strip__c:focus-visible { outline: 3px solid var(--jh-vermilion-ink); outline-offset: 1px; }
   .jh-tools { display: grid; gap: 10px; margin-bottom: 28px; }
   .jh-tools .jh-note { margin: 0; }
   .jh-ledger li[hidden] { display: none; }

@@ -72,3 +72,9 @@ export const GRADE: Record<string, string> = {
   UNIDENTIFIED: 'Unidentified',
 };
 export const personName = (p: Person) => p.name_hanja || p.name_hangul || p.name_mr || p.id;
+
+// ---- modern Korean and English versions, aligned to blocks (written by build_edition.py) ----
+import versionsRaw from '../data/jh/versions.json';
+/** blocks: block index → lines, one per line of the 1927 block. */
+export interface Version { title_en?: string; blocks: Record<string, { ko?: string[]; en?: string[] }> }
+export const versions = versionsRaw as unknown as Record<string, Version>;

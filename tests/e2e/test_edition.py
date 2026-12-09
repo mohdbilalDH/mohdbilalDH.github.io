@@ -23,6 +23,21 @@ with Browser() as b:
     p.goto(BASE + "/janghan/read/jh01-066/")
     check(p.locator(".jh-unc").count() > 5 and p.locator(".jh-gap").count() > 5, "uncertain and illegible characters are marked")
 
+    # the bundled Old-Hangul font joins conjoining jamo into one syllable block
+    p.goto(BASE + "/janghan/read/jh01-003/")
+    p.evaluate("document.fonts.load(\"400 18px 'JH Old Hangul'\", '\u112f\u1162')")
+    p.wait_for_function("[...document.fonts].some(f => f.family.includes('JH Old Hangul') && f.status === 'loaded')", timeout=8000)
+    widths = p.evaluate("""(() => { const m = (t) => { const s = document.createElement('span'); s.style.cssText = 'font:400 40px var(--f-jh-han);position:absolute;white-space:nowrap'; s.textContent = t; document.querySelector('.jh').appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; }; return [m('\u112f\u1162'), m('\ub54c'), m('\u112d\u1161')]; })()""")
+    check(abs(widths[0] - widths[1]) < 3 and abs(widths[2] - widths[1]) < 3, f"old-Hangul clusters render as one syllable ({widths})")
+
+    # whole issue on one page; register of doubt; page strip
+    p.goto(BASE + "/janghan/read/issue-1/")
+    check(p.locator(".whole section").count() >= 69, "whole-issue page carries every record")
+    p.goto(BASE + "/janghan/read/doubt/")
+    check(p.locator(".dr").count() > 20 and p.locator(".dr .jh-unc, .dr .jh-gap").count() > 300, "register of doubt lists the marked readings")
+    p.goto(BASE + "/janghan/read/")
+    check(p.locator(".strip__c").count() >= 120, "page strip has a cell per scanned page")
+
     # rights: one text withheld, and no inner page image anywhere
     p.goto(BASE + "/janghan/read/jh01-035/")
     check("not reproduced" in p.locator(".item-text").inner_text() and len(p.locator(".item-text").inner_text()) < 600, "the withheld text is withheld")
@@ -36,11 +51,13 @@ with Browser() as b:
 
     # evidence pages
     p.goto(BASE + "/janghan/people/")
+    check(p.locator(".net svg a").count() >= 10, "ties diagram drawn")
     check(p.locator(".jh-ledger a.jh-row").count() == 43, "every person record listed, the unidentified included")
     p.goto(BASE + "/janghan/people/kim-popae/")
     check("unidentified" in p.locator(".jh-kicker").inner_text().lower(), "the publisher of record is shown as unidentified")
     p.goto(BASE + "/janghan/places/")
     check(p.locator(".gz li").count() == 38 and p.locator(".plot svg a").count() >= 15, "gazetteer and plot rendered")
+    check(p.request.get(BASE + "/janghan/assets/keijo-1922-centre.jpg").status == 200 and "public domain" in p.locator(".plot figcaption").inner_text(), "1922 base map served and credited")
     p.goto(BASE + "/janghan/reception/")
     check(p.locator(".tl li").count() >= 7 and p.locator("#not-searched").count() == 1, "reception records and the unsearched log")
     p.goto(BASE + "/janghan/method/")

@@ -1,0 +1,56 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { items, slug, plain, mark } from '../../../lib/jh';
+
+// Every line that carries an uncertain or illegible mark, grouped by record, worst first.
+const rows = items.filter((i) => i.uncertain + i.illegible > 0 && !i.withheld).map((i) => ({
+  i, lines: i.blocks.flatMap((b) => b.lines.filter((l) => /\[\?|□/.test(l)).map((l) => ({ scan: b.scan, l }))),
+})).sort((a, b) => (b.i.uncertain + b.i.illegible) / Math.max(b.i.chars, 1) - (a.i.uncertain + a.i.illegible) / Math.max(a.i.chars, 1));
+const unc = items.reduce((n, i) => n + i.uncertain, 0), gap = items.reduce((n, i) => n + i.illegible, 0);
+const clip = (l: string) => { const k = l.search(/\[\?|□/); const a = Math.max(0, k - 40); return (a > 0 ? '…' : '') + l.slice(a, k + 80) + (l.length > k + 80 ? '…' : ''); };
+---
+<Janghan
+  title="Register of doubt: every uncertain reading in 長恨 issue 1"
+  description="All the characters in the transcription of 長恨 issue 1 that are uncertain or could not be read, record by record and in context, so that a proofreader knows where to look first."
+  section="read"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker"><a href="/janghan/read/">The edition</a> · Register of doubt</p>
+        <h1 class="jh-title">Where the reading is not sure</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          The transcription marks {unc.toLocaleString('en')} characters as uncertain and
+          {gap.toLocaleString('en')} as illegible, in {rows.length} of {items.length} records. They are
+          listed here in context, the most doubtful records first. This is the work list for human
+          proofreading, which has not begun.
+        </p>
+        <p class="jh-note">
+          A character with no mark is not thereby correct: the marks record where the machine reader
+          knew it was unsure. <a href="/janghan/method/#verification">How the text was checked</a>.
+        </p>
+      </div>
+    </div>
+  </header>
+  <div class="jh-band jh-band--leaf">
+    <div class="wrap">
+      {rows.map(({ i, lines }) => (
+        <section class="dr">
+          <h2 lang="ko"><a href={`/janghan/read/${slug(i.id)}/`}>{plain(i.title) || i.kind}</a></h2>
+          <p class="jh-note">{i.id} · {i.uncertain} uncertain, {i.illegible} illegible in {i.chars.toLocaleString('en')} characters</p>
+          <ul lang="ko">{lines.map(({ scan, l }) => <li><a class="dr__s" lang="en" href={`/janghan/read/${slug(i.id)}/#s${scan}`}>scan {scan}</a> <span set:html={mark(clip(l))} /></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</Janghan>
+
+<style>
+  .dr { padding: 28px 0; border-bottom: 1px solid var(--jh-rule); }
+  .dr h2 { font: 700 22px/1.4 var(--f-jh-han); margin: 0 0 2px; }
+  .dr ul { list-style: none; margin: 12px 0 0; padding: 0; font: 400 16px/1.9 var(--f-jh-han); max-width: 60em; }
+  .dr li { margin: 0 0 6px; word-break: break-all; }
+  .dr__s { font: 500 12px var(--f-mono); color: var(--jh-muted); margin-right: 10px; white-space: nowrap; }
+</style>

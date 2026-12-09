@@ -1,6 +1,7 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
 import { places } from '../../../lib/jh';
+import bm from '../../../data/jh/basemap.json';
 
 const TYPE: Record<string, string> = { kwonbeon: 'Kisaeng guilds (券番)', publisher: 'Making the magazine', printer: 'Making the magazine', restaurant: 'Restaurants', theatre: 'Theatres and halls', hall: 'Theatres and halls' };
 const groupOf = (t: string) => TYPE[t] ?? (['city', 'region', 'temple'].includes(t) ? 'Places named outside the city' : 'Advertisers and others');
@@ -8,13 +9,13 @@ const order = ['Making the magazine', 'Kisaeng guilds (券番)', 'Restaurants', 
 const groups = order.map((g) => ({ g, list: places.filter((p) => groupOf(p.type) === g) })).filter((x) => x.list.length);
 const num = new Map(groups.flatMap((x) => x.list).map((p, n) => [p.id, n + 1]));
 
-// Plot of central Keijō: positions to scale, no base map. 1 unit = the same ground distance on both axes.
+// Central Keijō on the 1922 survey sheet. basemap.json holds the affine from WGS84 to image pixels.
 const box = { s: 37.556, n: 37.582, w: 126.972, e: 127.002 };
 const inBox = places.filter((p) => p.lat && p.lng && p.lat > box.s && p.lat < box.n && p.lng > box.w && p.lng < box.e);
-const W = 900, k = Math.cos((37.57 * Math.PI) / 180), H = Math.round((W * (box.n - box.s)) / ((box.e - box.w) * k));
-const x = (lng: number) => ((lng - box.w) / (box.e - box.w)) * W;
-const y = (lat: number) => ((box.n - lat) / (box.n - box.s)) * H;
-const metres = (500 / (111320 * k)) / (box.e - box.w) * W; // 500 m in plot units
+const W = bm.w, H = bm.h;
+const x = (lng: number, lat: number) => bm.cx[0] * lng + bm.cx[1] * lat + bm.cx[2];
+const y = (lng: number, lat: number) => bm.cy[0] * lng + bm.cy[1] * lat + bm.cy[2];
+const metres = 500 / bm.m_per_px; // 500 m in image pixels
 const g = (c: string) => c.toLowerCase();
 const count = (c: string) => places.filter((p) => p.confidence === c).length;
 ---
@@ -49,29 +50,33 @@ const count = (c: string) => places.filter((p) => p.confidence === c).length;
   <section class="jh-band jh-band--leaf">
     <div class="wrap">
       <figure class="plot">
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="plot-t plot-d">
+        <div class="plot__scroll" tabindex="0" role="group" aria-label="Map, scrollable"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="plot-t plot-d">
           <title id="plot-t">Plot of {inBox.length} located places in central Keijō</title>
           <desc id="plot-d">Numbered points; the numbers match the list below. Filled points are located to a lot, half-filled points to a neighbourhood only.</desc>
+          <image href={bm.src} width={W} height={H} />
           <rect class="plot__frame" x="0.5" y="0.5" width={W - 1} height={H - 1} />
-          <g class="plot__scale" transform={`translate(24 ${H - 28})`}>
-            <line x1="0" y1="0" x2={metres} y2="0" /><text x="0" y="-8">500 m</text>
-            <text x={W - 70} y="0" text-anchor="end">north ↑</text>
+          <g class="plot__scale" transform={`translate(40 ${H - 44})`}>
+            <rect x="-16" y="-44" width={metres + 32} height="64" />
+            <line x1="0" y1="0" x2={metres} y2="0" /><text x="0" y="-12">500 m · north is up</text>
           </g>
           {inBox.map((p) => (
             <a href={`#${p.id}`} aria-label={`${num.get(p.id)}: ${p.name_mr}, ${g(p.confidence)}`}>
-              <g transform={`translate(${x(p.lng!).toFixed(1)} ${y(p.lat!).toFixed(1)})`} class={`plot__pt plot__pt--${g(p.confidence)}`}>
-                <circle r="22" class="plot__hit" /><circle r="11" />
-                <text y="4" text-anchor="middle">{num.get(p.id)}</text>
+              <g transform={`translate(${x(p.lng!, p.lat!).toFixed(1)} ${y(p.lng!, p.lat!).toFixed(1)})`} class={`plot__pt plot__pt--${g(p.confidence)}`}>
+                <circle r="34" class="plot__hit" /><circle r="20" />
+                <text y="7" text-anchor="middle">{num.get(p.id)}</text>
               </g>
             </a>
           ))}
-        </svg>
+        </svg></div>
         <figcaption class="jh-note">
-          Positions are to scale; there is no base map yet. A neighbourhood-level point sits at the
-          centre of its 洞 or 町 and could be a few hundred metres from the real building. Lot-level
-          points assume that 1912 lot numbers survived to the present register and are good to about
-          20 metres.
-        </figcaption>
+          Base map: 「京城圖」, 1:10,000, Government-General of Korea Land Survey, surveyed 1915, revised
+          1921, printed 1922; public domain, from
+          <a href="https://commons.wikimedia.org/wiki/File:%EA%B2%BD%EC%84%B1%EB%8F%84_(1922).jpg">Wikimedia Commons</a>
+          (original at the Seoul Museum of History). It shows the city five years before the magazine.
+          The sheet was fitted to modern coordinates by eye on {bm.control.length} landmarks; the fit is
+          good to about {bm.rms_m} m (worst {bm.worst_m} m). A half-filled point sits at the centre of
+          its 洞 or 町 and could be a few hundred metres from the real building. On a phone, scroll the map sideways.
+          </figcaption>
       </figure>
     </div>
   </section>
@@ -102,14 +107,16 @@ const count = (c: string) => places.filter((p) => p.confidence === c).length;
 
 <style>
   .plot { margin: 0; }
-  .plot svg { display: block; width: 100%; height: auto; background: var(--jh-paper); }
+  .plot__scroll { overflow-x: auto; }
+  .plot svg { display: block; width: 100%; min-width: 860px; height: auto; background: var(--jh-paper); }
+  .plot__scale rect { fill: var(--jh-leaf); opacity: 0.9; }
   .plot__frame { fill: none; stroke: var(--jh-ink); }
-  .plot__scale line { stroke: var(--jh-ink); stroke-width: 2; }
-  .plot__scale text { font: 500 13px var(--f-mono); fill: var(--jh-muted); }
+  .plot__scale line { stroke: var(--jh-ink); stroke-width: 4; }
+  .plot__scale text { font: 500 24px var(--f-mono); fill: var(--jh-muted); }
   .plot__hit { fill: transparent; stroke: none; }
-  .plot__pt circle:not(.plot__hit) { stroke: var(--jh-indigo); stroke-width: 2; fill: var(--jh-leaf); }
-  .plot__pt--verified circle:not(.plot__hit) { fill: var(--jh-indigo); }
-  .plot__pt text { font: 500 11px var(--f-mono); fill: var(--jh-indigo); }
+  .plot__pt circle:not(.plot__hit) { stroke: var(--jh-vermilion-ink); stroke-width: 4; fill: var(--jh-leaf); }
+  .plot__pt--verified circle:not(.plot__hit) { fill: var(--jh-vermilion-ink); }
+  .plot__pt text { font: 600 20px var(--f-mono); fill: var(--jh-vermilion-ink); }
   .plot__pt--verified text { fill: var(--jh-paper); }
   .plot a:hover circle:not(.plot__hit), .plot a:focus circle:not(.plot__hit) { stroke: var(--jh-vermilion); stroke-width: 4; }
   .plot figcaption { max-width: 70ch; margin-top: 14px; }

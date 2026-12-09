@@ -8,6 +8,25 @@ const groups = order.map((g) => ({ g, list: people.filter((p) => p.identificatio
 const seen = new Set<string>();
 const ties = people.flatMap((p) => p.relations.map((r) => ({ a: p, b: personById.get(r.to), ...r })))
   .filter((t) => t.b && !seen.has([t.a.id, t.b!.id].sort().join()) && seen.add([t.a.id, t.b!.id].sort().join()));
+
+// Diagram of the same ties: each connected group on its own ring, groups side by side. Laid out at build time.
+const parent = new Map<string, string>();
+const find = (a: string): string => (parent.get(a) === a || !parent.has(a) ? (parent.set(a, a), a) : (parent.set(a, find(parent.get(a)!)), parent.get(a)!));
+ties.forEach((t) => parent.set(find(t.a.id), find(t.b!.id)));
+const groupsOf = new Map<string, string[]>();
+[...parent.keys()].forEach((id) => groupsOf.set(find(id), [...(groupsOf.get(find(id)) ?? []), id]));
+const comps = [...groupsOf.values()].sort((a, b) => b.length - a.length);
+const pos = new Map<string, [number, number]>();
+let cursor = 0;
+const NW = 1200;
+const radii = comps.map((c) => (c.length <= 2 ? 70 : 60 + c.length * 16));
+const total = radii.reduce((n, r) => n + 2 * r + 150, 0);
+const NH = Math.max(...radii) * 2 + 150;
+comps.forEach((c, ci) => {
+  const r = radii[ci], cxm = ((cursor + r + 75) / total) * NW * (total / NW);
+  c.forEach((id, i) => { const a = (i / c.length) * 2 * Math.PI - Math.PI / 2; pos.set(id, [cxm + r * Math.cos(a), NH / 2 + (c.length === 2 ? 0 : r * Math.sin(a)) + (c.length === 2 ? (i ? 50 : -50) : 0)]); });
+  cursor += 2 * r + 150;
+});
 ---
 <Janghan
   title="People of 長恨: names, and what can be shown about them"
@@ -67,6 +86,27 @@ const ties = people.flatMap((p) => p.relations.map((r) => ({ a: p, b: personById
           network from who shares a page.
         </p>
       </div>
+      <div>
+      <figure class="net">
+        <div class="net__scroll" tabindex="0" role="group" aria-label="Diagram, scrollable">
+        <svg viewBox={`0 0 ${total} ${NH}`} role="img" aria-labelledby="net-t">
+          <title id="net-t">Diagram of the {ties.length} ties listed in the table below</title>
+          {ties.map((t) => { const [x1, y1] = pos.get(t.a.id)!, [x2, y2] = pos.get(t.b!.id)!; return (
+            <line x1={x1} y1={y1} x2={x2} y2={y2} class={t.basis === 'documented' ? 'net__e' : 'net__e net__e--inf'}><title>{t.type} ({t.basis})</title></line>
+          ); })}
+          {[...pos].map(([id, [px, py]]) => { const q = personById.get(id)!; return (
+            <a href={`/janghan/people/${id}/`}>
+              <circle cx={px} cy={py} r="9" class={`net__n net__n--${q.identification_grade.toLowerCase()}`} />
+              <text x={px} y={py - 16} text-anchor="middle" lang="ko">{personName(q).split(' (')[0]}</text>
+            </a>
+          ); })}
+        </svg>
+        </div>
+        <figcaption class="jh-note">
+          Solid line: a source states the tie. Broken line: inferred from two names in one list.
+          Filled circle: a person identified with documentation. Every name is a link. The table below gives the same ties in words.
+        </figcaption>
+      </figure>
       <table class="ties">
         <thead><tr><th scope="col">Between</th><th scope="col">Tie</th><th scope="col">Basis</th></tr></thead>
         <tbody>
@@ -79,11 +119,21 @@ const ties = people.flatMap((p) => p.relations.map((r) => ({ a: p, b: personById
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   </section>
 </Janghan>
 
 <style>
+  .net { margin: 0 0 32px; }
+  .net__scroll { overflow-x: auto; }
+  .net svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .net__e { stroke: var(--jh-ink); stroke-width: 2; }
+  .net__e--inf { stroke: var(--jh-doubt); stroke-dasharray: 6 6; }
+  .net__n { fill: var(--jh-leaf); stroke: var(--jh-indigo); stroke-width: 2.5; }
+  .net__n--documented { fill: var(--jh-indigo); }
+  .net text { font: 700 17px var(--f-jh-han); fill: var(--jh-ink); }
+  .net a:hover .net__n, .net a:focus .net__n { stroke: var(--jh-vermilion); stroke-width: 5; }
   .ties { width: 100%; border-collapse: collapse; font-size: 15px; }
   .ties th { text-align: left; font: 500 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); padding: 0 12px 10px 0; border-bottom: 2px solid var(--jh-ink); }
   .ties td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--jh-rule); vertical-align: top; }

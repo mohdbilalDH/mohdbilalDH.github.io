@@ -98,13 +98,23 @@
   :root { --t-section: 20px; --t-card: 20px; --card-pad: 190px 20px 20px; --card-h: 420px; --header-h: 73px; }
 }
 
-/* Old-Hangul conjoining jamo (ᄯᅢ, ᄭᅡ: the 1927 spelling). The web subset of Noto Serif KR has no
-   glyphs for them, so until an Old-Hangul webfont is bundled this borrows one the reader's system has. */
+/* Old-Hangul consonant clusters (ᄯᅢ, ᄭᅡ) exist only as conjoining jamo, which the Noto Serif KR web subsets
+   lack. This is a subset of Noto Serif CJK KR (OFL 1.1; public/fonts/JH-OLD-HANGUL-LICENSE.txt) holding the
+   jamo, the features that join them, and the few Hanja the web subsets miss. Rebuilt by scripts/janghan-font.py.
+   Fetched only by pages whose text contains these characters. */
 @font-face {
   font-family: 'JH Old Hangul';
-  src: local('Nanum Myeongjo YetHangul'), local('NanumMyeongjoYetHangul'), local('Noto Serif CJK KR'), local('Noto Serif KR'),
-    local('HCR Batang'), local('함초롬바탕'), local('Malgun Gothic'), local('Noto Sans CJK KR');
-  unicode-range: U+1100-11FF, U+A960-A97F, U+D7B0-D7FF;
+  src: url('/fonts/jh-old-hangul-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+A960-A97F, U+D7B0-D7FF, U+3005, U+3007, U+3031, U+4E26, U+50CD, U+5872, U+59EB, U+5BF3, U+5EFE, U+622F, U+7522, U+756B, U+75FF, U+76B7, U+7814, U+7A27, U+8218, U+866B, U+8E99, U+90CE, U+96D1, U+9F66, U+9F72;
+}
+@font-face {
+  font-family: 'JH Old Hangul';
+  src: url('/fonts/jh-old-hangul-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+A960-A97F, U+D7B0-D7FF, U+3005, U+3007, U+3031, U+4E26, U+50CD, U+5872, U+59EB, U+5BF3, U+5EFE, U+622F, U+7522, U+756B, U+75FF, U+76B7, U+7814, U+7A27, U+8218, U+866B, U+8E99, U+90CE, U+96D1, U+9F66, U+9F72;
 }
 
 /* 長恨 1927 — project theme. Colours sampled from the two 1927 covers (vermilion title, indigo

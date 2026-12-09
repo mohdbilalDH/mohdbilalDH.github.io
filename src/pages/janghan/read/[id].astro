@@ -1,5 +1,6 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
+import JhText from '../../../components/JhText.astro';
 import { items, slug, plain, mark, pagesOf, kindLabel, personOfItem, personName, WITHHELD, type Item } from '../../../lib/jh';
 import en from '../../../data/jh/titles-en.json';
 
@@ -13,8 +14,6 @@ const title = plain(item.title);
 const enTitle = E[item.id]?.en;
 const withheld = WITHHELD.has(item.id);
 const person = personOfItem.get(item.id);
-const body = withheld ? [] : item.blocks.filter((b) => !['title', 'byline'].includes(b.kind));
-const TIER: Record<string, string> = { upper: 'upper tier', lower: 'lower tier', middle: 'middle tier', full: '' };
 const url = `https://mohdbilaldh.github.io/janghan/read/${slug(item.id)}/`;
 const desc = `${enTitle ?? kindLabel(item)}: ${title}${item.byline ? `, printed under the name ${plain(item.byline)}` : ''}. 長恨 issue 1 (1927), ${pagesOf(item)}, transcribed from the 1927 page.`.slice(0, 164);
 ---
@@ -40,7 +39,7 @@ const desc = `${enTitle ?? kindLabel(item)}: ${title}${item.byline ? `, printed 
 
     <section class="jh-band jh-band--leaf">
       <div class="wrap item-body">
-        <div class="item-text" lang="ko">
+        <div class="item-text">
           {withheld && (
             <p class="item-image" lang="en">
               The text of this piece is not reproduced. The name it was printed under is probably that
@@ -49,27 +48,7 @@ const desc = `${enTitle ?? kindLabel(item)}: ${title}${item.byline ? `, printed 
               <a href="/janghan/method/#rights">the rule and its reason</a>.
             </p>
           )}
-          {body.map((b, n) => {
-            const turn = n === 0 || b.scan !== body[n - 1].scan;
-            return (
-              <>
-                {turn && (
-                  <p class="item-page" lang="en" id={`s${b.scan}`}>
-                    {b.printed ? `page ${b.printed}` : 'unnumbered page'} <span>scan {b.scan}</span>
-                  </p>
-                )}
-                {b.kind === 'image' ? (
-                  <p class="item-image" lang="en">[Image on the page: {b.lines.join(' ')}]</p>
-                ) : b.kind === 'verse' ? (
-                  <p class="item-verse" set:html={b.lines.map(mark).join('<br>')} />
-                ) : ['ad', 'notice', 'colophon', 'toc', 'caption', 'folio-note'].includes(b.kind) ? (
-                  <p class={`item-para item-para--${b.kind}`} set:html={b.lines.map(mark).join('<br>')} />
-                ) : (
-                  b.lines.map((l) => <p class:list={[{ 'item-sub': b.kind === 'title' }]} data-tier={TIER[b.tier] || undefined} set:html={mark(l)} />)
-                )}
-              </>
-            );
-          })}
+          {!withheld && <JhText item={item} withVersions />}
         </div>
         <aside class="item-side" aria-label="About this transcription">
           <h2>About this text</h2>
@@ -114,21 +93,10 @@ const desc = `${enTitle ?? kindLabel(item)}: ${title}${item.byline ? `, printed 
   .item-facts dd { margin: 4px 0 0; font-size: 17px; }
   @media (max-width: 640px) { .item-head { grid-template-columns: minmax(0, 1fr); } .item-head__v { display: none; } }
 
+  .item-body:has(input[value='p']:checked) { grid-template-columns: minmax(0, 1fr); }
   .item-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
   @media (max-width: 999px) { .item-body { grid-template-columns: minmax(0, 1fr); } }
-  .item-text { font: 400 18px/2 var(--f-jh-han); max-width: 40em; word-break: break-all; }
-  .item-text p { margin: 0 0 1em; text-indent: 1em; }
-  .item-text .item-sub { text-indent: 0; font-weight: 700; margin-top: 1.6em; }
-  .item-text .item-verse, .item-text [class*='item-para'] { text-indent: 0; padding-left: 2em; }
-  .item-text .item-para--ad, .item-text .item-para--notice, .item-text .item-para--colophon { border: 1px solid var(--jh-rule); padding: 14px 18px; background: var(--jh-paper); }
-  .item-text .item-para--caption, .item-text .item-para--folio-note { font-size: 15px; color: var(--jh-muted); }
-  .item-page { text-indent: 0 !important; font: 500 12px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-vermilion-ink);
-    display: flex; gap: 12px; align-items: center; margin: 2.2em 0 1.2em !important; }
-  .item-page::after { content: ''; flex: 1; border-top: 1px solid var(--jh-rule); order: 2; }
-  .item-page span { order: 3; color: var(--jh-muted); }
-  .item-page:first-child { margin-top: 0 !important; }
-  .item-image { text-indent: 0 !important; font: italic 400 15px/1.6 var(--f-title); color: var(--jh-muted); }
-  .item-text :global(.jh-gloss) { font-size: 0.62em; color: var(--jh-muted); vertical-align: 0.5em; margin: 0 1px; }
+  .item-image { font: italic 400 15px/1.6 var(--f-title); color: var(--jh-muted); }
 
   .item-side { position: sticky; top: 80px; font-size: 14px; line-height: 1.65; color: var(--jh-muted); }
   .item-side h2 { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--jh-ink); margin: 0 0 10px; }
