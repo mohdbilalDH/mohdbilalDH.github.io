@@ -1,12 +1,13 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
-import { items, people, places, reception } from '../../../lib/jh';
+import { items, items2, people, places, reception } from '../../../lib/jh';
 import limitsRaw from '../../../data/jh/limits.json';
 const limits = limitsRaw as { id: string; limit: string; consequence: string; status: string }[];
 
-const chars = items.reduce((n, i) => n + i.chars, 0);
-const unc = items.reduce((n, i) => n + i.uncertain, 0);
-const gap = items.reduce((n, i) => n + i.illegible, 0);
+const both = [...items, ...items2];
+const chars = both.reduce((n, i) => n + i.chars, 0);
+const unc = both.reduce((n, i) => n + i.uncertain, 0);
+const gap = both.reduce((n, i) => n + i.illegible, 0);
 const files = [
   ['janghan-1927-01.tei.xml', 'Issue 1 as one TEI P5 file', 'v2/'],
   ['items.json', `Issue 1, ${items.length} records with every block of text`, 'v2/'],
@@ -72,13 +73,15 @@ const files = [
     <div class="wrap jh-split">
       <div>
         <h2>Transcription and its marks</h2>
-        <p class="jh-note">{chars.toLocaleString('en')} characters; {unc} uncertain, {gap} illegible.</p>
+        <p class="jh-note">Both issues: {chars.toLocaleString("en")} characters; {unc} uncertain, {gap} illegible.</p>
       </div>
       <div class="jh-prose">
         <p>
           The transcription is diplomatic at the level of the paragraph. It keeps 1927 spelling,
           word spacing, punctuation, hanja and the obsolete consonant clusters; it does not keep line
           breaks. Nothing is silently corrected. Printed readings beside hanja are kept as glosses.
+          Issue 2 follows the 2009 edition instead: its spelling, which keeps 1927 forms, and its
+          modern word spacing; that edition's item numbers, running feet and notes are left out.
         </p>
         <ul>
           <li><span class="jh-unc" lang="ko">字</span> a reading the transcriber was not sure of. In the data: <code>[?字]</code>.</li>
@@ -100,17 +103,31 @@ const files = [
       <h2>What a machine did</h2>
       <div class="jh-prose">
         <p>
-          The transcription of issue 1 was produced by a large language model (Claude, Anthropic)
-          reading the page images, under a written specification, and then assembled and counted by
-          script. The research files on people, places, reception and scholarship were compiled the
-          same way from sources that are cited record by record, with a note on each of how the
+          The transcription was produced by a large language model (Claude, Anthropic) reading the
+          page images under a written specification, and assembled and counted by script. Issue 1
+          was read from a scan of the 1927 pages. Issue 2 was read from the 2009 re-typeset edition,
+          the only copy available to the project; it will be re-read from the 1927 pages when the
+          editor obtains them. The research files on people, places, reception and scholarship were
+          compiled the same way from sources cited record by record, each with a note of how the
           source was seen: full text, page image, or catalogue entry only.
         </p>
+        <p id="verification">
+          <strong>Verification.</strong> Every page then receives a second, independent machine
+          reading against an enlarged image. The second reader corrects only what the image clearly
+          shows, marks what it cannot settle, logs every change with its reason, and flags pages for a
+          human to proofread first. Two machine readings are not a proof. Human proofreading is under
+          way; until a page has been proofed it is labelled so. <a href="/janghan/read/doubt/">The
+          register of doubt</a> shows where each page stands.
+        </p>
+        <p id="versions">
+          <strong>Modern Korean and English.</strong> The reading aids beside the text are made by the
+          same model from the unproofed transcription, block by block, and have not been checked by a
+          human. They are shown only when a reader asks for them, each under a warning. They are cribs,
+          not translations to quote. A version whose source passage has since been corrected is
+          withdrawn automatically until it is redone.
+        </p>
         <p>
-          <strong>No part of the transcription has yet been proofread by a human against the page.</strong>
-          Small type, the price table, the postscript and the lower tier of some two-tier pages are
-          the least reliable. Check any quotation against an original before printing it. The English
-          titles in the contents list are working glosses, not translations.
+          Check any quotation against an original before printing it.
         </p>
         <p>Errors: write to the editor through the <a href="/contact/">contact page</a>, citing the item number.</p>
       </div>

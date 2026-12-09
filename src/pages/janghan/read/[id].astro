@@ -22,7 +22,7 @@ const desc = `${enTitle ?? kindLabel(item)}: ${title}${item.byline ? `, printed 
   <article>
     <header class="jh-head">
       <div class="wrap item-head">
-        <div class="item-head__v" aria-hidden="true"><span class="jh-vert" lang="ko">{title.slice(0, 16)}</span></div>
+        <div class="item-head__v" aria-hidden="true"><span class="jh-vert" lang="ko">{title.replace(/\s+/g, '').slice(0, 16)}</span></div>
         <div>
           <p class="jh-kicker">{kindLabel(item)} · Issue {two ? 2 : 1} · {pagesOf(item)}</p>
           <h1 class="jh-title item-title" lang="ko">{title}</h1>
@@ -69,7 +69,7 @@ const desc = `${enTitle ?? kindLabel(item)}: ${title}${item.byline ? `, printed 
           )}
           <ul class="item-key">
             <li><span class="jh-unc">字</span> an uncertain reading</li>
-            <li><span class="jh-gap">□</span> illegible in the scan</li>
+            <li><span class="jh-gap">□</span> {two ? "unreadable in the 2009 edition, or printed so there" : "illegible in the scan"}</li>
             {!two && <li><span class="jh-var">2009: …</span> the reprint reads otherwise</li>}
             <li><span class="jh-gloss">읽기</span> a reading printed beside the word</li>
           </ul>

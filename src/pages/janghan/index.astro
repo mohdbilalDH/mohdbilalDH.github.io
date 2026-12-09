@@ -9,7 +9,7 @@ const parts = [
   ['/janghan/read/', 'Read', `Issue 1 entire: ${texts.length} texts and ${items.length - texts.length} covers, notices and advertisements, transcribed afresh from the 1927 pages.${items2.length ? ` Issue 2: ${items2.filter((i) => i.kind === 'item').length} texts as a 2009 edition gives them.` : ''}`],
   ['/janghan/people/', 'People', `${people.length} names, each with the evidence for who stood behind it. ${unknown} cannot be identified.`],
   ['/janghan/places/', 'Places', `${places.length} places in and around colonial Keijō, graded by how well each can be located.`],
-  ['/janghan/reception/', 'Reception', `${direct} press references from 1926 to 1930, quoted in the original, with a log of what was not searched.`],
+  ['/janghan/reception/', 'Reception', `${direct} press references from 1926 to 1930, quoted in the original, with a log of what was and was not searched.`],
   ['/janghan/material/', 'Material', 'The two covers, the portraits beside the bylines, and the advertising pages a reprint left out.'],
   ['/janghan/essays/', 'Essays', 'Three arguments from the evidence, and a table of what scholarship holds and on what grounds.'],
   ['/janghan/method/', 'Method and data', 'Sources, marks of doubt, rights, limits, downloads and how to cite.'],
@@ -105,7 +105,7 @@ const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { 
           </li>
         ))}
       </ol>
-      <p class="jh-note"><a href="/janghan/reception/">All press references, in the original</a>, with a log of what was not searched.</p>
+      <p class="jh-note"><a href="/janghan/reception/">All press references, in the original</a>, with a log of what was and was not searched.</p>
     </div>
   </section>
 
