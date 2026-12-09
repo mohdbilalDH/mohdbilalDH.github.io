@@ -1,0 +1,71 @@
+---
+import Essay from '../../../layouts/JanghanEssay.astro';
+import { places } from '../../../lib/jh';
+const guilds = places.filter((p) => p.type === 'kwonbeon');
+---
+<Essay n={3} title="An organ of four guilds?"
+  description="A 1927 newspaper called 長恨 the organ of Seoul's four kisaeng guilds. The magazine's own notices and advertising pages, tabulated here, tell a less tidy story."
+  standfirst="One newspaper notice is the source for the idea that the guilds stood behind the magazine. The magazine's own back pages, which the modern reprint omits, are the place to test it.">
+  <p>
+    On 15 January 1927 the new-books column of <span lang="ko">每日申報</span> described
+    <span lang="ko">長恨</span> as <span lang="ko">京城四券番妓生의 機關紙</span>, the organ of the kisaeng
+    of the four Seoul guilds. Scholarship has built on that line: the publishing house is inferred
+    to have been set up with the backing of the guilds, of restaurants and of some leading kisaeng.
+    That is an inference, and its author says so. The paper of the magazine allows a check.
+  </p>
+
+  <h2>What the magazine says about itself</h2>
+  <p>
+    The colophon gives a publisher, <span lang="ko">長恨社</span>, with its own address in
+    Kwansu-dong and no guild's name. A notice on an early page invites applications to open branch
+    and sub-branch offices in the provinces, to be sent with a two-<i>chŏn</i> stamp to the
+    business department. Another welcomes contributions and promises more pages. A price table
+    offers subscriptions for three, six and twelve months and rates for advertising. These are the
+    arrangements of a commercial monthly that expected to continue and to sell outside Seoul.
+  </p>
+
+  <h2>Who took space</h2>
+  <p>
+    The <a href="/janghan/material/#paratext">back pages of issue 1</a> carry: the restaurant
+    <span lang="ko">明月館</span> and its branch in Mugyo-jŏng; four mutual-credit societies
+    (<span lang="ko">稧</span>) at one address in Ipchŏng-jŏng; a Western tailor in the Chongno YMCA
+    building; a record dealer; one book, Ch'oe Sŏhae's <span lang="ko">『血痕』</span>, with a blurb signed <span lang="ko">朱耀翰</span>; and a six-page patent-medicine supplement
+    with its own pagination. Three pages are name cards, two names to a page, of six women who
+    also write in the issue: <span lang="ko">金道尋, 金彩鳳, 金南洙, 尹玉香, 朴綠珠, 李月香</span>.
+  </p>
+  <p>
+    No advertisement or greeting appears in the name of any guild. Guild names occur in the
+    running text only a handful of times.
+  </p>
+
+  <h2>Reading the absence</h2>
+  <p>
+    If four guilds had founded an organ, the editor would expect their names somewhere in its
+    first, New Year number, as greeting or advertisement. That expectation is an assumption about
+    the custom of the time, not a documented rule. What is there instead is the custom of individual women, six of whom paid for or
+    were given a card, and of the businesses that lived off the same evenings they did: a
+    restaurant, a tailor, a seller of records.
+  </p>
+  <p>
+    This fits the December announcements better than the January notice. Those spoke of “the
+    kisaeng of the city's guilds” and of a named woman “and seventeen others”: a group of
+    individuals drawn from the guilds, not the guilds as bodies. “Organ of the four guilds” may be
+    a journalist's shorthand for the same thing.
+  </p>
+  <p>
+    The limits are real. An advertisement shows a payment or a courtesy, not who controlled the
+    text; money can arrive without a printed trace; and issue 2 cannot be checked this way until
+    its pages are seen. Nor can the guilds be placed on the ground for the month in question: of
+    the {guilds.length} guild records in the <a href="/janghan/places/">gazetteer</a>, none has an
+    address documented for January 1927. The claim that survives is modest: on the evidence of its
+    first issue, <span lang="ko">長恨</span> presented itself as the venture of a company and of
+    named women, and the guilds as institutions are not visible in it.
+  </p>
+
+  <ul slot="sources">
+    <li><span lang="ko">「新刊紹介」, 『每日申報』 1927-01-15</span>: <a href="/janghan/reception/#R07">R07</a>, read from the page image.</li>
+    <li><span lang="ko">『中外日報』 1926-12-07; 『每日申報』 1926-12-10</span>: <a href="/janghan/reception/#R01">R01</a>, <a href="/janghan/reception/#R02">R02</a>.</li>
+    <li>Notices, name cards, advertisements and colophon of issue 1: items jh01.008, jh01.031, jh01.058 to jh01.069, listed under <a href="/janghan/material/#paratext">Material</a>.</li>
+    <li><span lang="ko">서지영 (2006)</span>, p. 351 and n. 7, for the inference of guild and restaurant backing.</li>
+  </ul>
+</Essay>

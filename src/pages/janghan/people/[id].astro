@@ -1,0 +1,98 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { people, personById, personName, byId, slug, plain, GRADE, type Person } from '../../../lib/jh';
+import en from '../../../data/jh/titles-en.json';
+
+export function getStaticPaths() { return people.map((person) => ({ params: { id: person.id }, props: { person } })); }
+interface Props { person: Person }
+const { person: p } = Astro.props;
+const E = en as Record<string, { en: string }>;
+const g = p.identification_grade.toLowerCase();
+const src = new Map(p.sources.map((s) => [s.id, s]));
+const name = personName(p);
+---
+<Janghan
+  title={`${name} (${p.name_mr ?? 'name as printed'}) · People of 長恨`}
+  description={`${name}: ${p.role_in_janghan}. Identification ${g}; the evidence, source by source.`.slice(0, 164)}
+  section="people"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker"><a href="/janghan/people/">People</a> · <span class="jh-ev" data-g={g}>{g}</span></p>
+        <h1 class="jh-title" lang="ko">{name}</h1>
+        <p class="jh-lede">{[p.name_hangul, p.name_mr].filter(Boolean).join(' · ')}</p>
+      </div>
+      <div class="jh-prose">
+        <p>{p.role_in_janghan}.</p>
+        <p class="jh-note">{GRADE[p.identification_grade]}.</p>
+        <dl class="who">
+          <div><dt>Printed as</dt><dd lang="ko">{p.byline_forms.join(' · ') || '—'}</dd></div>
+          <div><dt>Born</dt><dd>{p.born ?? 'not known'}</dd></div>
+          <div><dt>Died</dt><dd>{p.died ?? 'not known'}</dd></div>
+          {p.real_name && <div><dt>Other name</dt><dd lang="ko">{p.real_name}</dd></div>}
+        </dl>
+      </div>
+    </div>
+  </header>
+
+  {p.items.length > 0 && (
+    <section class="jh-band jh-band--leaf">
+      <div class="wrap jh-split">
+        <h2>In issue 1 under this name</h2>
+        <ul class="jh-ledger">
+          {p.items.map((id) => { const i = byId.get(id)!; return (
+            <li><a class="jh-row" href={`/janghan/read/${slug(id)}/`}>
+              <span class="jh-row__n">{id}</span>
+              <span class="jh-row__t"><span lang="ko">{plain(i.title)}</span><small>{E[id]?.en}</small></span>
+              <span class="jh-row__m">{i.chars.toLocaleString('en')} characters</span>
+            </a></li>
+          ); })}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="jh-band">
+    <div class="wrap jh-split">
+      <div>
+        <h2>Evidence</h2>
+        <p class="jh-note">Each line is a claim, the words of the source that carry it, and how that source was seen.</p>
+      </div>
+      <ol class="ev">
+        {p.facts.map((f) => { const s = src.get(f.source_id); return (
+          <li>
+            <p>{f.claim}</p>
+            {f.excerpt && <blockquote lang="ko">{f.excerpt}</blockquote>}
+            {s && <p class="jh-note">{s.url?.startsWith('http') && !s.url.includes(' ') ? <a href={s.url}>{s.citation}</a> : s.citation}. {s.access_level}.</p>}
+          </li>
+        ); })}
+      </ol>
+    </div>
+  </section>
+
+  {(p.affiliations.length > 0 || p.relations.length > 0) && (
+    <section class="jh-band jh-band--deep">
+      <div class="wrap jh-split">
+        <h2>Guilds and ties</h2>
+        <ul class="ev">
+          {p.affiliations.map((a) => <li><p><span lang="ko">{a.org}</span>, {a.period}</p></li>)}
+          {p.relations.map((r) => { const o = personById.get(r.to); return (
+            <li><p>{r.type.replace(/nominal editor.*|actual editor.*/, 'linked as editor and publisher of record in later reference works; no 1926–27 source')}: {o ? <a href={`/janghan/people/${o.id}/`} lang="ko">{personName(o)}</a> : r.to} <span class="jh-ev" data-g={r.basis === 'documented' ? 'documented' : 'probable'}>{r.basis}</span></p></li>
+          ); })}
+        </ul>
+      </div>
+    </section>
+  )}
+</Janghan>
+
+<style>
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 28px; margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--jh-rule); }
+  .who dt { font: 500 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); }
+  .who dd { margin: 4px 0 0; font-size: 16px; }
+  .ev { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); max-width: 46em; }
+  .ev li { padding: 16px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); }
+  .ev p { margin: 0 0 6px; font-size: 16px; line-height: 1.6; }
+  .ev blockquote { margin: 6px 0 8px 1.5em; font: 400 16px/1.8 var(--f-jh-han); }
+  .ev .jh-note { overflow-wrap: anywhere; }
+</style>

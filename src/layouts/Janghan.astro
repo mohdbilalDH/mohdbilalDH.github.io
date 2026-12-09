@@ -1,0 +1,50 @@
+---
+// 長恨 1927 — project shell. Wraps the site's Base so head, SEO and the site header stay one system;
+// everything inside .jh uses the project theme declared in tokens.css.
+import Base from './Base.astro';
+import '../styles/janghan.css';
+
+interface Props { title: string; description: string; section?: string; night?: boolean }
+const { title, description, section = '', night = false } = Astro.props;
+const nav = [
+  ['overview', '/janghan/', 'Overview'],
+  ['read', '/janghan/read/', 'Read'],
+  ['people', '/janghan/people/', 'People'],
+  ['places', '/janghan/places/', 'Places'],
+  ['reception', '/janghan/reception/', 'Reception'],
+  ['material', '/janghan/material/', 'Material'],
+  ['essays', '/janghan/essays/', 'Essays'],
+  ['method', '/janghan/method/', 'Method & data'],
+];
+---
+<Base title={title} description={description} current="projects">
+  <slot name="head" slot="head" />
+  <div class:list={['jh', { 'jh--night': night }]}>
+    <div class="jh-bar">
+      <div class="wrap jh-bar__in">
+        <a class="jh-seal" href="/janghan/" aria-label="長恨 1927, project home">
+          <span lang="ko" aria-hidden="true">長恨</span><span aria-hidden="true">1927</span>
+        </a>
+        <nav aria-label="長恨 1927 sections">
+          <ul>
+            {nav.map(([id, href, label]) => (
+              <li><a href={href} aria-current={id === section ? 'page' : undefined}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+    <slot />
+    <footer class="jh-foot">
+      <div class="wrap jh-foot__in">
+        <p>
+          <strong><span lang="ko">長恨</span> 1927: Reconstructing a Kisaeng Public.</strong>
+          Research, edition and design by Mohd Bilal, The Academy of Korean Studies.
+          Transcriptions and translations are machine-assisted and marked with their proofing state;
+          <a href="/janghan/method/">how this edition was made</a>.
+        </p>
+        <p><a href="/projects/">All projects</a> · <a href="/janghan/method/#cite">Cite</a> · <a href="/janghan/method/#data">Data</a> · <a href="/janghan/method/#limits">Limits</a></p>
+      </div>
+    </footer>
+  </div>
+</Base>

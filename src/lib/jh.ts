@@ -1,0 +1,74 @@
+// 長恨 1927 — data access and the one renderer for transcription markup.
+import raw from '../data/jh/items.json';
+
+export interface Block { scan: number; printed: string | null; kind: string; tier: string; lines: string[] }
+export interface Item {
+  id: string; kind: string; subkind?: string; title: string; byline: string | null; captions: string[];
+  start: number; end: number; tier: string; blocks: Block[]; chars: number; uncertain: number; illegible: number; withheld?: boolean;
+}
+
+/** No inner-page image is published (decision D07). Flip only with a holder's written consent. */
+export const SHOW_SCANS = false;
+
+export const items = (raw as Record<string, Item[]>).jh01;
+export const byId = new Map(items.map((i) => [i.id, i]));
+export const slug = (id: string) => id.replace('.', '-');
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Transcription markup → HTML. [?字] uncertain, □ illegible, {W2: …} 2009 variant, {gloss: …} printed reading. */
+export function mark(line: string): string {
+  return esc(line)
+    .replace(/\{W2:\s*([^}]*)\}/g, '<span class="jh-var" title="The 2009 edition reads otherwise"> 2009: $1</span>')
+    .replace(/\{gloss:\s*([^}]*)\}/g, '<span class="jh-gloss">$1</span>')
+    .replace(/\[\?([^\]]*)\]/g, '<span class="jh-unc" title="Uncertain reading">$1</span>')
+    .replace(/(□+…?)/g, '<span class="jh-gap" title="Illegible in the scan">$1</span>');
+}
+
+/** Plain text for titles, search and meta descriptions: markup removed, readings kept. */
+export const plain = (s: string) =>
+  s.replace(/\{[^}]*\}/g, '').replace(/\[\?([^\]]*)\]/g, '$1').replace(/\s+/g, ' ').trim();
+
+export const pagesOf = (i: Item) => {
+  const p = i.blocks.map((b) => b.printed).filter(Boolean) as string[];
+  if (!p.length) return `scan ${i.start}${i.end > i.start ? `–${i.end}` : ''}`;
+  return p[0] === p[p.length - 1] ? `p. ${p[0]}` : `pp. ${p[0]}–${p[p.length - 1]}`;
+};
+
+const KIND: Record<string, string> = {
+  cover: 'Cover', toc: 'Contents page', item: 'Text', supplement: 'Advertising supplement',
+  ad: 'Advertisement', notice: 'Notice', colophon: 'Price list and colophon',
+};
+export const kindLabel = (i: Item) => (i.kind === 'paratext' ? KIND[i.subkind ?? 'ad'] : KIND[i.kind]) ?? i.kind;
+
+// ---- research data (written by ../장한/scripts/build_edition.py --site) ----
+import peopleRaw from '../data/jh/people.json';
+import receptionRaw from '../data/jh/reception.json';
+import gazetteerRaw from '../data/jh/gazetteer.json';
+
+export interface Source { id?: string; citation: string; url?: string; accessed?: string; access_level?: string; excerpt?: string }
+export interface Person {
+  id: string; name_hanja: string | null; name_hangul: string | null; name_mr: string | null; role_in_janghan: string;
+  byline_forms: string[]; identification_grade: string; born: string | null; died: string | null; real_name: string | null;
+  affiliations: { org: string; period: string; source_id: string }[]; facts: { claim: string; source_id: string; excerpt: string }[];
+  relations: { to: string; type: string; basis: string; source_id: string }[]; sources: Source[]; items: string[];
+}
+export interface Notice { id: string; category: string; source: string; date: string; page: string; headline_orig: string; excerpt_orig: string; english_gloss: string; url: string; accessed: string; access_level: string; notes: string }
+export interface Place { id: string; name_hanja: string; name_hangul: string; name_mr: string; type: string; period_address: string; modern_address: string; lat: number | null; lng: number | null; confidence: string; active_from: string; active_to: string; janghan_role: string; notes: string; sources: Source[] }
+
+export const people = peopleRaw as unknown as Person[];
+export const personById = new Map(people.map((p) => [p.id, p]));
+export const personOfItem = new Map(people.flatMap((p) => p.items.map((i) => [i, p] as const)));
+export const reception = (receptionRaw as unknown as Notice[]).slice().sort((a, b) => a.date.localeCompare(b.date));
+export const places = gazetteerRaw as unknown as Place[];
+
+/** D08: the export blanks the text of an item printed under the name of someone who probably died after 1962. */
+export const WITHHELD = new Set(items.filter((i) => i.withheld).map((i) => i.id));
+
+export const GRADE: Record<string, string> = {
+  DOCUMENTED: 'Documented: a source ties this person to the magazine',
+  PROBABLE: 'Probable: name, guild and date fit; no source makes the tie',
+  POSSIBLE: 'Possible: a name match only',
+  UNIDENTIFIED: 'Unidentified',
+};
+export const personName = (p: Person) => p.name_hanja || p.name_hangul || p.name_mr || p.id;

@@ -1,0 +1,147 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { items, slug, plain, pagesOf, kindLabel } from '../../../lib/jh';
+
+const para = items.filter((i) => i.kind !== 'item' && i.kind !== 'cover');
+const portraits = items.filter((i) => i.kind === 'item' && i.captions.length);
+const withImage = items.filter((i) => i.blocks.some((b) => b.kind === 'image')).length;
+const first = (i: (typeof items)[number]) => plain(i.blocks.filter((b) => b.kind !== 'image').flatMap((b) => b.lines).slice(0, 3).join(' · ')).slice(0, 90);
+---
+<Janghan
+  title="The magazine as an object: covers, portraits, advertisements"
+  description="The two 1927 covers of 長恨 read closely, the portraits printed beside bylines, and every advertisement and notice of issue 1, most of them absent from the 2009 reprint."
+  section="material"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker">Visual and material culture</p>
+        <h1 class="jh-title">The magazine as an object</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          A reprint keeps the essays and loses the thing. Read as a printed object, the first issue
+          shows who paid to appear in it, how it pictured its writers, and what it printed in the
+          spaces between articles. This page gathers that evidence: two covers, {portraits.length}
+          captioned portraits, and {para.length} notices, advertisements and other pieces of
+          paratext.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band jh-band--night covers">
+    <div class="wrap covers__in">
+      <figure>
+        <img src="/janghan/assets/jh01-cover-emuseum.jpg" width="900" height="1350" loading="lazy"
+          alt="Front cover of 長恨, January 1927: the title in two red discs, and below it a halftone photograph of a woman in hanbok seated inside a domed birdcage, flanked by two lines of red hangul." />
+        <figcaption>
+          <strong>Issue 1, January 1927.</strong> Title in two vermilion discs, read right to left.
+          Under <span lang="ko">新年創刊號</span>, a photograph of a woman seated in a birdcage, and
+          on either side the line <span lang="ko">동무여생각하라 / 조롱속에이몸을</span>: “Friends,
+          think of it: this body, inside a cage.”
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="/janghan/assets/jh02-cover-emuseum.jpg" width="900" height="1350" loading="lazy"
+          alt="Front cover of 長恨, February 1927: the title in red, and a blue line block of two women, one in hanbok and one in Western dress with bobbed hair, clasping hands before a rising sun under drawn curtains." />
+        <figcaption>
+          <strong>Issue 2, February 1927.</strong> The cage is gone. A line block in indigo shows two
+          women clasping hands before a rising sun, one in hanbok with her hair up, one with bobbed
+          hair and a sailor collar. Earlier scholars have described both covers; the artist is not
+          identified.
+        </figcaption>
+      </figure>
+    </div>
+    <div class="wrap">
+      <p class="jh-note covers__credit">
+        Photographs: National Museum of Korean Contemporary History (<span lang="ko">대한민국역사박물관</span>),
+        accession <span lang="ko">구14026</span> and <span lang="ko">구14027</span>, published through e-Museum under KOGL Type 4
+        (attribution, non-commercial, no alteration). Shown whole and unaltered, resampled only.
+        They are not covered by this project's licence. The museum's accession label is part of each photograph.
+      </p>
+    </div>
+  </section>
+
+  <section class="jh-band">
+    <div class="wrap jh-split">
+      <div>
+        <h2>Between the first cover and the second</h2>
+      </div>
+      <div class="jh-prose">
+        <p>
+          The two covers are a month apart and make opposite statements with the same two inks. The
+          first is a photograph and an accusation addressed to <span lang="ko">동무</span>, friends or
+          comrades, in the vocabulary of the left-wing press of the day. The second is a drawing and a
+          handshake between an old kind of woman and a new one. Whether that is a change of mind, of
+          artist, or only of what was at hand, two issues cannot say.
+        </p>
+        <p>
+          Inside, issue 1 carries {withImage} items with a picture: small ornaments, a cartoon, and the
+          portraits. No inner page can be shown here, so each is described in words on its record.
+          <a href="/janghan/method/#rights">Why there are no page images</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--leaf" id="portraits">
+    <div class="wrap jh-split">
+      <div>
+        <h2>A face beside the name</h2>
+        <p class="jh-note">
+          {portraits.length} texts in issue 1 are printed with a captioned photograph of a woman.
+          The caption sometimes gives a fuller name than the byline: the essay signed
+          <span lang="ko">梅軒</span> has a portrait captioned <span lang="ko">梅軒 金銀姬</span>. A
+          portrait shows that the magazine presented a particular woman as the author. It is the
+          strongest internal evidence of attribution the magazine offers, and it is still the
+          magazine's claim.
+        </p>
+      </div>
+      <ul class="jh-ledger">
+        {portraits.map((i) => (
+          <li><a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
+            <span class="jh-row__n">{pagesOf(i)}</span>
+            <span class="jh-row__t"><span lang="ko">{plain(i.captions[0])}</span><small>caption</small></span>
+            <span class="jh-row__m">byline <span lang="ko">{plain(i.byline ?? '')}</span></span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="jh-band" id="paratext">
+    <div class="wrap jh-split">
+      <div>
+        <h2>What the reprint left out</h2>
+        <p class="jh-note">
+          The 2009 reprint gives the articles. It has no colophon, no editorial postscript and none
+          of the advertising pages, so the people who paid for space in a magazine described by the
+          press as the organ of four guilds have not been tabulated before. Issue 1 prints
+          a restaurant and its branch, four mutual-aid societies at one address, a tailor, a record dealer, a patent-medicine supplement with its own page
+          numbers, a publisher's advertisement for a book by Ch'oe Sŏhae, and name cards of six of its
+          own contributors. It prints no advertisement in the name of any guild.
+        </p>
+      </div>
+      <ul class="jh-ledger">
+        {para.map((i) => (
+          <li><a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
+            <span class="jh-row__n">{pagesOf(i)}</span>
+            <span class="jh-row__t"><span lang="ko">{first(i)}</span><small>{kindLabel(i)}</small></span>
+            <span class="jh-row__m">{i.id}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Janghan>
+
+<style>
+  .covers { padding-bottom: 40px; }
+  .covers__in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 5vw, 80px); }
+  .covers figure { margin: 0; }
+  .covers img { display: block; width: 100%; height: auto; }
+  .covers figcaption { margin-top: 16px; font-size: 15px; line-height: 1.65; max-width: 46ch; }
+  .covers__credit { color: var(--jh-on-night); margin: 32px 0 0; max-width: 90ch; opacity: 0.85; }
+  @media (max-width: 640px) { .covers__in { grid-template-columns: minmax(0, 1fr); } }
+</style>

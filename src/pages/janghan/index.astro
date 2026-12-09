@@ -1,0 +1,138 @@
+---
+import Janghan from '../../layouts/Janghan.astro';
+import { items, people, places, reception } from '../../lib/jh';
+
+const texts = items.filter((i) => i.kind === 'item');
+const unknown = people.filter((p) => ['UNIDENTIFIED', 'POSSIBLE'].includes(p.identification_grade)).length;
+const direct = reception.filter((r) => r.category === 'a').length;
+const parts = [
+  ['/janghan/read/', 'Read', `Issue 1 entire: ${texts.length} texts and ${items.length - texts.length} covers, notices and advertisements, transcribed afresh from the 1927 pages.`],
+  ['/janghan/people/', 'People', `${people.length} names, each with the evidence for who stood behind it. ${unknown} cannot be identified.`],
+  ['/janghan/places/', 'Places', `${places.length} places in and around colonial Keijō, graded by how well each can be located.`],
+  ['/janghan/reception/', 'Reception', `${direct} press references from 1926 to 1930, quoted in the original, with a log of what was not searched.`],
+  ['/janghan/material/', 'Material', 'The two covers, the portraits beside the bylines, and the advertising pages a reprint left out.'],
+  ['/janghan/essays/', 'Essays', 'Three arguments from the evidence, and a table of what scholarship holds and on what grounds.'],
+  ['/janghan/method/', 'Method and data', 'Sources, marks of doubt, rights, limits, downloads and how to cite.'],
+];
+---
+<Janghan
+  title="長恨 1927: Reconstructing a Kisaeng Public"
+  description="A critical digital edition and study of 長恨 (Changhan), the magazine published in the name of Seoul's kisaeng in January and February 1927: text, people, places, reception."
+  section="overview"
+>
+  <header class="jh-band jh-band--night hero">
+    <div class="wrap hero__in">
+      <figure class="hero__cover">
+        <img src="/janghan/assets/jh01-cover-emuseum.jpg" width="900" height="1350" fetchpriority="high"
+          alt="Front cover of 長恨, January 1927: the title in two red discs above a photograph of a woman in hanbok seated inside a birdcage." />
+        <figcaption class="jh-note">
+          Issue 1, January 1927. Photograph: National Museum of Korean Contemporary History, <span lang="ko">구14026</span>, KOGL Type 4, shown whole.
+        </figcaption>
+      </figure>
+      <div>
+        <p class="jh-kicker">A critical digital edition · Keijō, January and February 1927</p>
+        <h1 class="jh-title"><span lang="ko">長恨</span> 1927 <span class="hero__sub">Reconstructing a kisaeng public</span></h1>
+        <p class="jh-lede">
+          For two months in 1927 a magazine appeared in Seoul under the names of the city's kisaeng.
+          Its cover put a woman in a birdcage and asked her friends to think about it.
+        </p>
+        <p>
+          <span lang="ko">長恨</span> (<i>Changhan</i>, “long sorrow”) cost forty <i>chŏn</i>, named a
+          woman as its editor and publisher, and stopped after its second number. This project asks
+          how kisaeng tried to establish a public identity through print, and what social,
+          institutional and editorial conditions shaped the attempt. It treats that as a question.
+          Who wrote the magazine is one of the things not known.
+        </p>
+        <p class="hero__go"><a class="hero__btn" href="/janghan/read/">Read the first issue</a> <a href="/janghan/essays/">or start with the arguments</a></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band jh-band--leaf">
+    <div class="wrap jh-split">
+      <div>
+        <h2>In its own words</h2>
+        <p class="jh-note">
+          Working translations by the editor from an unproofed transcription. Several characters of
+          the postscript are uncertain readings; <a href="/janghan/read/jh01-066/">see them marked</a>.
+        </p>
+      </div>
+      <div class="jh-prose">
+        <blockquote>
+          <p lang="ko">될수만잇스면 기생자신을위하야 ᄯᅩ는 일반사회를 위하야 기생이란 부자연한 제도가어서 폐지되여야하겟다</p>
+          <p>“If it can be done, for the kisaeng's own sake and for society's, the unnatural institution called kisaeng should be abolished soon.”</p>
+          <footer>Printed under the name <span lang="ko">金月仙</span>, <a href="/janghan/read/jh01-004/">“On the founding”</a></footer>
+        </blockquote>
+        <p>
+          The founding statement does not defend the profession. It says the institution should
+          end, that the present order will not allow that, and that until it does kisaeng need
+          “a cultural institution” and “an organ of improvement and progress”. The first of those
+          phrases, <span lang="ko">문화뎍시설</span>, is the one the newspapers had used a month
+          earlier when they reported the plan.
+        </p>
+        <blockquote>
+          <p>“It is more fitting to call this our mouth than to call it a book.”</p>
+          <footer>Editorial postscript, signed <span lang="ko">寶貝</span></footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band">
+    <div class="wrap jh-split">
+      <div>
+        <h2>What is known, and what is not</h2>
+      </div>
+      <div class="jh-prose">
+        <p>
+          <strong>Known.</strong> The first issue was printed on 8 January 1927 and published on the
+          10th by <span lang="ko">長恨社</span> at 14-1 Kwansu-dong; its colophon names
+          <span lang="ko">金寶貝</span> as editor and publisher. A newspaper called it the organ of the
+          kisaeng of the four Seoul guilds. A second issue followed in February. By October the press
+          wrote of it in the past tense.
+        </p>
+        <p>
+          <strong>Not known.</strong> Who <span lang="ko">金寶貝</span> was. Whether the novelist
+          Ch'oe Sŏhae edited it, as reference works say: no source of 1926 or 1927 found so far
+          connects him to it. Whether the women named in the bylines wrote the pieces, which
+          a popular magazine denied within two months. How many copies were printed, who read them, and
+          why it stopped.
+        </p>
+        <p>
+          Two issues are a small body of evidence. This edition gives all of the first, describes
+          the second, and marks at every step how sure it is.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--deep">
+    <div class="wrap jh-split">
+      <h2>The edition</h2>
+      <ol class="jh-ledger">
+        {parts.map(([href, t, d], n) => (
+          <li><a class="jh-row" href={href}>
+            <span class="jh-row__n">{String(n + 1).padStart(2, '0')}</span>
+            <span class="jh-row__t">{t}<small>{d}</small></span>
+            <span class="jh-row__m">→</span>
+          </a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Janghan>
+
+<style>
+  .hero__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 6vw, 96px); align-items: center; }
+  .hero__cover { margin: 0; }
+  .hero__cover img { display: block; width: 100%; max-width: 440px; height: auto; }
+  .hero__cover figcaption { color: var(--jh-on-night); opacity: 0.8; margin-top: 10px; max-width: 440px; }
+  .hero__sub { display: block; font-size: 0.5em; line-height: 1.2; margin-top: 0.3em; }
+  .hero p { max-width: 58ch; }
+  .hero__go { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+  .hero__btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px; border-radius: var(--r-pill); background: var(--jh-on-night); color: var(--jh-night); font: 600 15px var(--f-ui); text-decoration: none; }
+  .hero a:not(.hero__btn) { color: var(--jh-on-night); }
+  .hero__go a:not(.hero__btn) { display: inline-flex; align-items: center; min-height: 44px; }
+  blockquote footer { font-size: 14px; color: var(--jh-muted); margin-top: 6px; }
+  @media (max-width: 900px) { .hero__in { grid-template-columns: minmax(0, 1fr); } .hero__cover img { max-width: 280px; } }
+</style>

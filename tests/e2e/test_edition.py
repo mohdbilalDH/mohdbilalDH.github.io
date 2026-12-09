@@ -1,38 +1,57 @@
-# The 長恨 edition must not look or behave like a second website.
+# 長恨 1927: the edition is part of this site, its text is in the HTML, and its rights rules hold.
 from _lib import Browser, BASE, check
 
 with Browser() as b:
     p = b.page()
     p.goto(BASE + "/janghan/")
     p.wait_for_load_state("networkidle")
-    check(p.locator("nav.site a").count() == 5, "edition nav has five items")
-    labels = [a.strip() for a in p.locator("nav.site a").all_text_contents()]
-    check(labels == ["The Magazine", "Contents", "Contributors", "Places", "Method & Data"], f"edition nav labels: {labels}")
+    labels = [a.strip() for a in p.locator(".jh-bar nav a").all_text_contents()]
+    check(labels == ["Overview", "Read", "People", "Places", "Reception", "Material", "Essays", "Method & data"], f"edition sections: {labels}")
+    check(p.locator("header nav a").count() == 6, "the site header is still there: one site, not two")
     fam = p.evaluate("getComputedStyle(document.body).fontFamily")
     check(fam.startswith('"Mulish Variable"'), f"edition inherits the site body face ({fam})")
-    h = p.evaluate("getComputedStyle(document.querySelector('h1, .hero h2')).fontFamily")
-    check("Playfair" in h, f"edition inherits the site display face ({h})")
-    check(p.request.get(BASE + "/janghan/voices.html").status == 404, "the Language page is retired")
+    check("\uad6c14026" in p.locator(".hero__cover figcaption").inner_text(), "cover credited to the museum with its accession number")
 
-    # a record page carries a citation
-    r = b.page()
-    r.goto(BASE + "/janghan/item/jh01.a01.html")
-    r.wait_for_load_state("networkidle")
-    check(r.locator(".recordcite").count() == 1, "item page carries a citation")
-    cite = r.locator(".recordcite").inner_text()
-    check("jh01.a01" in cite and "accessed" in cite, "citation names the record and the access date")
-    check(r.locator("nav.site a").count() == 5, "record page nav also five items")
+    # the reader: every record of issue 1 listed, text in the HTML, doubt marked
+    p.goto(BASE + "/janghan/read/")
+    check(p.locator(".jh-ledger a.jh-row").count() >= 69, "contents list every record of issue 1")
+    p.goto(BASE + "/janghan/read/jh01-004/")
+    check("\u5275\u520a" in p.locator("h1").inner_text(), "item page shows the printed title")
+    check(len(p.locator(".item-text").inner_text()) > 500, "item text is in the page")
+    check(p.locator("a[href='/janghan/people/kim-wolson/']").count() >= 1, "byline links to a person record")
+    check(p.locator(".jh-ev").count() >= 1, "the identification carries its grade")
+    p.goto(BASE + "/janghan/read/jh01-066/")
+    check(p.locator(".jh-unc").count() > 5 and p.locator(".jh-gap").count() > 5, "uncertain and illegible characters are marked")
 
-    # contents exposes the views that left the nav
-    c = b.page()
-    c.goto(BASE + "/janghan/contents.html")
-    c.wait_for_load_state("networkidle")
-    check(c.locator(".relviews a").count() >= 4, "contents links the related views")
-    check(c.locator(".relviews a[href*='witnesses']").count() == 1, "witnesses reachable from contents")
+    # rights: one text withheld, and no inner page image anywhere
+    p.goto(BASE + "/janghan/read/jh01-035/")
+    check("not reproduced" in p.locator(".item-text").inner_text() and len(p.locator(".item-text").inner_text()) < 600, "the withheld text is withheld")
+    data = p.request.get(BASE + "/janghan/data/v2/items.json").json()
+    held = [i for i in data["jh01"] if i.get("withheld")]
+    check(len(held) == 1 and all(bl["kind"] in ("title", "byline", "caption") for bl in held[0]["blocks"]), "the download withholds it too")
+    for r in ["/janghan/read/jh01-004/", "/janghan/material/", "/janghan/"]:
+        p.goto(BASE + r)
+        srcs = p.evaluate("[...document.querySelectorAll('main img')].map(i => i.getAttribute('src'))")
+        check(all(s.endswith("-cover-emuseum.jpg") for s in srcs), f"{r}: only the museum's cover photographs are shown ({srcs})")
 
-    # the edition is findable
-    s = p.request.get(BASE + "/janghan/sitemap.xml")
-    check(s.status == 200 and s.text().count("<loc>") > 150, "edition sitemap lists its pages")
-    rb = p.request.get(BASE + "/robots.txt")
-    check("janghan/sitemap.xml" in rb.text(), "robots.txt points at the edition sitemap")
+    # evidence pages
+    p.goto(BASE + "/janghan/people/")
+    check(p.locator(".jh-ledger a.jh-row").count() == 43, "every person record listed, the unidentified included")
+    p.goto(BASE + "/janghan/people/kim-popae/")
+    check("unidentified" in p.locator(".jh-kicker").inner_text().lower(), "the publisher of record is shown as unidentified")
+    p.goto(BASE + "/janghan/places/")
+    check(p.locator(".gz li").count() == 38 and p.locator(".plot svg a").count() >= 15, "gazetteer and plot rendered")
+    p.goto(BASE + "/janghan/reception/")
+    check(p.locator(".tl li").count() >= 7 and p.locator("#not-searched").count() == 1, "reception records and the unsearched log")
+    p.goto(BASE + "/janghan/method/")
+    for i in ["sources", "marks", "machine", "rights", "limits", "data", "cite"]:
+        check(p.locator(f"section#{i}").count() == 1, f"method page has #{i}")
+    check(p.request.get(BASE + "/janghan/data/v2/janghan-1927-01.tei.xml").status == 200, "TEI file served")
+
+    # old addresses still land somewhere sensible
+    for old, new in [("/projects/janghan/", "/janghan/"), ("/janghan/contents.html", "/janghan/read/"), ("/janghan/item/jh01.a01.html", "/janghan/read/")]:
+        p.goto(BASE + old)
+        p.wait_for_url("**" + new, timeout=5000)
+        check(p.url.endswith(new), f"{old} redirects to {new}")
     check(b.errors == [], f"no console errors: {b.errors}")
+    check(b.bad_requests() == [], f"no failed resource loads: {b.bad_requests()[:5]}")

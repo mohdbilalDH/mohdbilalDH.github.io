@@ -1,0 +1,199 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { items, people, places, reception } from '../../../lib/jh';
+import limitsRaw from '../../../data/jh/limits.json';
+const limits = limitsRaw as { id: string; limit: string; consequence: string; status: string }[];
+
+const chars = items.reduce((n, i) => n + i.chars, 0);
+const unc = items.reduce((n, i) => n + i.uncertain, 0);
+const gap = items.reduce((n, i) => n + i.illegible, 0);
+const files = [
+  ['janghan-1927-01.tei.xml', 'Issue 1 as one TEI P5 file', 'v2/'],
+  ['items.json', `Issue 1, ${items.length} records with every block of text`, 'v2/'],
+  ['people.json', `${people.length} person records with evidence and sources`, 'v2/'],
+  ['gazetteer.json', `${places.length} places with coordinates, grades and sources`, 'v2/'],
+  ['reception.json', `${reception.length} press records`, 'v2/'],
+  ['janghan-scholarship.bib', 'Bibliography of the scholarship, BibTeX', ''],
+];
+---
+<Janghan
+  title="Method and data: how the 長恨 edition was made"
+  description="Sources, transcription rules, the marks of doubt, the rights position, what was done by machine, the limits of a two-issue corpus, and downloads of the 長恨 1927 edition."
+  section="method"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker">Method and data · edition 2.0, December 2026</p>
+        <h1 class="jh-title">How this edition was made, and how far to trust it</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          This page states what the edition rests on, what was done by machine, what has not been
+          checked by a human reader, and what the evidence cannot support. Read it before quoting
+          anything here in print.
+        </p>
+        <p><a href="#sources">Sources</a> · <a href="#marks">Marks</a> · <a href="#machine">Machine assistance</a> · <a href="#rights">Rights</a> · <a href="#limits">Limits</a> · <a href="#data">Data</a> · <a href="#cite">Cite</a></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band jh-band--leaf" id="sources">
+    <div class="wrap jh-split">
+      <h2>Sources</h2>
+      <div class="jh-prose">
+        <p>
+          <strong>Issue 1</strong> is transcribed from a scan of an original copy: 128 page images,
+          black and white, low resolution, carrying a 2005 digitisation stamp. Where that copy is held
+          is not recorded in the file and has not been established. The first leaf of the magazine is
+          missing from it.
+        </p>
+        <p>
+          <strong>The 2009 reprint</strong> (<span lang="ko">손종흠·박경우·유춘동 편, 『근대 기생의 문화와 예술:
+          자료편 1』, 보고사</span>) is a re-typeset text, not a facsimile. It is used here only for
+          collation: where it reads differently from the 1927 page, the difference is recorded as a
+          variant. It omits the colophon, the postscript and the advertising pages.
+        </p>
+        <p>
+          <strong>Issue 2</strong> has no 1927 page images available to this project. Its text is known
+          only through the 2009 reprint, which is in copyright as an edition. The edition therefore
+          gives issue 2 as a <a href="/janghan/read/issue-2/">list of contents</a> from the Yonsei
+          University Library catalogue, and no text.
+        </p>
+        <p>
+          Originals of both issues are reported at Yonsei University Library; the National Museum of
+          Korean Contemporary History holds a copy of each, whose covers it has published.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band" id="marks">
+    <div class="wrap jh-split">
+      <div>
+        <h2>Transcription and its marks</h2>
+        <p class="jh-note">{chars.toLocaleString('en')} characters; {unc} uncertain, {gap} illegible.</p>
+      </div>
+      <div class="jh-prose">
+        <p>
+          The transcription is diplomatic at the level of the paragraph. It keeps 1927 spelling,
+          word spacing, punctuation, hanja and the obsolete consonant clusters; it does not keep line
+          breaks. Nothing is silently corrected. Printed readings beside hanja are kept as glosses.
+        </p>
+        <ul>
+          <li><span class="jh-unc" lang="ko">字</span> a reading the transcriber was not sure of. In the data: <code>[?字]</code>.</li>
+          <li><span class="jh-gap">□</span> a character that could not be read at all, one mark per character.</li>
+          <li><span class="jh-var">2009: …</span> the 2009 reprint reads differently here.</li>
+          <li>Pictures are described in English in place; no inner page is reproduced.</li>
+        </ul>
+        <p>
+          A byline is recorded exactly as printed and is treated as a statement by the magazine. Links
+          from a byline to a <a href="/janghan/people/">person record</a> carry a grade, and most are
+          not identifications.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--leaf" id="machine">
+    <div class="wrap jh-split">
+      <h2>What a machine did</h2>
+      <div class="jh-prose">
+        <p>
+          The transcription of issue 1 was produced by a large language model (Claude, Anthropic)
+          reading the page images, under a written specification, and then assembled and counted by
+          script. The research files on people, places, reception and scholarship were compiled the
+          same way from sources that are cited record by record, with a note on each of how the
+          source was seen: full text, page image, or catalogue entry only.
+        </p>
+        <p>
+          <strong>No part of the transcription has yet been proofread by a human against the page.</strong>
+          Small type, the price table, the postscript and the lower tier of some two-tier pages are
+          the least reliable. Check any quotation against an original before printing it. The English
+          titles in the contents list are working glosses, not translations.
+        </p>
+        <p>Errors: write to the editor through the <a href="/contact/">contact page</a>, citing the item number.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band" id="rights">
+    <div class="wrap jh-split">
+      <h2>Rights</h2>
+      <div class="jh-prose">
+        <p>
+          The 1927 texts are long out of copyright in Korea where the author died before 1963 or is
+          unknown, and that is the working assumption for anonymous, pseudonymous and unidentified
+          bylines. One piece is printed under a name that probably belongs to the singer Pak Nokchu
+          (1905–1979); its text is withheld. This is the project's reading of the law, not legal
+          advice.
+        </p>
+        <p>
+          No page image from the scan is published, because the holder of the copy it was made from is
+          not known and could not be asked. The two covers shown on the
+          <a href="/janghan/material/">Material</a> page are the museum's own photographs, released
+          under KOGL Type 4, shown whole, unaltered and credited.
+        </p>
+        <p>
+          If you hold rights in anything here and want it changed or removed, use the
+          <a href="/contact/">contact page</a>; it will be taken down while the question is settled.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--deep" id="limits">
+    <div class="wrap jh-split">
+      <div>
+        <h2>Limits</h2>
+        <p class="jh-note">What the corpus and the method cannot support, and what follows for any claim made from them.</p>
+      </div>
+      <ol class="lim">
+        {limits.map((l) => (
+          <li><p><strong>{l.limit}</strong></p><p>{l.consequence.replaceAll('`', '')}</p><p class="jh-note">{l.status}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="jh-band" id="data">
+    <div class="wrap jh-split">
+      <div>
+        <h2>Data</h2>
+        <p class="jh-note">Editorial matter and data: CC BY 4.0. The museum's cover photographs are excluded. No DOI yet; cite the version.</p>
+      </div>
+      <ul class="jh-ledger">
+        {files.map(([f, d, dir]) => (
+          <li><a class="jh-row" href={`/janghan/data/${dir}${f}`} download>
+            <span class="jh-row__n">{f.split('.').pop()}</span>
+            <span class="jh-row__t">{f}<small>{d}</small></span>
+            <span class="jh-row__m">version 2.0</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--leaf" id="cite">
+    <div class="wrap jh-split">
+      <h2>Cite</h2>
+      <div class="jh-prose">
+        <p>
+          Mohd Bilal, ed. <cite><span lang="ko">長恨</span> 1927: Reconstructing a Kisaeng Public</cite>.
+          Edition 2.0, December 2026. https://mohdbilaldh.github.io/janghan/
+        </p>
+        <p>
+          Cite a text by its item number, which is stable within a version, and say that the
+          transcription is machine-assisted and unproofed. Version 1 of the data, from the edition
+          this one replaces, stays at <a href="/janghan/data/v1/versions.json">/janghan/data/v1/</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Janghan>
+
+<style>
+  .lim { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); counter-reset: l; }
+  .lim li { padding: 16px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); max-width: 46em; }
+  .lim p { margin: 0 0 4px; font-size: 16px; line-height: 1.6; }
+</style>

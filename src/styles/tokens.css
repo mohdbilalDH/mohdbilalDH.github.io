@@ -97,3 +97,31 @@
 @media (max-width: 640px) {
   :root { --t-section: 20px; --t-card: 20px; --card-pad: 190px 20px 20px; --card-h: 420px; --header-h: 73px; }
 }
+
+/* Old-Hangul conjoining jamo (ᄯᅢ, ᄭᅡ: the 1927 spelling). The web subset of Noto Serif KR has no
+   glyphs for them, so until an Old-Hangul webfont is bundled this borrows one the reader's system has. */
+@font-face {
+  font-family: 'JH Old Hangul';
+  src: local('Nanum Myeongjo YetHangul'), local('NanumMyeongjoYetHangul'), local('Noto Serif CJK KR'), local('Noto Serif KR'),
+    local('HCR Batang'), local('함초롬바탕'), local('Malgun Gothic'), local('Noto Sans CJK KR');
+  unicode-range: U+1100-11FF, U+A960-A97F, U+D7B0-D7FF;
+}
+
+/* 長恨 1927 — project theme. Colours sampled from the two 1927 covers (vermilion title, indigo
+   line block, unbleached paper). Scoped to .jh so the rest of the site is untouched. */
+.jh {
+  --jh-paper: #f3ead8;
+  --jh-paper-deep: #e7dabf;
+  --jh-leaf: #fbf6ea;
+  --jh-ink: #1a2030;
+  --jh-indigo: #1d3a66;
+  --jh-vermilion: #d8432a;      /* display type and marks only (3:1 on paper) */
+  --jh-vermilion-ink: #a3301b;  /* text-safe vermilion (4.5:1 on paper) */
+  --jh-night: #121826;
+  --jh-on-night: #f3ead8;
+  --jh-rule: #c7b697;
+  --jh-muted: #5a564d;
+  --jh-doubt: #8a5a00;          /* uncertain readings and inferred links */
+  --f-jh-han: 'JH Old Hangul', 'Noto Serif KR', 'Playfair Display Variable', Georgia, serif;
+  --jh-measure: 66ch;
+}

@@ -1,0 +1,46 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import bib from '../../../../public/janghan/data/v1/bibliographic_entries.json';
+
+const list = (bib as { issue: string; title_as_catalogued: string; yonsei_no: string; source_url: string }[]).filter((b) => b.issue === '2');
+---
+<Janghan
+  title="長恨, issue 2 (February 1927): contents as catalogued"
+  description="The second and last known issue of the kisaeng magazine 長恨: its 44 titles as listed in the Yonsei University Library catalogue. No text is given, and the page says why."
+  section="read"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker"><a href="/janghan/read/">The edition</a> · Issue 2 · February 1927</p>
+        <h1 class="jh-title">The second issue, as far as it can be given</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          This project has no images of the 1927 pages of issue 2. Its text is available only in the
+          2009 reprint, which is a modern edition in copyright and a single, unchecked witness. So
+          this page lists what the issue contained, {list.length} titles as a library catalogued them,
+          and stops there. Bylines are not given: the reprint's are not reliable enough to repeat
+          without the page.
+        </p>
+        <p class="jh-note">
+          Source: Yonsei University Library, article-level catalogue of its copy, retrieved August 2026.
+          Titles are spelled as catalogued, which is not always as printed.
+        </p>
+      </div>
+    </div>
+  </header>
+  <section class="jh-band jh-band--leaf">
+    <div class="wrap">
+      <ol class="jh-ledger">
+        {list.map((b) => (
+          <li><a class="jh-row" href={b.source_url}>
+            <span class="jh-row__n">{b.yonsei_no}</span>
+            <span class="jh-row__t" lang="ko">{b.title_as_catalogued}</span>
+            <span class="jh-row__m">catalogue record</span>
+          </a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Janghan>

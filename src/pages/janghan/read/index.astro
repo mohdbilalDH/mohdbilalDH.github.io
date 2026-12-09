@@ -1,0 +1,117 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { items, slug, plain, pagesOf, kindLabel } from '../../../lib/jh';
+import en from '../../../data/jh/titles-en.json';
+
+const E = en as Record<string, { en: string }>;
+const texts = items.filter((i) => i.kind === 'item');
+const chars = items.reduce((n, i) => n + i.chars, 0);
+const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
+---
+<Janghan
+  title="Read 長恨, issue 1 (January 1927)"
+  description="The first issue of the kisaeng magazine 長恨, newly transcribed from the 1927 pages: 54 texts and every advertisement and notice, each with its printed byline and reading doubts."
+  section="read"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker">The edition · Issue 1 · 10 January 1927</p>
+        <h1 class="jh-title">Read the first issue</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          Everything printed in the first issue, in the order it was printed: {texts.length} texts and
+          {items.length - texts.length} pieces of what editions usually leave out, the cover, the contents page,
+          notices, the advertising pages and the colophon. The text was read afresh from the 1927 pages,
+          not taken from the 2009 reprint, and it keeps the spelling and word spacing of 1927.
+        </p>
+        <p class="jh-note">
+          {chars.toLocaleString('en')} characters transcribed. {doubt.toLocaleString('en')} are marked as
+          uncertain or illegible: the reading is machine-assisted and has not yet been proofed by a
+          human reader. Byline means the name printed with the piece, which is not proof of who wrote
+          it. <a href="/janghan/method/">How to read the marks</a>.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band jh-band--leaf" aria-label="Contents of issue 1">
+    <div class="wrap">
+      <div class="jh-tools">
+        <label class="jh-note" for="q">Find a title or a printed name</label>
+        <input class="jh-input" id="q" type="search" autocomplete="off" placeholder="e.g. 斷髮, 金月仙, sijo" />
+        <div class="jh-tabs" role="group" aria-label="Show">
+          <button class="jh-tab" type="button" data-show="all" aria-pressed="true">Everything</button>
+          <button class="jh-tab" type="button" data-show="item" aria-pressed="false">Texts</button>
+          <button class="jh-tab" type="button" data-show="para" aria-pressed="false">Notices and advertisements</button>
+        </div>
+        <p class="jh-note" id="count" aria-live="polite">{items.length} records</p>
+      </div>
+      <ol class="jh-ledger" id="ledger">
+        {items.map((i) => (
+          <li data-kind={i.kind === 'item' ? 'item' : 'para'} data-text={`${plain(i.title)} ${plain(i.byline ?? '')} ${E[i.id]?.en ?? ''} ${kindLabel(i)}`.toLowerCase()}>
+            <a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
+              <span class="jh-row__n">{pagesOf(i)}</span>
+              <span class="jh-row__t">
+                <span lang="ko">{plain(i.title)}</span>
+                <small>{E[i.id]?.en ?? kindLabel(i)}</small>
+              </span>
+              <span class="jh-row__m">
+                {i.byline ? <span lang="ko">{plain(i.byline)}</span> : i.kind === 'item' ? 'unsigned' : kindLabel(i)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="jh-note" id="none" hidden>Nothing in issue 1 matches. Try a single character, or clear the box.</p>
+    </div>
+  </section>
+
+  <section class="jh-band">
+    <div class="wrap jh-split">
+      <h2>Issue 2, February 1927</h2>
+      <div class="jh-prose">
+        <p>
+          The second issue cannot be given as text. The only text of it available to this project is a
+          2009 reprint that reset the type, and an edition of the 1927 magazine has to be read from
+          the 1927 pages. <a href="/janghan/read/issue-2/">Its contents, as a library catalogued them</a>.
+          <a href="/janghan/method/#limits">What this limits</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Janghan>
+
+<style>
+  .jh-tools { display: grid; gap: 10px; margin-bottom: 28px; }
+  .jh-tools .jh-note { margin: 0; }
+  .jh-ledger li[hidden] { display: none; }
+</style>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const rows = [...document.querySelectorAll<HTMLLIElement>('#ledger li')];
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.jh-tab')];
+  const count = document.getElementById('count')!;
+  const none = document.getElementById('none')!;
+  let show = 'all';
+  const apply = () => {
+    const needle = q.value.trim().toLowerCase();
+    let n = 0;
+    for (const r of rows) {
+      const ok = (show === 'all' || r.dataset.kind === show) && (!needle || r.dataset.text!.includes(needle));
+      r.hidden = !ok;
+      if (ok) n++;
+    }
+    count.textContent = `${n} record${n === 1 ? '' : 's'}`;
+    none.hidden = n > 0;
+  };
+  q.addEventListener('input', apply);
+  for (const t of tabs)
+    t.addEventListener('click', () => {
+      show = t.dataset.show!;
+      for (const o of tabs) o.setAttribute('aria-pressed', String(o === t));
+      apply();
+    });
+</script>

@@ -16,5 +16,8 @@ export default defineConfig({
     '/projects/hallyu-press': '/projects/hallyu-indian-press',
     // Retired 2026-09-15: the figures live inside the projects that argue from them.
     '/visualizations': '/projects',
+    // 2026-12-09: the 長恨 edition is its own project page.
+    '/projects/janghan': '/janghan/',
+    '/projects/janghan/data': '/janghan/method/',
   },
 });

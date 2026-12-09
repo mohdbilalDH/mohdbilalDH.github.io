@@ -1,0 +1,147 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { items, slug, plain, mark, pagesOf, kindLabel, personOfItem, personName, WITHHELD, type Item } from '../../../lib/jh';
+import en from '../../../data/jh/titles-en.json';
+
+export function getStaticPaths() {
+  return items.map((item, n) => ({ params: { id: slug(item.id) }, props: { item, prev: items[n - 1], next: items[n + 1] } }));
+}
+interface Props { item: Item; prev?: Item; next?: Item }
+const { item, prev, next } = Astro.props;
+const E = en as Record<string, { en: string }>;
+const title = plain(item.title);
+const enTitle = E[item.id]?.en;
+const withheld = WITHHELD.has(item.id);
+const person = personOfItem.get(item.id);
+const body = withheld ? [] : item.blocks.filter((b) => !['title', 'byline'].includes(b.kind));
+const TIER: Record<string, string> = { upper: 'upper tier', lower: 'lower tier', middle: 'middle tier', full: '' };
+const url = `https://mohdbilaldh.github.io/janghan/read/${slug(item.id)}/`;
+const desc = `${enTitle ?? kindLabel(item)}: ${title}${item.byline ? `, printed under the name ${plain(item.byline)}` : ''}. 長恨 issue 1 (1927), ${pagesOf(item)}, transcribed from the 1927 page.`.slice(0, 164);
+---
+<Janghan title={`${title} · 長恨 1927`} description={desc} section="read">
+  <article>
+    <header class="jh-head">
+      <div class="wrap item-head">
+        <div class="item-head__v" aria-hidden="true"><span class="jh-vert" lang="ko">{title.slice(0, 16)}</span></div>
+        <div>
+          <p class="jh-kicker">{kindLabel(item)} · Issue 1 · {pagesOf(item)}</p>
+          <h1 class="jh-title item-title" lang="ko">{title}</h1>
+          {enTitle && <p class="jh-lede">{enTitle}</p>}
+          <dl class="item-facts">
+            <div><dt>Printed byline</dt><dd>{item.byline ? <span lang="ko" set:html={mark(item.byline)} /> : 'none'}</dd></div>
+            {item.captions.length > 0 && <div><dt>Portrait caption</dt><dd lang="ko" set:html={mark(item.captions.join(' · '))} /></div>}
+            {person && <div><dt>Who this may be</dt><dd><a href={`/janghan/people/${person.id}/`}><span lang="ko">{personName(person)}</span></a> <span class="jh-ev" data-g={person.identification_grade.toLowerCase()}>{person.identification_grade.toLowerCase()}</span></dd></div>}
+            <div><dt>Length</dt><dd>{item.chars.toLocaleString('en')} characters</dd></div>
+            <div><dt>Reading doubts</dt><dd>{item.uncertain} uncertain, {item.illegible} illegible</dd></div>
+          </dl>
+        </div>
+      </div>
+    </header>
+
+    <section class="jh-band jh-band--leaf">
+      <div class="wrap item-body">
+        <div class="item-text" lang="ko">
+          {withheld && (
+            <p class="item-image" lang="en">
+              The text of this piece is not reproduced. The name it was printed under is probably that
+              of a person who died after 1962, so the piece may still be in copyright in Korea. The
+              record, its length and its place in the issue are given above;
+              <a href="/janghan/method/#rights">the rule and its reason</a>.
+            </p>
+          )}
+          {body.map((b, n) => {
+            const turn = n === 0 || b.scan !== body[n - 1].scan;
+            return (
+              <>
+                {turn && (
+                  <p class="item-page" lang="en" id={`s${b.scan}`}>
+                    {b.printed ? `page ${b.printed}` : 'unnumbered page'} <span>scan {b.scan}</span>
+                  </p>
+                )}
+                {b.kind === 'image' ? (
+                  <p class="item-image" lang="en">[Image on the page: {b.lines.join(' ')}]</p>
+                ) : b.kind === 'verse' ? (
+                  <p class="item-verse" set:html={b.lines.map(mark).join('<br>')} />
+                ) : ['ad', 'notice', 'colophon', 'toc', 'caption', 'folio-note'].includes(b.kind) ? (
+                  <p class={`item-para item-para--${b.kind}`} set:html={b.lines.map(mark).join('<br>')} />
+                ) : (
+                  b.lines.map((l) => <p class:list={[{ 'item-sub': b.kind === 'title' }]} data-tier={TIER[b.tier] || undefined} set:html={mark(l)} />)
+                )}
+              </>
+            );
+          })}
+        </div>
+        <aside class="item-side" aria-label="About this transcription">
+          <h2>About this text</h2>
+          <p>
+            Read from the 1927 page and collated with the 2009 reprint. Spelling and word spacing are
+            those of 1927. Machine-assisted; not yet proofed by a human reader.
+          </p>
+          <ul class="item-key">
+            <li><span class="jh-unc">字</span> an uncertain reading</li>
+            <li><span class="jh-gap">□</span> illegible in the scan</li>
+            <li><span class="jh-var">2009: …</span> the reprint reads otherwise</li>
+            <li><span class="jh-gloss">읽기</span> a reading printed beside the word</li>
+          </ul>
+          <p>
+            The byline is the name printed with the piece. It records that the piece was published
+            under that name, not who wrote it.
+          </p>
+          <h2>Cite</h2>
+          <p class="item-cite">
+            “<span lang="ko">{title}</span>.” <cite lang="ko">長恨</cite> 1 (10 January 1927), {pagesOf(item)}. In Mohd Bilal, <cite><span lang="ko">長恨</span> 1927: Reconstructing a Kisaeng Public</cite>, record {item.id}. {url}
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <nav class="jh-band item-turn" aria-label="Neighbouring records">
+      <div class="wrap item-turn__in">
+        {prev ? <a href={`/janghan/read/${slug(prev.id)}/`} rel="prev"><small>Before</small><span lang="ko">{plain(prev.title)}</span></a> : <span />}
+        <a href="/janghan/read/"><small>Issue 1</small>All records</a>
+        {next ? <a href={`/janghan/read/${slug(next.id)}/`} rel="next"><small>After</small><span lang="ko">{plain(next.title)}</span></a> : <span />}
+      </div>
+    </nav>
+  </article>
+</Janghan>
+
+<style>
+  .item-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: start; }
+  .item-head__v { font: 700 clamp(28px, 3.4vw, 46px)/1.15 var(--f-jh-han); color: var(--jh-vermilion); max-height: 9.5em; overflow: hidden; border-right: 1px solid var(--jh-rule); padding-right: clamp(12px, 2vw, 28px); }
+  .item-title { font-family: var(--f-jh-han); font-weight: 700; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.3; }
+  .item-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px 32px; margin: 32px 0 0; padding-top: 20px; border-top: 1px solid var(--jh-rule); }
+  .item-facts dt { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); }
+  .item-facts dd { margin: 4px 0 0; font-size: 17px; }
+  @media (max-width: 640px) { .item-head { grid-template-columns: minmax(0, 1fr); } .item-head__v { display: none; } }
+
+  .item-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  @media (max-width: 999px) { .item-body { grid-template-columns: minmax(0, 1fr); } }
+  .item-text { font: 400 18px/2 var(--f-jh-han); max-width: 40em; word-break: break-all; }
+  .item-text p { margin: 0 0 1em; text-indent: 1em; }
+  .item-text .item-sub { text-indent: 0; font-weight: 700; margin-top: 1.6em; }
+  .item-text .item-verse, .item-text [class*='item-para'] { text-indent: 0; padding-left: 2em; }
+  .item-text .item-para--ad, .item-text .item-para--notice, .item-text .item-para--colophon { border: 1px solid var(--jh-rule); padding: 14px 18px; background: var(--jh-paper); }
+  .item-text .item-para--caption, .item-text .item-para--folio-note { font-size: 15px; color: var(--jh-muted); }
+  .item-page { text-indent: 0 !important; font: 500 12px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-vermilion-ink);
+    display: flex; gap: 12px; align-items: center; margin: 2.2em 0 1.2em !important; }
+  .item-page::after { content: ''; flex: 1; border-top: 1px solid var(--jh-rule); order: 2; }
+  .item-page span { order: 3; color: var(--jh-muted); }
+  .item-page:first-child { margin-top: 0 !important; }
+  .item-image { text-indent: 0 !important; font: italic 400 15px/1.6 var(--f-title); color: var(--jh-muted); }
+  .item-text :global(.jh-gloss) { font-size: 0.62em; color: var(--jh-muted); vertical-align: 0.5em; margin: 0 1px; }
+
+  .item-side { position: sticky; top: 80px; font-size: 14px; line-height: 1.65; color: var(--jh-muted); }
+  .item-side h2 { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--jh-ink); margin: 0 0 10px; }
+  .item-side h2:not(:first-child) { margin-top: 28px; }
+  .item-key { list-style: none; padding: 0; margin: 0 0 1em; }
+  .item-key li { margin: 0 0 6px; }
+  .item-cite { overflow-wrap: anywhere; color: var(--jh-ink); }
+  @media (max-width: 999px) { .item-side { position: static; } }
+
+  .item-turn { padding: 0; border-top: 1px solid var(--jh-rule); }
+  .item-turn__in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .item-turn a { display: block; padding: 28px 0; min-height: 44px; text-decoration: none; font: 500 17px/1.4 var(--f-jh-han); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-turn a:nth-child(2) { text-align: center; font-family: var(--f-ui); font-size: 15px; }
+  .item-turn a:last-child { text-align: right; }
+  .item-turn small { display: block; font: 500 12px/1.6 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); }
+</style>

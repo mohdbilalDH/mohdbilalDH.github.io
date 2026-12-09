@@ -1,0 +1,123 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { places } from '../../../lib/jh';
+
+const TYPE: Record<string, string> = { kwonbeon: 'Kisaeng guilds (券番)', publisher: 'Making the magazine', printer: 'Making the magazine', restaurant: 'Restaurants', theatre: 'Theatres and halls', hall: 'Theatres and halls' };
+const groupOf = (t: string) => TYPE[t] ?? (['city', 'region', 'temple'].includes(t) ? 'Places named outside the city' : 'Advertisers and others');
+const order = ['Making the magazine', 'Kisaeng guilds (券番)', 'Restaurants', 'Theatres and halls', 'Advertisers and others', 'Places named outside the city'];
+const groups = order.map((g) => ({ g, list: places.filter((p) => groupOf(p.type) === g) })).filter((x) => x.list.length);
+const num = new Map(groups.flatMap((x) => x.list).map((p, n) => [p.id, n + 1]));
+
+// Plot of central Keijō: positions to scale, no base map. 1 unit = the same ground distance on both axes.
+const box = { s: 37.556, n: 37.582, w: 126.972, e: 127.002 };
+const inBox = places.filter((p) => p.lat && p.lng && p.lat > box.s && p.lat < box.n && p.lng > box.w && p.lng < box.e);
+const W = 900, k = Math.cos((37.57 * Math.PI) / 180), H = Math.round((W * (box.n - box.s)) / ((box.e - box.w) * k));
+const x = (lng: number) => ((lng - box.w) / (box.e - box.w)) * W;
+const y = (lat: number) => ((box.n - lat) / (box.n - box.s)) * H;
+const metres = (500 / (111320 * k)) / (box.e - box.w) * W; // 500 m in plot units
+const g = (c: string) => c.toLowerCase();
+const count = (c: string) => places.filter((p) => p.confidence === c).length;
+---
+<Janghan
+  title="Places of 長恨: the magazine's city, located as far as the evidence goes"
+  description="Where 長恨 was made and the guilds, restaurants and theatres around it in 1927 Keijō: 38 places, each graded verified, approximate or unlocated, with its source."
+  section="places"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker">Historical geography · {places.length} places</p>
+        <h1 class="jh-title">A few streets north of the stream</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          The colophon puts the magazine's office at 14-1 Kwansu-dong and its printer at 32 Kyŏnji-dong.
+          Those two addresses, the restaurants that advertised in it and the theatres where its
+          writers' profession was performed all lie within about a kilometre of each other in the
+          Korean quarter of the colonial city.
+        </p>
+        <p>
+          {count('VERIFIED')} places are located to a documented lot, {count('APPROXIMATE')} only to a
+          neighbourhood, and {count('UNLOCATED')} not at all. None of the four guilds that the
+          press named as the magazine's backers can be fixed to a lot for January 1927: their
+          addresses are attested for earlier or later years, and guilds moved.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band jh-band--leaf">
+    <div class="wrap">
+      <figure class="plot">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="plot-t plot-d">
+          <title id="plot-t">Plot of {inBox.length} located places in central Keijō</title>
+          <desc id="plot-d">Numbered points; the numbers match the list below. Filled points are located to a lot, half-filled points to a neighbourhood only.</desc>
+          <rect class="plot__frame" x="0.5" y="0.5" width={W - 1} height={H - 1} />
+          <g class="plot__scale" transform={`translate(24 ${H - 28})`}>
+            <line x1="0" y1="0" x2={metres} y2="0" /><text x="0" y="-8">500 m</text>
+            <text x={W - 70} y="0" text-anchor="end">north ↑</text>
+          </g>
+          {inBox.map((p) => (
+            <a href={`#${p.id}`} aria-label={`${num.get(p.id)}: ${p.name_mr}, ${g(p.confidence)}`}>
+              <g transform={`translate(${x(p.lng!).toFixed(1)} ${y(p.lat!).toFixed(1)})`} class={`plot__pt plot__pt--${g(p.confidence)}`}>
+                <circle r="22" class="plot__hit" /><circle r="11" />
+                <text y="4" text-anchor="middle">{num.get(p.id)}</text>
+              </g>
+            </a>
+          ))}
+        </svg>
+        <figcaption class="jh-note">
+          Positions are to scale; there is no base map yet. A neighbourhood-level point sits at the
+          centre of its 洞 or 町 and could be a few hundred metres from the real building. Lot-level
+          points assume that 1912 lot numbers survived to the present register and are good to about
+          20 metres.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {groups.map(({ g: title, list }, n) => (
+    <section class:list={['jh-band', { 'jh-band--leaf': n % 2 === 1 }]}>
+      <div class="wrap jh-split">
+        <h2>{title}</h2>
+        <ol class="gz">
+          {list.map((p) => (
+            <li id={p.id}>
+              <span class="gz__n">{num.get(p.id)}</span>
+              <div>
+                <h3><span lang="ko">{p.name_hanja}</span> <small>{p.name_mr}</small></h3>
+                <p><span class="jh-ev" data-g={g(p.confidence)}>{g(p.confidence)}</span></p>
+                {p.period_address && <p><span lang="ko">{p.period_address}</span>{p.modern_address && <> · now {p.modern_address}</>}</p>}
+                <p>{p.janghan_role}</p>
+                {p.notes && <p class="jh-note">{p.notes}</p>}
+                <p class="jh-note">{p.sources.map((s, i) => <>{i > 0 && ' · '}{s.url ? <a href={s.url}>{s.citation}</a> : s.citation}</>)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+</Janghan>
+
+<style>
+  .plot { margin: 0; }
+  .plot svg { display: block; width: 100%; height: auto; background: var(--jh-paper); }
+  .plot__frame { fill: none; stroke: var(--jh-ink); }
+  .plot__scale line { stroke: var(--jh-ink); stroke-width: 2; }
+  .plot__scale text { font: 500 13px var(--f-mono); fill: var(--jh-muted); }
+  .plot__hit { fill: transparent; stroke: none; }
+  .plot__pt circle:not(.plot__hit) { stroke: var(--jh-indigo); stroke-width: 2; fill: var(--jh-leaf); }
+  .plot__pt--verified circle:not(.plot__hit) { fill: var(--jh-indigo); }
+  .plot__pt text { font: 500 11px var(--f-mono); fill: var(--jh-indigo); }
+  .plot__pt--verified text { fill: var(--jh-paper); }
+  .plot a:hover circle:not(.plot__hit), .plot a:focus circle:not(.plot__hit) { stroke: var(--jh-vermilion); stroke-width: 4; }
+  .plot figcaption { max-width: 70ch; margin-top: 14px; }
+  .gz { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); }
+  .gz li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 12px; padding: 18px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 80px; }
+  .gz li:target { background: var(--jh-paper-deep); }
+  .gz__n { font: 500 13px var(--f-mono); color: var(--jh-indigo); padding-top: 6px; }
+  .gz h3 { margin: 0 0 6px; font: 700 20px/1.3 var(--f-jh-han); }
+  .gz h3 small { font: 400 15px var(--f-body); color: var(--jh-muted); margin-left: 8px; }
+  .gz p { margin: 0 0 6px; max-width: 62ch; overflow-wrap: anywhere; }
+</style>
