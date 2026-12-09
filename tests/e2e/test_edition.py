@@ -41,6 +41,12 @@ with Browser() as b:
     p.wait_for_selector("#ledger li:not([hidden]) .hit:not([hidden])", timeout=8000)
     check(0 < p.locator("#ledger li:not([hidden])").count() < 10, "full-text search finds a phrase from the body")
 
+    # search reaches issue 2's text; its rows stay hidden until then
+    p.goto(BASE + "/janghan/read/")
+    check(p.locator('#ledger li[data-issue="2"]:visible').count() == 0, "issue 2 rows hidden before a search")
+    p.locator("#q").focus(); p.locator("#q").fill("\uc544\ubca0\ub9c8\ub9ac\uc57c")
+    p.wait_for_selector('#ledger li[data-issue="2"]:visible', timeout=8000)
+    check(p.locator("#ledger li:visible").count() >= 1, "full-text search finds issue 2 text")
     # reading aids: a translated record offers the version switch, with its warning
     p.goto(BASE + "/janghan/read/jh02-021/")
     check(p.locator(".jt-pick input").count() == 4 and p.locator(".jt-warn").count() == 2, "translated record offers 1927 / modern / English / parallel")
