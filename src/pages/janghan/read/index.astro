@@ -65,7 +65,7 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
   <section class="jh-band jh-band--leaf" aria-label="Contents of issue 1">
     <div class="wrap">
       <div class="jh-tools">
-        <label class="jh-note" for="q">Find a title or a printed name</label>
+        <label class="jh-note" for="q">Search titles, printed names and the full text (1927 spelling)</label>
         <input class="jh-input" id="q" type="search" autocomplete="off" placeholder="e.g. 斷髮, 金月仙, sijo" />
         <div class="jh-tabs" role="group" aria-label="Show">
           <button class="jh-tab" type="button" data-show="all" aria-pressed="true">Everything</button>
@@ -76,7 +76,7 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
       </div>
       <ol class="jh-ledger" id="ledger">
         {items.map((i) => (
-          <li data-kind={i.kind === 'item' ? 'item' : 'para'} data-text={`${plain(i.title)} ${plain(i.byline ?? '')} ${E[i.id]?.en ?? ''} ${kindLabel(i)}`.toLowerCase()}>
+          <li data-id={i.id} data-kind={i.kind === 'item' ? 'item' : 'para'} data-text={`${plain(i.title)} ${plain(i.byline ?? '')} ${E[i.id]?.en ?? ''} ${kindLabel(i)}`.toLowerCase()}>
             <a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
               <span class="jh-row__n">{pagesOf(i)}</span>
               <span class="jh-row__t">
@@ -87,6 +87,7 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
                 {i.byline ? <span lang="ko">{plain(i.byline)}</span> : i.kind === 'item' ? 'unsigned' : kindLabel(i)}
               </span>
             </a>
+            <p class="hit jh-note" lang="ko" hidden></p>
           </li>
         ))}
       </ol>
@@ -99,10 +100,10 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
       <h2>Issue 2, February 1927</h2>
       <div class="jh-prose">
         <p>
-          The second issue cannot be given as text. The only text of it available to this project is a
-          2009 reprint that reset the type, and an edition of the 1927 magazine has to be read from
-          the 1927 pages. <a href="/janghan/read/issue-2/">Its contents, as a library catalogued them</a>.
-          <a href="/janghan/method/#limits">What this limits</a>.
+          No 1927 page of the second issue was available to this project. Its text is given as the
+          2009 edition re-typeset it, a single later witness that cannot be checked against the
+          page, and it is labelled so throughout. <a href="/janghan/read/issue-2/">Issue 2: the text
+          and what it cannot show</a>. <a href="/janghan/method/#limits">What this limits</a>.
         </p>
       </div>
     </div>
@@ -124,6 +125,7 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
   .jh-tools { display: grid; gap: 10px; margin-bottom: 28px; }
   .jh-tools .jh-note { margin: 0; }
   .jh-ledger li[hidden] { display: none; }
+  .hit { margin: -6px 0 12px; padding-left: 12px; border-left: 3px solid var(--jh-vermilion); font-family: var(--f-jh-han); font-size: 15px; }
 </style>
 
 <script>
@@ -133,12 +135,26 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
   const count = document.getElementById('count')!;
   const none = document.getElementById('none')!;
   let show = 'all';
+  // Full text is fetched once, on first use, from the same file the edition offers for download.
+  let body: Map<string, string> | null = null;
+  const load = async () => {
+    const d = await (await fetch('/janghan/data/v2/items.json')).json();
+    const strip = (l: string) => l.replace(/\{[^}]*\}/g, '').replace(/\[\?([^\]]*)\]/g, '$1');
+    body = new Map((d.jh01 as { id: string; blocks: { lines: string[] }[] }[]).map((i) => [i.id, i.blocks.flatMap((b) => b.lines.map(strip)).join(' ').normalize('NFC')]));
+    apply();
+  };
+  q.addEventListener('focus', () => { if (!body) load(); }, { once: true });
   const apply = () => {
-    const needle = q.value.trim().toLowerCase();
+    const needle = q.value.trim().toLowerCase().normalize('NFC');
     let n = 0;
     for (const r of rows) {
-      const ok = (show === 'all' || r.dataset.kind === show) && (!needle || r.dataset.text!.includes(needle));
+      const hit = r.querySelector<HTMLElement>('.hit')!;
+      const text = needle.length > 1 ? body?.get(r.dataset.id!) : undefined;
+      const at = text ? text.toLowerCase().indexOf(needle) : -1;
+      const ok = (show === 'all' || r.dataset.kind === show) && (!needle || r.dataset.text!.includes(needle) || at >= 0);
       r.hidden = !ok;
+      hit.hidden = at < 0;
+      if (at >= 0) hit.textContent = `${at > 30 ? '…' : ''}${text!.slice(Math.max(0, at - 30), at + needle.length + 50)}…`;
       if (ok) n++;
     }
     count.textContent = `${n} record${n === 1 ? '' : 's'}`;

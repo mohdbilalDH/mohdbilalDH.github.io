@@ -77,8 +77,8 @@ comps.forEach((c, ci) => {
   ))}
 
   <section class="jh-band jh-band--deep" id="ties">
-    <div class="wrap jh-split">
-      <div>
+    <div class="wrap">
+      <div class="ties-head">
         <h2>Ties between them</h2>
         <p class="jh-note">
           {ties.length} ties have any evidence. A filled mark is a tie a source states; a half mark is
@@ -86,7 +86,6 @@ comps.forEach((c, ci) => {
           network from who shares a page.
         </p>
       </div>
-      <div>
       <figure class="net">
         <div class="net__scroll" tabindex="0" role="group" aria-label="Diagram, scrollable">
         <svg viewBox={`0 0 ${total} ${NH}`} role="img" aria-labelledby="net-t">
@@ -119,12 +118,12 @@ comps.forEach((c, ci) => {
           ))}
         </tbody>
       </table>
-      </div>
     </div>
   </section>
 </Janghan>
 
 <style>
+  .ties-head { max-width: 68ch; margin-bottom: 28px; }
   .net { margin: 0 0 32px; }
   .net__scroll { overflow-x: auto; }
   .net svg { display: block; width: 100%; min-width: 760px; height: auto; }

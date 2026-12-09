@@ -1,37 +1,86 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
 import bib from '../../../../public/janghan/data/v1/bibliographic_entries.json';
+import { items2, slug, plain, mark, pagesOf, kindLabel } from '../../../lib/jh';
 
 const list = (bib as { issue: string; title_as_catalogued: string; yonsei_no: string; source_url: string }[]).filter((b) => b.issue === '2');
+const texts = items2.filter((i) => i.kind === 'item');
+const chars = items2.reduce((n, i) => n + i.chars, 0);
+const has = items2.length > 0;
 ---
 <Janghan
-  title="長恨, issue 2 (February 1927): contents as catalogued"
-  description="The second and last known issue of the kisaeng magazine 長恨: its 44 titles as listed in the Yonsei University Library catalogue. No text is given, and the page says why."
+  title="長恨, issue 2 (February 1927): the text as the 2009 edition gives it"
+  description="The second and last known issue of the kisaeng magazine 長恨. No 1927 page was available, so the text is that of the 2009 edition, set beside a library's list of what the issue held."
   section="read"
 >
   <header class="jh-head">
     <div class="wrap jh-split">
       <div>
-        <p class="jh-kicker"><a href="/janghan/read/">The edition</a> · Issue 2 · February 1927</p>
-        <h1 class="jh-title">The second issue, as far as it can be given</h1>
+        <p class="jh-kicker"><a href="/janghan/read/">The edition</a> · Issue 2 · 12 February 1927</p>
+        <h1 class="jh-title">The second issue, through a later hand</h1>
       </div>
-      <div class="jh-prose">
-        <p>
-          This project has no images of the 1927 pages of issue 2. Its text is available only in the
-          2009 reprint, which is a modern edition in copyright and a single, unchecked witness. So
-          this page lists what the issue contained, {list.length} titles as a library catalogued them,
-          and stops there. Bylines are not given: the reprint's are not reliable enough to repeat
-          without the page.
-        </p>
-        <p class="jh-note">
-          Source: Yonsei University Library, article-level catalogue of its copy, retrieved August 2026.
-          Titles are spelled as catalogued, which is not always as printed.
-        </p>
+      <div class="jh-prose" id="witness">
+        {has ? (
+          <>
+            <p>
+              This project has no images of the 1927 pages of issue 2. What follows is the text as
+              re-typeset in the 2009 edition (<span lang="ko">손종흠·박경우·유춘동 편, 『근대 기생의 문화와 예술: 자료편 1』, 보고사</span>):
+              {texts.length} texts, about {chars.toLocaleString('en')} characters. The editors' item
+              numbers, running feet and notes are left out; the words of 1927, which are out of
+              copyright, are kept as that edition prints them.
+            </p>
+            <p>
+              <strong>What this witness cannot show.</strong> The layout, tiers, type, pictures and
+              advertisements of the 1927 issue; its word spacing, which the 2009 editors modernised;
+              and any misreading they made, since there is no page to check them against. Only two
+              1927 pages are reproduced in that book, the cover and the colophon, and those two were
+              read as photographs.
+            </p>
+            <p>
+              <strong>This is a stand-in.</strong> The editor is seeking a copy of the 1927 issue. When
+              it is obtained, the text here will be re-read from the original pages and this notice
+              will change to say so.
+            </p>
+            <p class="jh-note">
+              A library catalogue lists {list.length} titles for this issue; the 2009 text yields {texts.length}.
+              The two lists are set <a href="#catalogue">side by side below</a>. Machine-assisted, not
+              proofed by a human reader. <a href="/janghan/method/#rights">Rights position</a>.
+            </p>
+          </>
+        ) : (
+          <p>
+            This project has no images of the 1927 pages of issue 2. Its text is available only in the
+            2009 reprint, a single, unchecked witness. This page lists what the issue contained,
+            {list.length} titles as a library catalogued them.
+          </p>
+        )}
       </div>
     </div>
   </header>
-  <section class="jh-band jh-band--leaf">
+  {has && (
+    <section class="jh-band jh-band--leaf">
+      <div class="wrap">
+        <h2>The text</h2>
+        <ol class="jh-ledger">
+          {items2.map((i) => (
+            <li><a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
+              <span class="jh-row__n">{i.w2_no ?? '·'}</span>
+              <span class="jh-row__t" lang="ko">{plain(i.title)}{i.byline && <small set:html={' ' + mark(i.byline)} />}</span>
+              <span class="jh-row__m">{i.kind === 'item' ? `${i.chars.toLocaleString('en')} chars · ${pagesOf(i)}` : kindLabel(i)}</span>
+            </a></li>
+          ))}
+        </ol>
+        <p class="jh-note">The number is the 2009 editors' item number, kept only as a finding aid. A dot marks a piece they did not number.</p>
+      </div>
+    </section>
+  )}
+  <section class="jh-band" id="catalogue">
     <div class="wrap">
+      <h2>The issue as a library catalogued it</h2>
+      <p class="jh-note">
+        Source: Yonsei University Library, article-level catalogue of its copy, retrieved August 2026.
+        Titles are spelled as catalogued, which is not always as printed.
+      </p>
       <ol class="jh-ledger">
         {list.map((b) => (
           <li><a class="jh-row" href={b.source_url}>

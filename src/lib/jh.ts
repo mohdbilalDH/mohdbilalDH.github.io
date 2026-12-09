@@ -5,13 +5,19 @@ export interface Block { scan: number; printed: string | null; kind: string; tie
 export interface Item {
   id: string; kind: string; subkind?: string; title: string; byline: string | null; captions: string[];
   start: number; end: number; tier: string; blocks: Block[]; chars: number; uncertain: number; illegible: number; withheld?: boolean;
+  w2_no?: number | null; facsimile?: boolean;
 }
 
 /** No inner-page image is published (decision D07). Flip only with a holder's written consent. */
 export const SHOW_SCANS = false;
 
 export const items = (raw as Record<string, Item[]>).jh01;
-export const byId = new Map(items.map((i) => [i.id, i]));
+/** Issue 2 survives here only in the 2009 re-typeset edition. Its text is on the staging build so the owner
+ *  can judge it; set false to publish the catalogue alone (decision D16, owner's call before deployment). */
+export const SHOW_ISSUE2_TEXT = true;
+export const items2 = SHOW_ISSUE2_TEXT ? ((raw as Record<string, Item[]>).jh02 ?? []) : [];
+export const issueOf = (i: Item) => (i.id.startsWith('jh02') ? 2 : 1);
+export const byId = new Map([...items, ...items2].map((i) => [i.id, i]));
 export const slug = (id: string) => id.replace('.', '-');
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -31,7 +37,8 @@ export const plain = (s: string) =>
 
 export const pagesOf = (i: Item) => {
   const p = i.blocks.map((b) => b.printed).filter(Boolean) as string[];
-  if (!p.length) return `scan ${i.start}${i.end > i.start ? `–${i.end}` : ''}`;
+  if (!p.length) return issueOf(i) === 2 ? 'unnumbered' : `scan ${i.start}${i.end > i.start ? `–${i.end}` : ''}`;
+  if (issueOf(i) === 2) return p[0] === p[p.length - 1] ? `2009 ed. p. ${p[0]}` : `2009 ed. pp. ${p[0]}–${p[p.length - 1]}`;
   return p[0] === p[p.length - 1] ? `p. ${p[0]}` : `pp. ${p[0]}–${p[p.length - 1]}`;
 };
 
@@ -58,12 +65,13 @@ export interface Place { id: string; name_hanja: string; name_hangul: string; na
 
 export const people = peopleRaw as unknown as Person[];
 export const personById = new Map(people.map((p) => [p.id, p]));
+if (!SHOW_ISSUE2_TEXT) people.forEach((p) => (p.items = p.items.filter((i) => !i.startsWith('jh02'))));
 export const personOfItem = new Map(people.flatMap((p) => p.items.map((i) => [i, p] as const)));
 export const reception = (receptionRaw as unknown as Notice[]).slice().sort((a, b) => a.date.localeCompare(b.date));
 export const places = gazetteerRaw as unknown as Place[];
 
 /** D08: the export blanks the text of an item printed under the name of someone who probably died after 1962. */
-export const WITHHELD = new Set(items.filter((i) => i.withheld).map((i) => i.id));
+export const WITHHELD = new Set([...items, ...items2].filter((i) => i.withheld).map((i) => i.id));
 
 export const GRADE: Record<string, string> = {
   DOCUMENTED: 'Documented: a source ties this person to the magazine',

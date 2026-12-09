@@ -1,7 +1,7 @@
 ---
 // The one renderer of an item's text. With `versions`, each block also carries a modern Korean and an
 // English rendering, and a radio group (CSS only, :has) chooses what shows. Without, the 1927 text alone.
-import { mark, versions, type Item } from '../lib/jh';
+import { mark, versions, issueOf, type Item } from '../lib/jh';
 interface Props { item: Item; withVersions?: boolean; skipHead?: boolean }
 const { item, withVersions = false, skipHead = true } = Astro.props;
 const v = withVersions && !item.withheld ? versions[item.id] : undefined;
@@ -27,7 +27,7 @@ const BOXED = ['ad', 'notice', 'colophon', 'toc', 'caption', 'folio-note', 'cove
     const t = v?.blocks[String(n)];
     return (
       <>
-        {turn && <p class="jt-page" lang="en" id={`s${b.scan}`}>{b.printed ? `page ${b.printed}` : 'unnumbered page'} <span>scan {b.scan}</span></p>}
+        {turn && <p class="jt-page" lang="en" id={`s${b.scan}`}>{issueOf(item) === 2 ? <>{b.printed ? `2009 edition, page ${b.printed}` : '2009 edition, unnumbered page'}</> : <>{b.printed ? `page ${b.printed}` : 'unnumbered page'} <span>scan {b.scan}</span></>}</p>}
         <div class="jt-row">
           <div class="jt-o" lang="ko">
             {b.kind === 'image' ? <p class="jt-image" lang="en">[Image on the page: {b.lines.join(' ')}]</p>

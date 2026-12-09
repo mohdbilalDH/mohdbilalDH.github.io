@@ -37,6 +37,9 @@ with Browser() as b:
     check(p.locator(".dr").count() > 20 and p.locator(".dr .jh-unc, .dr .jh-gap").count() > 300, "register of doubt lists the marked readings")
     p.goto(BASE + "/janghan/read/")
     check(p.locator(".strip__c").count() >= 120, "page strip has a cell per scanned page")
+    p.fill("#q", "\ubb38\ud654\ub38d\uc2dc\uc124")  # 문화뎍시설: in the body of the founding statement, in no title
+    p.wait_for_selector("#ledger li:not([hidden]) .hit:not([hidden])", timeout=8000)
+    check(0 < p.locator("#ledger li:not([hidden])").count() < 10, "full-text search finds a phrase from the body")
 
     # rights: one text withheld, and no inner page image anywhere
     p.goto(BASE + "/janghan/read/jh01-035/")
