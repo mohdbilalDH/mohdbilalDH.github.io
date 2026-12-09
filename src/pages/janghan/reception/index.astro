@@ -5,7 +5,9 @@ import { reception } from '../../../lib/jh';
 const direct = reception.filter((r) => r.category === 'a');
 const other = reception.filter((r) => r.category !== 'a');
 const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const CAT: Record<string, string> = { b: 'About a person, not the magazine', c: 'Similar in theme only: not evidence that the magazine circulated' };
+const CAT: Record<string, string> = { b: 'Not about the magazine: a person, a guild, or a false hit', c: 'Similar in theme only: not evidence that the magazine circulated' };
+// Clippings from the National Library of Korea's scans (expired copyright; NLK asks for the credit below).
+const PRESS: Record<string, [number, number]> = { R00: [828, 1090], R01: [703, 434], R02: [891, 497], R07: [1200, 460], R26: [661, 1200] };
 ---
 <Janghan
   title="Reception of 長恨: what the press printed, 1926 to 1930"
@@ -21,7 +23,8 @@ const CAT: Record<string, string> = { b: 'About a person, not the magazine', c: 
       <div class="jh-prose">
         <p>
           The press record of <span lang="ko">長恨</span> is short and runs in five movements: a
-          larger plan refused by the police in November 1926; the magazine announced in December;
+          larger plan refused by the police in November 1926; the magazine announced in December, and at
+          once doubted, in a women's commentary and a gossip column;
           its own advertisements and a new-book notice in January and February 1927; satire in March
           that the kisaeng had not written their own pieces; and by May a press that counted it among
           the magazines that “rise in the morning and set by evening”.
@@ -40,7 +43,14 @@ const CAT: Record<string, string> = { b: 'About a person, not the magazine', c: 
       <ol class="tl">
         {direct.map((r) => (
           <li id={r.id}>
-            <div class="tl__d"><time datetime={r.date}>{fmt(r.date)}</time><span lang="ko">{r.source.split(' (')[0]}</span><span>{r.page}</span></div>
+            <div class="tl__d"><time datetime={r.date}>{fmt(r.date)}</time><span lang="ko">{r.source.split(' (')[0]}</span><span>{r.page}</span>
+              {PRESS[r.id] && (
+                <figure class="clip">
+                  <a href={`/janghan/assets/press/${r.id}.jpg`}><img src={`/janghan/assets/press/${r.id}.jpg`} width={PRESS[r.id][0]} height={PRESS[r.id][1]} loading="lazy" alt={`Newspaper clipping, ${r.source.split(' (')[0]}, ${r.date}: ${r.headline_orig}`} /></a>
+                  <figcaption>The clipping as printed. Image: 국립중앙도서관 (National Library of Korea), via Wikimedia Commons; public domain.</figcaption>
+                </figure>
+              )}
+            </div>
             <div class="tl__b">
               <h2 lang="ko">{r.headline_orig}</h2>
               {r.excerpt_orig.startsWith('(') ? <p class="jh-note">Body not read; headline from the library catalogue.</p> : <blockquote lang="ko">{r.excerpt_orig}</blockquote>}
@@ -105,5 +115,8 @@ const CAT: Record<string, string> = { b: 'About a person, not the magazine', c: 
   .tl__b h2 { font: 700 20px/1.4 var(--f-jh-han); margin: 0 0 12px; }
   .tl__b blockquote { margin: 0 0 14px; font: 400 17px/1.95 var(--f-jh-han); max-width: 34em; }
   .tl__b p { max-width: 62ch; margin: 0 0 10px; overflow-wrap: anywhere; }
+  .clip { margin: 20px 0 0; max-width: 420px; }
+  .clip img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; object-position: left top; border: 1px solid var(--jh-rule); }
+  .clip figcaption { font: 400 12px/1.5 var(--f-ui); color: var(--jh-muted); margin-top: 8px; }
   @media (max-width: 999px) { .tl li { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 </style>

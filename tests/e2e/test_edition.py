@@ -56,7 +56,10 @@ with Browser() as b:
     for r in ["/janghan/read/jh01-004/", "/janghan/material/", "/janghan/"]:
         p.goto(BASE + r)
         srcs = p.evaluate("[...document.querySelectorAll('main img')].map(i => i.getAttribute('src'))")
-        check(all(s.endswith("-cover-emuseum.jpg") for s in srcs), f"{r}: only the museum's cover photographs are shown ({srcs})")
+        # no inner page of the magazine: only the museum's covers and credited period images (D20, DESIGN 81)
+        check(all(s.endswith("-cover-emuseum.jpg") or s.startswith("/janghan/assets/press/") for s in srcs), f"{r}: only the museum's covers and credited period images are shown ({srcs})")
+    p.goto(BASE + "/janghan/reception/")
+    check(p.locator(".clip img").count() >= 5 and p.locator(".clip figcaption").first.inner_text().count("국립중앙도서관") == 1, "reception shows credited clippings")
 
     # evidence pages
     p.goto(BASE + "/janghan/people/")

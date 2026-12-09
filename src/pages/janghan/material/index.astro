@@ -81,6 +81,16 @@ const first = (i: (typeof items)[number]) => plain(i.blocks.filter((b) => b.kind
           portraits. No inner page can be shown here, so each is described in words on its record.
           <a href="/janghan/method/#rights">Why there are no page images</a>.
         </p>
+        <p>
+          Both colophons name the printer as <span lang="ko">漢城圖書株式會社</span> at
+          <span lang="ko">堅志洞</span> 32, which also sold the magazine. Its building survives in a
+          photograph published ten years later.
+        </p>
+        <figure class="printer">
+          <img src="/janghan/assets/press/printer.jpg" width="1200" height="1113" loading="lazy"
+            alt="Halftone photograph of a two-storey commercial building with shop fronts and a signboard, the premises of the Hansŏng Tosŏ company, as published in 1937." />
+          <figcaption>漢城圖書株式會社, 堅志町 32, as in 1937 (『大京城都市大觀』). Not a 1927 view. Image: 서울역사박물관, 서울역사아카이브 H-TRNS-98033, 공공누리 제1유형 (KOGL Type 1).</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -137,6 +147,9 @@ const first = (i: (typeof items)[number]) => plain(i.blocks.filter((b) => b.kind
 </Janghan>
 
 <style>
+  .printer { margin: 28px 0 0; }
+  .printer img { display: block; width: 100%; height: auto; }
+  .printer figcaption { font: 400 13px/1.5 var(--f-ui); color: var(--jh-muted); margin-top: 8px; }
   .covers { padding-bottom: 40px; }
   .covers__in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 5vw, 80px); }
   .covers figure { margin: 0; }
