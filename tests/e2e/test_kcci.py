@@ -18,6 +18,8 @@ def value(key):
         return D["alpha"]["V3A"]["heritage_element"]["n"] + D["alpha"]["V3B"]["heritage_element"]["n"]
     if key == "hypotheses.refuted":
         return sum(h["verdict"].startswith("REFUTED") for h in D["hypotheses"])
+    if key == "hypotheses.supported":
+        return sum(h["verdict"].startswith("SUPPORTED") for h in D["hypotheses"])
     x = D
     for part in key.split("."):
         x = x[int(part)] if isinstance(x, list) else x[part]
@@ -37,7 +39,8 @@ with Browser() as b:
         p.goto(URL)
         p.wait_for_load_state("networkidle")
 
-        check(p.locator("h1").inner_text().strip().startswith("Korean Heritage and Cultural Programming"), f"{w}: h1 is the English title")
+        check(p.locator("h1").inner_text().strip() == "Heritage and Hallyu at the Korean Cultural Centre India, 2012–2026", f"{w}: h1 is the short display title")
+        check(p.locator(".phead-full").inner_text().strip().startswith("Korean Heritage and Cultural Programming: A Content Analysis"), f"{w}: full article title under the h1")
         ko = p.locator(f"[lang='ko']:text-is('{KO}')")
         check(ko.count() == 1, f"{w}: Korean title once, with lang=ko")
 
@@ -56,24 +59,60 @@ with Browser() as b:
         check(p.locator("#method [data-k]").count() >= 8, f"{w}: How it was made is drawn from kcci.json")
 
         items = p.locator("#findings li.finding")
-        check(items.count() == len(D["findings"]) and 3 <= items.count() <= 4, f"{w}: {items.count()} findings")
-        for i, f in enumerate(D["findings"]):
-            li = items.nth(i)
-            check(li.locator(".rmark").count() == 1, f"{w}: {f['id']} has one mark")
-            cls = li.locator(".rmark").get_attribute("class")
-            check(f"rmark--{f['mark']}" in cls, f"{w}: {f['id']} mark is {f['mark']} ({cls})")
-            note = li.locator(".rmark-sup")
-            check(note.count() == (1 if f["supplement_flag"] else 0), f"{w}: {f['id']} supplement note iff flagged")
-            if f["supplement_flag"]:
-                check(f"{f['supplement_alpha']:.2f}" in note.inner_text(), f"{w}: {f['id']} supplement α visible")
-            un = li.locator(".unvalidated")
-            check(un.count() == (1 if f["unvalidated"] else 0), f"{w}: {f['id']} unvalidated note iff present")
+        check(items.count() == len(D["findings"]), f"{w}: {items.count()} findings")
+        for f in D["findings"]:
+            for c in f["claims"]:
+                li = p.locator(f"#claim-{c['id']}")
+                check(li.locator(".rmark").count() == 1, f"{w}: {c['id']} has one mark")
+                cls = li.locator(".rmark").get_attribute("class")
+                check(f"rmark--{c['mark']}" in cls, f"{w}: {c['id']} mark is {c['mark']} ({cls})")
+                mark = li.locator(".rmark").inner_text()
+                if c["mark"] == "unchecked":
+                    check("α" not in mark and "not in the human check" in mark, f"{w}: {c['id']} unchecked claim shows no α")
+                else:
+                    check(f"α {c['alpha']:.2f}" in mark, f"{w}: {c['id']} shows α {c['alpha']:.2f}")
+                note = li.locator(".rmark-sup")
+                check(note.count() == (1 if c["supplement_flag"] else 0), f"{w}: {c['id']} supplement note iff flagged")
+                if c["supplement_flag"]:
+                    check(f"{c['supplement_alpha']:.2f}" in note.inner_text(), f"{w}: {c['id']} supplement α visible")
+                ev = li.locator(".ev").inner_text()
+                for e in c["evidence"]:
+                    for k in ("n", "d", "pct"):
+                        if k in e:
+                            check(e[k] in ev, f"{w}: {c['id']} shows {k}={e[k]} ({e['label']})")
+                if w == 1280:
+                    li.locator("details.claim-more summary").click()
+                    more = li.locator("details.claim-more").inner_text()
+                    check(c["denominator"] in more, f"{c['id']}: denominator shown")
+                    if c.get("unvalidated"):
+                        check(c["unvalidated"] in more, f"{c['id']}: unchecked reason shown")
+                    if c.get("sensitivity"):
+                        check(c["sensitivity"] in more, f"{c['id']}: robustness note shown")
+
+        rows = p.locator("#propositions tbody tr")
+        check(rows.count() == 5, f"{w}: five propositions in the table")
+        for i, h in enumerate(D["propositions"]):
+            check(h["verdict"] in rows.nth(i).inner_text(), f"{w}: {h['id']} verdict is the article's")
+
+        # summary: the authors' abstract and 국문요약 behind one switch, each with its language
+        check(p.locator(".sumpanel[lang='ko']").count() == 1 and p.locator(".sumpanel[lang='en']").count() == 1, f"{w}: both summaries, with lang")
+        check(p.locator(".sumpanel[lang='ko']").is_hidden() and p.locator(".sumpanel[lang='en']").is_visible(), f"{w}: English summary shown first")
+        p.locator(".langswitch button[data-lang='ko']").click()
+        check(p.locator(".sumpanel[lang='ko']").is_visible() and p.locator(".sumpanel[lang='en']").is_hidden(), f"{w}: switch shows the 국문요약")
+        check(p.locator(".langswitch button[data-lang='ko']").get_attribute("aria-pressed") == "true", f"{w}: switch state is announced")
+        p.locator(".langswitch button[data-lang='en']").click()
+        check(D["summary"]["ko"] in p.locator(".sumpanel[lang='ko']").inner_text(), f"{w}: 국문요약 is the article's, verbatim")
+
+        for r in D["references"]:
+            check(r["text"][:40] in p.locator("#references").inner_text(), f"{w}: reference {r['key']} listed")
 
         body = p.locator("main").inner_text()
         check(body.count("Junhyoung Bang") == 1, f"{w}: the human coder is named once")
         check(not re.search(r"\bpending\b|\bTBD\b", body, re.I), f"{w}: no pending or TBD")
         # the page describes only the published dataset v1.1 (author decision 2026-12-08: no v1.2)
-        for s in ("1.2", "reproduce.py", "CLAIMS_LEDGER", "AI_USE_LOG"):
+        # a standalone 1.2 (a version number), not digits inside a DOI such as 09700161.2017
+        check(not re.search(r"(?<![\d.])1\.2(?!\d)", body), f"{w}: page text has no version '1.2'")
+        for s in ("reproduce.py", "CLAIMS_LEDGER", "AI_USE_LOG"):
             check(s not in body, f"{w}: page text has no {s!r}")
         check("version 1.1" in body and "Version 1.1" in body, f"{w}: dataset and citation say version 1.1")
         check("human coding" not in body.lower(), f"{w}: AI codes never called human coding")
@@ -84,8 +123,13 @@ with Browser() as b:
         # run.sh builds once without KCCI_TEST_DOI: the article has no DOI yet, so no Article button.
         check(p.locator("a.btn", has_text="Article").count() == 0, f"{w}: no Article button without a DOI")
         check(p.locator("a.btn", has_text="Code").count() == 0, f"{w}: no Code or Codebook button")
-        check(p.locator("figure.fig details.fig-table table").count() == 1, f"{w}: the figure has a data table")
-        check(p.locator("figure.fig a[href='/data/kcci-heritage/fig1_source.csv']").count() == 1, f"{w}: caption links its source CSV")
+        figs = p.locator("figure.fig")
+        check(figs.count() == 7, f"{w}: seven figures ({figs.count()})")
+        for i in range(figs.count()):
+            fig = figs.nth(i)
+            check(fig.locator("details.fig-table table").count() == 1, f"{w}: figure {i + 1} has a data table")
+            check(fig.locator("figcaption a[href^='/data/kcci-heritage/'][download]").count() == 1, f"{w}: figure {i + 1} links its source CSV")
+            check(fig.locator("svg[role='img'][aria-label]").count() == 1, f"{w}: figure {i + 1} has a text description")
 
         if w == 375:
             sw = p.evaluate("document.documentElement.scrollWidth")

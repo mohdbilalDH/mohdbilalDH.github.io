@@ -1,0 +1,71 @@
+---
+import FigureFrame from '../FigureFrame.astro';
+// Grouped horizontal bars of shares by period, drawn like Figure 1 (KcciDomains, DESIGN row 77):
+// period is told by pattern as well as tone (hollow, hatched, solid, in time order), the value sits at
+// each bar end, and a data table with the denominators repeats every value for non-visual readers.
+// Used for the article's figures 2 and 3b. Categories overlap unless the caption says otherwise.
+interface Row { label: string; values: Record<string, number> }
+interface Props { number: string; title: string; id: string; rows: Row[]; unit: string; nByPeriod?: Record<string, string>; csv: string; rowHead: string }
+const { number, title, id, rows, unit, nByPeriod, csv, rowHead } = Astro.props;
+const periods = Object.keys(rows[0].values);
+const max = Math.max(100 * 0.5, ...rows.flatMap((r) => periods.map((p) => r.values[p])));
+const X0 = 250, PLOT = 400, BAR = 10, GAP = 2, GROUP = periods.length * (BAR + GAP) + 14, Y0 = 34;
+const W = X0 + PLOT + 50, H = Y0 + rows.length * GROUP + 6;
+const xOf = (v: number) => (v / max) * PLOT;
+const pc = (v: number) => v.toFixed(1);
+const fill = ['var(--white)', `url(#${id}-hatch)`, 'var(--navy)'];
+const stroke = ['var(--muted)', 'var(--navy)', 'var(--navy)'];
+const glyph = ['□', '▨', '■'];
+const alt = `Grouped bars of ${unit}, by period (${periods.join(', ')}). ` +
+  rows.map((r) => `${r.label}: ${periods.map((p) => `${pc(r.values[p])}%`).join(', ')}`).join('; ') + '.';
+---
+<FigureFrame number={number} title={title} id={id} wide>
+  <svg class="kpb" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
+    <defs>
+      <pattern id={`${id}-hatch`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="5" stroke="var(--navy)" stroke-width="1.5" />
+      </pattern>
+    </defs>
+    {periods.map((p, j) => (
+      <>
+        <rect x={X0 + j * 120} y="6" width="12" height="12" fill={fill[j]} stroke={stroke[j]} stroke-width="1.2" />
+        <text x={X0 + j * 120 + 18} y="16" font-family="var(--f-mono)" font-size="12.5" fill="var(--heading)">{p}</text>
+      </>
+    ))}
+    {rows.map((r, i) => {
+      const y = Y0 + i * GROUP;
+      return (
+        <>
+          <text x={X0 - 12} y={y + (periods.length * (BAR + GAP)) / 2 + 4} text-anchor="end" font-family="var(--f-body)" font-size="13" fill="var(--heading)">{r.label}</text>
+          {periods.map((p, j) => (
+            <>
+              <rect x={X0} y={y + j * (BAR + GAP)} width={Math.max(xOf(r.values[p]), 1)} height={BAR} fill={fill[j]} stroke={stroke[j]} stroke-width="1" />
+              <text x={X0 + xOf(r.values[p]) + 6} y={y + j * (BAR + GAP) + BAR - 1} font-family="var(--f-mono)" font-size="10.5" fill="var(--heading)">{pc(r.values[p])}</text>
+            </>
+          ))}
+        </>
+      );
+    })}
+    <line x1={X0} y1={Y0 - 4} x2={X0} y2={H - 6} stroke="var(--hairline)" stroke-width="1" />
+  </svg>
+  <div slot="caption">
+    Per cent of {unit}, by period ({periods.map((p, j) => `${glyph[j]} ${p}`).join(', ')}).
+    <slot name="caption" />
+    <a href={csv} download>Source data (CSV)</a>
+  </div>
+  <div slot="table">
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">{rowHead}</th>{periods.map((p) => <th scope="col" class="num">{p} (%)</th>)}</tr></thead>
+        <tbody>
+          {rows.map((r) => <tr><th scope="row">{r.label}</th>{periods.map((p) => <td class="num">{pc(r.values[p])}</td>)}</tr>)}
+          {nByPeriod && <tr><th scope="row">n</th>{periods.map((p) => <td class="num">{nByPeriod[p]}</td>)}</tr>}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</FigureFrame>
+<style>
+  .kpb { max-width: 860px; }
+  th[scope='row'] { font-weight: 400; text-align: left; text-transform: none; letter-spacing: normal; }
+</style>

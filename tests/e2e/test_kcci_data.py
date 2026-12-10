@@ -33,20 +33,50 @@ check([h["id"] for h in d["hypotheses"]] == ["H1", "H2", "H3", "H4", "H5"], "fiv
 check(all(h["verdict"] for h in d["hypotheses"]), "every hypothesis has a verdict")
 check(sum(h["verdict"].startswith("REFUTED") for h in d["hypotheses"]) == 4, "four of five refuted")
 
-# Expected marks pinned from the V3A/V3B "Both languages" tables (mark = lowest V3A α, capped at tentative when flagged; flag = any V3B α < 0.667)
-want_marks = {"F1": ("reliable", False, None), "F2": ("caution", True, 0.25),
-              "F3": ("tentative", True, 0.65), "F4": ("tentative", False, None)}
-check([fd["id"] for fd in d["findings"]] == list(want_marks), "four findings F1–F4")
-for fd in d["findings"]:
-    m, flag, sup = want_marks[fd["id"]]
-    check(fd["variables"] and all(v in a["V3A"] for v in fd["variables"]), f"{fd['id']}: variables are α-table keys")
-    check(fd["mark"] == m and fd["supplement_flag"] is flag and fd.get("supplement_alpha") == sup,
-          f"{fd['id']}: mark {fd['mark']}, flag {fd['supplement_flag']} == {m}, {flag}")
-    check(fd["draft"] is True and "Lowest α" not in fd["detail"] and fd["detail"].startswith("Random-sample α"), f"{fd['id']}: detail states the random-sample α")
-    check(("supplement α" in fd["detail"]) is flag, f"{fd['id']}: detail gives the supplement α only when flagged")
-    check(not fd.get("unvalidated") or fd["unvalidated"] in fd["detail"], f"{fd['id']}: unvalidated note in detail")
-check("heritage_mode" in d["findings"][1]["unvalidated"], "F2 names heritage_mode as unvalidated")
-check("domain" in d["findings"][0]["unvalidated"], "F1 names the programme domains as unvalidated")
+# Expected marks pinned from the V3A/V3B "Both languages" tables, one per claim (mark = lowest V3A α among the
+# claim's codes, capped at tentative when flagged; flag = any V3B α < 0.667; no checked code = unchecked)
+want_marks = {"C1": ("reliable", False, None), "C2": ("unchecked", False, None), "C3": ("reliable", False, None),
+              "C4": ("caution", True, 0.25), "C5": ("reliable", False, None), "C6": ("unchecked", False, None),
+              "C7": ("unchecked", False, None), "C8": ("reliable", False, None), "C9": ("reliable", False, None),
+              "C10": ("tentative", True, 0.65), "C11": ("unchecked", False, None), "C12": ("tentative", False, None),
+              "C13": ("tentative", False, None), "C14": ("unchecked", False, None), "C15": ("unchecked", False, None),
+              "C16": ("unchecked", False, None)}
+claims = [c for fd in d["findings"] for c in fd["claims"]]
+check([fd["id"] for fd in d["findings"]] == ["F1", "F2", "F3", "F4", "F5", "F6"], "six findings F1–F6")
+check([c["id"] for c in claims] == list(want_marks), f"{len(claims)} claims C1–C16 in order")
+check(d["draft"] is True, "findings text still marked draft (gate O4)")
+for c in claims:
+    m, flag, sup = want_marks[c["id"]]
+    check(c["mark"] == m and c["supplement_flag"] is flag and c.get("supplement_alpha") == sup,
+          f"{c['id']}: mark {c['mark']}, flag {c['supplement_flag']} == {m}, {flag}")
+    check(all(v in a["V3A"] for v in c["variables"]), f"{c['id']}: codes are α-table keys")
+    check(bool(c["variables"]) or bool(c.get("unvalidated")), f"{c['id']}: an unchecked claim says why")
+    check(c["evidence"] and c["denominator"], f"{c['id']}: has evidence and a denominator")
+    # every evidence fragment is in its deposit file (the view script enforces this too; checked here independently)
+    for e in c["evidence"] + c.get("sensitivity_evidence", []):
+        text = open(f"{DEP}/{e['file']}", encoding="utf-8").read()
+        check(e["match"] in text, f"{c['id']}: {e['label']!r} found in {e['file']}")
+check("heritage_mode" in next(c for c in claims if c["id"] == "C6")["unvalidated"], "C6 names heritage_mode as unchecked")
+check("domains" in next(c for c in claims if c["id"] == "C2")["unvalidated"], "C2 says the domain codes are unchecked")
+
+# the article's verdicts (table 2) agree with the deposit's frozen verdicts
+P = d["propositions"]
+check([x["id"] for x in P] == ["H1", "H2", "H3", "H4", "H5"], "five propositions in the article's wording")
+for x in P:
+    check(x["verdict"].startswith("Supported") == x["deposit_verdict"].startswith("SUPPORTED"), f"{x['id']}: article and deposit verdicts agree")
+
+# figures 2–4 equal their deposited source data
+with open(f"{DEP}/results/figures/source_data/fig2_source.csv", encoding="utf-8") as f:
+    f2 = list(csv.DictReader(f))
+check([(r["category"], float(r["2022–26"])) for r in f2] == [(r["category"], r["2022–26"]) for r in d["fig2"]], "fig2 rows equal fig2_source.csv")
+check([sum(r[k] for k in ("no Hallyu", "other role", "co-located", "bridged", "umbrella")) for r in d["fig3a"]] == [75, 17, 69],
+      "fig3a relations add up to the heritage editions 75 / 17 / 69")
+with open(f"{DEP}/results/tables/editions_by_year.csv", encoding="utf-8") as f:
+    yrs = list(csv.DictReader(f))
+check([(int(r["year"]), int(r["editions"]), int(r["heritage"])) for r in yrs] == [(y["year"], y["editions"], y["heritage"]) for y in d["timeline"]["years"]],
+      "timeline equals editions_by_year.csv")
+check(sum(y["editions"] for y in d["timeline"]["years"]) == d["counts"]["editions"], "timeline years add up to the 589 editions")
+check(d["timeline"]["partial_year"] == 2026, "2026 is marked partial")
 
 def links_ok(links):
     return all(v and "pending" not in str(v).lower() for v in links.values())
@@ -65,6 +95,8 @@ with tempfile.TemporaryDirectory() as t:
     check(regen == {k: v for k, v in d.items() if k != "links"}, "kcci.json equals a fresh build from the deposit (links aside)")
 check(open("src/data/kcci.json", "rb").read() == before, "test run left src/data/kcci.json byte-identical")
 pub = "public/data/kcci-heritage"
-check(sorted(os.listdir(pub)) == ["fig1_source.csv"], f"only the figure source is copied to public/ ({os.listdir(pub)})")
-check(open(f"{pub}/fig1_source.csv", "rb").read() == open(f"{DEP}/results/figures/source_data/fig1_source.csv", "rb").read(),
-      "public fig1_source.csv is byte-identical to the v1.1 deposit")
+srcs = {"fig1_source.csv": "results/figures/source_data/fig1_source.csv", "fig2_source.csv": "results/figures/source_data/fig2_source.csv",
+        "fig3_source.csv": "results/figures/source_data/fig3_source.csv", "editions_by_year.csv": "results/tables/editions_by_year.csv"}
+check(sorted(os.listdir(pub)) == sorted(srcs), f"only the figure sources are copied to public/ ({os.listdir(pub)})")
+for name, rel in srcs.items():
+    check(open(f"{pub}/{name}", "rb").read() == open(f"{DEP}/{rel}", "rb").read(), f"public {name} is byte-identical to the v1.1 deposit")

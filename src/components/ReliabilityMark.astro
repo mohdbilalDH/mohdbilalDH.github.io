@@ -1,28 +1,23 @@
 ---
-// How far the blind human check supports the codes a finding rests on: the lowest random-sample
+// How far the blind human check supports the codes one claim rests on: the lowest random-sample
 // (V3A) α among its variables, labelled by Krippendorff's conventional cut-offs (capped at tentative
 // when the supplement is flagged; see scripts/kcci-views.mjs). A supplement (V3B) α below the tentative
 // threshold is printed beside it, not hidden in the tooltip, because touch users cannot hover.
+// A claim that rests on no checked code says so in words; it never borrows a neighbour's α.
 import D from '../data/kcci.json';
-interface Props { finding: (typeof D.findings)[number] }
-const { finding: f } = Astro.props;
-const A = D.alpha as Record<string, Record<string, { a: number }>>;
-const a = Math.min(...f.variables.map((v) => A.V3A[v].a));
-const label = { reliable: 'reliable', tentative: 'tentative', caution: 'read with caution' }[f.mark];
-const names: Record<string, string> = {
-  heritage_any: 'presence of heritage', heritage_programmed: 'programmed heritage', heritage_class: 'heritage class',
-  heritage_element: 'heritage element names', designation: 'designation', hallyu_any: 'presence of Hallyu',
-  hallyu_element: 'Hallyu element', hallyu_role: 'Hallyu role', bridge_or_umbrella: 'bridge-or-umbrella role',
-  localisation_device: 'India–Korea device',
-};
-const title = f.variables.map((v) => `${names[v] ?? v}: random sample α ${A.V3A[v].a.toFixed(2)}${A.V3B[v] ? `, supplement α ${A.V3B[v].a.toFixed(2)}` : ''}`).join('; ');
+type Claim = (typeof D.findings)[number]['claims'][number];
+interface Props { claim: Claim }
+const { claim: c } = Astro.props;
+const label = { reliable: 'reliable', tentative: 'tentative', caution: 'read with caution', unchecked: 'not in the human check' }[c.mark];
 ---
 <span class="rmark-wrap">
-  <span class={`rmark rmark--${f.mark}`} title={title}><span class="rmark-dot" aria-hidden="true"></span>α {a.toFixed(2)} · {label}</span>
-  {f.supplement_flag && <span class="rmark-sup">supplement α {f.supplement_alpha!.toFixed(2)}, below {D.thresholds.tentative}</span>}
+  {c.mark === 'unchecked'
+    ? <span class="rmark rmark--unchecked"><span class="rmark-dot" aria-hidden="true"></span>{label}</span>
+    : <span class={`rmark rmark--${c.mark}`}><span class="rmark-dot" aria-hidden="true"></span>α {(c as { alpha: number }).alpha.toFixed(2)} · {label}</span>}
+  {c.supplement_flag && <span class="rmark-sup">supplement α {(c as { supplement_alpha: number }).supplement_alpha.toFixed(2)}, below {D.thresholds.tentative}</span>}
 </span>
 <style>
-  .rmark-wrap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
+  .rmark-wrap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .rmark { display: inline-flex; align-items: center; gap: 0.45em; white-space: nowrap; font: 500 12.5px/1.5 var(--f-ui);
     border: 1px solid currentColor; border-radius: var(--r-pill); padding: 1px 10px; font-variant-numeric: tabular-nums; }
   .rmark-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
@@ -31,5 +26,7 @@ const title = f.variables.map((v) => `${names[v] ?? v}: random sample α ${A.V3A
   .rmark--tentative { color: var(--grade-medium); }
   .rmark--tentative .rmark-dot { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
   .rmark--caution { color: var(--negative); }
+  .rmark--unchecked { color: var(--heading); border-style: dashed; }
+  .rmark--unchecked .rmark-dot { border-style: dashed; }
   .rmark-sup { white-space: nowrap; font: 400 12.5px/1.5 var(--f-ui); color: var(--negative); }
 </style>

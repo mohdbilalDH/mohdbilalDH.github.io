@@ -195,6 +195,191 @@
     "versions_en": 2197,
     "versions_ko": 1815
   },
+  "draft": true,
+  "fig2": [
+    {
+      "2012–19": 41.3,
+      "2020–21": 58.8,
+      "2022–26": 60.9,
+      "category": "Participatory experience",
+      "n": "75/17/69 heritage editions",
+      "panel": "a"
+    },
+    {
+      "2012–19": 30.7,
+      "2020–21": 52.9,
+      "2022–26": 42,
+      "category": "Explanation",
+      "n": "75/17/69 heritage editions",
+      "panel": "a"
+    },
+    {
+      "2012–19": 30.7,
+      "2020–21": 5.9,
+      "2022–26": 31.9,
+      "category": "Presented by practitioner",
+      "n": "75/17/69 heritage editions",
+      "panel": "a"
+    },
+    {
+      "2012–19": 28,
+      "2020–21": 11.8,
+      "2022–26": 18.8,
+      "category": "Instruction",
+      "n": "75/17/69 heritage editions",
+      "panel": "a"
+    },
+    {
+      "2012–19": 4,
+      "2020–21": 11.8,
+      "2022–26": 24.6,
+      "category": "Consumed (food)",
+      "n": "75/17/69 heritage editions",
+      "panel": "a"
+    },
+    {
+      "2012–19": 16,
+      "2020–21": 5.9,
+      "2022–26": 18.8,
+      "category": "Exhibited",
+      "n": "75/17/69 heritage editions",
+      "panel": "a"
+    },
+    {
+      "2012–19": 4,
+      "2020–21": 11.8,
+      "2022–26": 14.5,
+      "category": "Fusion or reinterpretation",
+      "n": "75/17/69 heritage editions",
+      "panel": "a"
+    },
+    {
+      "2012–19": 62.7,
+      "2020–21": 35.3,
+      "2022–26": 40.6,
+      "category": "No contextualisation",
+      "n": "75/17/69 heritage editions",
+      "panel": "b"
+    },
+    {
+      "2012–19": 21.3,
+      "2020–21": 52.9,
+      "2022–26": 46.4,
+      "category": "Cultural-historical explanation",
+      "n": "75/17/69 heritage editions",
+      "panel": "b"
+    },
+    {
+      "2012–19": 22.7,
+      "2020–21": 23.5,
+      "2022–26": 36.2,
+      "category": "Gloss",
+      "n": "75/17/69 heritage editions",
+      "panel": "b"
+    },
+    {
+      "2012–19": 2.7,
+      "2020–21": 11.8,
+      "2022–26": 7.2,
+      "category": "Designation (UNESCO or national)",
+      "n": "75/17/69 heritage editions",
+      "panel": "b"
+    },
+    {
+      "2012–19": 88.5,
+      "2020–21": 100,
+      "2022–26": 87.5,
+      "category": "Under 600 characters",
+      "n": "26/2/16 English heritage documents",
+      "panel": "c"
+    },
+    {
+      "2012–19": 45.8,
+      "2020–21": 33.3,
+      "2022–26": 55.6,
+      "category": "600–1,999 characters",
+      "n": "24/3/36 English heritage documents",
+      "panel": "c"
+    },
+    {
+      "2012–19": 45.5,
+      "2020–21": 36.4,
+      "2022–26": 40.4,
+      "category": "2,000 characters or more",
+      "n": "11/22/47 English heritage documents",
+      "panel": "c"
+    }
+  ],
+  "fig3a": [
+    {
+      "bridged": 0,
+      "co-located": 14,
+      "no Hallyu": 59,
+      "other role": 2,
+      "period": "2012–19",
+      "umbrella": 0
+    },
+    {
+      "bridged": 2,
+      "co-located": 3,
+      "no Hallyu": 8,
+      "other role": 2,
+      "period": "2020–21",
+      "umbrella": 2
+    },
+    {
+      "bridged": 16,
+      "co-located": 15,
+      "no Hallyu": 25,
+      "other role": 7,
+      "period": "2022–26",
+      "umbrella": 6
+    }
+  ],
+  "fig3b": [
+    {
+      "2012–19": 0,
+      "2020–21": 23.5,
+      "2022–26": 31.9,
+      "rule": "Programme editions (main count)"
+    },
+    {
+      "2012–19": 0,
+      "2020–21": 25,
+      "2022–26": 31.3,
+      "rule": "Without the 50 pilot posts"
+    },
+    {
+      "2012–19": 0,
+      "2020–21": 26.7,
+      "2022–26": 24.6,
+      "rule": "English records only"
+    },
+    {
+      "2012–19": 0,
+      "2020–21": 21.4,
+      "2022–26": 28.6,
+      "rule": "Korean records only"
+    },
+    {
+      "2012–19": 0,
+      "2020–21": 40,
+      "2022–26": 34.4,
+      "rule": "Without borderline heritage classes"
+    },
+    {
+      "2012–19": 0,
+      "2020–21": 25.9,
+      "2022–26": 16.2,
+      "rule": "Single documents, English"
+    },
+    {
+      "2012–19": 0,
+      "2020–21": 26.9,
+      "2022–26": 19.8,
+      "rule": "Single documents, Korean"
+    }
+  ],
   "figure": [
     {
       "2012–19": 29.4,
@@ -264,56 +449,586 @@
   },
   "findings": [
     {
-      "detail": "Random-sample α 0.94. heritage_programmed: random sample 0.95, supplement 0.80; hallyu_role: random sample 0.94, supplement 0.71. Not validated: the ranking of heritage among the programme domains rests on the domain codes of the programme editions, which were not part of the human validation.",
-      "draft": true,
+      "claims": [
+        {
+          "alpha": 0.95,
+          "denominator": "editions whose content can be known",
+          "evidence": [
+            {
+              "d": "255",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "2012–19",
+              "match": "| 2012–19 | 75 | 255 | 29.4 |",
+              "n": "75",
+              "pct": "29.4"
+            },
+            {
+              "d": "93",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "2020–21",
+              "match": "| 2020–21 | 17 | 93 | 18.3 |",
+              "n": "17",
+              "pct": "18.3"
+            },
+            {
+              "d": "176",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "2022–26",
+              "match": "| 2022–26 | 69 | 176 | 39.2 |",
+              "n": "69",
+              "pct": "39.2"
+            }
+          ],
+          "id": "C1",
+          "mark": "reliable",
+          "sensitivity": "With the 71 recovered archived posts added, the 2020–21 share is 29.1 per cent (30 of 103), so much of the dip reflects posts missing from the live site.",
+          "sensitivity_evidence": [
+            {
+              "d": "103",
+              "file": "results/sensitivity_wayback/RESULTS_H1-H5.md",
+              "label": "2020–21 with recovered posts",
+              "match": "| 2020–21 | 30 | 103 | 29.1 |",
+              "n": "30",
+              "pct": "29.1"
+            }
+          ],
+          "supplement_flag": false,
+          "text": "Heritage appeared in 29.4 per cent of programme editions in 2012–19, 18.3 per cent in 2020–21 and 39.2 per cent in 2022–26.",
+          "variables": [
+            "heritage_programmed"
+          ]
+        },
+        {
+          "denominator": "editions whose content can be known (176 for heritage, 179 for Hallyu, 181 for the other domains in 2022–26)",
+          "evidence": [
+            {
+              "file": "results/RESULTS_RQ1.md",
+              "label": "heritage, 2022–26",
+              "match": "| HERITAGE | 29.4 | 18.3 | 39.2 | 30.7 |",
+              "pct": "39.2"
+            },
+            {
+              "file": "results/RESULTS_RQ1.md",
+              "label": "Hallyu, 2022–26",
+              "match": "| HALLYU | 14.6 | 29.8 | 30.2 | 22.6 |",
+              "pct": "30.2"
+            },
+            {
+              "file": "results/RESULTS_RQ1.md",
+              "label": "martial arts and sport, 2022–26",
+              "match": "| MARTIAL_ARTS_SPORT | 7.5 | 13.7 | 16.6 | 11.6 |",
+              "pct": "16.6"
+            }
+          ],
+          "id": "C2",
+          "mark": "unchecked",
+          "supplement_flag": false,
+          "text": "In 2022–26 heritage was in a larger share of editions than any other content domain: 39.2 per cent, against 30.2 per cent for Hallyu and 16.6 per cent for martial arts and sport.",
+          "unvalidated": "The other domains are coded for each programme edition, and those codes were not part of the human check, so the ranking rests on unchecked codes.",
+          "variables": []
+        },
+        {
+          "alpha": 0.95,
+          "denominator": "editions whose Hallyu content can be known (254, 94 and 179)",
+          "evidence": [
+            {
+              "file": "results/RESULTS_RQ1.md",
+              "label": "Hallyu, 2012–19",
+              "match": "| HALLYU | 14.6 | 29.8 | 30.2 | 22.6 |",
+              "pct": "14.6"
+            },
+            {
+              "file": "results/RESULTS_RQ1.md",
+              "label": "Hallyu, 2022–26",
+              "match": "| HALLYU | 14.6 | 29.8 | 30.2 | 22.6 |",
+              "pct": "30.2"
+            },
+            {
+              "d": "254",
+              "file": "results/RESULTS_RQ1.md",
+              "label": "editions with Hallyu content known, 2012–19",
+              "match": "| n (HALLYU row) | 254 | 94 | 179 | 527 |"
+            }
+          ],
+          "id": "C3",
+          "mark": "reliable",
+          "supplement_flag": false,
+          "text": "Hallyu did not displace heritage. Hallyu’s share of editions doubled, from 14.6 to 30.2 per cent, while heritage’s share also rose.",
+          "variables": [
+            "hallyu_any",
+            "heritage_programmed"
+          ]
+        }
+      ],
       "id": "F1",
-      "mark": "reliable",
-      "supplement_flag": false,
-      "text": "Heritage held its place in the centre's programme, appearing in about three in ten programme editions before the pandemic and four in ten after it, and in more editions than any other domain in 2022–26. Hallyu did not displace it: heritage was there alongside Hallyu from the start.",
-      "unvalidated": "the ranking of heritage among the programme domains rests on the domain codes of the programme editions, which were not part of the human validation.",
-      "variables": [
-        "heritage_programmed",
-        "hallyu_role"
-      ]
+      "section": "Ⅲ.1",
+      "title": "Heritage kept its place in the programme"
     },
     {
-      "detail": "Random-sample α 0.63; supplement α 0.25, below 0.667 (the supplement was chosen for rare categories). heritage_element: random sample 0.63, supplement 0.25. With spelling variants merged (judged by the first author, not blind), heritage_element: random sample 0.86, supplement 0.63; the mark uses the names as written. Not validated: the shift towards participation rests on the presentation-mode code (heritage_mode), which was not part of the human validation.",
-      "draft": true,
+      "claims": [
+        {
+          "alpha": 0.63,
+          "denominator": "heritage editions, all periods",
+          "evidence": [
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "hanbok",
+              "match": "| hanbok | 16 | 2 | 25 | 43 |",
+              "n": "43"
+            },
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "samulnori",
+              "match": "| samulnori | 18 | 1 | 19 | 38 |",
+              "n": "38"
+            },
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "next most frequent (tuho)",
+              "match": "| tuho | 8 | 0 | 4 | 12 |",
+              "n": "12"
+            },
+            {
+              "d": "161",
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "heritage editions",
+              "match": "| n (heritage editions) | 75 | 17 | 69 | 161 |"
+            }
+          ],
+          "id": "C4",
+          "mark": "caution",
+          "sensitivity": "Element names were the least well checked code. With spelling variants merged (judged by the first author, not blind), agreement rises to α 0.86 in the random sample and 0.63 in the supplement; the mark uses the names as written. The order of the elements is less firm than their classes (next claim).",
+          "supplement_alpha": 0.25,
+          "supplement_flag": true,
+          "text": "Of the 161 heritage editions, 43 included hanbok and 38 samulnori; no other element appeared in more than twelve.",
+          "variables": [
+            "heritage_element"
+          ]
+        },
+        {
+          "alpha": 0.94,
+          "denominator": "161 heritage editions; classes overlap, so the shares do not add up to 100",
+          "evidence": [
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "generic tradition",
+              "match": "| GENERIC_TRADITION | 76.0 | 58.8 | 79.7 | 75.8 |",
+              "pct": "75.8"
+            },
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "inscribed element",
+              "match": "| UNESCO_ICH | 10.7 | 11.8 | 13.0 | 11.8 |",
+              "pct": "11.8"
+            },
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "related practice",
+              "match": "| UNESCO_RELATED | 40.0 | 17.6 | 43.5 | 39.1 |",
+              "pct": "39.1"
+            }
+          ],
+          "id": "C5",
+          "mark": "reliable",
+          "sensitivity": "The classes follow UNESCO’s list. Hanbok-wearing and yunnori (2022) and five holidays (2023) are designated national intangible heritage but stay in the generic class.",
+          "supplement_flag": false,
+          "text": "Three in four heritage editions (75.8 per cent) presented generic tradition, such as hanbok, games or holiday customs, which is not on UNESCO’s list; 11.8 per cent presented an inscribed element and 39.1 per cent a practice related to one.",
+          "variables": [
+            "heritage_class"
+          ]
+        },
+        {
+          "denominator": "heritage editions (75 in 2012–19, 69 in 2022–26); modes overlap",
+          "evidence": [
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "2012–19",
+              "match": "| PARTICIPATORY_EXPERIENCE | 41.3 | 58.8 | 60.9 | 51.6 |",
+              "pct": "41.3"
+            },
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "2022–26",
+              "match": "| PARTICIPATORY_EXPERIENCE | 41.3 | 58.8 | 60.9 | 51.6 |",
+              "pct": "60.9"
+            },
+            {
+              "d": "75",
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "heritage editions, 2012–19 and 2022–26",
+              "match": "| n (heritage editions) | 75 | 17 | 69 | 161 |"
+            }
+          ],
+          "id": "C6",
+          "mark": "unchecked",
+          "supplement_flag": false,
+          "text": "Participatory experience, in which people tried, played, tasted or made something in a single session, rose from 41.3 to 60.9 per cent of heritage editions and was the most frequent mode in every period.",
+          "unvalidated": "The presentation-mode code (heritage_mode) was not part of the human check.",
+          "variables": []
+        },
+        {
+          "denominator": "English heritage documents in each length band (figure 2c)",
+          "evidence": [
+            {
+              "file": "results/figures/source_data/fig2_source.csv",
+              "label": "under 600 characters, 2012–19 → 2022–26",
+              "match": "c,Under 600 characters,88.5,100.0,87.5",
+              "pct": "87.5"
+            },
+            {
+              "file": "results/figures/source_data/fig2_source.csv",
+              "label": "2,000 characters or more, 2012–19 → 2022–26",
+              "match": "c,\"2,000 characters or more\",45.5,36.4,40.4",
+              "pct": "40.4"
+            }
+          ],
+          "id": "C7",
+          "mark": "unchecked",
+          "supplement_flag": false,
+          "text": "The data do not show heritage becoming better explained. Later posts are longer; within bands of comparable length, the share of English heritage documents with no explanation does not fall consistently.",
+          "unvalidated": "The explanation codes were not part of the human check, and the length bands were added after the results were seen (post hoc).",
+          "variables": []
+        }
+      ],
       "id": "F2",
-      "mark": "caution",
-      "supplement_alpha": 0.25,
-      "supplement_flag": true,
-      "text": "The heritage on offer was a narrow set of forms, headed by hanbok and samulnori, and it was presented more and more as something audiences took part in.",
-      "unvalidated": "the shift towards participation rests on the presentation-mode code (heritage_mode), which was not part of the human validation.",
-      "variables": [
-        "heritage_element"
-      ]
+      "section": "Ⅲ.2–3",
+      "title": "A narrow repertoire, presented more as participation"
     },
     {
-      "detail": "Random-sample α 0.87; supplement α 0.65, below 0.667 (the supplement was chosen for rare categories). heritage_programmed: random sample 0.95, supplement 0.80; bridge_or_umbrella: random sample 0.87, supplement 0.65.",
-      "draft": true,
+      "claims": [
+        {
+          "alpha": 0.94,
+          "denominator": "documents presenting an inscribed element, or only a related practice",
+          "evidence": [
+            {
+              "d": "25",
+              "file": "results/POSTHOC_REVIEW_CHECKS.md",
+              "label": "English, inscribed element",
+              "match": "| en | 25 | 9 | 36.0 | 85 | 2 | 2.4 |",
+              "n": "9",
+              "pct": "36.0"
+            },
+            {
+              "d": "41",
+              "file": "results/POSTHOC_REVIEW_CHECKS.md",
+              "label": "Korean, inscribed element",
+              "match": "| ko | 41 | 9 | 22.0 | 85 | 2 | 2.4 |",
+              "n": "9",
+              "pct": "22.0"
+            },
+            {
+              "d": "85",
+              "file": "results/POSTHOC_REVIEW_CHECKS.md",
+              "label": "related practice, each language",
+              "match": "| en | 25 | 9 | 36.0 | 85 | 2 | 2.4 |",
+              "n": "2",
+              "pct": "2.4"
+            }
+          ],
+          "id": "C8",
+          "mark": "reliable",
+          "sensitivity": "This split was made after the results were seen (post hoc). The code covers UNESCO and national designation only, not other marks of authority such as a presenter’s place in the transmission system.",
+          "supplement_flag": false,
+          "text": "When an element actually on UNESCO’s list was presented, its status was named in 36 per cent of English documents and 22 per cent of Korean ones. For related practices such as samulnori, the figure was 2.4 per cent in each language.",
+          "variables": [
+            "designation",
+            "heritage_class"
+          ]
+        },
+        {
+          "alpha": 0.94,
+          "denominator": "documents presenting an inscribed or related element",
+          "evidence": [
+            {
+              "d": "110",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "English",
+              "match": "| en | 110 | 11 | 10.0 |",
+              "n": "11",
+              "pct": "10.0"
+            },
+            {
+              "d": "126",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "Korean",
+              "match": "| ko | 126 | 11 | 8.7 |",
+              "n": "11",
+              "pct": "8.7"
+            }
+          ],
+          "id": "C9",
+          "mark": "reliable",
+          "sensitivity": "Exact 95% intervals, added after the results were seen: English 5.1–17.2 per cent, Korean 4.4–15.1 per cent; both contain the 10 per cent threshold. With the recovered archived posts the English share is 9.5 per cent (11 of 116), and H4 would be supported.",
+          "sensitivity_evidence": [
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "intervals",
+              "match": "exact 95% intervals en 5.1–17.2%; ko 4.4–15.1%"
+            },
+            {
+              "d": "116",
+              "file": "results/sensitivity_wayback/RESULTS_H1-H5.md",
+              "label": "English with recovered posts",
+              "match": "| en | 116 | 11 | 9.5 |",
+              "n": "11",
+              "pct": "9.5"
+            }
+          ],
+          "supplement_flag": false,
+          "text": "Counting inscribed and related elements together, designation was named in 10.0 per cent of English documents and 8.7 per cent of Korean ones, which refutes proposition H4 by a single document.",
+          "variables": [
+            "designation",
+            "heritage_class"
+          ]
+        }
+      ],
       "id": "F3",
-      "mark": "tentative",
-      "supplement_alpha": 0.65,
-      "supplement_flag": true,
-      "text": "After 2020, and mostly from 2022, heritage was increasingly introduced through Hallyu: in about eight programmes K-pop was part of how heritage was taught or shown, and in a similar number K-pop or K-drama appeared in the text around it. The article notes that the size of this rise may be overstated.",
-      "unvalidated": null,
-      "variables": [
-        "heritage_programmed",
-        "bridge_or_umbrella"
-      ]
+      "section": "Ⅲ.2",
+      "title": "UNESCO status was named, but not routinely"
     },
     {
-      "detail": "Random-sample α 0.73. localisation_device: random sample 0.73, supplement 0.81.",
-      "draft": true,
+      "claims": [
+        {
+          "alpha": 0.87,
+          "denominator": "heritage editions",
+          "evidence": [
+            {
+              "d": "75",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "2012–19",
+              "match": "| 2012–19 | 0 | 75 | 0.0 | 29.4 | 14.5 |",
+              "n": "0",
+              "pct": "0.0"
+            },
+            {
+              "d": "17",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "2020–21",
+              "match": "| 2020–21 | 4 | 17 | 23.5 | 18.3 | 29.0 |",
+              "n": "4",
+              "pct": "23.5"
+            },
+            {
+              "d": "69",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "2022–26",
+              "match": "| 2022–26 | 22 | 69 | 31.9 | 39.2 | 29.0 |",
+              "n": "22",
+              "pct": "31.9"
+            }
+          ],
+          "id": "C10",
+          "mark": "tentative",
+          "sensitivity": "The size depends on the counting rule. The bridge role alone gives 23.2 per cent (16 of 69) in 2022–26; counted on single documents, 16.2 per cent in English and 19.8 per cent in Korean (figure 3b). In the supplement the model assigned the umbrella role where the coder did not, so the figure of about a third may be too high.",
+          "sensitivity_evidence": [
+            {
+              "d": "69",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "bridge only, 2022–26",
+              "match": "| 2022–26 | 16 | 69 | 23.2 | 39.2 | 29.0 |",
+              "n": "16",
+              "pct": "23.2"
+            },
+            {
+              "file": "results/figures/source_data/fig3_source.csv",
+              "label": "single documents, English",
+              "match": "b,\"Single documents, English\",0.0,25.9,16.2",
+              "pct": "16.2"
+            },
+            {
+              "file": "results/figures/source_data/fig3_source.csv",
+              "label": "single documents, Korean",
+              "match": "b,\"Single documents, Korean\",0.0,26.9,19.8",
+              "pct": "19.8"
+            }
+          ],
+          "supplement_alpha": 0.65,
+          "supplement_flag": true,
+          "text": "The share of heritage editions in which Hallyu served as a bridge to heritage, or heritage was presented as part of the Korean Wave, rose from none in 2012–19 to 23.5 per cent in 2020–21 and 31.9 per cent in 2022–26.",
+          "variables": [
+            "heritage_programmed",
+            "bridge_or_umbrella"
+          ]
+        },
+        {
+          "denominator": "the 22 bridge or umbrella editions of 2022–26",
+          "evidence": [
+            {
+              "file": "results/figures/source_data/fig3_source.csv",
+              "label": "bridged, 2022–26",
+              "match": "a,2022–26,25,7,15,16,6",
+              "n": "16"
+            },
+            {
+              "file": "results/figures/source_data/fig3_source.csv",
+              "label": "umbrella, 2022–26",
+              "match": "a,2022–26,25,7,15,16,6",
+              "n": "6"
+            }
+          ],
+          "id": "C11",
+          "mark": "unchecked",
+          "supplement_flag": false,
+          "text": "Of the 22 such editions in 2022–26, Hallyu was part of the programme’s design in eight (such as a samulnori course practised on K-pop songs) and appeared only in the text around the programme in eight more; six presented heritage under a Hallyu umbrella.",
+          "unvalidated": "The split of the 16 bridged editions into design and text is the authors’ reading of the posts (article Ⅳ.1), not a code, and was not part of the human check.",
+          "variables": []
+        }
+      ],
       "id": "F4",
-      "mark": "tentative",
-      "supplement_flag": false,
-      "text": "Most posts used no India–Korea device beyond a generic mention of two cultures. Comparisons of Korean and Indian festivals entered the centre's texts only in 2022, and a programme built on such a pairing only in 2026.",
-      "unvalidated": null,
-      "variables": [
-        "localisation_device"
-      ]
+      "section": "Ⅳ.1",
+      "title": "From 2022, heritage was sometimes introduced through Hallyu"
+    },
+    {
+      "claims": [
+        {
+          "alpha": 0.73,
+          "denominator": "documents with a codable device field",
+          "evidence": [
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "English, no device",
+              "match": "| NONE | 79.2 | 71.9 | 63.4 | 71.4 |",
+              "pct": "71.4"
+            },
+            {
+              "d": "1124",
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "English documents",
+              "match": "| n | 400 | 306 | 418 | 1124 |"
+            },
+            {
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "Korean, no device",
+              "match": "| NONE | 84.2 | 77.3 | 72.6 | 76.3 |",
+              "pct": "76.3"
+            },
+            {
+              "d": "1317",
+              "file": "results/RESULTS_RQ2-RQ4.md",
+              "label": "Korean documents",
+              "match": "| n | 297 | 308 | 712 | 1317 |"
+            }
+          ],
+          "id": "C12",
+          "mark": "tentative",
+          "sensitivity": "The model filed some versions under the generic framing that the coder did not, and missed some named pairings the coder found, so specific pairings may be undercounted.",
+          "supplement_flag": false,
+          "text": "Most documents carried no India–Korea device: 71.4 per cent of English documents had none, and 76.3 per cent of Korean ones. The most common device was a generic mention of two cultures.",
+          "variables": [
+            "localisation_device"
+          ]
+        },
+        {
+          "alpha": 0.73,
+          "denominator": "589 programme editions",
+          "evidence": [
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "programmes with a festival pairing, all periods",
+              "match": "Total: 1. **Verdict: REFUTED / QUALIFIED (device too rare",
+              "n": "1"
+            }
+          ],
+          "id": "C13",
+          "mark": "tentative",
+          "sensitivity": "In the validation supplement the coder and the model identified the same four festival-pairing versions and no others.",
+          "supplement_flag": false,
+          "text": "A programme pairing an Indian festival with a Korean one occurs once in fourteen years: Holi with Jeongwol Daeboreum, in March 2026.",
+          "variables": [
+            "localisation_device"
+          ]
+        },
+        {
+          "denominator": "all documents",
+          "evidence": [
+            {
+              "file": "results/POSTHOC_REVIEW_CHECKS.md",
+              "label": "keyword search",
+              "match": "The keyword search found **no festival comparison before 2022**"
+            }
+          ],
+          "id": "C14",
+          "mark": "unchecked",
+          "supplement_flag": false,
+          "text": "Comparisons of Korean and Indian festivals first appear in the centre’s texts in 2022.",
+          "unvalidated": "This rests on a keyword search added after review (post hoc), not on a code, and was not part of the human check.",
+          "variables": []
+        }
+      ],
+      "id": "F5",
+      "section": "Ⅳ.2",
+      "title": "Few India–Korea devices; festival analogy came late"
+    },
+    {
+      "claims": [
+        {
+          "denominator": "posts in both languages, 2016–26",
+          "evidence": [
+            {
+              "d": "1540",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "paired posts",
+              "match": "ID-paired documents 2016–26: 1540."
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "glosses, English only",
+              "match": "| GLOSS | 15 | 32 | 25 | 1.28 | 0.427 | 23 | 14 |",
+              "n": "23"
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "nation-branding, English only",
+              "match": "| NATION_BRANDING | 158 | 59 | 78 | 1.32 | 0.124 | 36 | 51 |",
+              "n": "36"
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "tradition claims, English only",
+              "match": "| tradition_claim | 13 | 26 | 21 | 0.81 | 0.560 | 20 | 20 |",
+              "n": "20"
+            }
+          ],
+          "id": "C15",
+          "mark": "unchecked",
+          "supplement_flag": false,
+          "text": "Across the 1,540 posts published in both languages from 2016, no difference between the versions reached the pre-specified ratio of two to one. Counting pairs where a feature appeared in only one version (English : Korean): glosses 23 : 14, nation-branding 36 : 51, tradition claims 20 : 20.",
+          "unvalidated": "These features were not part of the blind human check. Pairs in which only one version carried a feature were re-read by the AI model, which did not know which version had been coded positive.",
+          "variables": []
+        },
+        {
+          "denominator": "paired posts written by the centre in both languages",
+          "evidence": [
+            {
+              "d": "761",
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "pairs written by the centre",
+              "match": "ID-paired documents 2016–26: 761."
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "glosses, English only",
+              "match": "| GLOSS | 14 | 20 | 6 | 3.33 | 0.009 | 13 | 0 |",
+              "n": "13"
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "nation-branding, English only",
+              "match": "| NATION_BRANDING | 79 | 26 | 11 | 0.42 | 0.020 | 15 | 3 |",
+              "n": "15"
+            }
+          ],
+          "id": "C16",
+          "mark": "unchecked",
+          "supplement_flag": false,
+          "text": "In the 761 pairs where the centre wrote both versions itself, the English version alone glossed a heritage element in 13 pairs and the Korean version alone in none. The English versions also used more of Hallyu’s “K-” vocabulary.",
+          "unvalidated": "As above, not part of the blind human check. Three in five paired posts date from 2021–23, so this describes the centre’s practice under its second director more than across the whole period.",
+          "variables": []
+        }
+      ],
+      "id": "F6",
+      "section": "Ⅳ.3",
+      "title": "The two language versions differed less than expected"
     }
   ],
   "hypotheses": [
@@ -342,8 +1057,200 @@
     "dataset_concept_doi": "10.5281/zenodo.23410329",
     "dataset_doi": "10.5281/zenodo.24889380"
   },
+  "propositions": [
+    {
+      "deposit_verdict": "REFUTED / QUALIFIED",
+      "id": "H1",
+      "result": "Heritage in 29.4%, 18.3% and 39.2% of editions (range 20.9 points); participatory experience top in every period",
+      "rule": "Heritage share < 50% in every period and range ≤ 10 points; participatory experience the top mode in ≥ 2 periods",
+      "statement": "Heritage is a stable minority domain, presented mainly as participatory experience.",
+      "verdict": "Refuted on stability"
+    },
+    {
+      "deposit_verdict": "SUPPORTED",
+      "id": "H2",
+      "result": "Bridge or umbrella 0.0%, 23.5%, 31.9%; heritage +9.8 points",
+      "rule": "Bridge or umbrella share of heritage editions up ≥ 5 points; heritage share not down > 10 points",
+      "statement": "Heritage and Hallyu become linked rather than substituted.",
+      "verdict": "Supported"
+    },
+    {
+      "deposit_verdict": "REFUTED / QUALIFIED (device too rare: ≤ 2 programmes in total)",
+      "id": "H3",
+      "result": "10 greeting or occasion documents in 2012–19; 1 programmed festival pairing (2026)",
+      "rule": "Greetings or occasions ≤ 1 in 2012–19 → ≥ 3 programmed festival pairings in 2022–26; ≤ 2 in total = too rare",
+      "statement": "Indian localisation changes form, from greetings and occasions early to programmed festival pairings later.",
+      "verdict": "Refuted (too rare); partly post hoc"
+    },
+    {
+      "deposit_verdict": "REFUTED (≥ 10% in a language)",
+      "id": "H4",
+      "result": "en 11/110 = 10.0%; ko 11/126 = 8.7%",
+      "rule": "Designation named in < 10% of documents presenting an inscribed or related element, in each language",
+      "statement": "UNESCO or designation status is seldom used to frame heritage.",
+      "verdict": "Refuted at the threshold (fragile)"
+    },
+    {
+      "deposit_verdict": "REFUTED (no systematic asymmetry)",
+      "id": "H5",
+      "result": "Glosses 23 : 14; branding 36 : 51; tradition claims 20 : 20",
+      "rule": "Discordant pairs 2016–26: glosses en : ko ≥ 2 : 1; nation-branding or tradition claims ko : en ≥ 2 : 1",
+      "statement": "The English and Korean versions frame programmes differently, the English version glossing more and the Korean version branding more.",
+      "verdict": "Refuted overall; glosses follow the prediction on the centre’s own texts"
+    }
+  ],
+  "references": [
+    {
+      "doi": "10.21317/ksd.82.4.16",
+      "key": "Cheon and Choi 2024",
+      "text": "Cheon, S. K., and E. Y. Choi. 2024. “Analysis of the Status of Korean Cultural Center K-DANCE Program: Focusing on Europe.” Daehan Muyong Hakhoe Nonmunjip [Journal of the Korean Dance Society] 82 (4): 289–315."
+    },
+    {
+      "doi": "10.29028/jngc.2017.36.281",
+      "key": "Cho 2017",
+      "text": "Cho, Y.-H. 2017. “A Study on the Teaching Method of Gugak Education at Korean Cultural Center Overseas: Focusing on the Gayageum Program of Korean Cultural Center in Turkey.” Gugagwon Nonmunjip [Journal of the National Gugak Center] 36: 281–317."
+    },
+    {
+      "doi": "10.1080/09700161.2017.1377895",
+      "key": "Dhawan 2017",
+      "text": "Dhawan, R. K. 2017. “Korea’s Cultural Diplomacy: An Analysis of the Hallyu in India.” Strategic Analysis 41 (6): 559–570."
+    },
+    {
+      "key": "Im 2025",
+      "text": "Im, Y.-S. 2025. “A Comparative Analysis of Korean Cultural Centers’ Public Diplomacy: Focusing on the Korean Cultural Centers in the United Arab Emirates, Japan, and France.” MA thesis, Graduate School of TESOL and International Studies, Sookmyung Women’s University."
+    },
+    {
+      "doi": "10.58966/JCM2025423",
+      "key": "Khare and Amita 2025",
+      "text": "Khare, A., and Amita. 2025. “Scrolling to Cultural Shifts: Exploring K-Culture Representation and Engagement on Instagram Page of Korean Culture Centre of India.” Journal of Communication and Management 4 (2): 23–31."
+    },
+    {
+      "key": "Krippendorff 2004",
+      "text": "Krippendorff, K. 2004. Content Analysis: An Introduction to Its Methodology. 2nd ed. Thousand Oaks, CA: Sage."
+    },
+    {
+      "doi": "10.1080/14746689.2026.2647815",
+      "key": "Mehta 2025",
+      "text": "Mehta, M. 2025. “Streaming Hallyu in India: Cultivating Cultural Affinities and Neoliberal Subjectivities.” South Asian Popular Culture 23 (1): 57–71."
+    },
+    {
+      "doi": "10.32611/jgcc.2021.11.49.149",
+      "key": "Yi 2021",
+      "text": "Yi, Y. 2021. “Problems and Current Activities of Korean Cultural Centers Abroad and Directions for Improvement: Focused on Korean Cultural Center Tokyo.” Global Cultural Contents 49: 149–173."
+    },
+    {
+      "doi": "10.59876/b-7hfa-5vvv",
+      "key": "Yoon and Vlachos 2023",
+      "text": "Yoon, H., and P. Vlachos. 2023. “Cultural Institutes Abroad in the 21st Century: The Case of the Korean Cultural Centre UK.” International Journal of Arts Management 25 (2): 79–91."
+    }
+  ],
+  "source_text": "Article v9 (revision of December 2026)",
+  "summary": {
+    "en": "Scholarship on heritage diplomacy has concentrated on UNESCO inscription and inter-state politics. It has paid less attention to the overseas cultural centres where a state puts its heritage before foreign publics alongside a popular culture that reaches those publics on its own. This paper treats heritage as a process, made in the selecting and presenting of practices as tradition, and asks what place Korean heritage held in the whole programme of the Korean Cultural Centre India and how Hallyu shaped its design and presentation. The corpus is every post on the centre’s English and Korean websites from 2012 to 2026: 4,012 language versions of 2,472 posts, reconstructed into 589 programme editions. An AI model applied the study’s codebook to every document, and an independent human coder blind-coded a random sample; agreement was high on heritage and Hallyu (Krippendorff’s α ≥ 0.94) but lower on element names and the umbrella role. The central finding is that Hallyu did not displace heritage but changed how it was presented. Heritage appeared in 29 per cent of programme editions in 2012–19 and 39 per cent in 2022–26, when it was the most frequent content domain, and from 2022 it was in some programmes taught or described through K-pop and K-drama. The paper argues that the place of heritage abroad should be judged by the terms on which it is presented, not by its share, and closes with recommendations for the Korean Culture and Information Service and the Korea Heritage Service.",
+    "ko": "유산외교 연구는 유네스코 등재와 국가 간 정치에 집중해 왔고, 재외 한국문화원이 일상 프로그램에서 유산을 어떻게 소개하는지는 덜 다루었다. 본고는 유산을 고정된 실체가 아니라 선택과 소개를 통해 만들어지는 과정으로 보고, 주인도한국문화원의 전체 프로그램에서 유산이 차지한 자리와 한류가 그 기획과 소개에 미친 영향을 살폈다. 자료는 문화원 웹사이트의 영어·한국어 게시물 전체(2012~2026년, 2,472건)이다. 코딩은 연구 코드북에 따라 AI 모델이 했고, 독립 코더가 표본을 블라인드 코딩해 검증했다(유산·한류 유무 α≥0.96, 종목명 0.63). 유산은 한류에 밀려나지 않았고 2022~2026년에는 가장 많은 프로그램이 다룬 분야였으나, 2022년부터 케이팝·드라마를 매개로 소개되는 사례가 늘었다. 이에 유산의 위상은 비중이 아니라 소개 방식으로 판단해야 한다고 보고, 해외문화홍보원과 국가유산청에 제언했다."
+  },
   "thresholds": {
     "reliable": 0.8,
     "tentative": 0.667
+  },
+  "timeline": {
+    "missing_posts": {
+      "2012–19": 89,
+      "2020–21": 30,
+      "2022–26": 19
+    },
+    "partial_year": 2026,
+    "years": [
+      {
+        "editions": 1,
+        "heritage": 0,
+        "unknown": 0,
+        "year": 2012
+      },
+      {
+        "editions": 42,
+        "heritage": 12,
+        "unknown": 3,
+        "year": 2013
+      },
+      {
+        "editions": 48,
+        "heritage": 21,
+        "unknown": 4,
+        "year": 2014
+      },
+      {
+        "editions": 45,
+        "heritage": 6,
+        "unknown": 7,
+        "year": 2015
+      },
+      {
+        "editions": 44,
+        "heritage": 12,
+        "unknown": 5,
+        "year": 2016
+      },
+      {
+        "editions": 32,
+        "heritage": 9,
+        "unknown": 1,
+        "year": 2017
+      },
+      {
+        "editions": 40,
+        "heritage": 7,
+        "unknown": 7,
+        "year": 2018
+      },
+      {
+        "editions": 52,
+        "heritage": 8,
+        "unknown": 10,
+        "year": 2019
+      },
+      {
+        "editions": 50,
+        "heritage": 6,
+        "unknown": 3,
+        "year": 2020
+      },
+      {
+        "editions": 49,
+        "heritage": 11,
+        "unknown": 1,
+        "year": 2021
+      },
+      {
+        "editions": 61,
+        "heritage": 23,
+        "unknown": 2,
+        "year": 2022
+      },
+      {
+        "editions": 49,
+        "heritage": 18,
+        "unknown": 0,
+        "year": 2023
+      },
+      {
+        "editions": 32,
+        "heritage": 12,
+        "unknown": 0,
+        "year": 2024
+      },
+      {
+        "editions": 26,
+        "heritage": 11,
+        "unknown": 0,
+        "year": 2025
+      },
+      {
+        "editions": 18,
+        "heritage": 5,
+        "unknown": 3,
+        "year": 2026
+      }
+    ]
   }
 }

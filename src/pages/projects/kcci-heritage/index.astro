@@ -1,8 +1,11 @@
 ---
-// A showcase page for a published article (design 2026-12-03 §5.1): identity, buttons, the hero
-// figure, the question, findings with reliability marks, how it was made, AI use, data and code,
-// and the citation. Every number is read from src/data/kcci.json (scripts/kcci-views.mjs, built
-// from the Zenodo deposit); a number in the markup carries its key as data-k for the e2e test.
+// A showcase page for a research article (design 2026-12-03 §5.1, extended 2026-12-10): identity with a
+// short display title and a plain-language finding, the article's abstract and 국문요약 behind one switch,
+// the question with its literature, findings split into claims (each with its counts, denominator, codes,
+// human-check result and robustness), the five pre-specified propositions, the deposit's figures, how it
+// was made, AI use, data and code, references and the citation. Every number is read from
+// src/data/kcci.json (scripts/kcci-views.mjs, built from the Zenodo deposit and checked line by line);
+// a number in the markup carries its key as data-k for the e2e test.
 import Project from '../../../layouts/Project.astro';
 import ProjectHeader from '../../../components/ProjectHeader.astro';
 import ProjectNav from '../../../components/ProjectNav.astro';
@@ -11,13 +14,16 @@ import Button from '../../../components/Button.astro';
 import CiteBlock from '../../../components/CiteBlock.astro';
 import ReliabilityMark from '../../../components/ReliabilityMark.astro';
 import KcciDomains from '../../../components/figures/KcciDomains.astro';
+import KcciPeriodBars from '../../../components/figures/KcciPeriodBars.astro';
+import KcciRelation from '../../../components/figures/KcciRelation.astro';
+import KcciTimeline from '../../../components/figures/KcciTimeline.astro';
 import D from '../../../data/kcci.json';
 import { projects } from '../../../data/projects';
 import { buildDate } from '../../../data/build';
 
 const p = projects.find((x) => x.slug === 'kcci-heritage')!;
 const C = D.counts;
-const A = D.alpha;
+const A = D.alpha as Record<string, Record<string, { a: number; n: number }>>;
 const L = D.links as Record<string, string | undefined>;
 const n = (x: number) => x.toLocaleString('en-US');
 const day = new Date(C.collected).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -25,24 +31,47 @@ const refuted = D.hypotheses.filter((h) => h.verdict.startsWith('REFUTED')).leng
 const doi = (x: string) => `https://doi.org/${x}`;
 const dataset = doi(L.dataset_concept_doi!);
 const titleKo = '주인도한국문화원의 한국 유산과 문화 프로그램 운영에 관한 내용분석(2012~2026)';
+const heading = 'Heritage and Hallyu at the Korean Cultural Centre India, 2012–2026';
 const ver = p.version.replace(/^Dataset v/, ''); // projects.ts gives the status line, 'Dataset v1.1'
 const datasetTitle = 'Korean Cultural Centre India website programme corpus, 2012–2026: identifiers, AI codes, codebook and analysis scripts';
+const nA = A.V3A.heritage_element.n, nB = A.V3B.heritage_element.n;
 
 const scale = [
   { n: n(C.versions), unit: 'language versions, English and Korean', k: 'counts.versions' },
   { n: n(C.posts), unit: 'posts, the whole website', k: 'counts.posts' },
   { n: n(C.editions), unit: 'programme editions', k: 'counts.editions' },
   { n: String(D.hypotheses.length), unit: 'propositions fixed before coding', k: 'hypotheses.length' },
-  { n: String(A.V3A.heritage_element.n + A.V3B.heritage_element.n), unit: 'versions blind-checked by a human coder (random sample and supplement)', k: 'alpha.blind_checked' },
+  { n: String(nA + nB), unit: 'versions blind-checked by a human coder', k: 'alpha.blind_checked' },
 ];
 
 const sections = [
+  { id: 'summary', label: 'Summary' },
   { id: 'question', label: 'Question' },
   { id: 'findings', label: 'Findings' },
+  { id: 'propositions', label: 'Propositions' },
+  { id: 'figures', label: 'Figures' },
   { id: 'method', label: 'Method' },
   { id: 'ai-use', label: 'AI use' },
   { id: 'data', label: 'Data & code' },
+  { id: 'references', label: 'References' },
 ];
+
+// plain names for the codes a claim rests on
+const names: Record<string, string> = {
+  heritage_any: 'presence of heritage', heritage_programmed: 'heritage in a programme', heritage_class: 'heritage class (inscribed, related, generic)',
+  heritage_element: 'heritage element names', designation: 'UNESCO or national designation named', hallyu_any: 'presence of Hallyu',
+  hallyu_element: 'Hallyu element', hallyu_role: 'Hallyu role', bridge_or_umbrella: 'Hallyu as bridge or umbrella', localisation_device: 'India–Korea device',
+};
+const fmtEv = (e: { n?: string; d?: string; pct?: string }) =>
+  [e.n !== undefined && e.d !== undefined ? `${e.n} of ${e.d}` : e.n ?? (e.d !== undefined ? `n = ${e.d}` : ''), e.pct !== undefined ? `${e.pct}%` : '']
+    .filter(Boolean).join(' · ');
+const yr = (x: number) => x.toFixed(1);
+const fig2 = D.fig2 as { panel: string; category: string; n: string; [k: string]: string | number }[];
+const panel = (k: string) => fig2.filter((r) => r.panel === k).map((r) => ({ label: r.category, values: { '2012–19': r['2012–19'] as number, '2020–21': r['2020–21'] as number, '2022–26': r['2022–26'] as number } }));
+const nOf = (k: string) => Object.fromEntries(fig2.find((r) => r.panel === k)!.n.split(' ')[0].split('/').map((v, i) => [['2012–19', '2020–21', '2022–26'][i], v]));
+const f3b = D.fig3b.map((r) => ({ label: r.rule, values: { '2012–19': r['2012–19'], '2020–21': r['2020–21'], '2022–26': r['2022–26'] } }));
+const f3bLast = f3b.map((r) => r.values['2022–26']);
+const H = D.figure.find((r) => r.domain === 'Heritage')!;
 
 const authors = [
   { '@type': 'Person', name: 'Mohd Bilal', affiliation: { '@type': 'CollegeOrUniversity', name: 'The Academy of Korean Studies' } },
@@ -73,8 +102,17 @@ const jsonld = {
   citationDoi={L.article_doi} citationJournal={L.article_journal} citationVolume={L.article_volume}>
 
   <div class="wrap">
-    <ProjectHeader project={p} scale={scale} titleKo={titleKo}
-      kicker={`${p.tags.join(' · ')} · ${p.dates}`} />
+    <!-- DRAFT: author check (O4): display title and plain-language finding -->
+    <ProjectHeader project={p} scale={scale} titleKo={titleKo} heading={heading} koSummary={false} balance
+      kicker={`${p.tags.join(' · ')} · ${p.dates}`}>
+      <Fragment slot="lede">
+        <p><strong>Hallyu did not push heritage out of the centre’s programme; it changed how heritage was presented.</strong></p>
+        <p class="lede-q">Heritage was in <span data-k="figure.0.2012–19">{yr(H['2012–19'])}</span>% of programme editions in 2012–19 and
+          <span data-k="figure.0.2022–26">{yr(H['2022–26'])}</span>% in 2022–26. From 2022 a minority of heritage programmes were taught
+          or described through K-pop and K-drama; how large that minority was depends on a code the human check supports less well.
+          The record is the centre’s own website, so it shows what the centre presented, not what audiences took from it.</p>
+      </Fragment>
+    </ProjectHeader>
 
     <div class="btn-row buttons">
       {L.article_doi && <Button href={doi(L.article_doi)}>Article</Button>}
@@ -87,6 +125,26 @@ const jsonld = {
   <ProjectNav sections={sections} />
 
   <div class="wrap">
+    <section class="section" id="summary" aria-labelledby="summary-h">
+      <h2 id="summary-h"><span class="mark">Summary</span>The article in brief</h2>
+      <div class="prose">
+        <div class="langswitch" role="group" aria-label="Language of the summary" hidden>
+          <button type="button" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
+        </div>
+        <div class="sumpanel" data-panel="en" lang="en">
+          <p class="sumlabel">Abstract</p>
+          <p>{D.summary.en}</p>
+        </div>
+        <div class="sumpanel" data-panel="ko" lang="ko">
+          <p class="sumlabel">국문요약</p>
+          <p>{D.summary.ko}</p>
+        </div>
+        <p class="note">Both are the authors’ own abstracts from the article. The findings, propositions and figures below give the
+          fuller results with their counts and checks{L.article_doi ? <>; the <a href={doi(L.article_doi)}>article</a> has the full methods and discussion</> : '; the article has the full methods and discussion'}.</p>
+      </div>
+    </section>
+
     <!-- DRAFT: author check (O4) -->
     <ResearchQuestion>
       <p>
@@ -94,36 +152,139 @@ const jsonld = {
         and how was it presented alongside Hallyu?
       </p>
       <p slot="prior">
-        Studies of Korean cultural centres usually cover one kind of programme or a short period,
-        and work on the New Delhi centre has followed its Hallyu activity. This study follows
-        heritage through the centre’s whole public programme in both of its languages and sets it against Hallyu.
+        Studies of Korean cultural centres abroad have examined single programme types or short periods: K-pop and
+        traditional dance in eleven European centres (Cheon and Choi 2024), gugak courses (Cho 2017), one year of the
+        Tokyo centre (Yi 2021), selected cases from three centres (Im 2025) and collaborative events at the centre in
+        London (Yoon and Vlachos 2023). Work on the New Delhi centre has followed its Hallyu activity (Dhawan 2017;
+        Mehta 2025; Khare and Amita 2025). This study follows heritage through the centre’s whole public programme, in
+        both of its languages and over fourteen years, and sets it against Hallyu.
       </p>
     </ResearchQuestion>
 
     <section class="section" id="findings" aria-labelledby="findings-h">
-      <h2 id="findings-h"><span class="mark">Findings</span>What we found</h2>
+      <h2 id="findings-h"><span class="mark">Findings</span>What we found, claim by claim</h2>
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
-          Each mark gives the lowest random-sample Krippendorff’s α between the AI codes and the
-          human coder for the variables a finding rests on, labelled by Krippendorff’s conventional
-          cut-offs: reliable from <span data-k="thresholds.reliable">{D.thresholds.reliable.toFixed(2)}</span>,
-          tentative from <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, otherwise read
-          with caution. When α in the supplement of rare categories falls below
-          <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, it is shown beside the mark and
-          the mark goes no higher than tentative. A mark measures agreement on the codes of single
-          documents, not the certainty of a trend across periods.
+          Each finding is split into the claims it makes. Under each claim are its counts and denominator, and a mark for
+          how far the blind human check supports the codes it rests on: the lowest random-sample Krippendorff’s α among
+          those codes, labelled by Krippendorff’s conventional cut-offs (Krippendorff 2004): reliable from
+          <span data-k="thresholds.reliable">{D.thresholds.reliable.toFixed(2)}</span>, tentative from
+          <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, otherwise read with caution. When α in the
+          supplement of rare categories is below <span data-k="thresholds.tentative">{D.thresholds.tentative}</span>, it is
+          shown beside the mark and the mark goes no higher than tentative. A claim that rests on codes outside the check
+          says so instead of showing an α.
         </p>
+        <p>
+          <strong>Agreement is not certainty about a trend.</strong> α measures whether the AI model and the human coder
+          coded the same documents alike. It says nothing about whether a change between periods would survive missing
+          posts, another counting rule or another definition; that is what the robustness notes report. The shares are
+          counts of a surviving record, not estimates from a sample.
+        </p>
+        <aside class="limits" aria-labelledby="limits-h">
+          <h3 id="limits-h">What this corpus can and cannot show</h3>
+          <p><b>It can show</b> what the centre chose to publish about its programmes on its English and Korean websites:
+            which content it presented, in what modes and with what framing, and how this changed between 2012 and 2026.</p>
+          <p><b>It cannot show</b> how audiences received the programmes, how many people attended, what the centre or its
+            ministry intended beyond what the texts state, or what effect the programmes had. Posts from four retired boards
+            are missing, later programmes are documented more fully, and one centre cannot stand for Korean cultural
+            centres in general.</p>
+        </aside>
         <ol class="findlist">
           {D.findings.map((f) => (
-            <li class="finding">
-              <p>{f.text}</p>
-              <ReliabilityMark finding={f} />
-              {f.unvalidated && <p class="unvalidated">Not covered by the human check: {f.unvalidated}</p>}
+            <li class="finding" id={`finding-${f.id}`}>
+              <h3 class="finding-h">{f.title} <span class="finding-sec">Article {f.section}</span></h3>
+              <ol class="claims">
+                {f.claims.map((c) => (
+                  <li class="claim" id={`claim-${c.id}`}>
+                    <p class="claim-text">{c.text}</p>
+                    <ReliabilityMark claim={c} />
+                    <ul class="ev" aria-label="Counts">
+                      {c.evidence.filter((e) => e.n !== undefined || e.pct !== undefined || e.d !== undefined).map((e) => (
+                        <li><span class="ev-l">{e.label}:</span> <span class="ev-v">{fmtEv(e)}</span></li>
+                      ))}
+                    </ul>
+                    <details class="claim-more">
+                      <summary>Denominator, codes, checks and sources</summary>
+                      <dl>
+                        <dt>Denominator</dt><dd>{c.denominator}</dd>
+                        <dt>Codes</dt>
+                        <dd>{c.variables.length ? c.variables.map((v) => names[v] ?? v).join('; ') : 'No code in the human check'}</dd>
+                        <dt>Human check</dt>
+                        <dd>
+                          {c.variables.length
+                            ? c.variables.map((v) => `${names[v] ?? v}: random sample α ${A.V3A[v].a.toFixed(2)}${A.V3B[v] ? `, supplement α ${A.V3B[v].a.toFixed(2)}` : ''}`).join('; ') + ` (random sample of ${nA} versions, supplement of ${nB}).`
+                            : c.unvalidated}
+                        </dd>
+                        {c.sensitivity && <><dt>Robustness</dt><dd>{c.sensitivity}</dd></>}
+                        <dt>Source</dt>
+                        <dd>Article {f.section}; in the dataset: {[...new Set([...c.evidence, ...(c.sensitivity_evidence ?? [])].map((e) => e.file))].map((x, i) => <>{i > 0 && ', '}<code>{x}</code></>)}</dd>
+                      </dl>
+                    </details>
+                  </li>
+                ))}
+              </ol>
             </li>
           ))}
         </ol>
       </div>
+    </section>
+
+    <section class="section" id="propositions" aria-labelledby="prop-h">
+      <h2 id="prop-h"><span class="mark">Propositions</span>Five propositions, fixed before coding</h2>
+      <div class="prose">
+        <p>The five propositions and their numerical decision rules were fixed in a dated design file on 14 October 2026,
+          before the corpus was coded, and are reported against those rules: <span data-k="hypotheses.supported">{D.hypotheses.length - refuted}</span> supported,
+          <span data-k="hypotheses.refuted">{refuted}</span> refuted. H3 was formed after the site’s titles had been scanned, so it is
+          partly post hoc. The wording below is the article’s (table 2); the robustness checks are in its supplementary file.</p>
+      </div>
+      <div class="tablewrap proptable">
+        <table>
+          <caption class="visually-hidden">The five pre-specified propositions, their decision rules, main results and verdicts</caption>
+          <thead><tr><th scope="col">Proposition</th><th scope="col">Decision rule (shortened)</th><th scope="col">Main result</th><th scope="col">Verdict</th></tr></thead>
+          <tbody>
+            {D.propositions.map((h) => (
+              <tr>
+                <th scope="row"><b>{h.id}</b> {h.statement}</th>
+                <td>{h.rule}</td>
+                <td>{h.result}</td>
+                <td class:list={['verdict', { 'verdict--yes': h.verdict.startsWith('Supported') }]}>{h.verdict}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="figures" aria-labelledby="figs-h">
+      <h2 id="figs-h"><span class="mark">Figures</span>How heritage was presented, and the record behind it</h2>
+      <div class="prose">
+        <p>Figures 2 and 3 redraw the article’s figures from their source data in the dataset; figure 4 is drawn for this
+          page from the dataset’s table of editions per year. Each has a data table and its source file. Shares in figures 2
+          and 3b overlap, so the bars of a period do not add up to 100.</p>
+      </div>
+      <KcciPeriodBars number="2a" id="fig-mode" rows={panel('a')} unit="heritage editions presented in each mode" nByPeriod={nOf('a')}
+        rowHead="Mode" csv="/data/kcci-heritage/fig2_source.csv"
+        title="Participatory experience was the most frequent mode in every period, and food and fusion grew fastest">
+        <Fragment slot="caption">Heritage editions n = {Object.values(nOf('a')).join(' / ')}. The presentation-mode code was not part of the human check.</Fragment>
+      </KcciPeriodBars>
+      <KcciPeriodBars number="2b" id="fig-context" rows={panel('b')} unit="heritage editions with each kind of explanation" nByPeriod={nOf('b')}
+        rowHead="Explanation" csv="/data/kcci-heritage/fig2_source.csv"
+        title="Fewer heritage editions went unexplained after 2020, but later posts are also longer (see 2c)">
+        <Fragment slot="caption">Heritage editions n = {Object.values(nOf('b')).join(' / ')}. Designation agreed with the human coder at α {A.V3A.designation.a.toFixed(2)} in the random sample; the other explanation codes were not part of the human check.</Fragment>
+      </KcciPeriodBars>
+      <KcciPeriodBars number="2c" id="fig-length" rows={panel('c')} unit="English heritage documents with no element explained, by length of text" nByPeriod={nOf('c')}
+        rowHead="Length of text" csv="/data/kcci-heritage/fig2_source.csv"
+        title="Within bands of similar length, the share of unexplained heritage documents does not fall consistently">
+        <Fragment slot="caption">English heritage documents in each band; n by period in the data table (2012–19 / 2020–21 / 2022–26). Added after the results were seen (post hoc). Some cells rest on two or three documents.</Fragment>
+      </KcciPeriodBars>
+      <KcciRelation />
+      <KcciPeriodBars number="3b" id="fig-rules" rows={f3b} unit="heritage editions or documents with a Hallyu bridge or umbrella, under seven counting rules"
+        rowHead="Counting rule" csv="/data/kcci-heritage/fig3_source.csv"
+        title={`Under every counting rule the share starts at zero in 2012–19; in 2022–26 it ranges from ${Math.min(...f3bLast).toFixed(1)} to ${Math.max(...f3bLast).toFixed(1)} per cent`}>
+        <Fragment slot="caption">Rows are alternative counting rules, not categories; added after the results were seen (post hoc). The 2020–21 values rest on few editions.</Fragment>
+      </KcciPeriodBars>
+      <KcciTimeline />
     </section>
 
     <section class="section" id="method" aria-labelledby="method-h">
@@ -137,20 +298,21 @@ const jsonld = {
           <span data-k="counts.versions_ko">{n(C.versions_ko)}</span> Korean) of
           <span data-k="counts.posts">{n(C.posts)}</span> posts, linked into
           <span data-k="counts.editions">{n(C.editions)}</span> programme editions.
-          Of the <span data-k="hypotheses.length">{D.hypotheses.length}</span> propositions fixed before
-          coding began, <span data-k="hypotheses.refuted">{refuted}</span> were refuted.
+          The <span data-k="hypotheses.length">{D.hypotheses.length}</span> propositions were fixed before coding began
+          (<a href="#propositions">see above</a>).
         </p>
         <p>
           The coding was done by an AI model (Claude, Anthropic) under the study’s codebook.
           Junhyoung Bang (Graduate School of International Studies, Seoul National University) then
-          coded a random sample of <span data-k="alpha.V3A.heritage_element.n">{A.V3A.heritage_element.n}</span>
-          versions and a supplement of <span data-k="alpha.V3B.heritage_element.n">{A.V3B.heritage_element.n}</span>
+          coded a random sample of <span data-k="alpha.V3A.heritage_element.n">{nA}</span>
+          versions and a supplement of <span data-k="alpha.V3B.heritage_element.n">{nB}</span>
           chosen for rare categories, blind to the AI codes. Agreement was high for the presence of
           heritage (α <span data-k="alpha.V3A.heritage_any.a">{A.V3A.heritage_any.a.toFixed(2)}</span>) and of
           Hallyu (<span data-k="alpha.V3A.hallyu_any.a">{A.V3A.hallyu_any.a.toFixed(2)}</span>) in the random sample, and lowest for the
           names of heritage elements (<span data-k="alpha.V3A.heritage_element.a">{A.V3A.heritage_element.a.toFixed(2)}</span>
           in the random sample, <span data-k="alpha.V3B.heritage_element.a">{A.V3B.heritage_element.a.toFixed(2)}</span>
-          in the supplement), so the order of the repertoire is less firm than its classes.
+          in the supplement), so the order of the repertoire is less firm than its classes. The content domains of
+          programme editions, the presentation modes and the language-version comparison were not part of the check.
         </p>
         <p>
           The live site is also incomplete: of <span data-k="counts.archived_missing">{C.archived_missing}</span>
@@ -161,24 +323,28 @@ const jsonld = {
     </section>
 
     <section class="section" id="ai-use" aria-labelledby="ai-h">
-      <h2 id="ai-h"><span class="mark">AI use</span>What the model did, and what the authors decided</h2>
+      <h2 id="ai-h"><span class="mark">AI use</span>What the model did, and what people decided and checked</h2>
       <div class="prose">
-        <!-- DRAFT: author check (O4) -->
-        <p>
-          The AI model (Claude, Anthropic) drafted the design documents, including the codebook and its
-          clarifications, from the authors’ decisions, and decided the clarifications’ open choices under the
-          authors’ delegation, without item-by-item review; it searched the literature, wrote reading notes, checked bibliographic data and
-          quotations, wrote the collection and analysis code, coded the pilot and, twice, the test sample,
-          whose differences it adjudicated, then every post, the programme
-          editions, a stability sample and the recovered archived posts, checked English–Korean discrepancies,
-          gave first readings of two post-hoc checks, produced the figures and tables, prepared the
-          human-validation materials and listed candidate spelling variants of element names. It also drafted
-          the manuscript and both abstracts at the authors’ request, simulated peer reviews of the drafts and
-          edited the prose. The authors decided the research questions, the design and the first codebook’s
-          open questions, verified the reference names, judged the spelling variants, checked samples of the
-          coding, revised the drafts and checked every reference, figure and quotation against its source.
-          This summarises the statement on the use of generative AI in {L.article_doi ? <a href={doi(L.article_doi)}>the article</a> : 'the article'}.
-        </p>
+        <!-- DRAFT: author check (O4): must match the article's AI statement and table 1 -->
+        <h3 class="ai-h">What the AI model did</h3>
+        <ul class="ai-list">
+          <li><b>Design.</b> Drafted the design documents, including the codebook and its clarifications, from the authors’ decisions, and decided the clarifications’ open choices under the authors’ delegation, without item-by-item review.</li>
+          <li><b>Literature.</b> Searched the literature, wrote reading notes, and checked bibliographic data and quotations.</li>
+          <li><b>Code and coding.</b> Wrote the collection and analysis code; coded the pilot and, twice, the test sample, whose differences it adjudicated; then coded every post, the programme editions, a stability sample and the recovered archived posts.</li>
+          <li><b>Checks and outputs.</b> Checked English–Korean discrepancies, gave first readings of two post-hoc checks, produced the figures and tables, prepared the human-validation materials and listed candidate spelling variants of element names.</li>
+          <li><b>Writing.</b> Drafted the manuscript and both abstracts at the authors’ request, simulated peer reviews of the drafts and edited the prose.</li>
+        </ul>
+        <h3 class="ai-h">What the authors decided and checked</h3>
+        <ul class="ai-list">
+          <li>Decided the research questions, the design and the first codebook’s open questions.</li>
+          <li>Verified the reference names and judged the spelling variants.</li>
+          <li>Checked samples of the coding, revised the drafts, and checked every reference, figure and quotation against its source.</li>
+        </ul>
+        <h3 class="ai-h">What the human coder checked</h3>
+        <ul class="ai-list">
+          <li>Coded, blind to the AI codes, a random sample of {nA} language versions and a supplement of {nB} chosen for rare categories; agreement is reported for each code in the findings above.</li>
+        </ul>
+        <p class="note">This summarises the statement on the use of generative AI in {L.article_doi ? <a href={doi(L.article_doi)}>the article</a> : 'the article'}.</p>
       </div>
     </section>
 
@@ -194,6 +360,20 @@ const jsonld = {
           scripts (Python and R), but no post titles or texts, which remain on the centre’s website.
           Data, codebooks and documentation are CC BY 4.0; the code is MIT.
         </p>
+        <p>The figures on this page are drawn from these files in the dataset, copied here unchanged:
+          <a href="/data/kcci-heritage/fig1_source.csv" download>fig1_source.csv</a>,
+          <a href="/data/kcci-heritage/fig2_source.csv" download>fig2_source.csv</a>,
+          <a href="/data/kcci-heritage/fig3_source.csv" download>fig3_source.csv</a> and
+          <a href="/data/kcci-heritage/editions_by_year.csv" download>editions_by_year.csv</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="references" aria-labelledby="refs-h">
+      <h2 id="refs-h"><span class="mark">References</span>Works cited on this page</h2>
+      <div class="prose">
+        <ul class="refs">
+          {D.references.map((r) => <li>{r.text}{r.doi && <> <a href={doi(r.doi)}>{doi(r.doi)}</a></>}</li>)}
+        </ul>
       </div>
     </section>
 
@@ -208,13 +388,65 @@ const jsonld = {
     </section>
   </div>
 </Project>
+<script>
+  // The summary switch: without JavaScript both summaries show, one under the other.
+  const sw = document.querySelector<HTMLElement>('.langswitch');
+  if (sw) {
+    const show = (lang: string) => {
+      sw.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      document.querySelectorAll<HTMLElement>('.sumpanel').forEach((p) => { p.hidden = p.dataset.panel !== lang; });
+    };
+    sw.hidden = false;
+    sw.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) show(b.dataset.lang!); });
+    show('en');
+  }
+</script>
 <style>
   /* the Korean title under the h1 (ProjectHeader titleKo); styled here so other pages' CSS is unchanged */
   :global(.phead-ko) { font: 500 17px/1.6 var(--f-body); color: var(--heading); margin: 0 0 16px; max-width: 34em; word-break: keep-all; }
   .buttons { margin: -8px 0 8px; }
-  .findlist { max-width: var(--w-measure); padding-left: 1.2em; }
-  .findlist li { margin-bottom: 22px; }
-  .findlist li p { margin: 0; }
-  .findlist .unvalidated { margin-top: 6px; font: 400 13.5px/1.6 var(--f-ui); color: var(--muted); }
+  .note { font: 400 14px/1.65 var(--f-ui); color: var(--heading); }
+
+  .langswitch { display: inline-flex; gap: 8px; margin: 0 0 14px; }
+  .langswitch button { height: 40px; padding: 0 16px; font: 500 13px/1 var(--f-ui); color: var(--navy); background: var(--white);
+    border: 1px solid var(--hairline); border-radius: var(--r-pill); cursor: pointer; }
+  .langswitch button[aria-pressed='true'] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .sumlabel { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 6px; }
+  .sumpanel[lang='ko'] p:not(.sumlabel) { word-break: keep-all; line-height: 1.95; }
+
+  .limits { border-left: 3px solid var(--yellow); padding: 4px 0 4px 18px; margin: 24px 0 28px; }
+  .limits h3 { font: 700 17px/1.4 var(--f-ui); color: var(--heading); margin: 0 0 8px; }
+  .limits p { font-size: 15.5px; margin: 0 0 8px; }
+
+  .findlist { list-style: none; padding: 0; margin: 0; }
+  .finding { margin: 0 0 34px; }
+  .finding-h { font: 700 var(--t-h3)/1.35 var(--f-title); color: var(--heading); margin: 0 0 12px; }
+  .finding-sec { display: inline-block; font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.06em; color: var(--heading); margin-left: 6px; vertical-align: 2px; }
+  .claims { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hairline); }
+  .claim { padding: 14px 0 16px; border-bottom: 1px solid var(--hairline); }
+  .claim-text { margin: 0 0 8px; }
+  .ev { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font: 400 13.5px/1.6 var(--f-ui); color: var(--heading); }
+  .ev-v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+  .claim-more { margin-top: 8px; }
+  .claim-more summary { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 32px; display: flex; align-items: center; }
+  .claim-more dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 0; font: 400 14px/1.6 var(--f-ui); color: var(--text); }
+  .claim-more dt { font-weight: 600; color: var(--heading); }
+  .claim-more dd { margin: 0; }
+  .claim-more code { font-size: 12.5px; word-break: break-all; }
+  @media (max-width: 560px) { .claim-more dl { grid-template-columns: 1fr; } .claim-more dd { margin-bottom: 6px; } }
+
+  .proptable table { min-width: 680px; }
+  .proptable th[scope='row'] { font-weight: 400; text-align: left; min-width: 200px; text-transform: none; letter-spacing: normal; color: var(--text); }
+  .proptable td, .proptable th { vertical-align: top; font-size: 14px; line-height: 1.55; }
+  .verdict { font-weight: 600; color: var(--heading); }
+  .verdict--yes { color: var(--grade-high); }
+
+  .ai-h { font: 700 17px/1.4 var(--f-ui); color: var(--heading); margin: 22px 0 8px; }
+  .ai-h:first-of-type { margin-top: 0; }
+  .ai-list { padding-left: 1.2em; margin: 0 0 8px; }
+  .ai-list li { margin-bottom: 6px; }
+  .refs { list-style: none; padding: 0; }
+  .refs li { padding-left: 1.6em; text-indent: -1.6em; margin-bottom: 8px; font-size: 15px; }
+  .refs a { word-break: break-all; }
   .footrow { font: 500 14px/1.6 var(--f-ui); color: var(--heading); margin: 0 0 16px; }
 </style>
