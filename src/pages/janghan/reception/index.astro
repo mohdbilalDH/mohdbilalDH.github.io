@@ -71,7 +71,7 @@ const PRESS: Record<string, [number, number]> = { R00: [828, 1090], R01: [703, 4
       </div>
       <ul class="jh-ledger">
         {other.map((r) => (
-          <li><a class="jh-row" href={r.url}>
+          <li id={r.id}><a class="jh-row" href={r.url}>
             <span class="jh-row__n">{r.date}</span>
             <span class="jh-row__t"><span lang="ko">{r.headline_orig}</span><small>{r.english_gloss}</small></span>
             <span class="jh-row__m">{CAT[r.category]}</span>
