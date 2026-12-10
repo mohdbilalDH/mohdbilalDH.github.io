@@ -1,16 +1,16 @@
 # Graph Report - website-janghan-1927  (2026-12-10)
 
 ## Corpus Check
-- 166 files · ~716,174 words
+- 167 files · ~596,455 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1932 nodes · 2314 edges · 203 communities (196 shown, 7 thin omitted)
+- 1940 nodes · 2324 edges · 202 communities (194 shown, 8 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `04df5b1a`
+- Built from commit: `7c6fa0d5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -178,7 +178,6 @@
 - [[_COMMUNITY_Community 190|Community 190]]
 - [[_COMMUNITY_Community 191|Community 191]]
 - [[_COMMUNITY_Community 192|Community 192]]
-- [[_COMMUNITY_Community 195|Community 195]]
 - [[_COMMUNITY_Community 196|Community 196]]
 - [[_COMMUNITY_Community 197|Community 197]]
 - [[_COMMUNITY_Community 198|Community 198]]
@@ -206,7 +205,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (203 total, 7 thin omitted)
+## Communities (202 total, 8 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.01
@@ -245,8 +244,8 @@ Cohesion: 0.16
 Nodes (20): p, rows, ../../../components/Apparatus.astro, ../../../components/CiteBlock.astro, ../../../components/Factsheet.astro, ../../../components/FigureGrammar.astro, ../../../components/ProjectFacts.astro, ../../../components/ProjectHeader.astro (+12 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.08
-Nodes (24): dependencies, astro, @astrojs/sitemap, @fontsource/ibm-plex-mono, @fontsource/noto-sans-kr, @fontsource/noto-serif-kr, @fontsource-variable/mulish, @fontsource-variable/open-sans (+16 more)
+Cohesion: 0.07
+Nodes (26): dependencies, astro, @astrojs/sitemap, @fontsource/ibm-plex-mono, @fontsource/noto-sans-kr, @fontsource/noto-serif-kr, @fontsource-variable/mulish, @fontsource-variable/open-sans (+18 more)
 
 ### Community 10 - "Community 10"
 Cohesion: 0.09
@@ -277,8 +276,8 @@ Cohesion: 0.10
 Nodes (20): source_density, 1200, 1280, 1290, 1320, 1370, 1860, 1870 (+12 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.15
-Nodes (11): ../../../components/JhText.astro, blocks, BOXED, string, issueOf(), pagesOf(), WITHHELD, desc (+3 more)
+Cohesion: 0.40
+Nodes (4): ../../../components/JhText.astro, blocks, BOXED, string
 
 ### Community 18 - "Community 18"
 Cohesion: 0.18
@@ -305,8 +304,8 @@ Cohesion: 0.12
 Nodes (16): ../../../data/core.json, bands, counts, events, institutions, journeys_routed, people_carried, people_total (+8 more)
 
 ### Community 24 - "Community 24"
-Cohesion: 0.22
-Nodes (8): ../../../data/jh/limits.json, people, both, chars, files, gap, limits, unc
+Cohesion: 0.67
+Nodes (3): jh01.005, check, en
 
 ### Community 25 - "Community 25"
 Cohesion: 0.13
@@ -353,8 +352,8 @@ Cohesion: 0.17
 Nodes (11): other, 2013, 2014, 2019, 2022, 2024, social, 2013 (+3 more)
 
 ### Community 36 - "Community 36"
-Cohesion: 0.13
-Nodes (10): jh01, jh02, Block, Item, KIND, Notice, Place, reception (+2 more)
+Cohesion: 0.12
+Nodes (12): jh01, jh02, Block, Item, KIND, Notice, Place, priv (+4 more)
 
 ### Community 37 - "Community 37"
 Cohesion: 0.17
@@ -398,7 +397,7 @@ Nodes (9): countries, features, type, frame, note, source, states, features (+1 
 
 ### Community 47 - "Community 47"
 Cohesion: 0.20
-Nodes (10): ../../../data/jh/titles-en.json, jh01.005, check, en, jh01.034, check, en, jh01.042 (+2 more)
+Nodes (10): ../../../data/jh/titles-en.json, jh01.016, check, en, jh01.034, check, en, jh01.042 (+2 more)
 
 ### Community 48 - "Community 48"
 Cohesion: 0.20
@@ -628,10 +627,6 @@ Nodes (3): jh01.013, check, en
 Cohesion: 0.67
 Nodes (3): jh01.014, check, en
 
-### Community 108 - "Community 108"
-Cohesion: 0.67
-Nodes (3): jh01.016, check, en
-
 ### Community 109 - "Community 109"
 Cohesion: 0.67
 Nodes (3): jh01.017, check, en
@@ -793,28 +788,28 @@ Cohesion: 0.67
 Nodes (3): ei(), ii(), ri()
 
 ### Community 182 - "Community 182"
-Cohesion: 0.14
-Nodes (18): en, ko, en, ko, en, ko, 1, 3 (+10 more)
+Cohesion: 0.09
+Nodes (28): en, ko, en, ko, en, ko, en, ko (+20 more)
 
 ### Community 183 - "Community 183"
-Cohesion: 0.11
-Nodes (17): jh01.002, blocks, title_en, title_ko, jh01.004, title_en, title_ko, jh01.011 (+9 more)
+Cohesion: 0.09
+Nodes (24): en, ko, 0, jh01.006, blocks, title_en, title_ko, jh01.008 (+16 more)
 
 ### Community 184 - "Community 184"
-Cohesion: 0.09
-Nodes (22): en, ko, en, ko, en, ko, en, ko (+14 more)
+Cohesion: 0.08
+Nodes (25): en, ko, en, ko, en, ko, en, ko (+17 more)
 
 ### Community 185 - "Community 185"
-Cohesion: 0.09
-Nodes (27): en, ko, en, ko, en, ko, en, ko (+19 more)
+Cohesion: 0.11
+Nodes (24): en, ko, en, ko, en, ko, en, ko (+16 more)
 
 ### Community 186 - "Community 186"
-Cohesion: 0.23
-Nodes (11): ../../../data/jh/proof.json, ../../../layouts/Janghan.astro, nav, esc(), kindLabel(), mark(), plain(), slug() (+3 more)
+Cohesion: 0.18
+Nodes (14): esc(), issueOf(), kindLabel(), mark(), pagesOf(), plain(), slug(), WITHHELD (+6 more)
 
 ### Community 187 - "Community 187"
-Cohesion: 0.12
-Nodes (20): en, ko, en, ko, en, ko, en, ko (+12 more)
+Cohesion: 0.13
+Nodes (17): en, ko, en, ko, en, ko, 11, 12 (+9 more)
 
 ### Community 188 - "Community 188"
 Cohesion: 0.15
@@ -825,20 +820,16 @@ Cohesion: 0.18
 Nodes (11): ../../../data/jh/basemap.json, control, cx, cy, h, m_per_px, n_points, rms_m (+3 more)
 
 ### Community 190 - "Community 190"
-Cohesion: 0.13
-Nodes (15): en, ko, 0, jh01.006, blocks, title_en, title_ko, jh01.008 (+7 more)
+Cohesion: 0.18
+Nodes (11): en, ko, 1, jh01.002, blocks, title_en, title_ko, jh01.012 (+3 more)
 
 ### Community 191 - "Community 191"
 Cohesion: 0.18
 Nodes (12): ../../components/CardRow.astro, ../../components/PageTitle.astro, ../../components/ProjectCard.astro, ../../components/SectionHeading.astro, categories, Category, Kind, kindLabel (+4 more)
 
 ### Community 192 - "Community 192"
-Cohesion: 0.20
-Nodes (6): events, months, parts, T0, T1, texts
-
-### Community 195 - "Community 195"
-Cohesion: 0.20
-Nodes (10): en, ko, en, ko, 13, 14, jh01.009, blocks (+2 more)
+Cohesion: 0.09
+Nodes (18): events, months, parts, T0, T1, texts, ../../../data/jh/limits.json, ../../../layouts/Janghan.astro (+10 more)
 
 ### Community 196 - "Community 196"
 Cohesion: 0.33
@@ -865,21 +856,21 @@ Cohesion: 0.50
 Nodes (4): unvalidated_window, from, note, to
 
 ## Knowledge Gaps
-- **1357 isolated node(s):** `version`, `configurations`, `version`, `updatedAt`, `editCount` (+1352 more)
+- **1358 isolated node(s):** `version`, `configurations`, `version`, `updatedAt`, `editCount` (+1353 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `../../../data/jh/titles-en.json` connect `Community 47` to `Community 128`, `Community 129`, `Community 130`, `Community 131`, `Community 132`, `Community 133`, `Community 134`, `Community 135`, `Community 136`, `Community 137`, `Community 138`, `Community 139`, `Community 140`, `Community 141`, `Community 142`, `Community 143`, `Community 144`, `Community 145`, `Community 146`, `Community 147`, `Community 17`, `Community 27`, `Community 11`, `Community 97`, `Community 98`, `Community 99`, `Community 100`, `Community 101`, `Community 102`, `Community 103`, `Community 104`, `Community 105`, `Community 106`, `Community 107`, `Community 108`, `Community 109`, `Community 110`, `Community 111`, `Community 112`, `Community 113`, `Community 114`, `Community 115`, `Community 116`, `Community 117`, `Community 118`, `Community 119`, `Community 120`, `Community 121`, `Community 122`, `Community 123`, `Community 124`, `Community 125`, `Community 126`, `Community 127`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `../../../data/jh/titles-en.json` connect `Community 47` to `Community 128`, `Community 129`, `Community 130`, `Community 131`, `Community 132`, `Community 133`, `Community 134`, `Community 135`, `Community 136`, `Community 137`, `Community 138`, `Community 139`, `Community 140`, `Community 141`, `Community 142`, `Community 143`, `Community 144`, `Community 145`, `Community 146`, `Community 147`, `Community 11`, `Community 24`, `Community 27`, `Community 186`, `Community 97`, `Community 98`, `Community 99`, `Community 100`, `Community 101`, `Community 102`, `Community 103`, `Community 104`, `Community 105`, `Community 106`, `Community 107`, `Community 109`, `Community 110`, `Community 111`, `Community 112`, `Community 113`, `Community 114`, `Community 115`, `Community 116`, `Community 117`, `Community 118`, `Community 119`, `Community 120`, `Community 121`, `Community 122`, `Community 123`, `Community 124`, `Community 125`, `Community 126`, `Community 127`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Why does `../../../data/hallyu-events.json` connect `Community 41` to `Community 69`, `Community 70`, `Community 71`, `Community 8`, `Community 42`, `Community 77`, `Community 14`, `Community 52`, `Community 89`, `Community 91`, `Community 191`?**
   _High betweenness centrality (0.021) - this node is a cross-community bridge._
-- **Why does `../layouts/Base.astro` connect `Community 3` to `Community 8`, `Community 186`, `Community 10`, `Community 191`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Why does `../../../layouts/Janghan.astro` connect `Community 192` to `Community 3`, `Community 36`, `Community 11`, `Community 44`, `Community 53`, `Community 186`, `Community 27`, `Community 188`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **What connects `version`, `configurations`, `version` to the rest of the system?**
-  _1359 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1361 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.010638297872340425 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**

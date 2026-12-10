@@ -267,7 +267,7 @@
       "label": "janghanGate",
       "file_type": "code",
       "source_file": "astro.config.mjs",
-      "source_location": "L7",
+      "source_location": "L8",
       "_origin": "ast",
       "id": "astro_config_janghangate",
       "community": 152,
@@ -522,6 +522,26 @@
       "id": "package_dependencies_leaflet_markercluster",
       "community": 9,
       "norm_label": "leaflet.markercluster"
+    },
+    {
+      "label": "devDependencies",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L28",
+      "_origin": "ast",
+      "id": "package_devdependencies",
+      "community": 9,
+      "norm_label": "devdependencies"
+    },
+    {
+      "label": "axe-core",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "package_devdependencies_axe_core",
+      "community": 9,
+      "norm_label": "axe-core"
     },
     {
       "label": "core.json",
@@ -9458,7 +9478,7 @@
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "id": "jh_limits",
-      "community": 24,
+      "community": 192,
       "norm_label": "../../../data/jh/limits.json"
     },
     {
@@ -9472,15 +9492,14 @@
       "norm_label": "people.json"
     },
     {
-      "label": "../../../data/jh/proof.json",
+      "label": "proof.json",
       "file_type": "code",
       "source_file": "src/data/jh/proof.json",
       "source_location": "L1",
       "_origin": "ast",
-      "confidence": "EXTRACTED",
       "id": "jh_proof",
-      "community": 186,
-      "norm_label": "../../../data/jh/proof.json"
+      "community": 36,
+      "norm_label": "proof.json"
     },
     {
       "label": "reception.json",
@@ -9570,7 +9589,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "jh_titles_en_jh01_005",
-      "community": 47,
+      "community": 24,
       "norm_label": "jh01.005"
     },
     {
@@ -9580,7 +9599,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "jh_titles_en_jh01_005_en",
-      "community": 47,
+      "community": 24,
       "norm_label": "en"
     },
     {
@@ -9590,7 +9609,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "jh_titles_en_jh01_005_check",
-      "community": 47,
+      "community": 24,
       "norm_label": "check"
     },
     {
@@ -9870,7 +9889,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "jh_titles_en_jh01_016",
-      "community": 108,
+      "community": 47,
       "norm_label": "jh01.016"
     },
     {
@@ -9880,7 +9899,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "jh_titles_en_jh01_016_en",
-      "community": 108,
+      "community": 47,
       "norm_label": "en"
     },
     {
@@ -9890,7 +9909,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "jh_titles_en_jh01_016_check",
-      "community": 108,
+      "community": 47,
       "norm_label": "check"
     },
     {
@@ -11180,7 +11199,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_blocks_0",
-      "community": 190,
+      "community": 183,
       "norm_label": "0"
     },
     {
@@ -11190,7 +11209,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_0_ko",
-      "community": 190,
+      "community": 183,
       "norm_label": "ko"
     },
     {
@@ -11200,7 +11219,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_0_en",
-      "community": 190,
+      "community": 183,
       "norm_label": "en"
     },
     {
@@ -11210,7 +11229,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_blocks_1",
-      "community": 182,
+      "community": 190,
       "norm_label": "1"
     },
     {
@@ -11220,7 +11239,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_1_ko",
-      "community": 182,
+      "community": 190,
       "norm_label": "ko"
     },
     {
@@ -11230,7 +11249,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_1_en",
-      "community": 182,
+      "community": 190,
       "norm_label": "en"
     },
     {
@@ -11300,7 +11319,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_002",
-      "community": 183,
+      "community": 190,
       "norm_label": "jh01.002"
     },
     {
@@ -11310,7 +11329,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_002_title_ko",
-      "community": 183,
+      "community": 190,
       "norm_label": "title_ko"
     },
     {
@@ -11320,7 +11339,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_002_title_en",
-      "community": 183,
+      "community": 190,
       "norm_label": "title_en"
     },
     {
@@ -11330,7 +11349,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_002_blocks",
-      "community": 183,
+      "community": 190,
       "norm_label": "blocks"
     },
     {
@@ -11380,7 +11399,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_blocks_2",
-      "community": 187,
+      "community": 182,
       "norm_label": "2"
     },
     {
@@ -11390,7 +11409,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_2_ko",
-      "community": 187,
+      "community": 182,
       "norm_label": "ko"
     },
     {
@@ -11400,7 +11419,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_2_en",
-      "community": 187,
+      "community": 182,
       "norm_label": "en"
     },
     {
@@ -11440,7 +11459,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_blocks_6",
-      "community": 185,
+      "community": 182,
       "norm_label": "6"
     },
     {
@@ -11450,7 +11469,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_6_ko",
-      "community": 185,
+      "community": 182,
       "norm_label": "ko"
     },
     {
@@ -11460,7 +11479,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_6_en",
-      "community": 185,
+      "community": 182,
       "norm_label": "en"
     },
     {
@@ -11470,7 +11489,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_004",
-      "community": 183,
+      "community": 182,
       "norm_label": "jh01.004"
     },
     {
@@ -11480,7 +11499,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_004_title_ko",
-      "community": 183,
+      "community": 182,
       "norm_label": "title_ko"
     },
     {
@@ -11490,7 +11509,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_004_title_en",
-      "community": 183,
+      "community": 182,
       "norm_label": "title_en"
     },
     {
@@ -11550,7 +11569,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_blocks_7",
-      "community": 185,
+      "community": 187,
       "norm_label": "7"
     },
     {
@@ -11560,7 +11579,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_7_ko",
-      "community": 185,
+      "community": 187,
       "norm_label": "ko"
     },
     {
@@ -11570,7 +11589,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_7_en",
-      "community": 185,
+      "community": 187,
       "norm_label": "en"
     },
     {
@@ -11640,7 +11659,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_blocks_10",
-      "community": 187,
+      "community": 185,
       "norm_label": "10"
     },
     {
@@ -11650,7 +11669,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_10_ko",
-      "community": 187,
+      "community": 185,
       "norm_label": "ko"
     },
     {
@@ -11660,7 +11679,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_10_en",
-      "community": 187,
+      "community": 185,
       "norm_label": "en"
     },
     {
@@ -11730,7 +11749,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_006",
-      "community": 190,
+      "community": 183,
       "norm_label": "jh01.006"
     },
     {
@@ -11740,7 +11759,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_006_title_ko",
-      "community": 190,
+      "community": 183,
       "norm_label": "title_ko"
     },
     {
@@ -11750,7 +11769,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_006_title_en",
-      "community": 190,
+      "community": 183,
       "norm_label": "title_en"
     },
     {
@@ -11760,7 +11779,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_006_blocks",
-      "community": 190,
+      "community": 183,
       "norm_label": "blocks"
     },
     {
@@ -11810,7 +11829,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_008",
-      "community": 190,
+      "community": 183,
       "norm_label": "jh01.008"
     },
     {
@@ -11820,7 +11839,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_008_title_ko",
-      "community": 190,
+      "community": 183,
       "norm_label": "title_ko"
     },
     {
@@ -11830,7 +11849,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_008_title_en",
-      "community": 190,
+      "community": 183,
       "norm_label": "title_en"
     },
     {
@@ -11840,7 +11859,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_008_blocks",
-      "community": 190,
+      "community": 183,
       "norm_label": "blocks"
     },
     {
@@ -11850,7 +11869,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_009",
-      "community": 195,
+      "community": 183,
       "norm_label": "jh01.009"
     },
     {
@@ -11860,7 +11879,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_009_title_ko",
-      "community": 195,
+      "community": 183,
       "norm_label": "title_ko"
     },
     {
@@ -11870,7 +11889,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_009_title_en",
-      "community": 195,
+      "community": 183,
       "norm_label": "title_en"
     },
     {
@@ -11880,7 +11899,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_009_blocks",
-      "community": 195,
+      "community": 185,
       "norm_label": "blocks"
     },
     {
@@ -11890,7 +11909,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_blocks_13",
-      "community": 195,
+      "community": 185,
       "norm_label": "13"
     },
     {
@@ -11900,7 +11919,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_13_ko",
-      "community": 195,
+      "community": 185,
       "norm_label": "ko"
     },
     {
@@ -11910,7 +11929,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_13_en",
-      "community": 195,
+      "community": 185,
       "norm_label": "en"
     },
     {
@@ -11920,7 +11939,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_blocks_14",
-      "community": 195,
+      "community": 184,
       "norm_label": "14"
     },
     {
@@ -11930,7 +11949,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_14_ko",
-      "community": 195,
+      "community": 184,
       "norm_label": "ko"
     },
     {
@@ -11940,7 +11959,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_14_en",
-      "community": 195,
+      "community": 184,
       "norm_label": "en"
     },
     {
@@ -12320,7 +12339,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_014",
-      "community": 185,
+      "community": 182,
       "norm_label": "jh01.014"
     },
     {
@@ -12330,7 +12349,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_014_title_ko",
-      "community": 185,
+      "community": 182,
       "norm_label": "title_ko"
     },
     {
@@ -12340,7 +12359,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_014_title_en",
-      "community": 185,
+      "community": 182,
       "norm_label": "title_en"
     },
     {
@@ -12350,7 +12369,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "jh_versions_jh01_014_blocks",
-      "community": 185,
+      "community": 182,
       "norm_label": "blocks"
     },
     {
@@ -16463,7 +16482,7 @@
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "id": "layouts_janghan",
-      "community": 186,
+      "community": 192,
       "norm_label": "../../../layouts/janghan.astro"
     },
     {
@@ -16473,7 +16492,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "layouts_janghan_nav",
-      "community": 186,
+      "community": 192,
       "norm_label": "nav"
     },
     {
@@ -16483,7 +16502,7 @@
       "confidence": "EXTRACTED",
       "_origin": "ast",
       "id": "users_mohdbilal_documents_website_projects_website_janghan_1927_src_styles_janghan_css",
-      "community": 186,
+      "community": 192,
       "norm_label": "../styles/janghan.css"
     },
     {
@@ -16549,20 +16568,40 @@
       "norm_label": "item"
     },
     {
+      "label": "priv",
+      "file_type": "code",
+      "source_file": "src/lib/jh.ts",
+      "source_location": "L23",
+      "_origin": "ast",
+      "id": "lib_jh_priv",
+      "community": 36,
+      "norm_label": "priv"
+    },
+    {
+      "label": "P()",
+      "file_type": "code",
+      "source_file": "src/lib/jh.ts",
+      "source_location": "L24",
+      "_origin": "ast",
+      "id": "lib_jh_p",
+      "community": 36,
+      "norm_label": "p()"
+    },
+    {
       "label": "issueOf()",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L22",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "lib_jh_issueof",
-      "community": 17,
+      "community": 186,
       "norm_label": "issueof()"
     },
     {
       "label": "byId",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L23",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "lib_jh_byid",
       "community": 27,
@@ -16572,7 +16611,7 @@
       "label": "slug()",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L24",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "lib_jh_slug",
       "community": 186,
@@ -16582,7 +16621,7 @@
       "label": "esc()",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L26",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "lib_jh_esc",
       "community": 186,
@@ -16592,7 +16631,7 @@
       "label": "mark()",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L29",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "lib_jh_mark",
       "community": 186,
@@ -16602,7 +16641,7 @@
       "label": "plain()",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L38",
+      "source_location": "L43",
       "_origin": "ast",
       "id": "lib_jh_plain",
       "community": 186,
@@ -16612,17 +16651,17 @@
       "label": "pagesOf()",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L41",
+      "source_location": "L46",
       "_origin": "ast",
       "id": "lib_jh_pagesof",
-      "community": 17,
+      "community": 186,
       "norm_label": "pagesof()"
     },
     {
       "label": "KIND",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L48",
+      "source_location": "L53",
       "_origin": "ast",
       "id": "lib_jh_kind",
       "community": 36,
@@ -16632,7 +16671,7 @@
       "label": "kindLabel()",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L52",
+      "source_location": "L57",
       "_origin": "ast",
       "id": "lib_jh_kindlabel",
       "community": 186,
@@ -16642,7 +16681,7 @@
       "label": "Source",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L59",
+      "source_location": "L64",
       "_origin": "ast",
       "id": "lib_jh_source",
       "community": 36,
@@ -16652,7 +16691,7 @@
       "label": "Person",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L60",
+      "source_location": "L65",
       "_origin": "ast",
       "id": "lib_jh_person",
       "community": 27,
@@ -16662,7 +16701,7 @@
       "label": "Notice",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L66",
+      "source_location": "L71",
       "_origin": "ast",
       "id": "lib_jh_notice",
       "community": 36,
@@ -16672,7 +16711,7 @@
       "label": "Place",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L67",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "lib_jh_place",
       "community": 36,
@@ -16682,17 +16721,17 @@
       "label": "people",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L69",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "lib_jh_people",
-      "community": 24,
+      "community": 192,
       "norm_label": "people"
     },
     {
       "label": "personById",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L70",
+      "source_location": "L75",
       "_origin": "ast",
       "id": "lib_jh_personbyid",
       "community": 27,
@@ -16702,7 +16741,7 @@
       "label": "personOfItem",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L72",
+      "source_location": "L77",
       "_origin": "ast",
       "id": "lib_jh_personofitem",
       "community": 53,
@@ -16712,17 +16751,17 @@
       "label": "reception",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L73",
+      "source_location": "L78",
       "_origin": "ast",
       "id": "lib_jh_reception",
-      "community": 36,
+      "community": 192,
       "norm_label": "reception"
     },
     {
       "label": "places",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L74",
+      "source_location": "L79",
       "_origin": "ast",
       "id": "lib_jh_places",
       "community": 53,
@@ -16732,17 +16771,17 @@
       "label": "WITHHELD",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L77",
+      "source_location": "L82",
       "_origin": "ast",
       "id": "lib_jh_withheld",
-      "community": 17,
+      "community": 186,
       "norm_label": "withheld"
     },
     {
       "label": "GRADE",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L79",
+      "source_location": "L84",
       "_origin": "ast",
       "id": "lib_jh_grade",
       "community": 27,
@@ -16752,7 +16791,7 @@
       "label": "personName()",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L85",
+      "source_location": "L90",
       "_origin": "ast",
       "id": "lib_jh_personname",
       "community": 27,
@@ -16762,7 +16801,7 @@
       "label": "Version",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L90",
+      "source_location": "L95",
       "_origin": "ast",
       "id": "lib_jh_version",
       "community": 36,
@@ -16772,11 +16811,31 @@
       "label": "versions",
       "file_type": "code",
       "source_file": "src/lib/jh.ts",
-      "source_location": "L91",
+      "source_location": "L96",
       "_origin": "ast",
       "id": "lib_jh_versions",
       "community": 11,
       "norm_label": "versions"
+    },
+    {
+      "label": "ProofPage",
+      "file_type": "code",
+      "source_file": "src/lib/jh.ts",
+      "source_location": "L100",
+      "_origin": "ast",
+      "id": "lib_jh_proofpage",
+      "community": 36,
+      "norm_label": "proofpage"
+    },
+    {
+      "label": "proof",
+      "file_type": "code",
+      "source_file": "src/lib/jh.ts",
+      "source_location": "L102",
+      "_origin": "ast",
+      "id": "lib_jh_proof",
+      "community": 36,
+      "norm_label": "proof"
     },
     {
       "label": "404.astro",
@@ -17145,7 +17204,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "method_index",
-      "community": 24,
+      "community": 192,
       "norm_label": "index.astro"
     },
     {
@@ -17155,7 +17214,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "method_index_limits",
-      "community": 24,
+      "community": 192,
       "norm_label": "limits"
     },
     {
@@ -17165,7 +17224,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "method_index_both",
-      "community": 24,
+      "community": 192,
       "norm_label": "both"
     },
     {
@@ -17175,7 +17234,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "method_index_chars",
-      "community": 24,
+      "community": 192,
       "norm_label": "chars"
     },
     {
@@ -17185,7 +17244,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "method_index_unc",
-      "community": 24,
+      "community": 192,
       "norm_label": "unc"
     },
     {
@@ -17195,7 +17254,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "method_index_gap",
-      "community": 24,
+      "community": 192,
       "norm_label": "gap"
     },
     {
@@ -17205,7 +17264,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "method_index_files",
-      "community": 24,
+      "community": 192,
       "norm_label": "files"
     },
     {
@@ -17475,7 +17534,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "read_id",
-      "community": 17,
+      "community": 186,
       "norm_label": "[id].astro"
     },
     {
@@ -17485,7 +17544,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "read_id_getstaticpaths",
-      "community": 17,
+      "community": 186,
       "norm_label": "getstaticpaths()"
     },
     {
@@ -17495,7 +17554,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "read_id_title",
-      "community": 17,
+      "community": 186,
       "norm_label": "title"
     },
     {
@@ -17505,7 +17564,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "read_id_withheld",
-      "community": 17,
+      "community": 186,
       "norm_label": "withheld"
     },
     {
@@ -17515,7 +17574,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "read_id_person",
-      "community": 17,
+      "community": 186,
       "norm_label": "person"
     },
     {
@@ -17525,7 +17584,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "read_id_desc",
-      "community": 17,
+      "community": 186,
       "norm_label": "desc"
     },
     {
@@ -17535,7 +17594,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "read_doubt",
-      "community": 186,
+      "community": 36,
       "norm_label": "doubt.astro"
     },
     {
@@ -17675,7 +17734,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reception_index",
-      "community": 36,
+      "community": 192,
       "norm_label": "index.astro"
     },
     {
@@ -18259,14 +18318,14 @@
       "norm_label": "check_public.py"
     },
     {
-      "label": "Public-build gate (decision D21): run on dist/ from a plain `npm run build`. Fai",
+      "label": "Public-build gate (decisions D21, D27): run on dist/ from a plain `npm run build",
       "file_type": "rationale",
       "source_file": "tests/check_public.py",
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_check_public_rationale_1",
       "community": 202,
-      "norm_label": "public-build gate (decision d21): run on dist/ from a plain `npm run build`. fai"
+      "norm_label": "public-build gate (decisions d21, d27): run on dist/ from a plain `npm run build"
     },
     {
       "label": "_lib.py",
@@ -18347,6 +18406,26 @@
       "id": "e2e_lib_rationale_46",
       "community": 55,
       "norm_label": "failed resource loads, minus the routes a test deliberately asks for."
+    },
+    {
+      "label": "test_a11y.py",
+      "file_type": "code",
+      "source_file": "tests/e2e/test_a11y.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "e2e_test_a11y",
+      "community": 108,
+      "norm_label": "test_a11y.py"
+    },
+    {
+      "label": "Automated WCAG 2.2 AA audit with axe-core (devDependency) on every route in _lib",
+      "file_type": "rationale",
+      "source_file": "tests/e2e/test_a11y.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "e2e_test_a11y_rationale_1",
+      "community": 108,
+      "norm_label": "automated wcag 2.2 aa audit with axe-core (devdependency) on every route in _lib"
     },
     {
       "label": "test_browsers.py",
@@ -19624,9 +19703,9 @@
       "source_file": "astro.config.mjs",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "astro_config",
-      "target": "astro_config_janghangate",
-      "confidence_score": 1.0
+      "target": "astro_config_janghangate"
     },
     {
       "relation": "contains",
@@ -19637,6 +19716,16 @@
       "confidence_score": 1.0,
       "source": "package",
       "target": "package_dependencies"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "package",
+      "target": "package_devdependencies",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -19867,6 +19956,16 @@
       "confidence_score": 1.0,
       "source": "package_dependencies",
       "target": "package_dependencies_leaflet_markercluster"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_axe_core",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -27391,9 +27490,9 @@
       "relation": "imports_from",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/janghan/essays/who-made-it.astro",
+      "confidence_score": 1.0,
       "source": "essays_who_made_it",
-      "target": "users_mohdbilal_documents_website_projects_website_janghan_1927_src_lib_jh",
-      "confidence_score": 1.0
+      "target": "users_mohdbilal_documents_website_projects_website_janghan_1927_src_lib_jh"
     },
     {
       "relation": "imports_from",
@@ -30819,6 +30918,17 @@
       "confidence_score": 1.0,
       "source": "lib_jh",
       "target": "jh_people"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/jh.ts",
+      "source_location": "L99",
+      "weight": 1.0,
+      "source": "lib_jh",
+      "target": "jh_proof",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -39595,9 +39705,9 @@
       "source_file": "src/pages/janghan/essays/who-made-it.astro",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "essays_who_made_it",
-      "target": "lib_jh",
-      "confidence_score": 1.0
+      "target": "lib_jh"
     },
     {
       "relation": "imports_from",
@@ -39725,6 +39835,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/jh.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "lib_jh",
+      "target": "lib_jh_p",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/jh.ts",
       "source_location": "L32",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -39810,6 +39930,36 @@
       "confidence_score": 1.0,
       "source": "lib_jh",
       "target": "lib_jh_plain"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/jh.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "lib_jh",
+      "target": "lib_jh_priv",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/jh.ts",
+      "source_location": "L102",
+      "weight": 1.0,
+      "source": "lib_jh",
+      "target": "lib_jh_proof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/jh.ts",
+      "source_location": "L100",
+      "weight": 1.0,
+      "source": "lib_jh",
+      "target": "lib_jh_proofpage",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -40609,6 +40759,28 @@
       "target": "lib_jh_versions"
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/janghan/read/doubt.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "read_doubt",
+      "target": "lib_jh_proofpage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/janghan/read/doubt.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "read_doubt",
+      "target": "lib_jh_proof",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/about.astro",
@@ -40741,9 +40913,9 @@
       "source_file": "src/pages/janghan/essays/who-made-it.astro",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "essays_who_made_it",
-      "target": "lib_jh_show_issue2_text",
-      "confidence_score": 1.0
+      "target": "lib_jh_show_issue2_text"
     },
     {
       "relation": "contains",
@@ -41141,9 +41313,9 @@
       "source_file": "src/pages/janghan/places/index.astro",
       "source_location": "L24",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "places_index",
-      "target": "places_index_sha",
-      "confidence_score": 1.0
+      "target": "places_index_sha"
     },
     {
       "relation": "contains",
@@ -41232,9 +41404,9 @@
       "source_file": "src/pages/janghan/read/index.astro",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "read_index",
-      "target": "lib_jh_show_issue2_text",
-      "confidence_score": 1.0
+      "target": "lib_jh_show_issue2_text"
     },
     {
       "relation": "contains",
@@ -41292,9 +41464,9 @@
       "source_file": "src/pages/janghan/read/index.astro",
       "source_location": "L164",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "read_index",
-      "target": "read_index_squash",
-      "confidence_score": 1.0
+      "target": "read_index_squash"
     },
     {
       "relation": "contains",
@@ -41302,9 +41474,9 @@
       "source_file": "src/pages/janghan/read/index.astro",
       "source_location": "L193",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "read_index",
-      "target": "read_index_start",
-      "confidence_score": 1.0
+      "target": "read_index_start"
     },
     {
       "relation": "contains",
@@ -41333,9 +41505,9 @@
       "source_file": "src/pages/janghan/read/index.astro",
       "source_location": "L173",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "read_index_apply",
-      "target": "read_index_squash",
-      "confidence_score": 1.0
+      "target": "read_index_squash"
     },
     {
       "relation": "contains",
@@ -41819,9 +41991,9 @@
       "source_file": "tests/check_public.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_check_public_rationale_1",
-      "target": "tests_check_public",
-      "confidence_score": 1.0
+      "target": "tests_check_public"
     },
     {
       "relation": "contains",
@@ -41892,6 +42064,16 @@
       "confidence_score": 1.0,
       "source": "e2e_lib_rationale_46",
       "target": "e2e_lib_browser_bad_requests"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/test_a11y.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "e2e_test_a11y_rationale_1",
+      "target": "e2e_test_a11y",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -42649,9 +42831,9 @@
       "source_file": "public/janghan/assets/SOURCES.md",
       "source_location": "L27",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "assets_sources",
-      "target": "assets_sources_period_photographs_on_the_places_page",
-      "confidence_score": 1.0
+      "target": "assets_sources_period_photographs_on_the_places_page"
     },
     {
       "relation": "contains",
@@ -42665,5 +42847,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "04df5b1ae443b5d03b984f16674d5aab9cebf140"
+  "built_at_commit": "7c6fa0d5613ee781d67e0896578c9a66e442b6fd"
 }

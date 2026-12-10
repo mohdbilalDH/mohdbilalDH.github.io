@@ -10,13 +10,13 @@
     "semantic_hash": ""
   },
   "astro.config.mjs": {
-    "mtime": 1796892797.3968081,
-    "ast_hash": "e8ac51ed287bc62fb6f8b8d52417e853",
+    "mtime": 1796896131.1002867,
+    "ast_hash": "9518e136f9228c006fbb2535a2c856bc",
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1796778146.3109689,
-    "ast_hash": "28b210bd6961240b8bcffc97164aa31a",
+    "mtime": 1796896321.8178918,
+    "ast_hash": "bb419d026d6c804732ed63504a4c2668",
     "semantic_hash": ""
   },
   "public/data/core.json": {
@@ -120,22 +120,22 @@
     "semantic_hash": ""
   },
   "public/janghan/data/v2/gazetteer.json": {
-    "mtime": 1796894731.977207,
+    "mtime": 1796896154.63072,
     "ast_hash": "f83acdf19cf7a86f5d08257f20675e3a",
     "semantic_hash": ""
   },
   "public/janghan/data/v2/items.json": {
-    "mtime": 1796894731.9758074,
-    "ast_hash": "e92f41579086b70f6cdfb8c98de99518",
+    "mtime": 1796896154.6290581,
+    "ast_hash": "fd70f723618fcaa3a15789fc72626c50",
     "semantic_hash": ""
   },
   "public/janghan/data/v2/people.json": {
-    "mtime": 1796894731.9762766,
+    "mtime": 1796896154.629996,
     "ast_hash": "a0c15169efca8fb15a22b90c8ccf8a44",
     "semantic_hash": ""
   },
   "public/janghan/data/v2/reception.json": {
-    "mtime": 1796894731.9768937,
+    "mtime": 1796896154.6303058,
     "ast_hash": "c4e276c5e163afb350b353e5c6342482",
     "semantic_hash": ""
   },
@@ -400,32 +400,32 @@
     "semantic_hash": ""
   },
   "src/data/jh/claims.json": {
-    "mtime": 1796894731.8652806,
+    "mtime": 1796896154.4776106,
     "ast_hash": "8d323c1ea500b7404173a36c91059808",
     "semantic_hash": ""
   },
   "src/data/jh/gazetteer.json": {
-    "mtime": 1796894731.8646646,
+    "mtime": 1796896154.476483,
     "ast_hash": "f83acdf19cf7a86f5d08257f20675e3a",
     "semantic_hash": ""
   },
   "src/data/jh/items.json": {
-    "mtime": 1796894731.9628603,
-    "ast_hash": "e92f41579086b70f6cdfb8c98de99518",
+    "mtime": 1796896154.6044781,
+    "ast_hash": "fd70f723618fcaa3a15789fc72626c50",
     "semantic_hash": ""
   },
   "src/data/jh/limits.json": {
-    "mtime": 1796894731.8655376,
+    "mtime": 1796896154.4781404,
     "ast_hash": "dcdc71f45d9de9cc46978c9a0aa4f037",
     "semantic_hash": ""
   },
   "src/data/jh/people.json": {
-    "mtime": 1796894731.861287,
+    "mtime": 1796896154.4713907,
     "ast_hash": "a0c15169efca8fb15a22b90c8ccf8a44",
     "semantic_hash": ""
   },
   "src/data/jh/reception.json": {
-    "mtime": 1796894731.8641663,
+    "mtime": 1796896154.4753537,
     "ast_hash": "c4e276c5e163afb350b353e5c6342482",
     "semantic_hash": ""
   },
@@ -485,13 +485,13 @@
     "semantic_hash": ""
   },
   "src/layouts/Janghan.astro": {
-    "mtime": 1796892867.4981177,
-    "ast_hash": "7c9e0e760406415ebb8c1932e3be1f76",
+    "mtime": 1796896450.564043,
+    "ast_hash": "62eaba6810f31954605fd2d4b740e9b2",
     "semantic_hash": ""
   },
   "src/layouts/JanghanEssay.astro": {
-    "mtime": 1796892867.4996548,
-    "ast_hash": "543f9b73dba8e7d22d4bd5538e6314c5",
+    "mtime": 1796896450.5637753,
+    "ast_hash": "70f51ad9a2b74f4f71dbaff4208311da",
     "semantic_hash": ""
   },
   "src/layouts/Project.astro": {
@@ -500,8 +500,8 @@
     "semantic_hash": ""
   },
   "src/lib/jh.ts": {
-    "mtime": 1796892797.3962512,
-    "ast_hash": "d27b9cb00c1e152917de1776b6bc02c6",
+    "mtime": 1796896123.1515498,
+    "ast_hash": "a5fa112f69cf5d6ae6aee9de0371c55f",
     "semantic_hash": ""
   },
   "src/pages/404.astro": {
@@ -565,8 +565,8 @@
     "semantic_hash": ""
   },
   "src/pages/janghan/method/index.astro": {
-    "mtime": 1796894731.7219386,
-    "ast_hash": "459c27515dbea2fff598760be3f35969",
+    "mtime": 1796896450.5649912,
+    "ast_hash": "74778e88bef4db78a7f293f661c8e343",
     "semantic_hash": ""
   },
   "src/pages/janghan/people/[id].astro": {
@@ -585,18 +585,18 @@
     "semantic_hash": ""
   },
   "src/pages/janghan/read/[id].astro": {
-    "mtime": 1796894731.7224565,
-    "ast_hash": "7dd9fdaa0d85844e7626fa826e0705f1",
+    "mtime": 1796896450.5620928,
+    "ast_hash": "689964e06fdcdc6f7395d2f083fc48d8",
     "semantic_hash": ""
   },
   "src/pages/janghan/read/index.astro": {
-    "mtime": 1796893041.058787,
-    "ast_hash": "fb00e4664667e0c58743886299750580",
+    "mtime": 1796896450.5635133,
+    "ast_hash": "37f09ff358ae74f41889406805853b57",
     "semantic_hash": ""
   },
   "src/pages/janghan/read/issue-2.astro": {
-    "mtime": 1796892867.4860442,
-    "ast_hash": "9ca7b0b964507e39cccb98062428f916",
+    "mtime": 1796896450.5630126,
+    "ast_hash": "d7207492d0473d2af3e08de2da9441ad",
     "semantic_hash": ""
   },
   "src/pages/janghan/reception/index.astro": {
@@ -1765,23 +1765,23 @@
     "semantic_hash": ""
   },
   "src/data/jh/proof.json": {
-    "mtime": 1796894731.958996,
-    "ast_hash": "acf04c5493235ede2f0bfece9e37a1fa",
+    "mtime": 1796896154.6130877,
+    "ast_hash": "69da4d2ee6d1c361d655e937223462f0",
     "semantic_hash": ""
   },
   "src/data/jh/versions.json": {
-    "mtime": 1796894731.8980885,
-    "ast_hash": "5f24e6f66e37b6998cac0d2ddd4f1065",
+    "mtime": 1796896154.6113777,
+    "ast_hash": "3f3db989b2aeda160d70149c6bc489fe",
     "semantic_hash": ""
   },
   "src/pages/janghan/read/doubt.astro": {
-    "mtime": 1796892867.484808,
-    "ast_hash": "4408cef0da021af7619acd060442cc38",
+    "mtime": 1796896123.1521208,
+    "ast_hash": "1922e6552230b1f4539880dd4e5c921d",
     "semantic_hash": ""
   },
   "src/pages/janghan/read/issue-1.astro": {
-    "mtime": 1796892867.4869368,
-    "ast_hash": "de7940fad38d10c622e40b3489fb1149",
+    "mtime": 1796896450.562647,
+    "ast_hash": "020799acd14ec59c121de9856606cc4b",
     "semantic_hash": ""
   },
   "public/fonts/JH-OLD-HANGUL-LICENSE.txt": {
@@ -1835,8 +1835,8 @@
     "semantic_hash": ""
   },
   "tests/check_public.py": {
-    "mtime": 1796894966.9548774,
-    "ast_hash": "817372e144e813f5814dd61173d34f0c",
+    "mtime": 1796896200.9025578,
+    "ast_hash": "c2e503dcdfea58b9288c317aa8839cf1",
     "semantic_hash": ""
   },
   "public/janghan/assets/places/adv_gramophone.jpg": {
@@ -1872,6 +1872,11 @@
   "public/janghan/assets/places/th_umigwan.jpg": {
     "mtime": 1796893584.8758318,
     "ast_hash": "cbc76d68dd0c8fca0114801fdfce6378",
+    "semantic_hash": ""
+  },
+  "tests/e2e/test_a11y.py": {
+    "mtime": 1796896437.470602,
+    "ast_hash": "9bc80eb73cbeec197b0e85e7460cde64",
     "semantic_hash": ""
   }
 }
