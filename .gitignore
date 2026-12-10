@@ -14,3 +14,6 @@ tests/screenshots/
 # Python bytecode from the test harness
 __pycache__/
 *.pyc
+
+# 長恨 issue 2 (2009 re-typeset text) and its reading aids: private until rights are cleared (D27)
+src/data/jh/private/

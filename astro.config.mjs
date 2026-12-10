@@ -2,16 +2,18 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// 長恨 1927 release gate (decision D21): unless JH_STAGING=1, the public download keeps issue 2
-// (the 2009 re-typeset text) as catalogue fields only, with no blocks or text.
+// 長恨 1927 release gate (decisions D21, D27). Issue 2's text lives only in the git-ignored
+// src/data/jh/private/. A staging build (JH_STAGING=1) puts it back into the download that search
+// reads; the public build keeps issue 2 as catalogue fields (and cuts it again here as a backstop).
 const janghanGate = {
   name: 'janghan-release-gate',
   hooks: {
     'astro:build:done': ({ dir }) => {
-      if (process.env.JH_STAGING === '1') return;
       const f = new URL('janghan/data/v2/items.json', dir);
       const d = JSON.parse(readFileSync(f, 'utf8'));
-      d.jh02 = (d.jh02 ?? []).map(({ id, kind, title, start, end }) => ({ id, kind, title, start, end, text: 'withheld until the 2009 editors consent or a 1927 copy is obtained' }));
+      d.jh02 = process.env.JH_STAGING === '1'
+        ? JSON.parse(readFileSync(new URL('./src/data/jh/private/items-jh02.json', import.meta.url), 'utf8'))
+        : (d.jh02 ?? []).map(({ id, kind, title, start, end }) => ({ id, kind, title, start, end }));
       writeFileSync(f, JSON.stringify(d));
     },
   },

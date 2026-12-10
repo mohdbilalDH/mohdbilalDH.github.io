@@ -18,7 +18,12 @@ export const items = (raw as Record<string, Item[]>).jh01;
  *  integration in astro.config.mjs cuts issue 2 down to catalogue fields in the public JSON. */
 export const STAGING = process.env.JH_STAGING === '1';
 export const SHOW_ISSUE2_TEXT = STAGING;
-export const items2 = SHOW_ISSUE2_TEXT ? ((raw as Record<string, Item[]>).jh02 ?? []) : [];
+// Issue 2's text, reading aids and page notes live in src/data/jh/private/ (git-ignored, written by
+// build_edition.py --site; decision D27). Only a staging build reads them.
+const priv = import.meta.glob('../data/jh/private/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const P = <T>(name: string) => priv[`../data/jh/private/${name}.json`] as T | undefined;
+if (STAGING && !P('items-jh02')) throw new Error('JH_STAGING=1 needs src/data/jh/private/: run ../장한/scripts/build_edition.py --site');
+export const items2: Item[] = SHOW_ISSUE2_TEXT ? P<Item[]>('items-jh02')! : [];
 export const issueOf = (i: Item) => (i.id.startsWith('jh02') ? 2 : 1);
 export const byId = new Map([...items, ...items2].map((i) => [i.id, i]));
 export const slug = (id: string) => id.replace('.', '-');
@@ -88,4 +93,10 @@ export const personName = (p: Person) => p.name_hanja || p.name_hangul || p.name
 import versionsRaw from '../data/jh/versions.json';
 /** blocks: block index → lines, one per line of the 1927 block. */
 export interface Version { title_en?: string; blocks: Record<string, { ko?: string[]; en?: string[] }> }
-export const versions = versionsRaw as unknown as Record<string, Version>;
+export const versions = { ...versionsRaw, ...(SHOW_ISSUE2_TEXT ? P<object>('versions-jh02') : {}) } as unknown as Record<string, Version>;
+
+// ---- reading state per page (the register of doubt); issue 2's notes quote its text, so they are private ----
+import proofRaw from '../data/jh/proof.json';
+export interface ProofPage { issue: string; scan: number; printed: string | null; second: boolean; proof: string; confidence: string; changes: number | null; checks: string[]; uncertain: number; illegible: number }
+const proof2 = SHOW_ISSUE2_TEXT ? P<ProofPage[]>('proof-jh02') ?? [] : [];
+export const proof = (proofRaw as ProofPage[]).map((p) => (p.issue === 'jh02' ? proof2.find((q) => q.scan === p.scan) ?? p : p));

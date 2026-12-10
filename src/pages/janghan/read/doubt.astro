@@ -1,11 +1,9 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
-import { items, items2, slug, plain, mark } from '../../../lib/jh';
-import proofRaw from '../../../data/jh/proof.json';
+import { items, items2, slug, plain, mark, proof as proofAll, type ProofPage as Page } from '../../../lib/jh';
 
 // The proofreading worklist. Pages come from the second reader's logs; lines from the marks in the text.
-interface Page { issue: string; scan: number; printed: string | null; second: boolean; proof: string; confidence: string; changes: number | null; checks: string[]; uncertain: number; illegible: number }
-const proof = (proofRaw as Page[]).filter((p) => p.issue === 'jh01' || items2.length);
+const proof = proofAll.filter((p) => p.issue === 'jh01' || items2.length);
 const all = [...items, ...items2].filter((i) => !i.withheld);
 const itemAt = (issue: string, scan: number) => all.find((i) => i.id.startsWith(issue) && i.blocks.some((b) => b.scan === scan));
 const label = (p: Page) => (p.issue === 'jh01' ? `Issue 1, ${p.printed ? `p. ${p.printed}` : 'unnumbered'} (scan ${p.scan})` : `Issue 2, 2009 ed. ${p.printed ? `p. ${p.printed}` : 'unnumbered'}`);
