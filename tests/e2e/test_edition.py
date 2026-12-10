@@ -58,8 +58,8 @@ with Browser() as b:
     check("not reproduced" in p.locator(".item-text").inner_text() and len(p.locator(".item-text").inner_text()) < 600, "the withheld text is withheld")
     data = p.request.get(BASE + "/janghan/data/v2/items.json").json()
     held = [i for i in data["jh01"] if i.get("withheld")]
-    # D21(k): jh01.035 (author d. 1979) and jh01.057 (real name, death year unknown)
-    check(sorted(i["id"] for i in held) == ["jh01.035", "jh01.057"] and all(bl["kind"] in ("title", "byline", "caption") for i in held for bl in i["blocks"]), "the download withholds them too")
+    # D23: jh01.035 (author d. 1979); jh01.057 released once 趙東欽's death (1942 or earlier) was found
+    check(sorted(i["id"] for i in held) == ["jh01.035"] and all(bl["kind"] in ("title", "byline", "caption") for i in held for bl in i["blocks"]), "the download withholds them too")
     for r in ["/janghan/read/jh01-004/", "/janghan/material/", "/janghan/"]:
         p.goto(BASE + r)
         srcs = p.evaluate("[...document.querySelectorAll('main img')].map(i => i.getAttribute('src'))")
