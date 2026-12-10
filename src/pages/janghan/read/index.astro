@@ -173,8 +173,9 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
       if (at >= 0) hit.textContent = `${at > 30 ? '…' : ''}${text!.slice(Math.max(0, at - 30), at + needle.length + 50)}…`;
       if (ok) n++;
     }
-    count.textContent = `${n} record${n === 1 ? '' : 's'}`;
-    none.hidden = n > 0;
+    const waiting = !body && needle.length > 1;  // full text still loading: no 'nothing matches' yet
+    count.textContent = waiting ? 'Searching the full text…' : `${n} record${n === 1 ? '' : 's'}`;
+    none.hidden = n > 0 || waiting;
   };
   q.addEventListener('input', apply);
   for (const t of tabs)

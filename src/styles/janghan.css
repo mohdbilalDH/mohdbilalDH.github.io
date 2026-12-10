@@ -20,7 +20,11 @@
 .jh-bar nav a { display: inline-flex; align-items: center; min-height: 56px; white-space: nowrap; text-decoration: none;
   font: 500 14px/1 var(--f-ui); color: var(--jh-ink); border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
 .jh-bar nav a:hover, .jh-bar nav a[aria-current] { border-bottom-color: var(--jh-vermilion); color: var(--jh-ink); }
-@media (max-width: 900px) { .jh-bar ul { justify-content: flex-start; } }
+@media (max-width: 900px) {
+  .jh-bar ul { justify-content: flex-start; padding-right: 32px; }
+  /* the menu scrolls sideways on a phone: fade its right edge so the cut reads as "more" */
+  .jh-bar nav { mask-image: linear-gradient(to right, var(--jh-ink) calc(100% - 40px), transparent); }
+}
 
 /* ---- type ---- */
 .jh-kicker { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--jh-vermilion-ink); margin: 0 0 12px; }

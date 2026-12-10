@@ -87,8 +87,9 @@ comps.forEach((c, ci) => {
         </p>
       </div>
       <figure class="net">
+        <p class="jh-note net__hint" aria-hidden="true">Swipe sideways to see every group →</p>
         <div class="net__scroll" tabindex="0" role="group" aria-label="Diagram, scrollable">
-        <svg viewBox={`0 0 ${total} ${NH}`} role="img" aria-labelledby="net-t">
+        <svg viewBox={`0 0 ${total} ${NH}`} style={`--net-min: ${Math.round(total * 0.85)}px`} role="img" aria-labelledby="net-t">
           <title id="net-t">Diagram of the {ties.length} ties listed in the table below</title>
           {ties.map((t) => { const [x1, y1] = pos.get(t.a.id)!, [x2, y2] = pos.get(t.b!.id)!; return (
             <line x1={x1} y1={y1} x2={x2} y2={y2} class={t.basis === 'documented' ? 'net__e' : 'net__e net__e--inf'}><title>{t.type} ({t.basis})</title></line>
@@ -127,6 +128,9 @@ comps.forEach((c, ci) => {
   .net { margin: 0 0 32px; }
   .net__scroll { overflow-x: auto; }
   .net svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .net__hint { display: none; }
+  /* phone: width from the layout (--net-min, set inline) keeps labels about 15px; the reader swipes */
+  @media (max-width: 900px) { .net svg { min-width: var(--net-min); } .net__hint { display: block; margin: 0 0 8px; } }
   .net__e { stroke: var(--jh-ink); stroke-width: 2; }
   .net__e--inf { stroke: var(--jh-doubt); stroke-dasharray: 6 6; }
   .net__n { fill: var(--jh-leaf); stroke: var(--jh-indigo); stroke-width: 2.5; }

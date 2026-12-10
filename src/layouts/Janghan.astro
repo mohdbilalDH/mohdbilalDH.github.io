@@ -34,6 +34,15 @@ const nav = [
         </nav>
       </div>
     </div>
+    <script>
+      // On a phone the section menu scrolls sideways; bring the current section into view.
+      const n = document.querySelector<HTMLElement>('.jh-bar nav');
+      const a = n?.querySelector<HTMLElement>('[aria-current]');
+      if (n && a) requestAnimationFrame(() => {
+        if (n.scrollWidth > n.clientWidth)
+          n.scrollLeft += a.getBoundingClientRect().left - n.getBoundingClientRect().left - (n.clientWidth - a.offsetWidth) / 2;
+      });
+    </script>
     <slot />
     <footer class="jh-foot">
       <div class="wrap jh-foot__in">

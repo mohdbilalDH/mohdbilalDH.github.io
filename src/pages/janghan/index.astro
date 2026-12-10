@@ -185,5 +185,6 @@ const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { 
   .year__e span { opacity: 0.85; }
   @media (max-width: 640px) { .year__axis { display: none; } }
   blockquote footer { font-size: 14px; color: var(--jh-muted); margin-top: 6px; }
-  @media (max-width: 900px) { .hero__in { grid-template-columns: minmax(0, 1fr); } .hero__cover img { max-width: 280px; } }
+  /* phone: title and argument first, then the cover */
+  @media (max-width: 900px) { .hero__in { grid-template-columns: minmax(0, 1fr); } .hero__cover { order: 2; } .hero__cover img { max-width: 260px; } }
 </style>
