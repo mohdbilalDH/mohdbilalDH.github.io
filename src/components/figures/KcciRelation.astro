@@ -1,87 +1,94 @@
 ---
-import FigureFrame from '../FigureFrame.astro';
-// The article's figure 3a: how heritage related to Hallyu in each heritage edition, by period. One
-// relation per edition, so each bar is the period's heritage editions (75 / 17 / 69) and its parts add up.
-// Drawn as counts, not shares, because the 2020–21 bar rests on 17 editions. Each relation has its own
-// pattern as well as tone, and the count is printed in or beside its segment.
+// Essay chart 2: one square per heritage programme edition, by period (the article's figure 3a as units).
+// States the reader steps through (data-state; without JavaScript the last one shows):
+//   1 every heritage edition, hollow;  2 the editions with any Hallyu content, hatched;
+//   3 the editions where Hallyu was a bridge to heritage or its umbrella, solid.
+// One relation per edition (the strongest, as in the article), so the squares of a period add up to its
+// heritage editions; kcci-views.mjs asserts 75 / 17 / 69. Fill, not colour alone, carries the category.
 import D from '../../data/kcci.json';
-const rel = ['no Hallyu', 'other role', 'co-located', 'bridged', 'umbrella'] as const;
-const names: Record<string, string> = { 'no Hallyu': 'No Hallyu', 'other role': 'Other Hallyu role (e.g. a guest)', 'co-located': 'Staged side by side',
-  bridged: 'Hallyu as a bridge', umbrella: 'Under a Hallyu umbrella' };
-const rows = D.fig3a as Record<string, string | number>[];
-const total = (r: Record<string, string | number>) => rel.reduce((a, k) => a + (r[k] as number), 0);
-const max = Math.max(...rows.map(total));
-const X0 = 86, PLOT = 560, BAR = 26, GROUP = 46, Y0 = 70;
-const W = X0 + PLOT + 60, H = Y0 + rows.length * GROUP;
-const sx = PLOT / max;
-const fill: Record<string, string> = { 'no Hallyu': 'var(--white)', 'other role': 'url(#kr-dots)', 'co-located': 'url(#kr-hatch)', bridged: 'var(--navy)', umbrella: 'url(#kr-cross)' };
-const ink: Record<string, string> = { 'no Hallyu': 'var(--heading)', 'other role': 'var(--heading)', 'co-located': 'var(--heading)', bridged: 'var(--white)', umbrella: 'var(--heading)' };
-const last = rows.at(-1)!;
-const title = `No heritage edition used Hallyu as a bridge or umbrella before 2020; in ${last.period}, ${(last.bridged as number) + (last.umbrella as number)} of ${total(last)} did`;
-const alt = 'Stacked bars of heritage editions by their relation to Hallyu, by period. ' +
-  rows.map((r) => `${r.period} (${total(r)} editions): ` + rel.map((k) => `${names[k].toLowerCase()} ${r[k]}`).join(', ')).join('; ') + '.';
+const A = D.alpha as Record<string, Record<string, { a: number; n: number }>>;
+type R = (typeof D.fig3a)[number];
+const order = ['bridged', 'umbrella', 'co-located', 'other role', 'no Hallyu'] as const;
+const hallyu = (r: R) => r.bridged + r.umbrella + r['co-located'] + r['other role'];
+const bu = (r: R) => r.bridged + r.umbrella;
+const tot = (r: R) => hallyu(r) + r['no Hallyu'];
+const pct = (a: number, b: number) => ((100 * a) / b).toFixed(1);
+const S = 14, G = 3, PER = 10, PW = PER * (S + G) + 2, Y0 = 2;
+const rowsMax = Math.max(...D.fig3a.map((r) => Math.ceil(tot(r) / PER)));
+const H = Y0 + rowsMax * (S + G) + 46;
+const alt = 'Unit chart: one square per heritage programme edition. ' + D.fig3a.map((r) =>
+  `${r.period}: ${tot(r)} heritage editions, ${hallyu(r)} with any Hallyu content, ${bu(r)} with Hallyu as a bridge or umbrella (${pct(bu(r), tot(r))}%)`).join('; ') + '.';
 ---
-<FigureFrame number="3a" title={title} id="fig-relation" wide>
-  <svg class="kr" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
-    <defs>
-      <pattern id="kr-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="6" height="6" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="6" stroke="var(--navy)" stroke-width="1.5" />
-      </pattern>
-      <pattern id="kr-dots" width="6" height="6" patternUnits="userSpaceOnUse">
-        <rect width="6" height="6" fill="var(--white)" /><circle cx="3" cy="3" r="1.1" fill="var(--navy)" />
-      </pattern>
-      <pattern id="kr-cross" width="6" height="6" patternUnits="userSpaceOnUse">
-        <rect width="6" height="6" fill="var(--white)" /><path d="M0 0L6 6M6 0L0 6" stroke="var(--navy)" stroke-width="1.2" />
-      </pattern>
-    </defs>
-    {rel.map((k, i) => {
-      const x = (i % 3) * 230, y = i < 3 ? 6 : 30;
+<figure class="ew" id="fig-relation" data-state="3">
+  <div class="ew-grid" role="img" aria-label={alt}>
+    {D.fig3a.map((r, pi) => {
+      const cells = order.flatMap((k) => Array.from({ length: r[k] }, () => k));
+      const yb = Y0 + Math.ceil(tot(r) / PER) * (S + G);
       return (
-        <>
-          <rect x={x} y={y} width="14" height="14" fill={fill[k]} stroke="var(--navy)" stroke-width="1" />
-          <text x={x + 20} y={y + 12} font-family="var(--f-ui)" font-size="12.5" fill="var(--heading)">{names[k]}</text>
-        </>
-      );
-    })}
-    {rows.map((r, i) => {
-      const y = Y0 + i * GROUP;
-      let x = X0;
-      return (
-        <>
-          <text x={X0 - 10} y={y + BAR / 2 + 4} text-anchor="end" font-family="var(--f-mono)" font-size="12.5" fill="var(--heading)">{r.period}</text>
-          {rel.map((k) => {
-            const w = (r[k] as number) * sx, x0 = x; x += w;
-            return (r[k] as number) > 0 && (
-              <>
-                <rect x={x0} y={y} width={w} height={BAR} fill={fill[k]} stroke="var(--navy)" stroke-width="1" />
-                {w >= 22 && <text x={x0 + w / 2} y={y + BAR / 2 + 4} text-anchor="middle" font-family="var(--f-mono)" font-size="11.5"
-                  fill={ink[k]} paint-order="stroke" stroke={k === 'bridged' ? 'none' : 'var(--white)'} stroke-width="3">{r[k]}</text>}
-              </>
+        <svg viewBox={`0 0 ${PW} ${H}`} width={PW} aria-hidden="true">
+          {pi === 0 && (
+            <defs>
+              <pattern id="ew-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="4" height="4" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="4" stroke="var(--navy)" stroke-width="1.6" />
+              </pattern>
+            </defs>
+          )}
+          {cells.map((k, i) => {
+            const x = (i % PER) * (S + G), y = Y0 + Math.floor(i / PER) * (S + G);
+            return (
+              <g style={`--i:${i}`}>
+                <rect x={x + 1} y={y} width={S} height={S} rx="2" fill="var(--white)" stroke="var(--navy)" stroke-width="1.2" />
+                {k !== 'no Hallyu' && <rect class="l-h" x={x + 1} y={y} width={S} height={S} rx="2" fill="url(#ew-hatch)" stroke="var(--navy)" stroke-width="1.2" />}
+                {(k === 'bridged' || k === 'umbrella') && <rect class="l-b" x={x + 1} y={y} width={S} height={S} rx="2" fill="var(--navy)" />}
+              </g>
             );
           })}
-          <text x={X0 + total(r) * sx + 8} y={y + BAR / 2 + 4} font-family="var(--f-mono)" font-size="12" fill="var(--heading)">{total(r)}</text>
-        </>
+          <text x="1" y={yb + 16} class="t-strong">{r.period}</text>
+          <text x="1" y={yb + 34} class="s s1">{tot(r)} heritage editions</text>
+          <text x="1" y={yb + 34} class="s s2">{hallyu(r)} of {tot(r)} with Hallyu</text>
+          <text x="1" y={yb + 34} class="s s3">{bu(r)} of {tot(r)} · {pct(bu(r), tot(r))}%</text>
+        </svg>
       );
     })}
-  </svg>
-  <div slot="caption">
-    Heritage editions by their relation to Hallyu (counts; one relation per edition, the strongest: bridge, then umbrella,
-    then side by side, then another role). Counts too small to print inside a bar are in the data table.
-    The bridge-or-umbrella role agreed with the human coder at α {D.alpha.V3A.bridge_or_umbrella.a.toFixed(2)} in the
-    random sample but {D.alpha.V3B.bridge_or_umbrella.a.toFixed(2)} in the supplement, where the model assigned the
-    umbrella role more often than the coder. Source: the centre’s websites; AI coding under the study’s codebook.
-    <a href="/data/kcci-heritage/fig3_source.csv" download>Source data (CSV)</a>
   </div>
-  <div slot="table">
+  <p class="ek-key" aria-hidden="true">
+    <span><i class="sw sw-none"></i>heritage edition</span>
+    <span class="k2"><i class="sw sw-h"></i>with Hallyu content</span>
+    <span class="k3"><i class="sw sw-b"></i>Hallyu as bridge or umbrella</span>
+  </p>
+  <figcaption>
+    One square per heritage edition; each edition is counted once, by its strongest relation to Hallyu (bridge, then
+    umbrella, then side by side, then another role). The bridge-or-umbrella code agreed with the human coder at
+    α {A.V3A.bridge_or_umbrella.a.toFixed(2)} in the random sample but {A.V3B.bridge_or_umbrella.a.toFixed(2)} in the supplement,
+    where the model assigned the umbrella role more often than the coder. Source:
+    <a href="/data/kcci-heritage/fig3_source.csv" download>fig3_source.csv</a>.
+  </figcaption>
+  <details class="fig-table">
+    <summary>Data table for this chart</summary>
     <div class="tablewrap">
       <table>
-        <thead><tr><th scope="col">Period</th>{rel.map((k) => <th scope="col" class="num">{names[k]}</th>)}<th scope="col" class="num">Heritage editions</th></tr></thead>
-        <tbody>{rows.map((r) => <tr><th scope="row">{r.period}</th>{rel.map((k) => <td class="num">{r[k]}</td>)}<td class="num">{total(r)}</td></tr>)}</tbody>
+        <thead><tr><th scope="col">Period</th><th scope="col" class="num">Heritage editions</th><th scope="col" class="num">No Hallyu</th>
+          <th scope="col" class="num">Other Hallyu role</th><th scope="col" class="num">Side by side</th><th scope="col" class="num">Hallyu as bridge</th>
+          <th scope="col" class="num">Under a Hallyu umbrella</th><th scope="col" class="num">Bridge or umbrella, %</th></tr></thead>
+        <tbody>
+          {D.fig3a.map((r) => <tr><th scope="row">{r.period}</th><td class="num">{tot(r)}</td><td class="num">{r['no Hallyu']}</td><td class="num">{r['other role']}</td>
+            <td class="num">{r['co-located']}</td><td class="num">{r.bridged}</td><td class="num">{r.umbrella}</td><td class="num">{pct(bu(r), tot(r))}</td></tr>)}
+        </tbody>
       </table>
     </div>
-  </div>
-</FigureFrame>
+  </details>
+</figure>
 <style>
-  .kr { max-width: 860px; }
-  th[scope='row'] { font-weight: 400; text-align: left; text-transform: none; letter-spacing: normal; }
+  .ew-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 34px; }
+  .ew-grid svg { display: block; width: 172px; max-width: 100%; height: auto; }
+  .ew text { font: 400 12px var(--f-mono); fill: var(--heading); }
+  .ew .t-strong { font: 700 13px var(--f-ui); }
+  .sw-none { background: var(--white); }
+  .sw-h { background: repeating-linear-gradient(45deg, var(--white) 0 2px, var(--navy) 2px 3.5px); }
+  .sw-b { background: var(--navy); }
+  .ew .l-h, .ew .l-b { transition: opacity 0.35s ease; transition-delay: calc(var(--i) * 12ms); }
+  .ew .s { transition: opacity 0.4s ease; }
+  .ew[data-state='1'] .l-h, .ew[data-state='1'] .l-b, .ew[data-state='2'] .l-b { opacity: 0; }
+  .ew .s { opacity: 0; }
+  .ew[data-state='1'] .s1, .ew[data-state='2'] .s2, .ew[data-state='3'] .s3 { opacity: 1; }
 </style>

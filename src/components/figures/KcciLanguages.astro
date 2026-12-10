@@ -1,0 +1,132 @@
+---
+// Essay chart 3: the English and Korean websites compared. Two parts (prop `part`):
+//   shares: two features as shares of each language's documents, English and Korean bars side by side (static);
+//   pairs:  in posts published in both languages, how often a feature appeared in only one version, English
+//           only to the left, Korean only to the right. data-state 1 = all 1,540 paired posts, 2 = the 761 pairs
+//           the centre wrote itself; the bars resize between the two (without JavaScript state 2 shows).
+// Every number is a claim's evidence item in kcci.json, each checked against its deposit line by kcci-views.mjs.
+import D from '../../data/kcci.json';
+interface Props { part: 'shares' | 'pairs' }
+const { part } = Astro.props;
+const claim = (id: string) => D.findings.flatMap((f) => f.claims).find((c) => c.id === id)!;
+const ev = (id: string, label: string) => (claim(id).evidence as { label: string; n?: string; d?: string; pct?: string }[]).find((e) => e.label === label)!;
+const num = (s?: string) => Number(s);
+const files = (...ids: string[]) => [...new Set(ids.flatMap((id) => claim(id).evidence.map((e) => e.file.split('/').pop())))];
+
+// shares
+const shareRows = [
+  { label: 'UNESCO status named (inscribed elements)', en: ev('C8', 'English, inscribed element'), ko: ev('C8', 'Korean, inscribed element') },
+  { label: 'No India–Korea device in the document', en: { ...ev('C12', 'English, no device'), d: ev('C12', 'English documents').d }, ko: { ...ev('C12', 'Korean, no device'), d: ev('C12', 'Korean documents').d } },
+];
+const fmt = (e: { n?: string; d?: string; pct?: string }) => `${e.pct}%` + (e.n ? ` (${e.n} of ${e.d})` : ` of ${Number(e.d).toLocaleString('en-US')}`);
+const BW = 200, SX = 70, RH = 92;
+const SW = SX + BW + 150, SH = shareRows.length * RH;
+
+// pairs
+const feats = [{ k: 'glosses', label: 'Heritage element glossed' }, { k: 'nation-branding', label: 'Nation-branding language' }];
+const all = ev('C15', 'paired posts').d!, own = ev('C16', 'pairs written by the centre').d!;
+const pr = feats.map((f) => ({ ...f,
+  a: { en: num(ev('C15', `${f.k}, English only`).n), ko: num(ev('C15', `${f.k}, Korean only`).n) },
+  b: { en: num(ev('C16', `${f.k}, English only`).n), ko: num(ev('C16', `${f.k}, Korean only`).n) } }));
+const pmax = Math.max(...pr.flatMap((r) => [r.a.en, r.a.ko, r.b.en, r.b.ko]));
+const HALF = 120, MID = 180, PW = MID * 2, PRH = 58, PH = 34 + pr.length * PRH;
+const sc = (v: number) => v / pmax;
+const altShares = 'Bar chart comparing the English and Korean websites. ' + shareRows.map((r) => `${r.label}: English ${fmt(r.en)}, Korean ${fmt(r.ko)}`).join('; ') + '.';
+const altPairs = `Mirrored bar chart of posts published in both languages, counting pairs where a feature appears in only one version. All ${Number(all).toLocaleString('en-US')} paired posts: ` +
+  pr.map((r) => `${r.label.toLowerCase()} English only ${r.a.en}, Korean only ${r.a.ko}`).join('; ') + `. The ${own} pairs the centre wrote itself: ` +
+  pr.map((r) => `${r.label.toLowerCase()} English only ${r.b.en}, Korean only ${r.b.ko}`).join('; ') + '.';
+---
+{part === 'shares' ? (
+  <figure class="el" id="fig-lang-shares">
+    <svg viewBox={`0 0 ${SW} ${SH}`} role="img" aria-label={altShares}>
+      {shareRows.map((r, i) => {
+        const y = i * RH;
+        return (
+          <g>
+            <text x="0" y={y + 14} class="t-strong">{r.label}</text>
+            {(['en', 'ko'] as const).map((l, j) => (
+              <>
+                <text x="0" y={y + 40 + j * 26} class="t-ui">{l === 'en' ? 'English' : 'Korean'}</text>
+                <rect x={SX} y={y + 28 + j * 26} width={BW} height="16" fill="var(--ground)" />
+                <rect x={SX} y={y + 28 + j * 26} width={(BW * Number(r[l].pct)) / 100} height="16" rx="2"
+                  fill={l === 'en' ? 'var(--navy)' : 'url(#el-hatch)'} stroke="var(--navy)" stroke-width="1.2" />
+                <text x={SX + BW + 8} y={y + 40 + j * 26}>{fmt(r[l])}</text>
+              </>
+            ))}
+          </g>
+        );
+      })}
+      <defs>
+        <pattern id="el-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="4" height="4" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="4" stroke="var(--navy)" stroke-width="1.6" />
+        </pattern>
+      </defs>
+    </svg>
+    <figcaption>
+      Shares of each language’s documents; the bars run from 0 to 100 per cent. The first row counts documents that
+      presented an element on UNESCO’s list; the second, all documents. Source: the dataset’s {files('C8', 'C12').map((f, i) => <>{i > 0 && ', '}<code>{f}</code></>)}.
+    </figcaption>
+    <details class="fig-table">
+      <summary>Data table for this chart</summary>
+      <div class="tablewrap"><table>
+        <thead><tr><th scope="col">Feature</th><th scope="col">English</th><th scope="col">Korean</th></tr></thead>
+        <tbody>{shareRows.map((r) => <tr><th scope="row">{r.label}</th><td>{fmt(r.en)}</td><td>{fmt(r.ko)}</td></tr>)}</tbody>
+      </table></div>
+    </details>
+  </figure>
+) : (
+  <figure class="el" id="fig-lang-pairs" data-state="2">
+    <svg viewBox={`0 0 ${PW} ${PH}`} role="img" aria-label={altPairs}>
+      <defs>
+        <pattern id="el-hatch2" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="4" height="4" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="4" stroke="var(--navy)" stroke-width="1.6" />
+        </pattern>
+      </defs>
+      <text x={MID - 8} y="14" text-anchor="end" class="t-strong">← English version only</text>
+      <text x={MID + 8} y="14" class="t-strong">Korean version only →</text>
+      {pr.map((r, i) => {
+        const y = 34 + i * PRH;
+        return (
+          <g>
+            <text x={MID} y={y + 4} text-anchor="middle" class="t-ui">{r.label}</text>
+            <rect class="bar bar-en" x={MID - 6 - HALF} y={y + 14} width={HALF} height="18" rx="2" fill="var(--navy)"
+              style={`--a:${sc(r.a.en)};--b:${sc(r.b.en)}`} />
+            <rect class="bar bar-ko" x={MID + 6} y={y + 14} width={HALF} height="18" rx="2" fill="url(#el-hatch2)" stroke="var(--navy)" stroke-width="1.2"
+              style={`--a:${sc(r.a.ko)};--b:${sc(r.b.ko)}`} />
+            <text class="v1" x={MID - 12 - HALF - 4} y={y + 28} text-anchor="end">{r.a.en}</text>
+            <text class="v2" x={MID - 12 - HALF - 4} y={y + 28} text-anchor="end">{r.b.en}</text>
+            <text class="v1" x={MID + 12 + HALF + 4} y={y + 28}>{r.a.ko}</text>
+            <text class="v2" x={MID + 12 + HALF + 4} y={y + 28}>{r.b.ko}</text>
+          </g>
+        );
+      })}
+    </svg>
+    <p class="ek-key"><span class="v1">All {Number(all).toLocaleString('en-US')} posts published in both languages, 2016–26</span><span class="v2">The {own} pairs the centre wrote itself</span></p>
+    <figcaption>
+      Pairs in which a feature appeared in only one of the two versions (pairs with the feature in both, or in neither,
+      are not shown). The bars share one scale. Source: the dataset’s {files('C15', 'C16').map((f, i) => <>{i > 0 && ', '}<code>{f}</code></>)}.
+    </figcaption>
+    <details class="fig-table">
+      <summary>Data table for this chart</summary>
+      <div class="tablewrap"><table>
+        <thead><tr><th scope="col">Feature</th><th scope="col" class="num">All pairs: English only</th><th scope="col" class="num">All pairs: Korean only</th>
+          <th scope="col" class="num">Centre-written pairs: English only</th><th scope="col" class="num">Centre-written pairs: Korean only</th></tr></thead>
+        <tbody>{pr.map((r) => <tr><th scope="row">{r.label}</th><td class="num">{r.a.en}</td><td class="num">{r.a.ko}</td><td class="num">{r.b.en}</td><td class="num">{r.b.ko}</td></tr>)}</tbody>
+        <tfoot><tr><th scope="row">Pairs</th><td class="num" colspan="2">{all}</td><td class="num" colspan="2">{own}</td></tr></tfoot>
+      </table></div>
+    </details>
+  </figure>
+)}
+<style>
+  .el text { font: 400 12px var(--f-mono); fill: var(--heading); }
+  .el .t-strong { font: 700 13px var(--f-ui); }
+  .el .t-ui { font: 500 12.5px var(--f-ui); }
+  .el .bar { transform-box: fill-box; transition: transform 0.7s cubic-bezier(.2,.7,.2,1); }
+  .el .bar-en { transform-origin: 100% 50%; }
+  .el .bar-ko { transform-origin: 0% 50%; }
+  .el[data-state='1'] .bar { transform: scaleX(var(--a)); }
+  .el[data-state='2'] .bar { transform: scaleX(var(--b)); }
+  .el text.v1, .el text.v2 { transition: opacity 0.4s ease; }
+  .el[data-state='1'] text.v2, .el[data-state='2'] text.v1 { opacity: 0; }
+  .el[data-state='1'] .ek-key .v2, .el[data-state='2'] .ek-key .v1 { display: none; }
+</style>

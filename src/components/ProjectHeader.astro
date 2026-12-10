@@ -5,23 +5,18 @@
 import type { Project } from '../data/projects';
 import { kindLabel } from '../data/projects';
 import { buildDate } from '../data/build';
-// kicker replaces the kind · dates line; titleKo sets a Korean title under the h1; k on a scale
-// cell names its source key (data-k), so a test can check the number against the data.
-// heading sets a short display h1 and moves the full title under it; a "lede" slot replaces the
-// subtitle; koSummary={false} drops the Korean summary when the page carries its own; balance lays
-// five scale cells out as 3 + 2 in the panel and 2 + 2 + 1 on phones (opt-in, so other pages are unchanged).
-interface Props { project: Project; scale: { n: string; unit: string; k?: string }[]; kicker?: string; titleKo?: string; heading?: string; koSummary?: boolean; balance?: boolean }
-const { project: p, scale, kicker, titleKo, heading, koSummary = true, balance = false } = Astro.props;
+interface Props { project: Project; scale: { n: string; unit: string }[] }
+const { project: p, scale } = Astro.props;
 ---
 <header class="phead">
-  <p class="phead-kind">{kicker ?? `${kindLabel[p.kind]} · ${p.dates}`}</p>
-  <h1>{heading ?? p.title}</h1>{heading && <p class="phead-full">{p.title}</p>}{titleKo && <p class="phead-ko" lang="ko">{titleKo}</p>}
-  {Astro.slots.has('lede') ? <div class="phead-sub phead-lede"><slot name="lede" /></div> : <p class="phead-sub">{p.subtitle}</p>}
+  <p class="phead-kind">{kindLabel[p.kind]} · {p.dates}</p>
+  <h1>{p.title}</h1>
+  <p class="phead-sub">{p.subtitle}</p>
 
-  <dl class:list={['scale', { 'scale--5': balance && scale.length === 5 }]}>
+  <dl class="scale">
     {scale.map((s) => (
       <div class="scale-cell">
-        <dt class="scale-n mono" data-k={s.k}>{s.n}</dt>
+        <dt class="scale-n mono">{s.n}</dt>
         <dd class="scale-u">{s.unit}</dd>
       </div>
     ))}
@@ -34,25 +29,16 @@ const { project: p, scale, kicker, titleKo, heading, koSummary = true, balance =
     <span class="phead-meta">page built {buildDate}</span>
   </p>
 
-  {koSummary && (
-    <details class="ko-summary">
-      <summary><span lang="ko">한국어 요약</span></summary>
-      <p lang="ko">{p.summaryKo}</p>
-    </details>
-  )}
+  <details class="ko-summary">
+    <summary><span lang="ko">한국어 요약</span></summary>
+    <p lang="ko">{p.summaryKo}</p>
+  </details>
 </header>
 <style>
   .phead { padding: 64px 0 32px; border-bottom: 1px solid var(--hairline); margin-bottom: 40px; }
   .phead-kind { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 14px; }
   .phead h1 { font: 600 var(--t-page)/1.18 var(--f-title); color: var(--title); margin: 0 0 14px; max-width: 20ch; }
   .phead-sub { font: 400 21px/1.5 var(--f-ui); color: var(--heading); max-width: 52ch; margin: 0 0 30px; }
-  .phead-full { font: 500 17px/1.5 var(--f-ui); color: var(--heading); max-width: 52ch; margin: -4px 0 10px; }
-  .phead-lede :global(p) { margin: 0 0 10px; }
-  .phead-lede :global(p:last-child) { margin-bottom: 0; }
-  .phead-lede :global(.lede-q) { font-size: 16px; line-height: 1.6; }
-  /* Five cells: one row of five from 561px; on phones two columns with the fifth across the row. */
-  .scale--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  @media (max-width: 560px) { .scale--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scale--5 .scale-cell:last-child { grid-column: 1 / -1; } }
 
   /* The scale line: the corpus counted in its own units, before any prose. */
   .scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 20px; margin: 0 0 26px;
@@ -80,10 +66,6 @@ const { project: p, scale, kicker, titleKo, heading, koSummary = true, balance =
     .phead .scale { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr));
       background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-tile); padding: 6px 24px; overflow: hidden; }
     .scale-cell { border-right: 0; border-bottom: 1px solid var(--hairline); margin-bottom: -1px; padding: 16px 0; }
-    /* five cells in the panel: three across, then two across the same width */
-    .phead .scale--5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .scale--5 .scale-cell { grid-column: span 2; }
-    .scale--5 .scale-cell:nth-child(n + 4) { grid-column: span 3; }
     .phead .phead-status { grid-column: 1 / -1; margin-top: 30px; }
     .phead .ko-summary { grid-column: 1 / -1; }
   }

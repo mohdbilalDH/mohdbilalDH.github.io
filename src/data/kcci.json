@@ -978,13 +978,31 @@
             },
             {
               "file": "results/RESULTS_H1-H5.md",
+              "label": "glosses, Korean only",
+              "match": "| GLOSS | 15 | 32 | 25 | 1.28 | 0.427 | 23 | 14 |",
+              "n": "14"
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
               "label": "nation-branding, English only",
               "match": "| NATION_BRANDING | 158 | 59 | 78 | 1.32 | 0.124 | 36 | 51 |",
               "n": "36"
             },
             {
               "file": "results/RESULTS_H1-H5.md",
+              "label": "nation-branding, Korean only",
+              "match": "| NATION_BRANDING | 158 | 59 | 78 | 1.32 | 0.124 | 36 | 51 |",
+              "n": "51"
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
               "label": "tradition claims, English only",
+              "match": "| tradition_claim | 13 | 26 | 21 | 0.81 | 0.560 | 20 | 20 |",
+              "n": "20"
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "tradition claims, Korean only",
               "match": "| tradition_claim | 13 | 26 | 21 | 0.81 | 0.560 | 20 | 20 |",
               "n": "20"
             }
@@ -1013,9 +1031,21 @@
             },
             {
               "file": "results/RESULTS_H1-H5.md",
+              "label": "glosses, Korean only",
+              "match": "| GLOSS | 14 | 20 | 6 | 3.33 | 0.009 | 13 | 0 |",
+              "n": "0"
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
               "label": "nation-branding, English only",
               "match": "| NATION_BRANDING | 79 | 26 | 11 | 0.42 | 0.020 | 15 | 3 |",
               "n": "15"
+            },
+            {
+              "file": "results/RESULTS_H1-H5.md",
+              "label": "nation-branding, Korean only",
+              "match": "| NATION_BRANDING | 79 | 26 | 11 | 0.42 | 0.020 | 15 | 3 |",
+              "n": "3"
             }
           ],
           "id": "C16",

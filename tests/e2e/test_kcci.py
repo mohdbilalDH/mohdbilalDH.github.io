@@ -38,9 +38,11 @@ with Browser() as b:
         p = b.page(w, 900)
         p.goto(URL)
         p.wait_for_load_state("networkidle")
+        # the full record is a set of closed disclosures; open them so their text can be read
+        p.evaluate("document.querySelectorAll('details.rec').forEach(d => d.open = true)")
 
         check(p.locator("h1").inner_text().strip() == "Heritage and Hallyu at the Korean Cultural Centre India, 2012–2026", f"{w}: h1 is the short display title")
-        check(p.locator(".phead-full").inner_text().strip().startswith("Korean Heritage and Cultural Programming: A Content Analysis"), f"{w}: full article title under the h1")
+        check(p.locator(".full-title").inner_text().strip().startswith("Korean Heritage and Cultural Programming: A Content Analysis"), f"{w}: full article title under the h1")
         ko = p.locator(f"[lang='ko']:text-is('{KO}')")
         check(ko.count() == 1, f"{w}: Korean title once, with lang=ko")
 
@@ -55,7 +57,7 @@ with Browser() as b:
         for k in ("counts.versions", "counts.posts", "counts.editions", "counts.collected",
                   "counts.archived_missing", "counts.archived_recovered", "alpha.V3A.heritage_element.a"):
             check(k in keys, f"{w}: {k} is on the page")
-        check(p.locator(".phead .scale [data-k]").count() >= 5, f"{w}: the scale line is drawn from kcci.json")
+        check(p.locator(".scale-cell").count() == 0, f"{w}: no metric boxes")
         check(p.locator("#method [data-k]").count() >= 8, f"{w}: How it was made is drawn from kcci.json")
 
         items = p.locator("#findings li.finding")
@@ -116,26 +118,59 @@ with Browser() as b:
             check(s not in body, f"{w}: page text has no {s!r}")
         check("version 1.1" in body and "Version 1.1" in body, f"{w}: dataset and citation say version 1.1")
         check("human coding" not in body.lower(), f"{w}: AI codes never called human coding")
-        hrefs = p.eval_on_selector_all("a.btn", "els => els.map(e => e.getAttribute('href'))")
-        check(all(h and h != "#" for h in hrefs), f"{w}: no empty button ({hrefs})")
-        check(p.locator("a.btn", has_text="Dataset").get_attribute("href") == "https://doi.org/" + D["links"]["dataset_concept_doi"],
-              f"{w}: Dataset button resolves to the concept DOI")
-        # run.sh builds once without KCCI_TEST_DOI: the article has no DOI yet, so no Article button.
+        check("Publication details will be added when the article is published." in body, f"{w}: article publication pending, in the agreed words")
         check(p.locator("a.btn", has_text="Article").count() == 0, f"{w}: no Article button without a DOI")
-        check(p.locator("a.btn", has_text="Code").count() == 0, f"{w}: no Code or Codebook button")
+        check(p.locator(f"a[href='https://doi.org/{D['links']['dataset_concept_doi']}']").count() >= 2, f"{w}: dataset DOI linked (status line and citation)")
+
+        # the record's figures (cards) and the essay's stepped charts
         figs = p.locator("figure.fig")
-        check(figs.count() == 7, f"{w}: seven figures ({figs.count()})")
+        check(figs.count() == 5, f"{w}: five figures in the record ({figs.count()})")
         for i in range(figs.count()):
             fig = figs.nth(i)
             check(fig.locator("details.fig-table table").count() == 1, f"{w}: figure {i + 1} has a data table")
             check(fig.locator("figcaption a[href^='/data/kcci-heritage/'][download]").count() == 1, f"{w}: figure {i + 1} links its source CSV")
             check(fig.locator("svg[role='img'][aria-label]").count() == 1, f"{w}: figure {i + 1} has a text description")
+        essay = p.locator("figure.ek, figure.ew, figure.el")
+        check(essay.count() == 4, f"{w}: four essay charts ({essay.count()})")
+        for i in range(essay.count()):
+            fig = essay.nth(i)
+            check(fig.locator("details.fig-table table").count() == 1, f"{w}: essay chart {i + 1} has a data table")
+            check(fig.locator("[role='img'][aria-label]").count() == 1, f"{w}: essay chart {i + 1} has a text description")
+        for sel, n in (("#years", 3), ("#hallyu", 3), ("#languages", 2)):
+            btns = p.locator(f"{sel} .stepper button")
+            check(btns.count() == n and p.locator(f"{sel} .stepper").is_visible(), f"{w}: {sel} has {n} step buttons")
+            for k in range(n, 0, -1):
+                btns.nth(k - 1).click()
+                st = p.locator(f"{sel} .scrolly [data-state]").get_attribute("data-state")
+                check(st == str(k) and btns.nth(k - 1).get_attribute("aria-pressed") == "true", f"{w}: {sel} button {k} sets state {st}")
+        # photographs: alt text, a credit with licence and source, never shown larger than the file
+        imgs = p.locator("main img")
+        check(imgs.count() == 5, f"{w}: five photographs ({imgs.count()})")
+        for i in range(imgs.count()):
+            im = imgs.nth(i)
+            im.scroll_into_view_if_needed()
+            check(len(im.get_attribute("alt") or "") > 30, f"{w}: photo {i + 1} has alt text")
+            fc = im.locator("xpath=following-sibling::figcaption")
+            check(fc.locator("a[href='https://creativecommons.org/licenses/by-sa/2.0/']").count() == 1
+                  and fc.locator("a[href^='https://commons.wikimedia.org/wiki/File:']").count() == 1, f"{w}: photo {i + 1} credited with licence and source")
+            nat, shown_w = im.evaluate("e => [e.naturalWidth, e.getBoundingClientRect().width]")
+            check(nat > 0 and shown_w <= nat + 1, f"{w}: photo {i + 1} not upscaled ({shown_w:.0f} of {nat})")
 
         if w == 375:
             sw = p.evaluate("document.documentElement.scrollWidth")
             check(sw <= 375, f"375: no horizontal overflow ({sw})")
             tall = p.evaluate("[...document.querySelectorAll('.rmark')].filter(e => e.getBoundingClientRect().height > 2 * parseFloat(getComputedStyle(e).lineHeight) + 2).length")
             check(tall == 0, f"375: no mark taller than two lines ({tall})")
+
+    # reduced motion: the charts change state without transitions
+    rm = b.page(1280, 900)
+    rm.emulate_media(reduced_motion="reduce")
+    rm.goto(URL)
+    dur = rm.evaluate("getComputedStyle(document.querySelector('#fig-years .her')).transitionDuration")
+    check(all(float(x.rstrip('s')) == 0 for x in dur.split(',')), f"reduced motion: no chart transitions ({dur})")
+    # a link to a part of the record opens it
+    rm.goto(URL + "#propositions")
+    check(rm.evaluate("document.getElementById('propositions').open") is True, "a #propositions link opens that part")
 
     heads = b.page()
     heads.goto(URL)

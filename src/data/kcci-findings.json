@@ -229,8 +229,11 @@
           "evidence": [
             { "label": "paired posts", "d": "1540", "file": "results/RESULTS_H1-H5.md", "match": "ID-paired documents 2016–26: 1540." },
             { "label": "glosses, English only", "n": "23", "file": "results/RESULTS_H1-H5.md", "match": "| GLOSS | 15 | 32 | 25 | 1.28 | 0.427 | 23 | 14 |" },
+            { "label": "glosses, Korean only", "n": "14", "file": "results/RESULTS_H1-H5.md", "match": "| GLOSS | 15 | 32 | 25 | 1.28 | 0.427 | 23 | 14 |" },
             { "label": "nation-branding, English only", "n": "36", "file": "results/RESULTS_H1-H5.md", "match": "| NATION_BRANDING | 158 | 59 | 78 | 1.32 | 0.124 | 36 | 51 |" },
-            { "label": "tradition claims, English only", "n": "20", "file": "results/RESULTS_H1-H5.md", "match": "| tradition_claim | 13 | 26 | 21 | 0.81 | 0.560 | 20 | 20 |" }
+            { "label": "nation-branding, Korean only", "n": "51", "file": "results/RESULTS_H1-H5.md", "match": "| NATION_BRANDING | 158 | 59 | 78 | 1.32 | 0.124 | 36 | 51 |" },
+            { "label": "tradition claims, English only", "n": "20", "file": "results/RESULTS_H1-H5.md", "match": "| tradition_claim | 13 | 26 | 21 | 0.81 | 0.560 | 20 | 20 |" },
+            { "label": "tradition claims, Korean only", "n": "20", "file": "results/RESULTS_H1-H5.md", "match": "| tradition_claim | 13 | 26 | 21 | 0.81 | 0.560 | 20 | 20 |" }
           ],
           "denominator": "posts in both languages, 2016–26"
         },
@@ -242,7 +245,9 @@
           "evidence": [
             { "label": "pairs written by the centre", "d": "761", "file": "results/RESULTS_H1-H5.md", "match": "ID-paired documents 2016–26: 761." },
             { "label": "glosses, English only", "n": "13", "file": "results/RESULTS_H1-H5.md", "match": "| GLOSS | 14 | 20 | 6 | 3.33 | 0.009 | 13 | 0 |" },
-            { "label": "nation-branding, English only", "n": "15", "file": "results/RESULTS_H1-H5.md", "match": "| NATION_BRANDING | 79 | 26 | 11 | 0.42 | 0.020 | 15 | 3 |" }
+            { "label": "glosses, Korean only", "n": "0", "file": "results/RESULTS_H1-H5.md", "match": "| GLOSS | 14 | 20 | 6 | 3.33 | 0.009 | 13 | 0 |" },
+            { "label": "nation-branding, English only", "n": "15", "file": "results/RESULTS_H1-H5.md", "match": "| NATION_BRANDING | 79 | 26 | 11 | 0.42 | 0.020 | 15 | 3 |" },
+            { "label": "nation-branding, Korean only", "n": "3", "file": "results/RESULTS_H1-H5.md", "match": "| NATION_BRANDING | 79 | 26 | 11 | 0.42 | 0.020 | 15 | 3 |" }
           ],
           "denominator": "paired posts written by the centre in both languages"
         }

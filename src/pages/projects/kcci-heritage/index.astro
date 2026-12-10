@@ -7,16 +7,15 @@
 // src/data/kcci.json (scripts/kcci-views.mjs, built from the Zenodo deposit and checked line by line);
 // a number in the markup carries its key as data-k for the e2e test.
 import Project from '../../../layouts/Project.astro';
-import ProjectHeader from '../../../components/ProjectHeader.astro';
 import ProjectNav from '../../../components/ProjectNav.astro';
 import ResearchQuestion from '../../../components/ResearchQuestion.astro';
-import Button from '../../../components/Button.astro';
 import CiteBlock from '../../../components/CiteBlock.astro';
 import ReliabilityMark from '../../../components/ReliabilityMark.astro';
 import KcciDomains from '../../../components/figures/KcciDomains.astro';
 import KcciPeriodBars from '../../../components/figures/KcciPeriodBars.astro';
 import KcciRelation from '../../../components/figures/KcciRelation.astro';
 import KcciTimeline from '../../../components/figures/KcciTimeline.astro';
+import KcciLanguages from '../../../components/figures/KcciLanguages.astro';
 import D from '../../../data/kcci.json';
 import { projects } from '../../../data/projects';
 import { buildDate } from '../../../data/build';
@@ -36,25 +35,43 @@ const ver = p.version.replace(/^Dataset v/, ''); // projects.ts gives the status
 const datasetTitle = 'Korean Cultural Centre India website programme corpus, 2012–2026: identifiers, AI codes, codebook and analysis scripts';
 const nA = A.V3A.heritage_element.n, nB = A.V3B.heritage_element.n;
 
-const scale = [
-  { n: n(C.versions), unit: 'language versions, English and Korean', k: 'counts.versions' },
-  { n: n(C.posts), unit: 'posts, the whole website', k: 'counts.posts' },
-  { n: n(C.editions), unit: 'programme editions', k: 'counts.editions' },
-  { n: String(D.hypotheses.length), unit: 'propositions fixed before coding', k: 'hypotheses.length' },
-  { n: String(nA + nB), unit: 'versions blind-checked by a human coder', k: 'alpha.blind_checked' },
-];
-
 const sections = [
-  { id: 'summary', label: 'Summary' },
   { id: 'question', label: 'Question' },
-  { id: 'findings', label: 'Findings' },
-  { id: 'propositions', label: 'Propositions' },
-  { id: 'figures', label: 'Figures' },
-  { id: 'method', label: 'Method' },
-  { id: 'ai-use', label: 'AI use' },
-  { id: 'data', label: 'Data & code' },
-  { id: 'references', label: 'References' },
+  { id: 'years', label: 'Fourteen years' },
+  { id: 'hallyu', label: 'Heritage and Hallyu' },
+  { id: 'languages', label: 'Two languages' },
+  { id: 'limits', label: 'Limits' },
+  { id: 'record', label: 'Full record' },
 ];
+const claim = (id: string) => D.findings.flatMap((f) => f.claims).find((c) => c.id === id)!;
+const ys = D.timeline.years;
+const peak = ys.reduce((a, y) => (y.editions > a.editions ? y : a));
+const firstHer = ys.find((y) => y.heritage > 0)!.year;
+const herEvery = ys.filter((y) => y.year >= firstHer).every((y) => y.heritage > 0);
+if (!herEvery) throw new Error('kcci: the timeline text says heritage appears every year from ' + firstHer);
+const pubLabel = 'Publication details will be added when the article is published.';
+// Korea.net photographs on Wikimedia Commons, CC BY-SA 2.0 (the centre's own post images are not openly
+// licensed; a permission request is drafted in the DH-3 workspace). Captions say only what the Commons record says.
+const commons = 'https://commons.wikimedia.org/wiki/File:';
+const img = {
+  samulnori: { src: '/images/kcci/samulnori-delhi-2013.jpg', w: 700, h: 466, file: 'Musicians_give_a_samulnori_performance_in_New_Delhi_in_2013.jpg',
+    alt: 'Musicians in white and black hanbok play drums and gongs at the front of a stage, with a traditional orchestra seated behind them.',
+    cap: 'Samulnori at the “Falling in Love with Korean Music” concert, New Delhi, 11 October 2013.' },
+  opening: { src: '/images/kcci/opening-2012.jpg', w: 500, h: 347, file: 'South_Korean_Minister_Choe_and_Indian_Minister_of_Culture_Chandresh_Kumari_Katoch_pose_for_a_picture_at_the_opening_ceremony_of_the_Korean_Cultural_Center_in_New_Delhi.jpg',
+    alt: 'Six people stand before a wall of Korean patterned panels: four men in suits, a woman in a sari and a man in a long blue traditional coat.',
+    cap: 'The opening ceremony of the centre in New Delhi, 13 December 2012: South Korea’s Minister Choe (third from right) and India’s Minister of Culture Chandresh Kumari Katoch (fourth from right).' },
+  pansori: { src: '/images/kcci/pansori-delhi-2013.jpg', w: 700, h: 466, file: 'Pansori_vocalist_Yoo_Ha-young_performs_an_excerpt_from_Heungboga_in_New_Delhi_in_2013.jpg',
+    alt: 'A singer in a green and pink hanbok holds out a folding fan while a drummer in a hat and pale coat plays a barrel drum beside her.',
+    cap: 'Pansori singer Yoo Ha-young performs from Heungboga, New Delhi, 11 October 2013.' },
+  daegeum: { src: '/images/kcci/daegeum-mumbai-2013.jpg', w: 700, h: 466, file: 'A_Korean_musician_plays_the_daegeum_during_a_concert_in_Mumbai_in_2013.jpg',
+    alt: 'A musician in a blue traditional coat plays a long bamboo flute, with orchestra members in black behind him.',
+    cap: 'The daegeum, a large bamboo flute, at the same concert series in Mumbai, 13 October 2013.' },
+  poster: { src: '/images/kcci/kpop-festival-2014.jpg', w: 700, h: 516, file: 'Poster_promoting_the_K-pop_festival_2014_india.jpg',
+    alt: 'Yellow and green poster: Korean Cultural Centre India in association with Korea Tourism Organization India presents K-Pop Festival 2014 India, Grand Finale, Sirifort Auditorium, New Delhi, 30 August, 5 pm, entry free.',
+    cap: 'The centre’s own Hallyu programme: the poster for the K-Pop Festival 2014 India grand finale.' },
+};
+type Img = (typeof img)[keyof typeof img];
+const credit = (i: Img) => ({ by: 'Korea.net / Korean Culture and Information Service', page: commons + i.file });
 
 // plain names for the codes a claim rests on
 const names: Record<string, string> = {
@@ -101,56 +118,32 @@ const jsonld = {
   citationAuthors={['Bilal, Mohd', 'Ranjan, Santosh Kumar']} jsonld={jsonld}
   citationDoi={L.article_doi} citationJournal={L.article_journal} citationVolume={L.article_volume}>
 
-  <div class="wrap">
-    <!-- DRAFT: author check (O4): display title and plain-language finding -->
-    <ProjectHeader project={p} scale={scale} titleKo={titleKo} heading={heading} koSummary={false} balance
-      kicker={`${p.tags.join(' · ')} · ${p.dates}`}>
-      <Fragment slot="lede">
-        <p><strong>Hallyu did not push heritage out of the centre’s programme; it changed how heritage was presented.</strong></p>
-        <p class="lede-q">Heritage was in <span data-k="figure.0.2012–19">{yr(H['2012–19'])}</span>% of programme editions in 2012–19 and
-          <span data-k="figure.0.2022–26">{yr(H['2022–26'])}</span>% in 2022–26. From 2022 a minority of heritage programmes were taught
-          or described through K-pop and K-drama; how large that minority was depends on a code the human check supports less well.
-          The record is the centre’s own website, so it shows what the centre presented, not what audiences took from it.</p>
-      </Fragment>
-    </ProjectHeader>
-
-    <div class="btn-row buttons">
-      {L.article_doi && <Button href={doi(L.article_doi)}>Article</Button>}
-      <Button href={dataset} variant={L.article_doi ? 'ghost' : 'primary'}>Dataset</Button>
+  <!-- DRAFT: author check (O4): heading, lede, chapter titles and the linking sentences between claims are new
+       wording; every claim sentence is the claim's own text from src/data/kcci-findings.json -->
+  <header class="hero wrap">
+    <div class="hero-text">
+      <p class="kicker">{p.tags.join(' · ')} · {p.dates}</p>
+      <h1>{heading}</h1>
+      <p class="full-title">{p.title}</p>
+      <p class="ko-title" lang="ko">{titleKo}</p>
+      <p class="lede"><strong>Hallyu did not push heritage out of the centre’s programme; it changed how heritage was presented.</strong></p>
+      <p class="status">
+        <span class="dot" aria-hidden="true"></span><b>Article:</b> {pubLabel}
+        <span class="sep">Dataset <a href={dataset}>version {ver}</a>, published on Zenodo</span>
+        <span class="sep">page built {buildDate}</span>
+      </p>
     </div>
-
-    <KcciDomains />
-  </div>
+    <figure class="photo hero-photo">
+      <img src={img.samulnori.src} width={img.samulnori.w} height={img.samulnori.h} alt={img.samulnori.alt} />
+      <figcaption>{img.samulnori.cap} <span class="cr">Photo: {credit(img.samulnori).by}, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, via <a href={credit(img.samulnori).page}>Wikimedia Commons</a>.</span></figcaption>
+    </figure>
+  </header>
 
   <ProjectNav sections={sections} />
 
   <div class="wrap">
-    <section class="section" id="summary" aria-labelledby="summary-h">
-      <h2 id="summary-h"><span class="mark">Summary</span>The article in brief</h2>
-      <div class="prose">
-        <div class="langswitch" role="group" aria-label="Language of the summary" hidden>
-          <button type="button" data-lang="en" aria-pressed="true">English</button>
-          <button type="button" data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
-        </div>
-        <div class="sumpanel" data-panel="en" lang="en">
-          <p class="sumlabel">Abstract</p>
-          <p>{D.summary.en}</p>
-        </div>
-        <div class="sumpanel" data-panel="ko" lang="ko">
-          <p class="sumlabel">국문요약</p>
-          <p>{D.summary.ko}</p>
-        </div>
-        <p class="note">Both are the authors’ own abstracts from the article. The findings, propositions and figures below give the
-          fuller results with their counts and checks{L.article_doi ? <>; the <a href={doi(L.article_doi)}>article</a> has the full methods and discussion</> : '; the article has the full methods and discussion'}.</p>
-      </div>
-    </section>
-
-    <!-- DRAFT: author check (O4) -->
     <ResearchQuestion>
-      <p>
-        What place did Korean heritage hold in the Korean Cultural Centre India’s public programme,
-        and how was it presented alongside Hallyu?
-      </p>
+      <p>What place did Korean heritage hold in the Korean Cultural Centre India’s public programme, and how was it presented alongside Hallyu?</p>
       <p slot="prior">
         Studies of Korean cultural centres abroad have examined single programme types or short periods: K-pop and
         traditional dance in eleven European centres (Cheon and Choi 2024), gugak courses (Cho 2017), one year of the
@@ -161,8 +154,138 @@ const jsonld = {
       </p>
     </ResearchQuestion>
 
-    <section class="section" id="findings" aria-labelledby="findings-h">
-      <h2 id="findings-h"><span class="mark">Findings</span>What we found, claim by claim</h2>
+    <div class="opening">
+      <figure class="photo">
+        <img src={img.opening.src} width={img.opening.w} height={img.opening.h} alt={img.opening.alt} loading="lazy" />
+        <figcaption>{img.opening.cap} <span class="cr">Photo: {credit(img.opening).by}, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, via <a href={credit(img.opening).page}>Wikimedia Commons</a>.</span></figcaption>
+      </figure>
+      <div class="opening-text">
+        <p>The centre opened in New Delhi in December 2012. This study read everything it had published about its programme:
+          every post on its English and Korean websites as they stood on <span data-k="counts.collected">{day}</span>,
+          <span data-k="counts.versions">{n(C.versions)}</span> language versions of <span data-k="counts.posts">{n(C.posts)}</span> posts,
+          which together describe <span data-k="counts.editions">{n(C.editions)}</span> programme editions.</p>
+        <p class="hint">Scroll through each chart, or use its step buttons; every chart has a data table.</p>
+      </div>
+    </div>
+
+    <section class="chapter" id="years" aria-labelledby="years-h">
+      <h2 id="years-h"><span class="mark">1</span>Fourteen years of programmes</h2>
+      <div class="scrolly">
+        <div class="scrolly-fig">
+          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
+            <button type="button" data-go="1">The record</button><button type="button" data-go="2">Heritage</button><button type="button" data-go="3">By period</button>
+          </div>
+          <KcciTimeline />
+          <p class="visually-hidden" aria-live="polite" data-live></p>
+        </div>
+        <div class="steps">
+          <div class="step" data-step="1"><p>Each column is a year of programme editions on the centre’s websites. The record peaks in
+            {peak.year}, with {peak.editions} editions, and thins after 2023. Hatched tops are editions whose content cannot be known; {D.timeline.partial_year} stops at the collection date.</p></div>
+          <div class="step" data-step="2"><p>The yellow part of each column is the editions that included Korean heritage. From {firstHer} it is there in every year.</p></div>
+          <div class="step" data-step="3"><p>{claim('C1').text}</p><ReliabilityMark claim={claim('C1')} />
+            <p>{claim('C2').text}</p><ReliabilityMark claim={claim('C2')} /></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="photo-pair">
+      {[img.pansori, img.daegeum].map((i) => (
+        <figure class="photo">
+          <img src={i.src} width={i.w} height={i.h} alt={i.alt} loading="lazy" />
+          <figcaption>{i.cap} <span class="cr">Photo: {credit(i).by}, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, via <a href={credit(i).page}>Wikimedia Commons</a>.</span></figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <section class="chapter" id="hallyu" aria-labelledby="hallyu-h">
+      <h2 id="hallyu-h"><span class="mark">2</span>Heritage and Hallyu</h2>
+      <div class="chapter-intro">
+        <div>
+          <p class="big">{claim('C3').text}</p>
+          <ReliabilityMark claim={claim('C3')} />
+          <p>What changed was the relation between the two inside heritage programmes.</p>
+        </div>
+        <figure class="photo poster">
+          <img src={img.poster.src} width={img.poster.w} height={img.poster.h} alt={img.poster.alt} loading="lazy" />
+          <figcaption>{img.poster.cap} <span class="cr">Image: {credit(img.poster).by}, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, via <a href={credit(img.poster).page}>Wikimedia Commons</a>.</span></figcaption>
+        </figure>
+      </div>
+      <div class="scrolly">
+        <div class="scrolly-fig">
+          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
+            <button type="button" data-go="1">Heritage editions</button><button type="button" data-go="2">With Hallyu</button><button type="button" data-go="3">Bridge or umbrella</button>
+          </div>
+          <KcciRelation />
+          <p class="visually-hidden" aria-live="polite" data-live></p>
+        </div>
+        <div class="steps">
+          <div class="step" data-step="1"><p>Each square is one programme edition that included heritage: {D.fig3a.map((r) => r['no Hallyu'] + r['other role'] + r['co-located'] + r.bridged + r.umbrella).join(', ').replace(/, (\d+)$/, ' and $1')} in the three periods.</p></div>
+          <div class="step" data-step="2"><p>Hatched squares had Hallyu content of some kind: a guest role, a slot side by side with heritage, a bridge or an umbrella.</p></div>
+          <div class="step" data-step="3"><p>{claim('C10').text}</p><ReliabilityMark claim={claim('C10')} />
+            <p class="small-note">{claim('C10').sensitivity}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="languages" aria-labelledby="lang-h">
+      <h2 id="lang-h"><span class="mark">3</span>Two languages, one programme</h2>
+      <div class="chapter-intro chapter-intro--chart">
+        <div>
+          <p>The centre publishes in English and in Korean. {claim('C8').text}</p><ReliabilityMark claim={claim('C8')} />
+          <p>{claim('C12').text}</p><ReliabilityMark claim={claim('C12')} />
+        </div>
+        <KcciLanguages part="shares" />
+      </div>
+      <div class="scrolly">
+        <div class="scrolly-fig">
+          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
+            <button type="button" data-go="1">All paired posts</button><button type="button" data-go="2">Written by the centre</button>
+          </div>
+          <KcciLanguages part="pairs" />
+          <p class="visually-hidden" aria-live="polite" data-live></p>
+        </div>
+        <div class="steps">
+          <div class="step" data-step="1"><p>{claim('C15').text}</p><ReliabilityMark claim={claim('C15')} /></div>
+          <div class="step" data-step="2"><p>{claim('C16').text}</p><ReliabilityMark claim={claim('C16')} /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="limits" aria-labelledby="limits-h">
+      <h2 id="limits-h"><span class="mark">Limits</span>What this corpus can and cannot show</h2>
+      <div class="prose limits">
+        <p><b>It can show</b> what the centre chose to publish about its programmes on its English and Korean websites:
+          which content it presented, in what modes and with what framing, and how this changed between 2012 and 2026.</p>
+        <p><b>It cannot show</b> how audiences received the programmes, how many people attended, what the centre or its
+          ministry intended beyond what the texts state, or what effect the programmes had. Posts from four retired boards
+          are missing, later programmes are documented more fully, and one centre cannot stand for Korean cultural
+          centres in general.</p>
+        <p><b>Agreement is not certainty about a trend.</b> The marks beside each claim give how far a blind human coder
+          agreed with the AI model’s codes (Krippendorff’s α). They say nothing about whether a change between periods would
+          survive missing posts, another counting rule or another definition; the robustness notes in the full record do.
+          The shares are counts of a surviving record, not estimates from a sample.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="record" aria-labelledby="record-h">
+      <h2 id="record-h"><span class="mark">Full record</span>Claims, propositions, method and data</h2>
+      <p class="record-note">Each part opens on its own. Links to a part (for example <a href="#propositions">#propositions</a>) open it.</p>
+
+      <details class="rec" id="summary">
+        <summary><h3>The article in brief: abstract and 국문요약</h3></summary>
+        <div class="prose">
+          <div class="langswitch" role="group" aria-label="Language of the summary" hidden>
+            <button type="button" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
+          </div>
+          <div class="sumpanel" data-panel="en" lang="en"><p class="sumlabel">Abstract</p><p>{D.summary.en}</p></div>
+          <div class="sumpanel" data-panel="ko" lang="ko"><p class="sumlabel">국문요약</p><p>{D.summary.ko}</p></div>
+          <p class="note">Both are the authors’ own abstracts from the article. {pubLabel}</p>
+        </div>
+      </details>
+
+      <details class="rec" id="findings">
+        <summary><h3 id="findings-h">All {D.findings.flatMap((f) => f.claims).length} claims, with counts, checks and sources</h3></summary>
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
@@ -175,25 +298,10 @@ const jsonld = {
           shown beside the mark and the mark goes no higher than tentative. A claim that rests on codes outside the check
           says so instead of showing an α.
         </p>
-        <p>
-          <strong>Agreement is not certainty about a trend.</strong> α measures whether the AI model and the human coder
-          coded the same documents alike. It says nothing about whether a change between periods would survive missing
-          posts, another counting rule or another definition; that is what the robustness notes report. The shares are
-          counts of a surviving record, not estimates from a sample.
-        </p>
-        <aside class="limits" aria-labelledby="limits-h">
-          <h3 id="limits-h">What this corpus can and cannot show</h3>
-          <p><b>It can show</b> what the centre chose to publish about its programmes on its English and Korean websites:
-            which content it presented, in what modes and with what framing, and how this changed between 2012 and 2026.</p>
-          <p><b>It cannot show</b> how audiences received the programmes, how many people attended, what the centre or its
-            ministry intended beyond what the texts state, or what effect the programmes had. Posts from four retired boards
-            are missing, later programmes are documented more fully, and one centre cannot stand for Korean cultural
-            centres in general.</p>
-        </aside>
         <ol class="findlist">
           {D.findings.map((f) => (
             <li class="finding" id={`finding-${f.id}`}>
-              <h3 class="finding-h">{f.title} <span class="finding-sec">Article {f.section}</span></h3>
+              <h4 class="finding-h">{f.title} <span class="finding-sec">Article {f.section}</span></h4>
               <ol class="claims">
                 {f.claims.map((c) => (
                   <li class="claim" id={`claim-${c.id}`}>
@@ -228,10 +336,10 @@ const jsonld = {
           ))}
         </ol>
       </div>
-    </section>
+      </details>
 
-    <section class="section" id="propositions" aria-labelledby="prop-h">
-      <h2 id="prop-h"><span class="mark">Propositions</span>Five propositions, fixed before coding</h2>
+      <details class="rec" id="propositions">
+        <summary><h3 id="prop-h">Five propositions, fixed before coding</h3></summary>
       <div class="prose">
         <p>The five propositions and their numerical decision rules were fixed in a dated design file on 14 October 2026,
           before the corpus was coded, and are reported against those rules: <span data-k="hypotheses.supported">{D.hypotheses.length - refuted}</span> supported,
@@ -254,14 +362,18 @@ const jsonld = {
           </tbody>
         </table>
       </div>
-    </section>
+      </details>
 
-    <section class="section" id="figures" aria-labelledby="figs-h">
-      <h2 id="figs-h"><span class="mark">Figures</span>How heritage was presented, and the record behind it</h2>
+      <details class="rec" id="figures">
+        <summary><h3 id="figs-h">More figures from the article, with data tables</h3></summary>
       <div class="prose">
-        <p>Figures 2 and 3 redraw the article’s figures from their source data in the dataset; figure 4 is drawn for this
-          page from the dataset’s table of editions per year. Each has a data table and its source file. Shares in figures 2
-          and 3b overlap, so the bars of a period do not add up to 100.</p>
+        <p>These redraw the article’s figures from their source data in the dataset; its figure 3a is the chart of squares
+          in chapter 2, and the chart in chapter 1 is drawn for this page from the dataset’s table of editions per year.
+          Each figure has a data table and its source file. Shares in figures 1, 2 and 3b overlap, so the bars of a period
+          do not add up to 100.</p>
+      </div>
+      <KcciDomains />
+      <div>
       </div>
       <KcciPeriodBars number="2a" id="fig-mode" rows={panel('a')} unit="heritage editions presented in each mode" nByPeriod={nOf('a')}
         rowHead="Mode" csv="/data/kcci-heritage/fig2_source.csv"
@@ -278,17 +390,15 @@ const jsonld = {
         title="Within bands of similar length, the share of unexplained heritage documents does not fall consistently">
         <Fragment slot="caption">English heritage documents in each band; n by period in the data table (2012–19 / 2020–21 / 2022–26). Added after the results were seen (post hoc). Some cells rest on two or three documents.</Fragment>
       </KcciPeriodBars>
-      <KcciRelation />
       <KcciPeriodBars number="3b" id="fig-rules" rows={f3b} unit="heritage editions or documents with a Hallyu bridge or umbrella, under seven counting rules"
         rowHead="Counting rule" csv="/data/kcci-heritage/fig3_source.csv"
         title={`Under every counting rule the share starts at zero in 2012–19; in 2022–26 it ranges from ${Math.min(...f3bLast).toFixed(1)} to ${Math.max(...f3bLast).toFixed(1)} per cent`}>
         <Fragment slot="caption">Rows are alternative counting rules, not categories; added after the results were seen (post hoc). The 2020–21 values rest on few editions.</Fragment>
       </KcciPeriodBars>
-      <KcciTimeline />
-    </section>
+      </details>
 
-    <section class="section" id="method" aria-labelledby="method-h">
-      <h2 id="method-h"><span class="mark">Method</span>How it was made</h2>
+      <details class="rec" id="method">
+        <summary><h3 id="method-h">How it was made</h3></summary>
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
@@ -299,7 +409,7 @@ const jsonld = {
           <span data-k="counts.posts">{n(C.posts)}</span> posts, linked into
           <span data-k="counts.editions">{n(C.editions)}</span> programme editions.
           The <span data-k="hypotheses.length">{D.hypotheses.length}</span> propositions were fixed before coding began
-          (<a href="#propositions">see above</a>).
+          (<a href="#propositions">see the propositions</a>).
         </p>
         <p>
           The coding was done by an AI model (Claude, Anthropic) under the study’s codebook.
@@ -320,13 +430,13 @@ const jsonld = {
           could be recovered, and they were used for a sensitivity check, not added to the census.
         </p>
       </div>
-    </section>
+      </details>
 
-    <section class="section" id="ai-use" aria-labelledby="ai-h">
-      <h2 id="ai-h"><span class="mark">AI use</span>What the model did, and what people decided and checked</h2>
+      <details class="rec" id="ai-use">
+        <summary><h3 id="ai-h">What the model did, and what people decided and checked</h3></summary>
       <div class="prose">
         <!-- DRAFT: author check (O4): must match the article's AI statement and table 1 -->
-        <h3 class="ai-h">What the AI model did</h3>
+        <h4 class="ai-h">What the AI model did</h4>
         <ul class="ai-list">
           <li><b>Design.</b> Drafted the design documents, including the codebook and its clarifications, from the authors’ decisions, and decided the clarifications’ open choices under the authors’ delegation, without item-by-item review.</li>
           <li><b>Literature.</b> Searched the literature, wrote reading notes, and checked bibliographic data and quotations.</li>
@@ -334,22 +444,22 @@ const jsonld = {
           <li><b>Checks and outputs.</b> Checked English–Korean discrepancies, gave first readings of two post-hoc checks, produced the figures and tables, prepared the human-validation materials and listed candidate spelling variants of element names.</li>
           <li><b>Writing.</b> Drafted the manuscript and both abstracts at the authors’ request, simulated peer reviews of the drafts and edited the prose.</li>
         </ul>
-        <h3 class="ai-h">What the authors decided and checked</h3>
+        <h4 class="ai-h">What the authors decided and checked</h4>
         <ul class="ai-list">
           <li>Decided the research questions, the design and the first codebook’s open questions.</li>
           <li>Verified the reference names and judged the spelling variants.</li>
           <li>Checked samples of the coding, revised the drafts, and checked every reference, figure and quotation against its source.</li>
         </ul>
-        <h3 class="ai-h">What the human coder checked</h3>
+        <h4 class="ai-h">What the human coder checked</h4>
         <ul class="ai-list">
-          <li>Coded, blind to the AI codes, a random sample of {nA} language versions and a supplement of {nB} chosen for rare categories; agreement is reported for each code in the findings above.</li>
+          <li>Coded, blind to the AI codes, a random sample of {nA} language versions and a supplement of {nB} chosen for rare categories; agreement is reported beside each claim.</li>
         </ul>
         <p class="note">This summarises the statement on the use of generative AI in {L.article_doi ? <a href={doi(L.article_doi)}>the article</a> : 'the article'}.</p>
       </div>
-    </section>
+      </details>
 
-    <section class="section" id="data" aria-labelledby="data-h">
-      <h2 id="data-h"><span class="mark">Data &amp; code</span>The published dataset</h2>
+      <details class="rec" id="data">
+        <summary><h3 id="data-h">The published dataset and code</h3></summary>
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
@@ -366,20 +476,35 @@ const jsonld = {
           <a href="/data/kcci-heritage/fig3_source.csv" download>fig3_source.csv</a> and
           <a href="/data/kcci-heritage/editions_by_year.csv" download>editions_by_year.csv</a>.</p>
       </div>
-    </section>
+      </details>
 
-    <section class="section" id="references" aria-labelledby="refs-h">
-      <h2 id="refs-h"><span class="mark">References</span>Works cited on this page</h2>
+      <details class="rec" id="references">
+        <summary><h3 id="refs-h">Works cited on this page</h3></summary>
       <div class="prose">
         <ul class="refs">
           {D.references.map((r) => <li>{r.text}{r.doi && <> <a href={doi(r.doi)}>{doi(r.doi)}</a></>}</li>)}
         </ul>
       </div>
+      </details>
+
+      <details class="rec" id="credits">
+        <summary><h3 id="credits-h">Image credits</h3></summary>
+        <div class="prose">
+          <p>The photographs are Korea.net’s, published on Wikimedia Commons under the Creative Commons Attribution-ShareAlike 2.0
+            licence (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>). They are shown unaltered; captions
+            follow the Commons records, which do not name the organiser of the 2013 concerts. The centre’s own photographs are not
+            openly licensed and are not used.</p>
+          <ul class="refs">
+            {Object.values(img).map((i) => <li>{i.cap} {credit(i).by}. <a href={credit(i).page}>{credit(i).page.replace('https://', '')}</a></li>)}
+          </ul>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="cite" aria-labelledby="cite-h">
-      <h2 id="cite-h" class="visually-hidden">Citation</h2>
-      <p class="footrow">With Santosh Kumar Ranjan{L.article_doi && <> · <a href={doi(L.article_doi)}>Paper</a></>} · <a href="#cite">Dataset citation</a></p>
+      <h2 id="cite-h"><span class="mark">Cite</span>How to cite</h2>
+      <p class="footrow"><b>The article</b> (Mohd Bilal and Santosh Kumar Ranjan): {pubLabel}</p>
+      <p class="footrow"><b>The dataset</b>, cited separately:</p>
       <CiteBlock
         citation={`Bilal, Mohd, and Santosh Kumar Ranjan. ${datasetTitle}. Version ${ver}. Zenodo, 2026.`}
         licence="Data, codebooks and documentation: CC BY 4.0. Code: MIT."
@@ -389,7 +514,7 @@ const jsonld = {
   </div>
 </Project>
 <script>
-  // The summary switch: without JavaScript both summaries show, one under the other.
+  // 1. The summary switch: without JavaScript both summaries show, one under the other.
   const sw = document.querySelector<HTMLElement>('.langswitch');
   if (sw) {
     const show = (lang: string) => {
@@ -400,23 +525,144 @@ const jsonld = {
     sw.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) show(b.dataset.lang!); });
     show('en');
   }
+
+  // 2. Stepped charts. Each chart's figure carries data-state; the step paragraphs set it as they reach the middle
+  // of the screen, and the step buttons set it by click, tap or keyboard. Without JavaScript the markup's last
+  // state shows and the buttons stay hidden. Reduced motion is handled in CSS (no transitions); states still change.
+  document.querySelectorAll<HTMLElement>('.scrolly').forEach((sc) => {
+    const fig = sc.querySelector<HTMLElement>('[data-state]')!;
+    const btns = Array.from(sc.querySelectorAll<HTMLButtonElement>('.stepper button'));
+    const steps = Array.from(sc.querySelectorAll<HTMLElement>('.step'));
+    const live = sc.querySelector<HTMLElement>('[data-live]')!;
+    const set = (n: string) => {
+      if (fig.dataset.state === n) return;
+      fig.dataset.state = n;
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === n)));
+      steps.forEach((st) => st.classList.toggle('is-active', st.dataset.step === n));
+      const b = btns.find((x) => x.dataset.go === n);
+      live.textContent = `Chart step ${n} of ${btns.length}: ${b?.textContent ?? ''}`;
+    };
+    sc.querySelector<HTMLElement>('.stepper')!.hidden = false;
+    fig.dataset.state = '';
+    set('1');
+    btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.go!)));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set((e.target as HTMLElement).dataset.step!)),
+        { rootMargin: '-50% 0px -40% 0px' });
+      steps.forEach((st) => io.observe(st));
+    }
+  });
+
+  // 3. A link to a part of the full record opens it (and a link to anything inside one opens its parent).
+  const openFor = (hash: string) => {
+    const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (!el) return;
+    let d: HTMLElement | null = el;
+    while (d) { if (d instanceof HTMLDetailsElement) d.open = true; d = d.parentElement; }
+    el.scrollIntoView();
+  };
+  openFor(location.hash);
+  addEventListener('hashchange', () => openFor(location.hash));
 </script>
 <style>
-  /* the Korean title under the h1 (ProjectHeader titleKo); styled here so other pages' CSS is unchanged */
-  :global(.phead-ko) { font: 500 17px/1.6 var(--f-body); color: var(--heading); margin: 0 0 16px; max-width: 34em; word-break: keep-all; }
-  .buttons { margin: -8px 0 8px; }
-  .note { font: 400 14px/1.65 var(--f-ui); color: var(--heading); }
+  /* hero: title and finding beside the lead photograph */
+  .hero { display: grid; gap: 28px 48px; padding-block: 56px 40px; align-items: end; }
+  @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
+  .kicker { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 14px; }
+  .hero h1 { font: 600 var(--t-page)/1.15 var(--f-title); color: var(--title); margin: 0 0 14px; max-width: 18ch; text-wrap: balance; }
+  .full-title { font: 400 17px/1.5 var(--f-ui); color: var(--heading); margin: 0 0 6px; max-width: 46ch; }
+  .ko-title { font: 500 15px/1.6 var(--f-body); color: var(--heading); margin: 0 0 22px; word-break: keep-all; }
+  .lede { font: 400 clamp(20px, 2.2vw, 25px)/1.4 var(--f-title); color: var(--heading); margin: 0 0 22px; max-width: 30ch; }
+  .lede strong { font-weight: 600; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 400 13.5px/1.6 var(--f-ui); color: var(--heading); margin: 0; max-width: 60ch; }
+  .status b { font-weight: 600; }
+  .status .sep::before { content: "·"; margin: 0 8px 0 2px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--grade-medium); flex: none; }
 
+  /* photographs: never wider than their files, so nothing is upscaled */
+  .photo { margin: 0; }
+  .photo img { display: block; width: 100%; height: auto; border-radius: var(--r-tile); background: var(--hairline); }
+  .photo figcaption { font: 400 13px/1.55 var(--f-ui); color: var(--heading); margin-top: 8px; }
+  .hero-photo { max-width: 700px; justify-self: end; }
+  .opening { display: grid; gap: 20px 40px; margin: 8px 0 72px; align-items: center; }
+  @media (min-width: 860px) { .opening { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); } }
+  .opening-text p { font: 400 19px/1.65 var(--f-body); color: var(--text); margin: 0 0 12px; max-width: 46ch; }
+  .opening-text .hint { font: 400 14px/1.6 var(--f-ui); color: var(--heading); }
+  .photo-pair { display: grid; gap: 20px; margin: 24px 0 80px; }
+  @media (min-width: 760px) { .photo-pair { grid-template-columns: 1fr 1fr; } }
+  .poster { max-width: 420px; }
+
+  /* chapters */
+  .chapter { margin: 0 0 88px; }
+  .chapter > h2 { font: 600 var(--t-section)/1.2 var(--f-title); color: var(--title); margin: 0 0 28px; }
+  .chapter > h2 .mark { display: block; font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin-bottom: 8px; }
+  .chapter-intro { display: grid; gap: 24px 48px; margin: 0 0 40px; align-items: start; }
+  @media (min-width: 900px) { .chapter-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); } .chapter-intro--chart { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); } }
+  .chapter-intro p { font: 400 17px/1.7 var(--f-body); margin: 12px 0 8px; max-width: 52ch; }
+  .chapter-intro .big { font: 400 clamp(20px, 2vw, 24px)/1.45 var(--f-title); color: var(--heading); margin-top: 0; }
+
+  /* scrollytelling: steps scroll past a sticky chart */
+  .scrolly { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 48px; }
+  .scrolly-fig { min-width: 0; background: var(--ground); padding: 8px 0 12px; align-self: start; }
+  .steps { position: relative; z-index: 5; }
+  .step { margin: 0 0 12px; padding: 18px 20px; background: var(--white); border-radius: var(--r-tile); border-left: 3px solid var(--hairline); max-width: 52ch; transition: border-color 0.3s ease; }
+  .step.is-active { border-left-color: var(--yellow); }
+  .step p { font: 400 16.5px/1.7 var(--f-body); margin: 0 0 8px; }
+  .step .small-note { font: 400 14px/1.6 var(--f-ui); color: var(--heading); margin-top: 10px; }
+  @media (min-width: 960px) {
+    .scrolly { grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr); }
+    .steps { grid-row: 1; grid-column: 1; }
+    .scrolly-fig { grid-row: 1; grid-column: 2; position: sticky; top: 72px; z-index: 4; }
+    /* only wide screens scroll the steps past a sticky chart; phones read chart then steps, and use the buttons */
+    .step { margin: 0 0 42vh; }
+    .step:first-child { margin-top: 30vh; }
+    .step:last-child { margin-bottom: 20vh; }
+  }
+  .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .stepper button { min-height: 40px; padding: 0 14px; font: 500 13px/1 var(--f-ui); color: var(--navy); background: var(--white);
+    border: 1px solid var(--hairline); border-radius: var(--r-pill); cursor: pointer; }
+  .stepper button[aria-pressed='true'] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  /* without JavaScript (no stepper) the steps read as plain paragraphs */
+  .scrolly:has(.stepper[hidden]) .step { margin: 0 0 12px; }
+
+  /* the essay charts (components in figures/) share these */
+  :global(.ek, .ew, .el) { margin: 0; }
+  :global(.ek > svg, .el > svg) { display: block; width: 100%; height: auto; }
+  :global(.ek-key) { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 13px/1.5 var(--f-ui); color: var(--heading); margin: 10px 0 0; }
+  :global(.ek-key span) { display: inline-flex; align-items: center; gap: 6px; }
+  :global(.sw) { display: inline-block; width: 13px; height: 13px; border: 1.2px solid var(--navy); border-radius: 2px; }
+  :global(.ek figcaption, .ew figcaption, .el figcaption) { font: 400 13px/1.6 var(--f-ui); color: var(--heading); margin-top: 10px; max-width: 70ch; }
+  :global(.ek .fig-table summary, .ew .fig-table summary, .el .fig-table summary) { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 36px; display: flex; align-items: center; }
+  @media (max-width: 700px) {
+    :global(.ek > svg) { min-width: 520px; }
+    :global(.ek) { overflow-x: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.ek *, .ew *, .el *), .step { transition: none !important; }
+  }
+
+  .limits p { font-size: 16.5px; margin: 0 0 12px; }
+  .limits { border-left: 3px solid var(--yellow); padding-left: 20px; }
+
+  /* the full record: one disclosure per part */
+  .record-note { font: 400 14px/1.6 var(--f-ui); color: var(--heading); margin: -12px 0 16px; }
+  .rec { border-top: 1px solid var(--hairline); }
+  .rec:last-of-type { border-bottom: 1px solid var(--hairline); }
+  .rec > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; }
+  .rec > summary::-webkit-details-marker { display: none; }
+  .rec > summary::before { content: "+"; font: 500 20px/1 var(--f-mono); color: var(--navy); width: 18px; flex: none; }
+  .rec[open] > summary::before { content: "–"; }
+  .rec > summary h3 { font: 600 19px/1.35 var(--f-title); color: var(--heading); margin: 0; }
+  .rec[open] { padding-bottom: 24px; }
+  .rec .prose { margin-top: 8px; }
+
+  .note { font: 400 14px/1.65 var(--f-ui); color: var(--heading); }
   .langswitch { display: inline-flex; gap: 8px; margin: 0 0 14px; }
   .langswitch button { height: 40px; padding: 0 16px; font: 500 13px/1 var(--f-ui); color: var(--navy); background: var(--white);
     border: 1px solid var(--hairline); border-radius: var(--r-pill); cursor: pointer; }
   .langswitch button[aria-pressed='true'] { background: var(--navy); color: var(--white); border-color: var(--navy); }
   .sumlabel { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 6px; }
   .sumpanel[lang='ko'] p:not(.sumlabel) { word-break: keep-all; line-height: 1.95; }
-
-  .limits { border-left: 3px solid var(--yellow); padding: 4px 0 4px 18px; margin: 24px 0 28px; }
-  .limits h3 { font: 700 17px/1.4 var(--f-ui); color: var(--heading); margin: 0 0 8px; }
-  .limits p { font-size: 15.5px; margin: 0 0 8px; }
 
   .findlist { list-style: none; padding: 0; margin: 0; }
   .finding { margin: 0 0 34px; }
@@ -448,5 +694,5 @@ const jsonld = {
   .refs { list-style: none; padding: 0; }
   .refs li { padding-left: 1.6em; text-indent: -1.6em; margin-bottom: 8px; font-size: 15px; }
   .refs a { word-break: break-all; }
-  .footrow { font: 500 14px/1.6 var(--f-ui); color: var(--heading); margin: 0 0 16px; }
+  .footrow { font: 400 15px/1.6 var(--f-ui); color: var(--heading); margin: 0 0 12px; }
 </style>
