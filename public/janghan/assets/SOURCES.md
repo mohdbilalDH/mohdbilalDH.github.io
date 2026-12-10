@@ -23,3 +23,20 @@ The 1927 magazine itself is out of copyright; the condition attaches to the muse
 The superseded files `jh01-cover.png` and `jh02-cover.png` are retained: the first is the 2005
 digitisation of the 1927 original, the second the reproduction printed in 손종흠 외 편,
 『근대 기생의 문화와 예술 자료편』 (보고사, 2009).
+
+# Period photographs on the places page
+
+Seven photographs from 서울역사박물관 서울역사아카이브 (https://museum.seoul.go.kr/archive/), each record marked
+공공누리 제1유형 (KOGL Type 1: attribution; commercial use and changes allowed; no implied endorsement).
+Resampled to 720 px wide for the web; nothing else changed. Captions give each photograph's own date:
+none shows the 1927 scene. Originals and licence notes: `장한/edition/images-open/`.
+
+| File (`places/`) | Subject | Published in | Record |
+| --- | --- | --- | --- |
+| `prn_hanseongdoseo.jpg` | 漢城圖書株式會社, 堅志町 32 (printer of both issues) | 『大京城都市大觀』 1937 | H-TRNS-98033-889 |
+| `res_myeongwolgwan.jpg` | 明月館, 敦義町 145 | 『大京城都市大觀』 1937 | H-TRNS-98136-889 |
+| `res_sikdowon.jpg` | 食道園, 南大門通 1丁目 | 『大京城都市大觀』 1937 | H-TRNS-98056-889 |
+| `th_umigwan.jpg` | 優美館, 貫鐵町 89 | 『大京城都市大觀』 1937 | H-TRNS-98042-889 |
+| `th_danseongsa.jpg` | 團成社, 授恩町 56 | 『大京城都市大觀』 1937 | H-TRNS-98306-889 |
+| `adv_gramophone.jpg` | 朝鮮蓄音器商會, 鐘路 2丁目 49 (back-cover advertiser; 1927 premises unconfirmed) | 『大京城都市大觀』 1937 | H-TRNS-98449-889 |
+| `th_gonghoedang.jpg` | 京城公會堂, 소공동 (opened 1920) | 『寫眞帖 朝鮮』 1921 | H-TRNS-78687-875 |

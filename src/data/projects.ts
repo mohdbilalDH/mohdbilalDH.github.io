@@ -81,7 +81,7 @@ export const projects: Project[] = [
     method: 'digital edition',
     kind: 'edition',
     state: 'in-progress',
-    stateLabel: 'Issue 1 transcribed, not yet proofed',
+    stateLabel: 'Issue 1 transcribed',
     stateShort: 'Issue 1 transcribed',
     dates: '1927',
     description:

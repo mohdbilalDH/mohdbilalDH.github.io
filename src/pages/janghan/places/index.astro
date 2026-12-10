@@ -18,6 +18,19 @@ const y = (lng: number, lat: number) => bm.cy[0] * lng + bm.cy[1] * lat + bm.cy[
 const metres = 500 / bm.m_per_px; // 500 m in image pixels
 const g = (c: string) => c.toLowerCase();
 const count = (c: string) => places.filter((p) => p.confidence === c).length;
+
+// Period photographs of places, dated honestly: none shows the 1927 scene (decision D21g; research/09_images_register.md).
+const BOOK37 = '『大京城都市大觀』 (1937)';
+const SHA = (id: string, c = '889') => `https://museum.seoul.go.kr/archive/archiveNew/NR_archiveView.do?ctgryId=CTGRY${c}&type=D&upperNodeId=CTGRY${c}&fileSn=300&fileId=H-TRNS-${id}-${c}`;
+const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string; url: string }> = {
+  prn_hanseongdoseo: { h: 668, alt: 'A plain two-storey brick office building on a street.', cap: 'The printer of both issues, as photographed for a 1937 book: ten years after the magazine.', book: BOOK37, url: SHA('98033') },
+  res_myeongwolgwan: { h: 443, alt: 'A two-storey Western-style building with a balcony over the entrance, behind gate posts and trees.', cap: 'Myŏngwŏl-gwan as published in 1937. Whether this is the building of 1927 is not confirmed.', book: BOOK37, url: SHA('98136') },
+  res_sikdowon: { h: 387, alt: 'A gateway under a tiled roof, with a signboard reading 食道園.', cap: 'Sikdowŏn as published in 1937.', book: BOOK37, url: SHA('98056') },
+  th_umigwan: { h: 595, alt: 'A brick building with large film posters across its front.', cap: 'Umigwan as published in 1937.', book: BOOK37, url: SHA('98042') },
+  th_danseongsa: { h: 602, alt: 'A modern building with round windows and a signboard reading 團成社.', cap: 'Tansŏngsa as published in 1937 (not c. 1920, as one online copy says).', book: BOOK37, url: SHA('98306') },
+  adv_gramophone: { h: 1049, alt: 'A shopfront covered in signboards and record advertisements, with people and a bicycle in front.', cap: 'The back-cover advertiser of both issues, as published in 1937. Whether it traded from these premises in 1927 is not confirmed.', book: BOOK37, url: SHA('98449') },
+  th_gonghoedang: { h: 558, alt: 'A large Western-style corner building with a dome, on a wide street.', cap: 'Keijō Public Hall, opened 1920, as published in 1921: six years before the magazine.', book: '『寫眞帖 朝鮮』 (1921)', url: SHA('78687', '875') },
+};
 ---
 <Janghan
   title="Places of 長恨: the magazine's city, located as far as the evidence goes"
@@ -50,7 +63,7 @@ const count = (c: string) => places.filter((p) => p.confidence === c).length;
   <section class="jh-band jh-band--leaf">
     <div class="wrap">
       <figure class="plot">
-        <div class="plot__scroll" tabindex="0" role="group" aria-label="Map, scrollable"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="plot-t plot-d">
+        <div class="plot__scroll" tabindex="0" role="group" aria-label="Map, scrollable"><svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="plot-t plot-d">
           <title id="plot-t">Plot of {inBox.length} located places in central Keijō</title>
           <desc id="plot-d">Numbered points; the numbers match the list below. Filled points are located to a lot, half-filled points to a neighbourhood only.</desc>
           <image href={bm.src} width={W} height={H} />
@@ -96,6 +109,12 @@ const count = (c: string) => places.filter((p) => p.confidence === c).length;
                 <p>{p.janghan_role}</p>
                 {p.notes && <p class="jh-note">{p.notes}</p>}
                 <p class="jh-note">{p.sources.map((s, i) => <>{i > 0 && ' · '}{s.url ? <a href={s.url}>{s.citation}</a> : s.citation}</>)}</p>
+                {PHOTO[p.id] && (
+                  <figure class="gz__ph">
+                    <img src={`/janghan/assets/places/${p.id}.jpg`} width="720" height={PHOTO[p.id].h} loading="lazy" alt={PHOTO[p.id].alt} />
+                    <figcaption class="jh-note">{PHOTO[p.id].cap} <span lang="ko">{PHOTO[p.id].book}</span>. <a href={PHOTO[p.id].url}>서울역사박물관 서울역사아카이브</a>, 공공누리 제1유형.</figcaption>
+                  </figure>
+                )}
               </div>
             </li>
           ))}
@@ -106,6 +125,9 @@ const count = (c: string) => places.filter((p) => p.confidence === c).length;
 </Janghan>
 
 <style>
+  .gz__ph { margin: 16px 0 8px; max-width: 420px; }
+  .gz__ph img { display: block; width: 100%; height: auto; }
+  .gz__ph figcaption { margin-top: 6px; }
   .plot { margin: 0; }
   .plot__scroll { overflow-x: auto; }
   .plot svg { display: block; width: 100%; min-width: 860px; height: auto; background: var(--jh-paper); }

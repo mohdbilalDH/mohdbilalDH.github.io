@@ -53,12 +53,13 @@ with Browser() as b:
     p.locator(".jt-pick label", has_text="English").first.click()
     check(p.locator(".jt-e").first.is_visible() and not p.locator(".jt-o").first.is_visible(), "English view replaces the 1927 text")
 
-    # rights: one text withheld, and no inner page image anywhere
+    # rights: texts withheld by the rights register, and no inner page image anywhere
     p.goto(BASE + "/janghan/read/jh01-035/")
     check("not reproduced" in p.locator(".item-text").inner_text() and len(p.locator(".item-text").inner_text()) < 600, "the withheld text is withheld")
     data = p.request.get(BASE + "/janghan/data/v2/items.json").json()
     held = [i for i in data["jh01"] if i.get("withheld")]
-    check(len(held) == 1 and all(bl["kind"] in ("title", "byline", "caption") for bl in held[0]["blocks"]), "the download withholds it too")
+    # D21(k): jh01.035 (author d. 1979) and jh01.057 (real name, death year unknown)
+    check(sorted(i["id"] for i in held) == ["jh01.035", "jh01.057"] and all(bl["kind"] in ("title", "byline", "caption") for i in held for bl in i["blocks"]), "the download withholds them too")
     for r in ["/janghan/read/jh01-004/", "/janghan/material/", "/janghan/"]:
         p.goto(BASE + r)
         srcs = p.evaluate("[...document.querySelectorAll('main img')].map(i => i.getAttribute('src'))")

@@ -12,9 +12,12 @@ export interface Item {
 export const SHOW_SCANS = false;
 
 export const items = (raw as Record<string, Item[]>).jh01;
-/** Issue 2 survives here only in the 2009 re-typeset edition. Its text is on the staging build so the owner
- *  can judge it; set false to publish the catalogue alone (decision D16, owner's call before deployment). */
-export const SHOW_ISSUE2_TEXT = true;
+/** Release gate (decisions D16, D21). Issue 2 survives here only in the 2009 re-typeset edition, which needs
+ *  the editors' consent before it is public. Its text, reading aids and search body are built only when
+ *  JH_STAGING=1; a plain `npm run build` (what deploy.yml runs) publishes the catalogue alone, and the
+ *  integration in astro.config.mjs cuts issue 2 down to catalogue fields in the public JSON. */
+export const STAGING = process.env.JH_STAGING === '1';
+export const SHOW_ISSUE2_TEXT = STAGING;
 export const items2 = SHOW_ISSUE2_TEXT ? ((raw as Record<string, Item[]>).jh02 ?? []) : [];
 export const issueOf = (i: Item) => (i.id.startsWith('jh02') ? 2 : 1);
 export const byId = new Map([...items, ...items2].map((i) => [i.id, i]));

@@ -43,7 +43,11 @@ with sync_playwright() as pw:
 
             p.goto(BASE + "/janghan/read/")
             p.locator("#q").focus()
-            p.locator("#q").fill("문화뎍시설")
-            p.wait_for_selector("#ledger .hit:not([hidden])", timeout=8000)
-            check(p.locator("#ledger li:visible").count() >= 1 and p.locator("#none").is_hidden(), f"{name} @ {w}px full-text search finds a hit")
+            p.locator("#q").fill("문화뎍 시설")  # modern spacing; 1927 prints it solid
+            p.wait_for_selector("#ledger .hit:not([hidden]) mark", timeout=8000)
+            check(p.locator("#ledger li:visible").count() >= 1 and p.locator("#none").is_hidden(), f"{name} @ {w}px full-text search ignores spacing and marks the hit")
+            check("q=" in p.url, f"{name} @ {w}px search kept in the address")
+            p.goto(BASE + "/janghan/read/?q=%E9%87%91%E6%9C%88%E4%BB%99")
+            p.wait_for_function("document.querySelectorAll('#ledger li:not([hidden])').length < 30", timeout=8000)
+            check(p.locator("#q").input_value() == "金月仙", f"{name} @ {w}px search restored from the address")
         br.close()

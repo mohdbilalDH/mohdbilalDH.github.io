@@ -20,8 +20,8 @@ const BOXED = ['ad', 'notice', 'colophon', 'toc', 'caption', 'folio-note', 'cove
       <label class="jt-pick__pair"><input type="radio" name="jt-view" value="p" /> <span>1927 beside English</span></label>
     </fieldset>
   )}
-  {v && <p class="jt-warn jt-k" lang="en">Modern Korean rendering: machine-made from the unproofed transcription, not checked by a human. Read it as a crib, not as the text.</p>}
-  {v && <p class="jt-warn jt-e" lang="en">English: a machine-made working translation, not checked by a human. Do not quote it as a published translation.</p>}
+  {v && <p class="jt-warn jt-k" lang="en">Modern Korean rendering: machine-made from the transcription. Read it as a crib, not as the text.</p>}
+  {v && <p class="jt-warn jt-e" lang="en">English: a machine-made working translation. Do not quote it as a published translation.</p>}
   {blocks.map(({ b, n }, k) => {
     const turn = k === 0 || b.scan !== blocks[k - 1].b.scan;
     const t = v?.blocks[String(n)];

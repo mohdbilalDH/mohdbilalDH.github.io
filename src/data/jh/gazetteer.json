@@ -1047,7 +1047,7 @@
   "id": "pl_changchun",
   "name_hanja": "長春",
   "name_hangul": "장춘",
-  "name_mr": "Ch'angch'un",
+  "name_mr": "Changchun",
   "type": "city",
   "period_address": "",
   "modern_address": "장춘",
@@ -1057,7 +1057,7 @@
   "active_from": "",
   "active_to": "",
   "janghan_role": "Transit point in 王大名's essay (issue 1).",
-  "notes": "City-level point only.",
+  "notes": "City-level point only. Name in pinyin (owner's decision 2026-12-10: pinyin for Chinese places); Korean reading Ch'angch'un.",
   "sources": [
    {
     "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",

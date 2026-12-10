@@ -89,7 +89,7 @@ comps.forEach((c, ci) => {
       <figure class="net">
         <p class="jh-note net__hint" aria-hidden="true">Swipe sideways to see every group →</p>
         <div class="net__scroll" tabindex="0" role="group" aria-label="Diagram, scrollable">
-        <svg viewBox={`0 0 ${total} ${NH}`} style={`--net-min: ${Math.round(total * 0.85)}px`} role="img" aria-labelledby="net-t">
+        <svg viewBox={`0 0 ${total} ${NH}`} style={`--net-min: ${Math.round(total * 0.85)}px`} role="group" aria-labelledby="net-t">
           <title id="net-t">Diagram of the {ties.length} ties listed in the table below</title>
           {ties.map((t) => { const [x1, y1] = pos.get(t.a.id)!, [x2, y2] = pos.get(t.b!.id)!; return (
             <line x1={x1} y1={y1} x2={x2} y2={y2} class={t.basis === 'documented' ? 'net__e' : 'net__e net__e--inf'}><title>{t.type} ({t.basis})</title></line>
