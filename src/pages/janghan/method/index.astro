@@ -1,6 +1,7 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
-import { items, items2, people, places, reception } from '../../../lib/jh';
+import { items, items2, people, places, reception, PENDING, byId, slug, koRuns } from '../../../lib/jh';
+const ko = (s: string) => koRuns(s).map(([t, k]) => (k ? `<span lang="ko">${t}</span>` : t.replace(/&/g, '&amp;').replace(/</g, '&lt;'))).join('');
 import limitsRaw from '../../../data/jh/limits.json';
 const limits = limitsRaw as { id: string; limit: string; consequence: string; status: string }[];
 
@@ -10,7 +11,8 @@ const unc = both.reduce((n, i) => n + i.uncertain, 0);
 const gap = both.reduce((n, i) => n + i.illegible, 0);
 const files = [
   ['janghan-1927-01.tei.xml', 'Issue 1 as one TEI P5 file', 'v2/'],
-  ['items.json', `Issue 1, ${items.length} records with every block of text`, 'v2/'],
+  ['items.json', items2.length ? `Issues 1 and 2, ${items.length + items2.length} records with every block of text; texts awaiting copyright permission are marked` : `Issue 1, ${items.length} records with every block of text`, 'v2/'],
+  ...(PENDING.length ? [['pending.json', 'Texts published while copyright permission is sought: what, from whom, source credit', 'v2/']] : []),
   ['people.json', `${people.length} person records with evidence and sources`, 'v2/'],
   ['gazetteer.json', `${places.length} places with coordinates, grades and sources`, 'v2/'],
   ['reception.json', `${reception.length} press records`, 'v2/'],
@@ -51,14 +53,20 @@ const files = [
         <p>
           <strong>The 2009 reprint</strong> (<span lang="ko">손종흠·박경우·유춘동 편, 『근대 기생의 문화와 예술:
           자료편 1』, 보고사</span>) is a re-typeset text, not a facsimile. It is used here only for
-          collation: where it reads differently from the 1927 page, the difference is recorded as a
+          collation of issue 1: where it reads differently from the 1927 page, the difference is recorded as a
           variant. It omits the colophon, the postscript and the advertising pages.
         </p>
         <p>
           <strong>Issue 2</strong> has no 1927 page images available to this project. Its text is known
-          only through the 2009 reprint, which is in copyright as an edition. The edition therefore
-          gives issue 2 as a <a href="/janghan/read/issue-2/">list of contents</a> from the Yonsei
-          University Library catalogue, and no text.
+          only through the 2009 reprint, which is in copyright as an edition.
+          {items2.length ? (
+            <>The edition gives that text, with a notice on every page that permission from the publisher and
+            editors is still being sought, until the 1927 issue can be read; the <a href="/janghan/read/issue-2/">issue 2
+            page</a> sets it beside the Yonsei University Library catalogue.</>
+          ) : (
+            <>The edition therefore gives issue 2 as a <a href="/janghan/read/issue-2/">list of contents</a> from the
+            Yonsei University Library catalogue, and no text.</>
+          )}
         </p>
         <p>
           Originals of both issues are reported at Yonsei University Library; the National Museum of
@@ -123,8 +131,8 @@ const files = [
         <p id="versions">
           <strong>Modern Korean and English.</strong> The reading aids beside the text are made by the
           same model from the transcription, block by block. They are shown only when a reader asks for them, each under a warning. They are cribs,
-          not translations to quote. Every record of both issues has them except the withheld texts and
-          the song on scan 77, which is not reproduced (see Rights). A version whose source
+          not translations to quote. Every record of both issues has them except 「長恨에 대하야」
+          (jh01.035) and the song on scan 77, for which none has been made. A version whose source
           passage has since been corrected is
           withdrawn automatically until it is redone.
         </p>
@@ -148,13 +156,36 @@ const files = [
           ended were not revived by the
           <a href="https://www.law.go.kr/법령/저작권법/(03916,19861231)">1986</a> or
           <a href="https://www.law.go.kr/법령/저작권법/(10807,20110630)">2011</a> Acts (their transitional
-          provisions). One text is withheld, printed under a name that probably belongs to the singer
-          Pak Nokchu (1905–1979). Inside one story, a song on scan 77, 「반달」 by Yun Kŭgyŏng (1903–1988), is not
-          reproduced; the two Korean versions of a <i>Fra Diavolo</i> ballad on scan 78, whose maker is
-          unknown, are. Bylines that may yet be identified with someone who died after 1962 are
+          provisions). By that reading two passages of issue 1 are still in copyright: a text printed under
+          a name that probably belongs to the singer Pak Nokchu (1905–1979), and, inside one story, a song on
+          scan 77, 「반달」 by Yun Kŭgyŏng (1903–1988). The two Korean versions of a <i>Fra Diavolo</i> ballad on
+          scan 78, whose maker is unknown, are not. Text in copyright is not reproduced unless it is listed
+          below. Bylines that may yet be identified with someone who died after 1962 are
           published and will be withdrawn if that is shown. This is the project's reading of the law,
           not legal advice.
         </p>
+        {PENDING.length > 0 && (
+          <div id="pending">
+            <p>
+              <strong>Published while permission is sought.</strong> The texts below are published in full
+              while their rights holders are asked for permission. Each carries a notice on its page and its
+              source credit, none is covered by this edition's CC BY licence, and each is listed in
+              <code>pending.json</code> under Data. If a rights holder objects, that text and its entry in the
+              downloads are taken down.
+            </p>
+            <ul>
+              {PENDING.map((r) => {
+                const first = byId.get(r.items[0]);
+                return (
+                  <li>
+                    {first ? <a href={r.key === 'jh02' ? '/janghan/read/issue-2/' : `/janghan/read/${slug(first.id)}/`} set:html={ko(r.what)} /> : <span set:html={ko(r.what)} />}.
+                    Permission sought from <span set:html={ko(r.permission_from)} />. Source: <span set:html={ko(r.credit)} />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
         <p>
           No page image from the scan is published, because the holder of the copy it was made from is
           not known and could not be asked. The two covers shown on the

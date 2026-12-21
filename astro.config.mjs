@@ -2,18 +2,23 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// 長恨 1927 release gate (decisions D21, D27). Issue 2's text lives only in the git-ignored
-// src/data/jh/private/. A staging build (JH_STAGING=1) puts it back into the download that search
-// reads; the public build keeps issue 2 as catalogue fields (and cuts it again here as a backstop).
+// 長恨 1927 release gate (decisions D21, D27, D28). Issue 2 is the 2009 edition's re-typeset text. While flag jh02
+// of ../장한/research/13_permission_pending.csv reads PUBLISH WITH NOTICE, build_edition.py tags each issue-2 record
+// `pending: ["jh02"]` and the public download keeps it; any issue-2 record without that tag is cut back to catalogue
+// fields here (a backstop). Under WITHHOLD, a staging build (JH_STAGING=1) puts the private text back in.
 const janghanGate = {
   name: 'janghan-release-gate',
   hooks: {
     'astro:build:done': ({ dir }) => {
       const f = new URL('janghan/data/v2/items.json', dir);
       const d = JSON.parse(readFileSync(f, 'utf8'));
-      d.jh02 = process.env.JH_STAGING === '1'
-        ? JSON.parse(readFileSync(new URL('./src/data/jh/private/items-jh02.json', import.meta.url), 'utf8'))
-        : (d.jh02 ?? []).map(({ id, kind, title, start, end }) => ({ id, kind, title, start, end }));
+      const cat = ({ id, kind, title, start, end }) => ({ id, kind, title, start, end });
+      const pub = (d.jh02 ?? []).filter((i) => i.blocks && (i.pending ?? []).includes('jh02'));
+      d.jh02 = pub.length
+        ? (d.jh02 ?? []).map((i) => ((i.pending ?? []).includes('jh02') ? i : cat(i)))
+        : process.env.JH_STAGING === '1'
+          ? JSON.parse(readFileSync(new URL('./src/data/jh/private/items-jh02.json', import.meta.url), 'utf8'))
+          : (d.jh02 ?? []).map(cat);
       writeFileSync(f, JSON.stringify(d));
     },
   },

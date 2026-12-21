@@ -1,7 +1,8 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
 import JhText from '../../../components/JhText.astro';
-import { items, items2, issueOf, versions, slug, plain, mark, pagesOf, kindLabel, personOfItem, personName, WITHHELD, type Item } from '../../../lib/jh';
+import JhPending from '../../../components/JhPending.astro';
+import { items, items2, issueOf, versions, slug, plain, mark, pagesOf, kindLabel, personOfItem, personName, WITHHELD, pendingOf, type Item } from '../../../lib/jh';
 import en from '../../../data/jh/titles-en.json';
 
 export function getStaticPaths() {
@@ -50,6 +51,7 @@ const desc = `${enTitle ?? kindLabel(item)}: ${title}${item.byline ? `, printed 
               <a href="/janghan/method/#rights">the rule and its reason</a>.
             </p>
           )}
+          {!withheld && <JhPending entries={pendingOf(item)} />}
           {!withheld && <JhText item={item} withVersions />}
         </div>
         <aside class="item-side" aria-label="About this transcription">

@@ -1,6 +1,6 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
-import { items, items2, slug, plain, mark, proof as proofAll, type ProofPage as Page } from '../../../lib/jh';
+import { items, items2, slug, plain, mark, proof as proofAll, PENDING, type ProofPage as Page } from '../../../lib/jh';
 
 // The proofreading worklist. Pages come from the second reader's logs; lines from the marks in the text.
 const proof = proofAll.filter((p) => p.issue === 'jh01' || items2.length);
@@ -39,6 +39,13 @@ const pct = Math.round((done / proof.length) * 100);
           This page is the worklist for proofreading. A character with no mark is not thereby
           correct. <a href="/janghan/method/#marks">How the text was read</a>.
         </p>
+        {PENDING.length > 0 && (
+          <p class="jh-note" data-pending={PENDING.map((r) => r.key).join(' ')}>
+            Some lines quoted here come from texts published while copyright permission is still being
+            sought; each such text's page carries the notice and its source credit
+            (<a href="/janghan/method/#rights">rights</a>).
+          </p>
+        )}
       </div>
     </div>
     <div class="wrap">

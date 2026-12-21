@@ -53,13 +53,29 @@ with Browser() as b:
     p.locator(".jt-pick label", has_text="English").first.click()
     check(p.locator(".jt-e").first.is_visible() and not p.locator(".jt-o").first.is_visible(), "English view replaces the 1927 text")
 
-    # rights: texts withheld by the rights register, and no inner page image anywhere
-    p.goto(BASE + "/janghan/read/jh01-035/")
-    check("not reproduced" in p.locator(".item-text").inner_text() and len(p.locator(".item-text").inner_text()) < 600, "the withheld text is withheld")
+    # rights (D28): each text awaiting permission is published under its notice and credit, or withdrawn, as its flag in
+    # 13_permission_pending.csv says (read back from the published pending.json, so a withdrawal needs no test change)
+    pend = {r["key"]: r for r in p.request.get(BASE + "/janghan/data/v2/pending.json").json()}
     data = p.request.get(BASE + "/janghan/data/v2/items.json").json()
-    held = [i for i in data["jh01"] if i.get("withheld")]
-    # D23: jh01.035 (author d. 1979); jh01.057 released once 趙東欽's death (1942 or earlier) was found
-    check(sorted(i["id"] for i in held) == ["jh01.035"] and all(bl["kind"] in ("title", "byline", "caption") for i in held for bl in i["blocks"]), "the download withholds them too")
+    rec = {i["id"]: i for v in data.values() for i in v}
+    for route, key in [("/janghan/read/jh01-035/", "jh01.035"), ("/janghan/read/jh01-052/", "s077-song"), ("/janghan/read/jh02-021/", "jh02")]:
+        pub = pend[key]["flag"] == "PUBLISH WITH NOTICE"
+        resp = p.goto(BASE + route)
+        if key == "jh02" and not pub:
+            check(resp.status == 404, f"{route}: withdrawn, no page")
+            continue
+        note = p.locator(f'.jh-pending[data-pending="{key}"]')
+        if pub:
+            check(note.count() == 1 and "copyright permission pending" in note.inner_text().lower() and "Source:" in note.inner_text(), f"{route}: permission notice with source credit")
+            check(len(p.locator(".item-text").inner_text()) > 600, f"{route}: the text is published in full")
+        else:
+            check(note.count() == 0 and "not reproduced" in p.locator(".item-text").inner_text().lower(), f"{route}: withdrawn")
+    for key, r in pend.items():
+        shown = [rec[i] for i in r["items"] if not rec[i].get("withheld")]
+        if r["flag"] == "PUBLISH WITH NOTICE":
+            check(all(key in i.get("pending", []) and i.get("blocks") for i in shown), f"download: {key} carries its text and its pending key")
+    held = [i for i in rec.values() if i.get("withheld")]
+    check(all(bl["kind"] in ("title", "byline", "caption") for i in held for bl in i.get("blocks", [])), "the download withholds withheld texts")
     for r in ["/janghan/read/jh01-004/", "/janghan/material/", "/janghan/"]:
         p.goto(BASE + r)
         srcs = p.evaluate("[...document.querySelectorAll('main img')].map(i => i.getAttribute('src'))")

@@ -1,7 +1,8 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
 import JhText from '../../../components/JhText.astro';
-import { items, slug, plain, pagesOf, mark } from '../../../lib/jh';
+import JhPending from '../../../components/JhPending.astro';
+import { items, slug, plain, pagesOf, mark, pendingOf } from '../../../lib/jh';
 ---
 <Janghan
   title="長恨, issue 1 (January 1927): the whole issue on one page"
@@ -31,7 +32,7 @@ import { items, slug, plain, pagesOf, mark } from '../../../lib/jh';
         <section id={slug(i.id)}>
           <h2 lang="ko"><a href={`/janghan/read/${slug(i.id)}/`}>{plain(i.title) || i.kind}</a></h2>
           <p class="jh-note">{i.id} · {pagesOf(i)}{i.byline && <> · printed byline <span lang="ko" set:html={mark(i.byline)} /></>}</p>
-          {i.withheld ? <p class="jh-note">Text withheld: <a href="/janghan/method/#rights">possibly in copyright</a>.</p> : <JhText item={i} />}
+          {i.withheld ? <p class="jh-note">Text withheld: <a href="/janghan/method/#rights">possibly in copyright</a>.</p> : <><JhPending entries={pendingOf(i)} /><JhText item={i} /></>}
         </section>
       ))}
     </div>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><fileDesc>
 <titleStmt><title>長恨, 第一年 第一號 (新年創刊號): a transcription from the 1927 page</title><respStmt><resp>Edited by</resp><name>Mohd Bilal</name></respStmt></titleStmt>
-<publicationStmt><publisher>Mohd Bilal</publisher><availability><licence target="https://creativecommons.org/licenses/by/4.0/">Editorial matter CC BY 4.0. The 1927 text is in the public domain where its term has expired; items assessed as possibly in copyright are withheld.</licence></availability></publicationStmt>
+<publicationStmt><publisher>Mohd Bilal</publisher><availability><licence target="https://creativecommons.org/licenses/by/4.0/">Editorial matter CC BY 4.0. The 1927 text is in the public domain where its term has expired; items assessed as possibly in copyright are withheld, except texts published while copyright permission is sought, each marked by a note of type rights and excluded from the CC BY licence.</licence></availability></publicationStmt>
 <sourceDesc><bibl><title>長恨</title> 1 (京城: 長恨社, 1927-01-10). Read from a 1-bit scan of an original; collated with 손종흠·박경우·유춘동 편, 근대 기생의 문화와 예술: 자료편 1 (보고사, 2009), cited as W2.</bibl></sourceDesc></fileDesc>
 <encodingDesc><editorialDecl><p>1927 spelling and word spacing kept. Paragraph, not line, is the unit. unclear = uncertain reading; gap = illegible. Machine-assisted; not yet proofed by a human reader.</p></editorialDecl></encodingDesc></teiHeader><text><body>
 <div type="cover" xml:id="jh01-001">
@@ -634,8 +634,13 @@
 <pb n="45" facs="#s046"/>
 <head>長恨에대하야</head>
 <byline>박 록 주</byline>
+<p>적지안은 우리네도 이사회에 살어가자면 조직적으로 단합할필요가 잇습니다。 이필요를 늣긴ᄭᅡ닭으로 우리기생사회를 망라한 잡지가 비로소 고고의소래를 외치게되엿습니다。 이잡지야 말로 우리의생활과 의사와 서름과 깃븜을 것침업시 발표하는 마웃스피어스(<gap reason="illegible" quantity="1" unit="chars"/><note type="variant" resp="#W2">mowthpicce</note>) 임니다。 우리의 사회적환경은 너머도 처참합니다。 우리에 대한 사회<unclear>뎍</unclear> 시설은 그림자조차 어더볼수가 업슴니다。 이것이<note type="variant" resp="#W2">이것은</note> 이목구비가 ᄯᅩᆨ갓흔 사람으로서 갓흔사람들에게 동등한대우를 못밧고 항상로예갓치 업신녁임을 밧는ᄭᅡ닭임니다。 그러나 우리들은 두고두고 영원토록 이서름</p>
+<figure><figDesc>Framed rectangular photograph: a woman in light hanbok, seated or reclining, facing the camera.</figDesc></figure>
 <p type="caption">朴 綠 珠</p>
-<note type="editorial">Text withheld: possibly in copyright.</note>
+<p>을 밧고잇슬수는 도저히업습니다。 그리하야 우리도사람이다。 눈물도잇고 피도잇고 감각이잇는 사람이다。 그래서 우리는 모든사람과갓치 갓흔대우를 밧어야한다。 더욱 우리도 사회<unclear>뎍</unclear>으로 ᄯᅩᆨ갓흔 고락을 바들터이다 하는 이만한각오와 희망을 굿게먹고 단결하야 발길을 한곳으로 향하게되엿슴니다。</p>
+<p>이의미깁흔 잡지 장한아! 우리의 살길을 열어줄 장한아! 나는 이장한에게대하야 무한한경의를 표하며 아울너 영원토록 우리를위하야 열심과노력을 앗기지말어주기를 비는터임니다</p>
+<p>――ᄭᅳᆺ――</p>
+<note type="rights">Copyright permission pending: permission to publish 「長恨에 대하야」, printed under the name 박록주, which probably belongs to the p'ansori singer 박녹주 (1905/06–1979) is still being sought from the heirs of 박녹주. Source: 長恨 1 (10 January 1927), p. 45, printed under the name 박록주; transcribed from the 1927 page. Not covered by the CC BY licence; withdrawn at the rights holder's request.</note>
 </div>
 <div type="item" xml:id="jh01-036">
 <pb n="46" facs="#s047"/>
@@ -1011,8 +1016,8 @@
 <p>「이망할자식들아 엇더케 못낫스면 어든물건을도로ᄲᅢ앗겨!」</p>
 <p>「데이아보로」는 아조분하다는드시 이러케그의部下를 남으랫슴니다。</p>
 <p>이ᄯᅢ에안에서「체로리나」의 을프는아름다운노래소리가울녀나왓슴니다。</p>
-<lg><l>[8 lines of verse not transcribed: see notes]</l></lg>
-<lg><l>[8 lines of verse not transcribed: see notes]</l></lg>
+<lg><l>푸른하날 은하수</l><l>하얀 쪽<unclear>배</unclear>에</l><l>계수나무 한나무</l><l>톡기 한머리</l><l>돗대도 아니달고</l><l>사<unclear>ᄯᅢ</unclear>도 업시</l><l>가―기도잘도간다</l><l>서쪽 나라로</l><l>은하수를 건너서</l><l>구름 나라로</l><l>구름나라 지나서</l></lg>
+<lg><l>어듸로 가나</l><l>멀니서 반ᄶᅡᆨ〱</l><l>빗치 잇는것</l><l>샛 별 등대란다</l><l>길을 차저라</l></lg>
 <p>「데이아보로」와 그의部下는 아름다운「체로리나」의노래소리에 고만취하고 말엇슴니다。 그래서엇절줄을 몰을적에 별안간 안에서체로리나가 밧그로나왓슴니다。 데이아보로의部下인「ᄶᅡ고보<note type="variant" resp="#W2">짜보고</note>」와「<unclear>멧</unclear>보」는얼는뒤후원으로 몸을감추고 방에는 다만 데이아보로가혼자서잇섯슴니다。</p>
 <p>방안에드러온「체로리나」는 ᄯᅳᆺ하지안은사나희가서잇는것을보드니만 ᄭᅡᆷᄶᅡᆨ놀내임니다。 그ᄯᅢ에 데이아보로는 아조침착한태도로</p>
 <p>「어―저는세계를두루〱구경을하러단니는 사람이올시다。 지금안에서 당신의 노래소리를듯고 나는엇지놀내이엿는지요。 참나는 당신의노래소리를 듯고잇슬적에는<note type="variant" resp="#W2">잇슬 적에</note> 내발이ᄯᅡᆼ에붓허잇는지 안잇는지를의심할만치나는 당신의노래에 취하고말엇슴니다。 아엇저면그리 노래를 잘하심니ᄭᅡ。 당신의 노래소리를듯고잇스면 나는이러한 나의노래가생각남니다。</p>
@@ -1040,6 +1045,7 @@
 <p>「앗 이번에도 ᄯᅩ失敗로구나 어느틈에 그놈이내여ᄲᅢᆺ슬가?」</p>
 <p>「로―렌소」는 번々히당하는 실패에로긔가탱중하야 모자를벗어서 팽겨치며 이러케소리를첫슴니다。</p>
 <p>――계속――</p>
+<note type="rights">Copyright permission pending: permission to publish the song on scan 77, the first verse of 「반달」, words and music by 윤극영 (1903–1988), printed in 長恨 without his name is still being sought from the heirs of 윤극영, or the body that administers his lyrics. Source: 「반달」, words and music by 윤극영 (尹克榮), 1924; printed without attribution in 長恨 1 (10 January 1927), p. 76; transcribed from the 1927 page. Not covered by the CC BY licence; withdrawn at the rights holder's request.</note>
 </div>
 <div type="item" xml:id="jh01-053">
 <pb n="78" facs="#s079"/>

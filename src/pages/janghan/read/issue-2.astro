@@ -1,12 +1,14 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
 import bib from '../../../../public/janghan/data/v1/bibliographic_entries.json';
-import { items2, slug, plain, mark, pagesOf, kindLabel } from '../../../lib/jh';
+import JhPending from '../../../components/JhPending.astro';
+import { items2, slug, plain, mark, pagesOf, kindLabel, PENDING } from '../../../lib/jh';
 
 const list = (bib as { issue: string; title_as_catalogued: string; yonsei_no: string; source_url: string }[]).filter((b) => b.issue === '2');
 const texts = items2.filter((i) => i.kind === 'item');
 const chars = items2.reduce((n, i) => n + i.chars, 0);
 const has = items2.length > 0;
+const notice = PENDING.filter((r) => r.key === 'jh02');
 ---
 <Janghan
   title="長恨, issue 2 (February 1927): the text as the 2009 edition gives it"
@@ -22,6 +24,7 @@ const has = items2.length > 0;
       <div class="jh-prose" id="witness">
         {has ? (
           <>
+            <JhPending entries={notice} />
             <p>
               This project has no images of the 1927 pages of issue 2. What follows is the text as
               re-typeset in the 2009 edition (<span lang="ko">손종흠·박경우·유춘동 편, 『근대 기생의 문화와 예술: 자료편 1』, 보고사</span>):
