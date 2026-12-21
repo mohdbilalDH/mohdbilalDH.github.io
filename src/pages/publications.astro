@@ -6,7 +6,8 @@ import { articles, byStatus, venueLine } from '../data/publications';
 import presentations from '../data/presentations.json';
 
 const years = [...new Set(presentations.map((p) => p.year))].sort((a, b) => b - a);
-const published = byStatus('published')[0];
+// The citation metadata describe the co-authored Myanmar Journal article, as before.
+const published = articles.find((a) => a.venue === 'The Myanmar Journal')!;
 // The section renders only when there is something under review, so no empty heading is printed.
 const underReview = byStatus('under-review');
 const jsonld = {

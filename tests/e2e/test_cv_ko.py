@@ -2,8 +2,9 @@
 # publication and presentation titles left in the language they were published in.
 from _lib import Browser, BASE, check
 
-SECTIONS = ["연구 개요", "학력", "연구 및 실무 경력", "수상 및 장학",
-            "논문", "학술대회 발표", "학술 연수", "학회 활동", "언어"]
+SECTIONS = ["연구 관심 분야", "학력", "논문", "장학금", "디지털인문학 프로젝트 및 연구 데이터",
+            "학술 연수", "연구 방법", "학술대회 발표", "학술 경력: 교육·연구·행정",
+            "멘토링 및 대외 활동", "언어", "학회 활동", "기타 경력", "추천인"]
 
 with Browser() as b:
     p = b.page()
@@ -14,6 +15,7 @@ with Browser() as b:
     link = p.locator("a[href='/cv/ko/']")
     check(link.count() == 1, "the English CV links to the Korean one")
     check("btn--primary" not in (link.get_attribute("class") or ""), "the Korean CV link is not a second primary button")
+    en_items = p.locator("main .cv-item, main .cv-list li").count()
 
     p.goto(BASE + "/cv/ko/")
     p.wait_for_load_state("networkidle")
@@ -21,24 +23,24 @@ with Browser() as b:
     check(p.locator("div.wrap[lang='ko']").count() == 1, "the Korean content region declares lang=ko")
 
     heads = [h.strip() for h in p.locator("main h2").all_inner_texts()]
-    check(heads == SECTIONS, f"sections in the agreed order: {heads}")
+    check(heads == SECTIONS, f"sections in the master's order: {heads}")
 
     txt = p.locator("main").inner_text()
-    # Awards sit immediately before publications, as on the English CV. Compare headings, not raw
-    # page text: "논문" also occurs inside an earlier job description.
-    check(heads.index("수상 및 장학") + 1 == heads.index("논문"),
-          f"awards immediately before publications: {heads}")
-    # The corrected affiliations, in Korean.
     check("한국학중앙연구원 한국학대학원" in txt, "affiliation is the Graduate School of Korean Studies")
-    check("국제대학원(GSIS)" in txt and "서울대학교" in txt, "exchange year is SNU GSIS")
+    check("서울대학교 국제대학원" in txt, "exchange semester at SNU GSIS")
     # Every entry in the English record has a Korean counterpart.
-    check(p.locator(".cv-item").count() >= 27, f"all entries present ({p.locator('.cv-item').count()})")
+    ko_items = p.locator("main .cv-item, main .cv-list li").count()
+    check(ko_items == en_items, f"same number of entries as the English CV ({ko_items} vs {en_items})")
+    check(p.locator("#conference-presentations .cv-item").count() == 17, "all 17 conference presentations")
     # Titles are not translated, and dates are.
     check("Framing Heritage: A Digital Humanities Analysis" in txt, "titles stay in the published language")
-    check("2026년 8월 20–22일" in txt, "conference dates rendered in Korean, day range kept")
+    check("2026년 8월" in txt and "2027년 2월 학위 수여 예정" in txt, "dates rendered in Korean")
+    check("TOPIK 4급(2026년 9월)" in txt, "Korean level as in the master")
     check("모드 빌랄" in txt and "Mohd Bilal" in txt, "name in both scripts")
     check("Khan" not in txt, "no Khan")
-    # The withdrawn paper is gone from this surface too.
-    check("Remakes and Adaptations" not in txt and "심사 중" not in txt, "no under-review paper")
+    for s in ["2808", "mingoo", "santoshranjan", "730-8175", "2673-8912"]:
+        check(s not in p.content(), f"no {s} on the page")
+    check("연락처는 요청 시 제공합니다." in txt, "referee contact details on request")
+    check("Remakes and Adaptations" not in txt and "심사 중" not in txt and "고급" not in txt, "nothing outdated")
     check(b.errors == [], f"no console errors: {b.errors}")
     check(b.bad_requests() == [], f"no failed loads: {b.bad_requests()}")
