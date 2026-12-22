@@ -1,6 +1,7 @@
 // The CV, transcribed from the master Word file (13 CV Mohd Bilal.docx, 22 December 2026) in its
 // public form: the header gives email and website only, and the referees are named without their
-// contact details. Wording, order, bold and italics follow the master; nothing is added or dropped.
+// contact details, and the projects line says that the first four projects are published here (the
+// fifth has no page yet). Otherwise wording, order, bold and italics follow the master.
 // The downloadable PDF (public/files/mohd-bilal-cv.pdf) is exported from the same public copy.
 // Text fields are HTML so that the master's bold (<strong>) and italics (<em>) survive.
 
@@ -37,8 +38,7 @@ export const cv = {
       id: 'research-interests',
       title: 'Research interests',
       intro: [
-        'Intangible cultural heritage policy and the state certification of practitioners in contemporary South Korea; cultural labour, recognition and livelihoods; gender, performance and print media in modern Korea (kisaeng); Korea–India cultural exchange and the reception of Korean popular culture in India; qualitative and digital methods in Korean Studies.',
-        'Proposed doctoral project: “The Value of a State Title: Cultural Labour, Recognition and Livelihoods in Contemporary South Korea” (project plan submitted with this application).',
+        'My research lies at the intersection of Korean cultural history, transnational exchange and digital humanities. I am particularly interested in how Korean culture is represented and received, within Korea and across borders. My work covers gender, performance and print culture in colonial Korea (kisaeng and the magazine press); Korean Buddhism and Buddhist exchange between India and Korea; Korea–India cultural relations and the reception of Hallyu in India; contemporary South Korean popular culture, literature and media; and cultural heritage and heritage policy in South Korea. Methodologically, I combine archival research and systematic content analysis with digital methods: digital editions, prosopography and open research data.',
       ],
     },
     {
@@ -113,7 +113,7 @@ export const cv = {
     {
       id: 'digital-humanities',
       title: 'Digital humanities projects and research data',
-      intro: ['Published at <a href="/">mohdbilaldh.github.io</a>. Built with AI-assisted workflows'],
+      intro: ['The first four are published at <a href="/">mohdbilaldh.github.io</a>. Built with AI-assisted workflows'],
       style: 'list',
       items: [
         {

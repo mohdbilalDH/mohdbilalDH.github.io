@@ -1,16 +1,16 @@
-# Graph Report - site-cv  (2026-12-22)
+# Graph Report - site-ri  (2026-12-22)
 
 ## Corpus Check
-- 170 files · ~722,200 words
+- 170 files · ~722,253 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1970 nodes · 2336 edges · 207 communities (197 shown, 10 thin omitted)
+- 1970 nodes · 2302 edges · 207 communities (197 shown, 10 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b429f461`
+- Built from commit: `ebda43be`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -220,7 +220,7 @@ Nodes (11): HT, IE, TOI, print_series, paper_names, papers, partial_note, partia
 
 ### Community 3 - "Community 3"
 Cohesion: 0.07
-Nodes (40): ../components/CardRow.astro, ../components/PubList.astro, ../components/SectionHeading.astro, ../components/Tile.astro, cv, CvItem, CvSection, entriesOf() (+32 more)
+Nodes (32): classes, cv, CvItem, CvSection, entriesOf(), cvKo, mirrors(), Article (+24 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.05
@@ -263,8 +263,8 @@ Cohesion: 0.10
 Nodes (15): CHANNEL, COUNTRY_SHORT, createHallyuMap(), DEFAULT_DOMAINS, DEFAULTS(), DOMAINS, FRAME, GRADES (+7 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.12
-Nodes (12): after, commercialNE, delhi, jsonld, mumbai, ne, NE_CITIES, online (+4 more)
+Cohesion: 0.10
+Nodes (14): after, commercialNE, delhi, jsonld, mumbai, ne, NE_CITIES, online (+6 more)
 
 ### Community 15 - "Community 15"
 Cohesion: 0.10
@@ -339,8 +339,8 @@ Cohesion: 0.14
 Nodes (13): edges, nodes, edges, nodes, _meta, dataset, generated, manifest_check (+5 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.14
-Nodes (14): BIDIRECTIONAL, INDIA_TO_KOREA, KOREA_TO_INDIA, UNCERTAIN, INDIA_TO_KOREA, INDIA_TO_KOREA, KOREA_TO_INDIA, INDIA_TO_KOREA (+6 more)
+Cohesion: 0.11
+Nodes (18): BIDIRECTIONAL, INDIA_TO_KOREA, KOREA_TO_INDIA, UNCERTAIN, INDIA_TO_KOREA, INDIA_TO_KOREA, KOREA_TO_INDIA, INDIA_TO_KOREA (+10 more)
 
 ### Community 34 - "Community 34"
 Cohesion: 0.20
@@ -396,7 +396,7 @@ Nodes (9): countries, features, type, frame, note, source, states, features (+1 
 
 ### Community 47 - "Community 47"
 Cohesion: 0.20
-Nodes (10): jh01.033, check, en, jh01.034, check, en, jh01.042, check (+2 more)
+Nodes (10): jh01.005, check, en, jh01.034, check, en, jh01.042, check (+2 more)
 
 ### Community 48 - "Community 48"
 Cohesion: 0.20
@@ -439,8 +439,8 @@ Cohesion: 0.29
 Nodes (7): FILES, fixString(), NAME_MAP, NAME_RE, SKIP_KEYS, TERMS, walk()
 
 ### Community 59 - "Community 59"
-Cohesion: 0.14
-Nodes (15): base, marks, people, b3_note, bands, events, journeys, planned_pilgrims (+7 more)
+Cohesion: 0.20
+Nodes (11): b3_note, bands, events, journeys, planned_pilgrims, residents, source_mix_by_band, ../FigureFrame.astro (+3 more)
 
 ### Community 60 - "Community 60"
 Cohesion: 0.29
@@ -519,8 +519,8 @@ Cohesion: 0.40
 Nodes (5): BIDIRECTIONAL, INDIA_TO_KOREA, KOREA_TO_INDIA, UNCERTAIN, B1
 
 ### Community 80 - "Community 80"
-Cohesion: 0.33
-Nodes (4): projects, p, /data/hallyu-india-events/map.js, ../../../components/figures/HallyuEventsMap.astro
+Cohesion: 0.20
+Nodes (11): canonical, person, website, rows, ../../../components/Factsheet.astro, ../components/SiteHeader.astro, ../data/site, ../../layouts/Base.astro (+3 more)
 
 ### Community 81 - "Community 81"
 Cohesion: 0.40
@@ -791,12 +791,12 @@ Cohesion: 0.50
 Nodes (3): markerX, ticks, ../../../components/figures/HallyuCoverage.astro
 
 ### Community 155 - "Community 155"
-Cohesion: 0.50
-Nodes (4): BIDIRECTIONAL, INDIA_TO_KOREA, KOREA_TO_INDIA, B6
+Cohesion: 0.40
+Nodes (4): base, marks, people, ../../../components/figures/Residents.astro
 
 ### Community 157 - "Community 157"
 Cohesion: 0.67
-Nodes (3): jh01.005, check, en
+Nodes (3): jh01.033, check, en
 
 ### Community 182 - "Community 182"
 Cohesion: 0.08
@@ -827,32 +827,32 @@ Cohesion: 0.67
 Nodes (3): jh01.016, check, en
 
 ### Community 191 - "Community 191"
-Cohesion: 0.16
-Nodes (16): classes, ../components/ProjectCard.astro, categories, Category, Kind, kindLabel, Project, State (+8 more)
+Cohesion: 0.15
+Nodes (15): categories, Category, Kind, kindLabel, Project, projects, State, p (+7 more)
 
 ### Community 192 - "Community 192"
 Cohesion: 0.18
 Nodes (7): events, months, parts, T0, T1, texts, people
 
 ## Knowledge Gaps
-- **1362 isolated node(s):** `version`, `configurations`, `version`, `updatedAt`, `editCount` (+1357 more)
+- **1369 isolated node(s):** `version`, `configurations`, `version`, `updatedAt`, `editCount` (+1364 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `../../layouts/Base.astro` connect `Community 3` to `Community 8`, `Community 75`, `Community 44`, `Community 191`?**
+- **Why does `../../layouts/Base.astro` connect `Community 80` to `Community 3`, `Community 8`, `Community 75`, `Community 44`, `Community 191`?**
   _High betweenness centrality (0.109) - this node is a cross-community bridge._
-- **Why does `../../../layouts/Janghan.astro` connect `Community 44` to `Community 192`, `Community 3`, `Community 36`, `Community 11`, `Community 53`, `Community 24`, `Community 186`, `Community 27`, `Community 188`?**
+- **Why does `../../../layouts/Janghan.astro` connect `Community 44` to `Community 192`, `Community 36`, `Community 11`, `Community 80`, `Community 53`, `Community 24`, `Community 186`, `Community 27`, `Community 188`?**
   _High betweenness centrality (0.098) - this node is a cross-community bridge._
 - **Why does `../../../components/figures/BBSilence.astro` connect `Community 40` to `Community 10`, `Community 59`?**
   _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **What connects `version`, `configurations`, `version` to the rest of the system?**
-  _1365 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1372 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.010638297872340425 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.010638297872340425 - nodes in this community are weakly interconnected._
 - **Should `Community 3` be split into smaller, more focused modules?**
-  _Cohesion score 0.07402031930333818 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06553911205073996 - nodes in this community are weakly interconnected._

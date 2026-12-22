@@ -28,8 +28,7 @@ export const cvKo = {
       id: 'research-interests',
       title: '연구 관심 분야',
       intro: [
-        '현대 한국의 무형문화유산 정책과 전승자에 대한 국가의 인정; 문화 노동, 인정, 생계; 근대 한국의 젠더, 연행, 인쇄 매체(기생); 한국–인도 문화 교류와 인도의 한국 대중문화 수용; 한국학의 질적·디지털 연구 방법.',
-        `박사 연구 계획: ${en('“The Value of a State Title: Cultural Labour, Recognition and Livelihoods in Contemporary South Korea”')}(연구계획서는 이 지원서와 함께 제출).`,
+        '제 연구는 한국 문화사, 초국가적 교류, 디지털 인문학의 교차점에 있습니다. 특히 한국 문화가 한국 안에서, 그리고 국경을 넘어 어떻게 재현되고 수용되는지에 관심을 두고 있습니다. 주요 연구 주제는 식민지기 한국의 젠더, 연행, 인쇄 문화(기생과 잡지 매체); 한국 불교와 인도–한국 불교 교류; 한국–인도 문화 관계와 인도의 한류 수용; 현대 한국의 대중문화, 문학, 미디어; 한국의 문화유산과 유산 정책입니다. 방법론적으로는 사료 연구와 체계적 내용 분석에 디지털 방법(디지털 편집본, 프로소포그래피, 공개 연구 데이터)을 결합합니다.',
       ],
     },
     {
@@ -102,7 +101,7 @@ export const cvKo = {
     {
       id: 'digital-humanities',
       title: '디지털인문학 프로젝트 및 연구 데이터',
-      intro: ['<a href="/" lang="en">mohdbilaldh.github.io</a>에 공개되어 있습니다. AI 지원 워크플로를 활용해 구축했습니다.'],
+      intro: ['앞의 네 프로젝트는 <a href="/" lang="en">mohdbilaldh.github.io</a>에 공개되어 있습니다. AI 지원 워크플로를 활용해 구축했습니다.'],
       style: 'list',
       items: [
         {
