@@ -6,7 +6,7 @@ from _lib import Browser, BASE, ROUTES, check
 
 SHOTS = {
     "/", "/projects/", "/method/", "/about/", "/writing/",
-    "/projects/janghan/", "/projects/janghan/data/",
+    "/janghan/", "/janghan/read/jh01-004/", "/janghan/places/", "/janghan/essays/who-made-it/",
     "/projects/buddhist-bridges/", "/projects/buddhist-bridges/people/P-0001/",
     "/projects/hallyu-indian-press/", "/projects/kcci-heritage/", "/no-such-page/",
 }

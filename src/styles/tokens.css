@@ -97,3 +97,41 @@
 @media (max-width: 640px) {
   :root { --t-section: 20px; --t-card: 20px; --card-pad: 190px 20px 20px; --card-h: 420px; --header-h: 73px; }
 }
+
+/* Old-Hangul consonant clusters (ᄯᅢ, ᄭᅡ) exist only as conjoining jamo, which the Noto Serif KR web subsets
+   lack. This is a subset of Noto Serif CJK KR (OFL 1.1; public/fonts/JH-OLD-HANGUL-LICENSE.txt) holding the
+   jamo, the features that join them, and the few Hanja the web subsets miss. Rebuilt by scripts/janghan-font.py.
+   Fetched only by pages whose text contains these characters. */
+@font-face {
+  font-family: 'JH Old Hangul';
+  src: url('/fonts/jh-old-hangul-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+A960-A97F, U+D7B0-D7FF, U+3005, U+3007, U+3031, U+309B, U+4E26, U+4EBB, U+509A, U+50CD, U+51A4, U+5436, U+54F3, U+559E, U+5608, U+5872, U+5992, U+59EB, U+5BF3, U+5E7A, U+5EE9, U+5EFE, U+5FC4, U+602B, U+6084, U+612C, U+622F, U+6232, U+633F, U+6535, U+6663, U+6670, U+6AF3, U+6C89, U+6C8F, U+6CB1, U+6E05, U+6E53, U+6E98, U+6F13, U+6F6F, U+7522, U+756B, U+75FF, U+760B, U+76B7, U+7814, U+7A27, U+7BE6, U+7CF8, U+7D83, U+7FFB, U+8218, U+860B, U+866B, U+8709, U+8763, U+87BB, U+87C0, U+87C6, U+87CB, U+8C50, U+8D67, U+8DD6, U+8E99, U+8FF8, U+9076, U+90CE, U+96B0, U+96D1, U+9704, U+9B22, U+9F66, U+9F72;
+}
+@font-face {
+  font-family: 'JH Old Hangul';
+  src: url('/fonts/jh-old-hangul-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+A960-A97F, U+D7B0-D7FF, U+3005, U+3007, U+3031, U+309B, U+4E26, U+4EBB, U+509A, U+50CD, U+51A4, U+5436, U+54F3, U+559E, U+5608, U+5872, U+5992, U+59EB, U+5BF3, U+5E7A, U+5EE9, U+5EFE, U+5FC4, U+602B, U+6084, U+612C, U+622F, U+6232, U+633F, U+6535, U+6663, U+6670, U+6AF3, U+6C89, U+6C8F, U+6CB1, U+6E05, U+6E53, U+6E98, U+6F13, U+6F6F, U+7522, U+756B, U+75FF, U+760B, U+76B7, U+7814, U+7A27, U+7BE6, U+7CF8, U+7D83, U+7FFB, U+8218, U+860B, U+866B, U+8709, U+8763, U+87BB, U+87C0, U+87C6, U+87CB, U+8C50, U+8D67, U+8DD6, U+8E99, U+8FF8, U+9076, U+90CE, U+96B0, U+96D1, U+9704, U+9B22, U+9F66, U+9F72;
+}
+
+/* 長恨 1927 — project theme. Colours sampled from the two 1927 covers (vermilion title, indigo
+   line block, unbleached paper). Scoped to .jh so the rest of the site is untouched. */
+.jh {
+  --jh-paper: #f3ead8;
+  --jh-paper-deep: #e7dabf;
+  --jh-leaf: #fbf6ea;
+  --jh-ink: #1a2030;
+  --jh-indigo: #1d3a66;
+  --jh-vermilion: #d8432a;      /* display type and marks only (3:1 on paper) */
+  --jh-vermilion-ink: #a3301b;  /* text-safe vermilion (4.5:1 on paper) */
+  --jh-night: #121826;
+  --jh-on-night: #f3ead8;
+  --jh-rule: #c7b697;
+  --jh-muted: #5a564d;
+  --jh-doubt: #8a5a00;          /* uncertain readings and inferred links */
+  --f-jh-han: 'JH Old Hangul', 'Noto Serif KR', 'Playfair Display Variable', Georgia, serif;
+  --jh-measure: 66ch;
+}

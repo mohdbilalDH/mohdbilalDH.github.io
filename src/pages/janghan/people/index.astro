@@ -1,0 +1,144 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { people, personName, personById, GRADE } from '../../../lib/jh';
+
+const order = ['DOCUMENTED', 'PROBABLE', 'POSSIBLE', 'UNIDENTIFIED'];
+const groups = order.map((g) => ({ g, list: people.filter((p) => p.identification_grade === g) }));
+// Ties, each stated once. Laid out as a list: with this few, a drawing would add nothing a reader can check.
+const seen = new Set<string>();
+const ties = people.flatMap((p) => p.relations.map((r) => ({ a: p, b: personById.get(r.to), ...r })))
+  .filter((t) => t.b && !seen.has([t.a.id, t.b!.id].sort().join()) && seen.add([t.a.id, t.b!.id].sort().join()));
+
+// Diagram of the same ties: each connected group on its own ring, groups side by side. Laid out at build time.
+const parent = new Map<string, string>();
+const find = (a: string): string => (parent.get(a) === a || !parent.has(a) ? (parent.set(a, a), a) : (parent.set(a, find(parent.get(a)!)), parent.get(a)!));
+ties.forEach((t) => parent.set(find(t.a.id), find(t.b!.id)));
+const groupsOf = new Map<string, string[]>();
+[...parent.keys()].forEach((id) => groupsOf.set(find(id), [...(groupsOf.get(find(id)) ?? []), id]));
+const comps = [...groupsOf.values()].sort((a, b) => b.length - a.length);
+const pos = new Map<string, [number, number]>();
+let cursor = 0;
+const NW = 1200;
+const radii = comps.map((c) => (c.length <= 2 ? 70 : 60 + c.length * 16));
+const total = radii.reduce((n, r) => n + 2 * r + 150, 0);
+const NH = Math.max(...radii) * 2 + 150;
+comps.forEach((c, ci) => {
+  const r = radii[ci], cxm = ((cursor + r + 75) / total) * NW * (total / NW);
+  c.forEach((id, i) => { const a = (i / c.length) * 2 * Math.PI - Math.PI / 2; pos.set(id, [cxm + r * Math.cos(a), NH / 2 + (c.length === 2 ? 0 : r * Math.sin(a)) + (c.length === 2 ? (i ? 50 : -50) : 0)]); });
+  cursor += 2 * r + 150;
+});
+---
+<Janghan
+  title="People of 長恨: names, and what can be shown about them"
+  description="Every name printed in or about the 1927 kisaeng magazine 長恨, with the evidence for who each person was. Most cannot be identified, and the record says so."
+  section="people"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker">Prosopography · {people.length} records</p>
+        <h1 class="jh-title">Names, and what can be shown about them</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          A name printed over an essay in 1927 is a fact about the page. Who stood behind it is a
+          separate question, and for a magazine whose writers used professional names that other
+          women also used, often an unanswerable one. Each record here starts from the name as
+          printed and then says how far outside evidence carries it.
+        </p>
+        <p>
+          {groups.map(({ g, list }, n) => <>{n > 0 && ' · '}<a href={`#${g.toLowerCase()}`}>{list.length} {g.toLowerCase()}</a></>)}.
+          Non-identification is a finding, and those records are kept, not dropped.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  {groups.map(({ g, list }, n) => (
+    <section class:list={['jh-band', { 'jh-band--leaf': n % 2 === 0 }]} id={g.toLowerCase()}>
+      <div class="wrap jh-split">
+        <div>
+          <h2><span class="jh-ev" data-g={g.toLowerCase()}>{g.toLowerCase()}</span></h2>
+          <p class="jh-note">{GRADE[g]}.</p>
+        </div>
+        <ul class="jh-ledger">
+          {list.map((p) => (
+            <li>
+              <a class="jh-row" href={`/janghan/people/${p.id}/`}>
+                <span class="jh-row__n">{p.items.length ? `${p.items.length} text${p.items.length > 1 ? 's' : ''}` : '—'}</span>
+                <span class="jh-row__t"><span lang="ko">{personName(p)}</span><small>{p.name_mr}</small></span>
+                <span class="jh-row__m">{p.role_in_janghan.split(/[(,;]/)[0]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="jh-band jh-band--deep" id="ties">
+    <div class="wrap">
+      <div class="ties-head">
+        <h2>Ties between them</h2>
+        <p class="jh-note">
+          {ties.length} ties have any evidence. A filled mark is a tie a source states; a half mark is
+          one inferred from two names standing in the same list. Two issues are too few to draw a
+          network from who shares a page.
+        </p>
+      </div>
+      <figure class="net">
+        <p class="jh-note net__hint" aria-hidden="true">Swipe sideways to see every group →</p>
+        <div class="net__scroll" tabindex="0" role="group" aria-label="Diagram, scrollable">
+        <svg viewBox={`0 0 ${total} ${NH}`} style={`--net-min: ${Math.round(total * 0.85)}px`} role="group" aria-labelledby="net-t">
+          <title id="net-t">Diagram of the {ties.length} ties listed in the table below</title>
+          {ties.map((t) => { const [x1, y1] = pos.get(t.a.id)!, [x2, y2] = pos.get(t.b!.id)!; return (
+            <line x1={x1} y1={y1} x2={x2} y2={y2} class={t.basis === 'documented' ? 'net__e' : 'net__e net__e--inf'}><title>{t.type} ({t.basis})</title></line>
+          ); })}
+          {[...pos].map(([id, [px, py]]) => { const q = personById.get(id)!; return (
+            <a href={`/janghan/people/${id}/`}>
+              <circle cx={px} cy={py} r="9" class={`net__n net__n--${q.identification_grade.toLowerCase()}`} />
+              <text x={px} y={py - 16} text-anchor="middle" lang="ko">{personName(q).split(' (')[0]}</text>
+            </a>
+          ); })}
+        </svg>
+        </div>
+        <figcaption class="jh-note">
+          Solid line: a source states the tie. Broken line: inferred from two names in one list.
+          Filled circle: a person identified with documentation. Every name is a link. The table below gives the same ties in words.
+        </figcaption>
+      </figure>
+      <table class="ties">
+        <thead><tr><th scope="col">Between</th><th scope="col">Tie</th><th scope="col">Basis</th></tr></thead>
+        <tbody>
+          {ties.map((t) => (
+            <tr>
+              <td lang="ko"><a href={`/janghan/people/${t.a.id}/`}>{personName(t.a)}</a> · <a href={`/janghan/people/${t.b!.id}/`}>{personName(t.b!)}</a></td>
+              <td>{t.type.replace('nominal editor / actual editor', 'said in later reference works to have edited for').replace('actual editor / nominal editor-publisher', 'said in later reference works to have been edited by')}</td>
+              <td><span class="jh-ev" data-g={t.basis === 'documented' ? 'documented' : 'probable'}>{t.basis}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Janghan>
+
+<style>
+  .ties-head { max-width: 68ch; margin-bottom: 28px; }
+  .net { margin: 0 0 32px; }
+  .net__scroll { overflow-x: auto; }
+  .net svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .net__hint { display: none; }
+  /* phone: width from the layout (--net-min, set inline) keeps labels about 15px; the reader swipes */
+  @media (max-width: 900px) { .net svg { min-width: var(--net-min); } .net__hint { display: block; margin: 0 0 8px; } }
+  .net__e { stroke: var(--jh-ink); stroke-width: 2; }
+  .net__e--inf { stroke: var(--jh-doubt); stroke-dasharray: 6 6; }
+  .net__n { fill: var(--jh-leaf); stroke: var(--jh-indigo); stroke-width: 2.5; }
+  .net__n--documented { fill: var(--jh-indigo); }
+  .net text { font: 700 17px var(--f-jh-han); fill: var(--jh-ink); }
+  .net a:hover .net__n, .net a:focus .net__n { stroke: var(--jh-vermilion); stroke-width: 5; }
+  .ties { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ties th { text-align: left; font: 500 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); padding: 0 12px 10px 0; border-bottom: 2px solid var(--jh-ink); }
+  .ties td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--jh-rule); vertical-align: top; }
+  @media (max-width: 640px) { .ties, .ties tbody, .ties tr, .ties td { display: block; } .ties thead { display: none; } .ties td { border: 0; padding: 2px 0; } .ties tr { padding: 12px 0; border-bottom: 1px solid var(--jh-rule); } }
+</style>

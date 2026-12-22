@@ -1,0 +1,122 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { reception } from '../../../lib/jh';
+
+const direct = reception.filter((r) => r.category === 'a');
+const other = reception.filter((r) => r.category !== 'a');
+const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const CAT: Record<string, string> = { b: 'Not about the magazine: a person, a guild, or a false hit', c: 'Similar in theme only: not evidence that the magazine circulated' };
+// Clippings from the National Library of Korea's scans (expired copyright; NLK asks for the credit below).
+const PRESS: Record<string, [number, number]> = { R00: [828, 1090], R01: [703, 434], R02: [891, 497], R07: [1200, 460], R26: [661, 1200] };
+---
+<Janghan
+  title="Reception of 長恨: what the press printed, 1926 to 1930"
+  description="Every contemporary press reference to the kisaeng magazine 長恨 found so far, dated, quoted in the original and linked to its source, with a log of what was and was not searched."
+  section="reception"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker">Circulation and reception · {direct.length} direct references</p>
+        <h1 class="jh-title">Announced, noticed, mocked, remembered</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          The press record of <span lang="ko">長恨</span> is short and runs in five movements: a
+          larger plan refused by the police in November 1926; the magazine announced in December, and at
+          once doubted, in a women's commentary and a gossip column;
+          its own advertisements and a new-book notice in January and February 1927; satire in March
+          that the kisaeng had not written their own pieces; and by May a press that counted it among
+          the magazines that “rise in the morning and set by evening”.
+        </p>
+        <p>
+          Nothing found so far mentions a third issue, a print run, a ban or a reason for stopping,
+          and no new-book column noticed the second issue in the three weeks after it appeared.
+          <a href="#not-searched">What was searched, and what was not</a>.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band jh-band--leaf">
+    <div class="wrap">
+      <ol class="tl">
+        {direct.map((r) => (
+          <li id={r.id}>
+            <div class="tl__d"><time datetime={r.date}>{fmt(r.date)}</time><span lang="ko">{r.source.split(' (')[0]}</span><span>{r.page}</span>
+              {PRESS[r.id] && (
+                <figure class="clip">
+                  <a href={`/janghan/assets/press/${r.id}.jpg`}><img src={`/janghan/assets/press/${r.id}.jpg`} width={PRESS[r.id][0]} height={PRESS[r.id][1]} loading="lazy" alt={`Newspaper clipping, ${r.source.split(' (')[0]}, ${r.date}: ${r.headline_orig}`} /></a>
+                  <figcaption>The clipping as printed. Image: 국립중앙도서관 (National Library of Korea), via Wikimedia Commons; public domain.</figcaption>
+                </figure>
+              )}
+            </div>
+            <div class="tl__b">
+              <h2 lang="ko">{r.headline_orig}</h2>
+              {r.excerpt_orig.startsWith('(') ? <p class="jh-note">Body not read; headline from the library catalogue.</p> : <blockquote lang="ko">{r.excerpt_orig}</blockquote>}
+              <p>{r.english_gloss}</p>
+              <p class="jh-note">Seen as: {r.access_level}. {r.notes} <a href={r.url}>Source</a>, accessed {r.accessed}.</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="jh-band">
+    <div class="wrap jh-split">
+      <div>
+        <h2>Kept apart</h2>
+        <p class="jh-note">Items that turn up in the same searches but do not show the magazine circulating.</p>
+      </div>
+      <ul class="jh-ledger">
+        {other.map((r) => (
+          <li id={r.id}><a class="jh-row" href={r.url}>
+            <span class="jh-row__n">{r.date}</span>
+            <span class="jh-row__t"><span lang="ko">{r.headline_orig}</span><small>{r.english_gloss}</small></span>
+            <span class="jh-row__m">{CAT[r.category]}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--deep" id="not-searched">
+    <div class="wrap jh-split">
+      <h2>What was searched, and what was not</h2>
+      <div class="jh-prose">
+        <p>
+          Searched: the National Library of Korea newspaper archive (headlines and keywords for all
+          its titles; page images read for the items quoted); the National Institute of Korean
+          History database (full text of <span lang="ko">별건곤</span>, <span lang="ko">개벽</span> and
+          <span lang="ko">삼천리</span>; <span lang="ko">동아일보</span> page images by day);
+          <span lang="ko">조선일보</span>'s own archive (public search results, its transcription and
+          page thumbnails; articles behind its login were not opened); and
+          <span lang="ko">동아일보</span>'s own archive search, whose hits for 1926–27 are being read
+          from the open page images.
+        </p>
+        <p>
+          Not searched: anything behind a login, and the Naver News Library, which does not permit
+          automated access. <span lang="ko">每日申報</span>'s advertisements are not indexed and were
+          sampled in one issue; several new-book columns of March 1927 remain unread. The count
+          above is a floor.
+        </p>
+      </div>
+    </div>
+  </section>
+</Janghan>
+
+<style>
+  .tl { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); }
+  .tl li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 5vw, 80px); padding: 36px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 80px; }
+  .tl__d time { display: block; font: 600 clamp(24px, 2.6vw, 34px)/1.15 var(--f-title); }
+  .tl__d span { display: block; font: 500 13px/1.7 var(--f-mono); color: var(--jh-muted); }
+  .tl__d span[lang] { font: 700 18px/1.6 var(--f-jh-han); color: var(--jh-vermilion-ink); margin-top: 6px; }
+  .tl__b h2 { font: 700 20px/1.4 var(--f-jh-han); margin: 0 0 12px; }
+  .tl__b blockquote { margin: 0 0 14px; font: 400 17px/1.95 var(--f-jh-han); max-width: 34em; }
+  .tl__b p { max-width: 62ch; margin: 0 0 10px; overflow-wrap: anywhere; }
+  .clip { margin: 20px 0 0; max-width: 420px; }
+  .clip img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; object-position: left top; border: 1px solid var(--jh-rule); }
+  .clip figcaption { font: 400 12px/1.5 var(--f-ui); color: var(--jh-muted); margin-top: 8px; }
+  @media (max-width: 999px) { .tl li { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+</style>

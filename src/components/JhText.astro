@@ -1,0 +1,82 @@
+---
+// The one renderer of an item's text. With `versions`, each block also carries a modern Korean and an
+// English rendering, and a radio group (CSS only, :has) chooses what shows. Without, the 1927 text alone.
+import { mark, versions, issueOf, type Item } from '../lib/jh';
+interface Props { item: Item; withVersions?: boolean; skipHead?: boolean }
+const { item, withVersions = false, skipHead = true } = Astro.props;
+const v = withVersions && !item.withheld ? versions[item.id] : undefined;
+const blocks = item.blocks.map((b, n) => ({ b, n })).filter(({ b }) => !(skipHead && ['title', 'byline'].includes(b.kind)));
+const TIER: Record<string, string> = { upper: 'upper tier', lower: 'lower tier', middle: 'middle tier', full: '' };
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const BOXED = ['ad', 'notice', 'colophon', 'toc', 'caption', 'folio-note', 'cover'];
+---
+<div class:list={['jt', { 'jt--v': !!v }]}>
+  {v && (
+    <fieldset class="jt-pick">
+      <legend>Show</legend>
+      <label><input type="radio" name="jt-view" value="o" checked /> <span>1927 text</span></label>
+      <label><input type="radio" name="jt-view" value="k" /> <span>Modern Korean</span></label>
+      <label><input type="radio" name="jt-view" value="e" /> <span>English</span></label>
+      <label class="jt-pick__pair"><input type="radio" name="jt-view" value="p" /> <span>1927 beside English</span></label>
+    </fieldset>
+  )}
+  {v && <p class="jt-warn jt-k" lang="en">Modern Korean rendering: machine-made from the transcription. Read it as a crib, not as the text.</p>}
+  {v && <p class="jt-warn jt-e" lang="en">English: a machine-made working translation. Do not quote it as a published translation.</p>}
+  {blocks.map(({ b, n }, k) => {
+    const turn = k === 0 || b.scan !== blocks[k - 1].b.scan;
+    const t = v?.blocks[String(n)];
+    return (
+      <>
+        {turn && <p class="jt-page" lang="en" id={`s${b.scan}`}>{issueOf(item) === 2 ? <>{b.printed ? `2009 edition, page ${b.printed}` : '2009 edition, unnumbered page'}</> : <>{b.printed ? `page ${b.printed}` : 'unnumbered page'} <span>scan {b.scan}</span></>}</p>}
+        <div class="jt-row">
+          <div class="jt-o" lang="ko">
+            {b.kind === 'image' ? <p class="jt-image" lang="en">[Image on the page: {b.lines.join(' ')}]</p>
+              : b.kind === 'verse' ? <p class="jt-verse" set:html={b.lines.map(mark).join('<br>')} />
+              : BOXED.includes(b.kind) ? <p class={`jt-para jt-para--${b.kind}`} set:html={b.lines.map(mark).join('<br>')} />
+              : b.lines.map((l) => <p class:list={[{ 'jt-sub': b.kind === 'title' }]} data-tier={TIER[b.tier] || undefined} set:html={mark(l)} />)}
+          </div>
+          {v && <div class="jt-k" lang="ko">{t?.ko ? (['verse', ...BOXED].includes(b.kind) ? <p class="jt-verse" set:html={t.ko.map(esc).join('<br>')} /> : t.ko.map((l) => <p>{l}</p>)) : b.kind === 'image' ? null : <p class="jt-none" lang="en">[not rendered]</p>}</div>}
+          {v && <div class="jt-e" lang="en">{t?.en ? (['verse', ...BOXED].includes(b.kind) ? <p class="jt-verse" set:html={t.en.map(esc).join('<br>')} /> : t.en.map((l) => <p>{l}</p>)) : b.kind === 'image' ? null : <p class="jt-none">[not translated]</p>}</div>}
+        </div>
+      </>
+    );
+  })}
+</div>
+
+<style>
+  .jt { max-width: 40em; }
+  .jt-o, .jt-k { font: 400 18px/2 var(--f-jh-han); word-break: break-all; }
+  .jt-k { word-break: keep-all; }
+  .jt-e { font: 400 17px/1.75 var(--f-body); }
+  .jt-row p { margin: 0 0 1em; }
+  .jt-o p, .jt-k p { text-indent: 1em; }
+  .jt .jt-sub { text-indent: 0; font-weight: 700; margin-top: 1.6em; }
+  .jt .jt-verse, .jt [class*='jt-para'] { text-indent: 0; padding-left: 2em; }
+  .jt .jt-para--ad, .jt .jt-para--notice, .jt .jt-para--colophon { border: 1px solid var(--jh-rule); padding: 14px 18px; background: var(--jh-paper); }
+  .jt .jt-para--caption, .jt .jt-para--folio-note { font-size: 15px; color: var(--jh-muted); }
+  .jt-page { font: 500 12px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-vermilion-ink);
+    display: flex; gap: 12px; align-items: center; margin: 2.2em 0 1.2em; scroll-margin-top: 80px; }
+  .jt-page::after { content: ''; flex: 1; border-top: 1px solid var(--jh-rule); order: 2; }
+  .jt-page span { order: 3; color: var(--jh-muted); }
+  .jt-image, .jt-none { text-indent: 0 !important; font: italic 400 15px/1.6 var(--f-title); color: var(--jh-muted); }
+  .jt :global(.jh-gloss) { font-size: 0.62em; color: var(--jh-muted); vertical-align: 0.5em; margin: 0 1px; }
+
+  /* version picker: 40px pills, the site's toggle spec */
+  .jt-pick { border: 0; padding: 0; margin: 0 0 28px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .jt-pick legend { float: left; font: 500 12px/40px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); margin-right: 8px; padding: 0; }
+  .jt-pick input { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .jt-pick span { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; font: 500 13px var(--f-ui); border-radius: var(--r-pill); border: 1px solid var(--jh-rule); background: var(--jh-leaf); cursor: pointer; }
+  .jt-pick input:checked + span { background: var(--jh-night); color: var(--jh-on-night); border-color: var(--jh-night); }
+  .jt-pick input:focus-visible + span { outline: 3px solid var(--jh-vermilion); outline-offset: 2px; }
+  .jt-pick__pair { display: none; }
+  .jt-warn { font: 400 14px/1.6 var(--f-body); color: var(--jh-doubt); border: 1px solid var(--jh-rule); padding: 10px 14px; margin: 0 0 24px; }
+
+  .jt--v .jt-k, .jt--v .jt-e { display: none; }
+  .jt--v:has(input[value='k']:checked) .jt-o, .jt--v:has(input[value='e']:checked) .jt-o { display: none; }
+  .jt--v:has(input[value='k']:checked) .jt-k, .jt--v:has(input[value='e']:checked) .jt-e, .jt--v:has(input[value='p']:checked) .jt-e { display: block; }
+  @media (min-width: 1000px) {
+    .jt-pick__pair { display: inline; }
+    .jt--v:has(input[value='p']:checked) { max-width: none; }
+    .jt--v:has(input[value='p']:checked) .jt-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  }
+</style>

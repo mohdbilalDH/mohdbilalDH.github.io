@@ -1,0 +1,30 @@
+---
+// Decision D28: the notice on every text published while copyright permission is sought. One entry per key of
+// ../장한/research/13_permission_pending.csv; setting a key's flag to WITHHOLD and rebuilding removes the text
+// and with it this notice (docs/WITHDRAWAL_RUNBOOK.md in the research repo).
+import { koRuns, type Pending } from '../lib/jh';
+const K = (s: string) => koRuns(s);
+interface Props { entries: Pending[] }
+const { entries } = Astro.props;
+---
+{entries.map((r) => (
+  <aside class="jh-pending" data-pending={r.key} aria-label="Copyright permission pending">
+    <p class="jh-pending__k">Copyright permission pending</p>
+    <p>
+      Permission to publish {K(r.what).map(([t, ko]) => (ko ? <span lang="ko">{t}</span> : t))} is still being sought from {K(r.permission_from).map(([t, ko]) => (ko ? <span lang="ko">{t}</span> : t))}.
+      It is published here meanwhile with its source credited, is not covered by this edition's CC BY 4.0 licence,
+      and will be taken down at once if the rights holder asks (<a href="/contact/">contact</a>).
+    </p>
+    <p lang="ko">저작권자의 게재 허락을 구하는 중입니다. 권리자께서 요청하시면 즉시 내리겠습니다.</p>
+    <p class="jh-pending__src"><strong>Source:</strong>{' '}{K(r.credit).map(([t, ko]) => (ko ? <span lang="ko">{t}</span> : t))}</p>
+  </aside>
+))}
+
+<style>
+  .jh-pending { border: 1px solid var(--jh-rule); background: var(--jh-paper);
+    padding: 14px 18px; margin: 0 0 24px; font: 400 15px/1.6 var(--f-body); color: var(--jh-ink); max-width: 46em; }
+  .jh-pending p { margin: 0 0 8px; text-indent: 0; }
+  .jh-pending p:last-child { margin-bottom: 0; }
+  .jh-pending__k { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-vermilion-ink); }
+  .jh-pending__src { overflow-wrap: anywhere; }
+</style>

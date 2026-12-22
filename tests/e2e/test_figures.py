@@ -2,33 +2,6 @@
 from _lib import Browser, BASE, check
 
 with Browser() as b:
-    # --- 長恨: the corpus grid recolours and opens records ---
-    p = b.page()
-    p.goto(BASE + "/projects/janghan/")
-    p.wait_for_load_state("networkidle")
-    cells = p.locator(".cg-cell")
-    check(cells.count() == 98, f"corpus grid has one cell per textual item ({cells.count()})")
-    check(p.locator(".cg-mode").count() == 3, "three readings of the corpus")
-    first = p.locator(".cg-cell").first
-    bg = lambda: p.evaluate("getComputedStyle(document.querySelector('.cg-cell')).backgroundColor")
-    a = bg()
-    p.locator(".cg-mode[data-mode='witnesses']").click()
-    check(bg() != a, "recolouring by witnesses changes the cells")
-    check(p.locator("#cg-legend span").count() >= 4, "legend follows the mode")
-    # the instrument opens on a real record rather than an empty panel
-    primed = p.locator("#cg-detail .d-title").inner_text().strip()
-    check(primed != "", "the grid opens showing a record")
-    p.locator(".cg-cell").nth(6).focus()
-    check(p.locator("#cg-detail .d-title").inner_text().strip() != primed, "focusing another cell changes the record")
-    first.focus()
-    href = p.locator("#cg-detail a").get_attribute("href")
-    check(href.startswith("/janghan/item/"), "the record links into the edition")
-    check(p.request.get(BASE + href).status == 200, f"that edition page exists ({href})")
-
-    # the place locator is drawn from the coded evidence
-    check(p.locator("#fig-places svg").count() == 1, "place locator rendered")
-    check(p.locator("#fig-places details.fig-table tbody tr").count() >= 15, "every counted place is in the table")
-
     # --- Buddhist Bridges: the network slices switch and light ---
     n = b.page()
     n.goto(BASE + "/projects/buddhist-bridges/")
@@ -77,17 +50,4 @@ with Browser() as b:
           "annotations return when every paper is shown")
     check("all three papers" in h.locator("#hs-total").inner_text(), "the readout names the full selection")
     check(b.errors == [], f"no console errors: {b.errors}")
-
-# Runtime-injected parts of the figures must actually be styled: Astro's scoped attribute never
-# reaches elements written by a client script, so their rules have to be global.
-with Browser() as b:
-    p = b.page()
-    p.goto(BASE + "/projects/janghan/")
-    p.wait_for_load_state("networkidle")
-    sw = p.locator("#cg-legend .sw").first
-    box = sw.bounding_box()
-    check(box and box["width"] >= 10 and box["height"] >= 10, f"legend swatches are rendered, not collapsed ({box})")
-    p.locator(".cg-cell").first.focus()
-    size = p.evaluate("getComputedStyle(document.querySelector('#cg-detail .d-title')).fontSize")
-    check(float(size.replace("px", "")) >= 15, f"the record panel is styled ({size})")
     check(b.errors == [], f"no console errors: {b.errors}")

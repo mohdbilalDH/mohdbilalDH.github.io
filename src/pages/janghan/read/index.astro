@@ -1,0 +1,201 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { items, items2, versions, SHOW_ISSUE2_TEXT, slug, plain, pagesOf, kindLabel } from '../../../lib/jh';
+import en from '../../../data/jh/titles-en.json';
+
+const E = en as Record<string, { en: string }>;
+const en2 = (id: string) => (versions[id] as { title_en?: string } | undefined)?.title_en;
+// Issue 2 rows stay hidden until a search, so the ledger still reads as issue 1 (2009 text, D16).
+const rows2 = SHOW_ISSUE2_TEXT ? items2.filter((i) => i.kind === 'item') : [];
+const texts = items.filter((i) => i.kind === 'item');
+const chars = items.reduce((n, i) => n + i.chars, 0);
+// One cell per scanned page, coloured by what the page mostly carries.
+const cellOf = new Map<number, { cls: string; id: string; label: string }>();
+for (const i of items) for (const b of i.blocks) if (!cellOf.has(b.scan))
+  cellOf.set(b.scan, { cls: i.kind === 'item' ? (i.captions.length && b.scan === i.start ? 'portrait' : 'text') : i.kind === 'supplement' || i.subkind === 'ad' ? 'ad' : 'front', id: i.id, label: plain(i.title || kindLabel(i)) });
+const cells = [...cellOf].sort((a, b) => a[0] - b[0]);
+const tally = (c: string) => cells.filter(([, v]) => v.cls === c).length;
+const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
+---
+<Janghan
+  title="Read 長恨, issue 1 (January 1927)"
+  description="The first issue of the kisaeng magazine 長恨, newly transcribed from the 1927 pages: 54 texts and every advertisement and notice, each with its printed byline and reading doubts."
+  section="read"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker">The edition · Issue 1 · 10 January 1927</p>
+        <h1 class="jh-title">Read the first issue</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          Everything printed in the first issue, in the order it was printed: {texts.length} texts and
+          {items.length - texts.length} pieces of what editions usually leave out, the cover, the contents page,
+          notices, the advertising pages and the colophon. The text was read afresh from the 1927 pages,
+          not taken from the 2009 reprint, and it keeps the spelling and word spacing of 1927.
+        </p>
+        <p class="jh-note">
+          {chars.toLocaleString('en')} characters transcribed. {doubt.toLocaleString('en')} are marked as
+          uncertain or illegible. Byline means the name printed with the piece, which is not proof of who wrote
+          it. <a href="/janghan/method/">How to read the marks</a>.
+        </p>
+        <p><a href="/janghan/read/issue-1/">The whole issue on one page</a> · <a href="/janghan/read/doubt/">Register of doubtful readings</a> · <a href="/janghan/read/issue-2/">Issue 2</a></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band" aria-labelledby="strip-h">
+    <div class="wrap">
+      <figure class="strip">
+        <h2 id="strip-h">The issue, page by page</h2>
+        <ol class="strip__cells">
+          {cells.map(([scan, c]) => <li><a class={`strip__c strip__c--${c.cls}`} href={`/janghan/read/${slug(c.id)}/`} title={`Scan ${scan}: ${c.label}`}><span class="sr-only">Scan {scan}: {c.label}</span></a></li>)}
+        </ol>
+        <figcaption class="jh-note">
+          {cells.length} scanned pages in printed order, left to right. Each square opens the text that starts or runs on that page.
+          <span class="strip__k strip__c--text"></span> text ({tally('text')})
+          <span class="strip__k strip__c--portrait"></span> text opening with a captioned portrait ({tally('portrait')})
+          <span class="strip__k strip__c--ad"></span> advertising ({tally('ad')})
+          <span class="strip__k strip__c--front"></span> cover, contents, notices, colophon ({tally('front')}).
+          The advertising is all at the back; the list below is the same sequence in words.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--leaf" aria-label="Contents of issue 1">
+    <div class="wrap">
+      <div class="jh-tools">
+        <label class="jh-note" for="q">Search titles, printed names and the full text {SHOW_ISSUE2_TEXT ? 'of both issues' : 'of issue 1'} (1927 spelling; spaces are ignored)</label>
+        <input class="jh-input" id="q" type="search" autocomplete="off" placeholder="e.g. 斷髮, 金月仙, sijo" />
+        <div class="jh-tabs" role="group" aria-label="Show">
+          <button class="jh-tab" type="button" data-show="all" aria-pressed="true">Everything</button>
+          <button class="jh-tab" type="button" data-show="item" aria-pressed="false">Texts</button>
+          <button class="jh-tab" type="button" data-show="para" aria-pressed="false">Notices and advertisements</button>
+        </div>
+        <p class="jh-note" id="count" aria-live="polite">{items.length} records</p>
+      </div>
+      <ol class="jh-ledger" id="ledger">
+        {items.map((i) => (
+          <li data-id={i.id} data-kind={i.kind === 'item' ? 'item' : 'para'} data-text={`${plain(i.title)} ${plain(i.byline ?? '')} ${E[i.id]?.en ?? ''} ${kindLabel(i)}`.toLowerCase()}>
+            <a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
+              <span class="jh-row__n">{pagesOf(i)}</span>
+              <span class="jh-row__t">
+                <span lang="ko">{plain(i.title)}</span>
+                <small>{E[i.id]?.en ?? kindLabel(i)}</small>
+              </span>
+              <span class="jh-row__m">
+                {i.byline ? <span lang="ko">{plain(i.byline)}</span> : i.kind === 'item' ? 'unsigned' : kindLabel(i)}
+              </span>
+            </a>
+            <p class="hit jh-note" lang="ko" hidden></p>
+          </li>
+        ))}
+        {rows2.map((i) => (
+          <li data-id={i.id} data-issue="2" data-kind="item" data-text={`${plain(i.title)} ${plain(i.byline ?? '')} ${en2(i.id) ?? ''}`.toLowerCase()} hidden>
+            <a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
+              <span class="jh-row__n">Issue 2 · {pagesOf(i)}</span>
+              <span class="jh-row__t">
+                <span lang="ko">{plain(i.title)}</span>
+                <small>{en2(i.id) ?? 'Text, 2009 edition'}</small>
+              </span>
+              <span class="jh-row__m">{i.byline ? <span lang="ko">{plain(i.byline)}</span> : 'unsigned'}</span>
+            </a>
+            <p class="hit jh-note" lang="ko" hidden></p>
+          </li>
+        ))}
+      </ol>
+      <p class="jh-note" id="none" hidden>{SHOW_ISSUE2_TEXT ? 'Nothing in either issue matches.' : 'Nothing in issue 1 matches.'} Try a single character, or clear the box.</p>
+    </div>
+  </section>
+
+  <section class="jh-band">
+    <div class="wrap jh-split">
+      <h2>Issue 2, February 1927</h2>
+      <div class="jh-prose">
+        <p>
+          No 1927 page of the second issue was available to this project. Its text is given as the
+          2009 edition re-typeset it, a single later witness that cannot be checked against the
+          page, and it is labelled so throughout. <a href="/janghan/read/issue-2/">Issue 2: the text
+          and what it cannot show</a>. <a href="/janghan/method/#limits">What this limits</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Janghan>
+
+<style>
+  .strip { margin: 0; }
+  .strip h2 { margin-bottom: 20px; }
+  .strip__cells { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: 4px; }
+  .strip__cells li { margin: 0; }
+  .strip__c { display: block; aspect-ratio: 2 / 3; min-height: 24px; border: 1px solid var(--jh-ink); }
+  .strip__k { display: inline-block; width: 12px; height: 16px; border: 1px solid var(--jh-ink); vertical-align: -3px; margin-left: 10px; }
+  .strip__c--text { background: var(--jh-leaf); }
+  .strip__c--portrait { background: var(--jh-indigo); }
+  .strip__c--ad { background: var(--jh-vermilion); }
+  .strip__c--front { background: var(--jh-rule); }
+  .strip__c:hover, .strip__c:focus-visible { outline: 3px solid var(--jh-vermilion-ink); outline-offset: 1px; }
+  .jh-tools { display: grid; gap: 10px; margin-bottom: 28px; }
+  .jh-tools .jh-note { margin: 0; }
+  .jh-ledger li[hidden] { display: none; }
+  .hit mark { background: var(--jh-paper-deep); color: inherit; font-weight: 700; text-decoration: underline 2px var(--jh-vermilion); text-underline-offset: 3px; }
+  .hit { margin: -6px 0 12px; padding-left: 12px; border-left: 3px solid var(--jh-vermilion); font-family: var(--f-jh-han); font-size: 15px; }
+</style>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const rows = [...document.querySelectorAll<HTMLLIElement>('#ledger li')];
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.jh-tab')];
+  const count = document.getElementById('count')!;
+  const none = document.getElementById('none')!;
+  let show = 'all';
+  // Full text is fetched once, on first use, from the same file the edition offers for download.
+  let body: Map<string, string> | null = null;
+  const load = async () => {
+    const d = await (await fetch('/janghan/data/v2/items.json')).json();
+    const strip = (l: string) => l.replace(/\{[^}]*\}/g, '').replace(/\[\?([^\]]*)\]/g, '$1');
+    body = new Map(([...d.jh01, ...(d.jh02 ?? [])] as { id: string; blocks: { lines: string[] }[] }[]).map((i) => [i.id, i.blocks.flatMap((b) => b.lines.map(strip)).join(' ').normalize('NFC')]));
+    apply();
+  };
+  q.addEventListener('focus', () => { if (!body) load(); }, { once: true });
+  // 1927 word spacing is not modern spacing: match with all spaces removed, then map back for the snippet.
+  const squash = (t: string) => { const at: number[] = []; let o = ''; for (let i = 0; i < t.length; i++) if (!/\s/.test(t[i])) { o += t[i]; at.push(i); } return { o, at }; };
+  const apply = () => {
+    const needle = q.value.trim().toLowerCase().normalize('NFC');
+    const tight = needle.replace(/\s+/g, '');
+    let n = 0;
+    for (const r of rows) {
+      const hit = r.querySelector<HTMLElement>('.hit')!;
+      const text = tight.length > 1 ? body?.get(r.dataset.id!) : undefined;
+      let at = -1, end = -1;
+      if (text) { const { o, at: map } = squash(text.toLowerCase()); const k = o.indexOf(tight); if (k >= 0) { at = map[k]; end = map[k + tight.length - 1] + 1; } }
+      const ok = (show === 'all' || r.dataset.kind === show) && (!needle ? !r.dataset.issue : r.dataset.text!.replace(/\s+/g, '').includes(tight) || at >= 0);
+      r.hidden = !ok;
+      hit.hidden = at < 0;
+      if (at >= 0) {
+        const m = document.createElement('mark');
+        m.textContent = text!.slice(at, end);
+        hit.replaceChildren(`${at > 30 ? '…' : ''}${text!.slice(Math.max(0, at - 30), at)}`, m, `${text!.slice(end, end + 50)}…`);
+      }
+      if (ok) n++;
+    }
+    const waiting = !body && tight.length > 1;  // full text still loading: no 'nothing matches' yet
+    count.textContent = waiting ? 'Searching the full text…' : `${n} record${n === 1 ? '' : 's'}`;
+    none.hidden = n > 0 || waiting;
+    // keep the search in the address, so it can be shared and survives Back
+    const u = new URL(location.href);
+    if (needle) u.searchParams.set('q', q.value.trim()); else u.searchParams.delete('q');
+    history.replaceState(null, '', u);
+  };
+  q.addEventListener('input', apply);
+  const start = new URLSearchParams(location.search).get('q');
+  if (start) { q.value = start; load(); }
+  for (const t of tabs)
+    t.addEventListener('click', () => {
+      show = t.dataset.show!;
+      for (const o of tabs) o.setAttribute('aria-pressed', String(o === t));
+      apply();
+    });
+</script>

@@ -2,6 +2,11 @@
 // projects-page cards; the project fields (kind, question, finding, version, summaryKo, explore)
 // drive the project pages themselves. Adding a project means one entry here plus its pages.
 
+import jhItems from './jh/items.json';
+import jhPeople from './jh/people.json';
+import jhPlaces from './jh/gazetteer.json';
+const jhTexts = jhItems.jh01.filter((i) => i.kind === 'item').length;
+
 export type Category = 'editions' | 'networks' | 'corpora';
 export type Kind = 'edition' | 'argument' | 'investigation' | 'register' | 'article';
 export type State = 'frozen' | 'in-progress' | 'released';
@@ -69,44 +74,39 @@ export const kindLabel: Record<Kind, string> = {
 export const projects: Project[] = [
   {
     slug: 'janghan',
-    href: '/projects/janghan/',
-    shortTitle: '長恨 (1927)',
-    title: '長恨 (1927): the magazine the kisaeng made',
-    subtitle: 'Reconstructing the contents, and registering the attributions',
+    // The edition is the project page: /projects/janghan/ redirects here (astro.config.mjs).
+    href: '/janghan/',
+    shortTitle: '長恨 1927',
+    title: '長恨 1927: Reconstructing a Kisaeng Public',
+    subtitle: 'A critical digital edition of the magazine published in the name of Seoul’s kisaeng',
     method: 'digital edition',
     kind: 'edition',
-    state: 'frozen',
-    stateLabel: 'Issue 1 corpus frozen',
-    stateShort: 'Issue 1 frozen',
+    state: 'in-progress',
+    stateLabel: 'Issue 1 transcribed',
+    stateShort: 'Issue 1 transcribed',
     dates: '1927',
     description:
-      'For two issues in 1927, women registered as kisaeng edited and largely wrote their own magazine. A structural edition of both issues, reconstructed from four independent witnesses that disagree about what the magazine contained, with every item, contributor and place opening to the evidence behind it.',
+      'A critical digital edition and study of 長恨 (Changhan), published in Seoul in January and February 1927 under the names of the city’s kisaeng: the first issue transcribed afresh from the 1927 pages, with the people, places and press reception around it.',
     question:
-      'What was actually in 長恨, a magazine published by and largely written by kisaeng, when the four surviving sources do not agree?',
+      'How did kisaeng attempt to establish a public identity through print, and what social, institutional and editorial conditions shaped that attempt?',
     finding:
-      'Four sources disagree about the contents, and they disagree for a countable reason. Reconstructing the magazine changes what can be said about who wrote it: 51 of 98 texts carry kisaeng attributions, and 8 identities are confirmed.',
-    version: 'Issue 1 corpus v3.3 (frozen) · Issue 2 working layer v3.4 · place evidence v1.2',
-    tags: ['Digital edition', 'structural encoding', 'spatial coding', 'Korean colonial print culture'],
+      'Sources of 1926–27 name three women behind the magazine and no male editor; who wrote under its bylines was disputed within two months and cannot now be settled.',
+    version: 'Edition 2.0 (December 2026)',
+    tags: ['Digital edition', 'diplomatic transcription', 'prosopography', 'Korean colonial print culture'],
     category: 'editions',
-    yearLabel: '1927 · Issue 1 corpus frozen',
+    yearLabel: '1927 · edition 2.0',
     blurb:
-      'A structural edition of both 1927 issues of a magazine published by and largely written by kisaeng, reconstructed from four witnesses that disagree: 98 texts, 44 bylines and 53 coded place mentions.',
+      `The first issue of a 1927 kisaeng magazine transcribed from the original pages, with every name, place and press notice graded by evidence: ${jhTexts} texts, ${jhPeople.length} names, ${jhPlaces.length} places.`,
     counts: [
-      { n: '98', unit: 'textual items' },
-      { n: '44', unit: 'bylines' },
-      { n: '4', unit: 'witnesses' },
+      { n: String(jhTexts), unit: 'texts transcribed' },
+      { n: String(jhPeople.length), unit: 'names examined' },
+      { n: String(jhPlaces.length), unit: 'places graded' },
     ],
     art: '/art/janghan.png',
     artAlt: 'The two surviving 1927 issues of 長恨 photographed side by side: a woman seated inside a birdcage, and two women in hanbok and Western dress beneath a rising sun.',
     overlay: 1,
     summaryKo:
-      '1927년 경성에서 장한사가 발행한 잡지 『장한』 두 호의 수록 내용을 네 개의 서로 다른 증거(1927년 원본 스캔, 2009년 영인·자료편, 연세대 목록, 기존 서지)로부터 재구성한 연구입니다. 네 증거는 수록 기사 수를 각각 다르게 기록하는데, 이는 부주의가 아니라 세는 단위가 다르기 때문입니다. 본 연구는 서지 항목·편집 단위·텍스트 항목의 세 층위를 구분하여 기록하며, 두 호를 합쳐 89개 편집 단위 안에 98개 텍스트 항목을 확인했습니다. 서명(byline)은 저자성이 아니라 "그 이름으로 발표되었다"는 증거로만 기록하고, 확정·개연·미확인 등 확실성 등급을 함께 표시합니다. 98개 텍스트 중 51개가 기생 서명이지만 신원이 확정된 경우는 8건에 그칩니다. 저작권 문제로 지면 이미지와 전문 번각은 공개하지 않으며, 메타데이터·구조·증거 관계만 공개합니다. 창간호 말뭉치는 v3.3으로 동결되었고, 2월호는 작업 층위로 남아 있습니다. 장소 분석은 창간호만 코딩된 진행 중 연구입니다.',
-    explore: {
-      href: '/janghan/',
-      label: 'Enter the edition',
-      blurb:
-        'Both issues item by item, the four witnesses and where they disagree, every byline with its attribution status, and the coded place evidence. 171 pages generated from the frozen corpus, so the interface cannot drift from the data.',
-    },
+      '1927년 1월과 2월 경성 장한사에서 기생들의 이름으로 발행된 잡지 『장한(長恨)』의 비평적 디지털 편집본입니다. 창간호는 2009년 재조판본이 아니라 1927년 지면 스캔에서 새로 전사했으며, 당시의 표기와 띄어쓰기를 그대로 두고 불확실한 글자와 판독 불가 글자를 표시했습니다. 판권장에는 편집 겸 발행인 김보패가 적혀 있고, 1926~27년의 신문 기사는 김은희, 김기화 등 여성의 이름만을 전합니다. 최서해가 편집했다는 통설은 1933년 이후의 자료에 근거한 것으로, 당대 자료로는 확인되지 않았습니다. 서명은 저자성의 증거가 아니라 “그 이름으로 발표되었다”는 사실로만 기록하며, 인물 비정에는 확정·개연·가능·미상의 등급을 붙였습니다. 전사는 기계 보조로 이루어졌고 아직 사람의 교정을 거치지 않았습니다. 2월호는 1927년 지면을 확보하지 못해 목차만 제시합니다.',
   },
   {
     slug: 'buddhist-bridges',

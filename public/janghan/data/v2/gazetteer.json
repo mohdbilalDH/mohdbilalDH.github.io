@@ -1,0 +1,1190 @@
+[
+ {
+  "id": "kw_hanseong",
+  "name_hanja": "漢城券番",
+  "name_hangul": "한성권번",
+  "name_mr": "Hansŏng kwŏnbŏn",
+  "type": "kwonbeon",
+  "period_address": "京城府 武橋町 92",
+  "modern_address": "서울 중구 무교동 (lot 92 no longer in the address register; 무교동 redeveloped)",
+  "lat": 37.5677,
+  "lng": 126.9784,
+  "confidence": "APPROXIMATE",
+  "active_from": "1908 (기생조합); 1918-01 renamed 한성권번; 1936-09-10 incorporated (株)",
+  "active_to": "1947",
+  "janghan_role": "One of the four 권번 of January 1927; contributors include 전산옥 (한성권번).",
+  "notes": "Coordinate is the 무교동 neighbourhood centroid, not the lot. Address 무교정 92 is attested for 1910 (move) and 1937-42 (company register), bracketing 1927; no 1927 document seen.",
+  "sources": [
+   {
+    "citation": "권도희, 「한성권번」, 한국민족문화대백과사전 (2013)",
+    "url": "https://encykorea.aks.ac.kr/Article/E0072439",
+    "accessed": "2026-12-08",
+    "excerpt": "1910년에 무교정 92번지에 이사했고, 1918년 1월 이후로 한성권번이라고 개칭했다."
+   },
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1937년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/id/hs_001_1937_04_15_3290",
+    "accessed": "2026-12-08",
+    "excerpt": "漢城券番(株) 본점주소 경성부 무교정 92 설립일 1936-09-10"
+   },
+   {
+    "citation": "一記者, 「京城의 花柳界」, 『開闢』 48호 (1924.6), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/ma_013_0470_0190",
+    "accessed": "2026-12-08",
+    "excerpt": "현재 京城의 四券番 중(大同券番은 간판만 有하고 폐지상태에 在함으로 제외함) 純 朝鮮人의 경영하는 것은 漢城, 漢南뿐이오"
+   },
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "무교동, 명동, 중구 37.5677346 126.9783841"
+   }
+  ]
+ },
+ {
+  "id": "kw_joseon",
+  "name_hanja": "朝鮮券番",
+  "name_hangul": "조선권번",
+  "name_mr": "Chosŏn kwŏnbŏn",
+  "type": "kwonbeon",
+  "period_address": "京城府 茶屋町 (다방골); lot 45 documented only from 1937",
+  "modern_address": "서울 중구 다동 45 일대 (present parcel 다동 45-6, 다동길 13)",
+  "lat": 37.5681,
+  "lng": 126.9801,
+  "confidence": "APPROXIMATE",
+  "active_from": "1923-08 (took over 경화권번); 1936-04-30 incorporated (株)",
+  "active_to": "1940s",
+  "janghan_role": "One of the four 권번 of January 1927.",
+  "notes": "町 is attested for 1926 and 1928; the lot number 45 only for 1937-42, so the point (present 다동 45-6) is an inference for 1927. 다동 is about 200 m across. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "동아일보 1926-01-06, 7면 (기사 제목 색인), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/npda_1926_01_06_v0007_0960",
+    "accessed": "2026-12-08",
+    "excerpt": "열네해젼 넷날은 다동조합이지요 ...「옛날이면 大韓券番」茶坊골 朝鮮券番"
+   },
+   {
+    "citation": "중외일보 1928-02-25, 2면 (색인), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/npjo_1928_02_25_v0002_0450",
+    "accessed": "2026-12-08",
+    "excerpt": "지명 : 경성부 다옥정 , 경성부 종로 삼정목 , 평양부 회사조합 : 조선권번"
+   },
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1937년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/id/hs_001_1937_04_15_3070",
+    "accessed": "2026-12-08",
+    "excerpt": "朝鮮券番(株) 본점주소 경성부 다옥정 45 설립일 1936-04-30"
+   },
+   {
+    "citation": "권도희, 「조선권번」, 한국민족문화대백과사전 (2013)",
+    "url": "https://encykorea.aks.ac.kr/Article/E0072433",
+    "accessed": "2026-12-08",
+    "excerpt": "대정권번에서 이탈한 기생들은 1923년 8월에 하규일을 앞세워 경화권번을 매수하여 조선권번을 설립했다."
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 중구 다동 45-6 / 다동길 13"
+   }
+  ]
+ },
+ {
+  "id": "kw_hannam",
+  "name_hanja": "漢南券番",
+  "name_hangul": "한남권번",
+  "name_mr": "Hannam kwŏnbŏn",
+  "type": "kwonbeon",
+  "period_address": "京城府 公平洞 (lot not found); 樂園洞 by 1933",
+  "modern_address": "서울 종로구 공평동",
+  "lat": 37.5714,
+  "lng": 126.9828,
+  "confidence": "APPROXIMATE",
+  "active_from": "1917-02 (한남기생조합); 1918 renamed",
+  "active_to": "1935 (merged into 종로권번)",
+  "janghan_role": "One of the four 권번 of January 1927; contributors 김녹주, 박녹주, 윤옥향.",
+  "notes": "Coordinate is the 공평동 centroid. 공평동 is attested for 1931 (next door to the 근우회 headquarters and 대동인쇄); a 1927 중외일보 index entry on a 권번 clerk also gives 공평동 but does not name the 권번. By February 1933 the 권번 is reported in 낙원동. Lot number not found.",
+  "sources": [
+   {
+    "citation": "「女性解放運動의 前衛團體의 近況(1)」, 『三千里』 3권 11호 (1931.11), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/ma_016_0200_0450",
+    "accessed": "2026-12-08",
+    "excerpt": "바로 엽집인 대동인쇄회사(大東印刷會社)의 윤전긔 소리와 한람권반(漢南券番)의 장고소리는 더욱 커갈 뿐이다."
+   },
+   {
+    "citation": "一記者, 「京城의 花柳界」, 『開闢』 48호 (1924.6), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/ma_013_0470_0190",
+    "accessed": "2026-12-08",
+    "excerpt": "현재 京城의 四券番 중(大同券番은 간판만 有하고 폐지상태에 在함으로 제외함) 純 朝鮮人의 경영하는 것은 漢城, 漢南뿐이오"
+   },
+   {
+    "citation": "동아일보 1933-02-25 석간 2면 (기사 제목 색인), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/modern/level.do?itemId=npda",
+    "accessed": "2026-12-08",
+    "excerpt": "鍾路署에서 取調中 ; 樂園洞 漢南券番 文鳳脩"
+   },
+   {
+    "citation": "권도희, 「한남권번」, 한국민족문화대백과사전 (2013)",
+    "url": "https://encykorea.aks.ac.kr/Article/E0072438",
+    "accessed": "2026-12-08",
+    "excerpt": "1935년에 한남권번은 대항권번 및 경성권번과 함께 종로권번으로 강제 통폐합되었다."
+   },
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "공평동, 종로1·2·3·4가동, 종로구 37.57144 126.98279"
+   }
+  ]
+ },
+ {
+  "id": "kw_daejeong",
+  "name_hanja": "大正券番(合資)",
+  "name_hangul": "대정권번",
+  "name_mr": "Taejŏng kwŏnbŏn",
+  "type": "kwonbeon",
+  "period_address": "京城府 淸進洞 120 (1925, 1927 registers); 仁寺洞 by Aug 1927",
+  "modern_address": "서울 종로구 청진동 (lot 120 absorbed into the 청진동 70 그랑서울 block, 종로 33)",
+  "lat": 37.571,
+  "lng": 126.9813,
+  "confidence": "APPROXIMATE",
+  "active_from": "1913 (다동기생조합); 1918-01 renamed; 合資會社 registered 1923-10-04",
+  "active_to": "1927-08 (renamed 京城券番)",
+  "janghan_role": "Fourth of the four 권번 of January 1927; contributors 김월선, 전난홍, 이월향.",
+  "notes": "Point is the 그랑서울 block, to which the address register resolves a search for 청진동 120; block is ~100 m across, so block-level only. The 1927 register (survey 1927-06) still gives 청진동 120; a 중외일보 item of 1927-08-06 places the company in 인사동 and links it to 경성권번, and the 1929 register lists the same company (same founding date) as 京城券番 at 인사동 141-2, then 大亢券番 at 인사동 106 (1931-42). Which address held in Jan-Feb 1927 is therefore not certain.",
+  "sources": [
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1927년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/id/hs_001_1927_06_15_0180",
+    "accessed": "2026-12-08",
+    "excerpt": "大正券番(合資) 목적 藝妓의 양성, 권번업 사장/대표 洪炳殷 설립일 1923-10-04 본점주소 경성부 청진동 120"
+   },
+   {
+    "citation": "중외일보 1927-08-06, 2면 (색인), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/npjo_1927_08_06_v0002_0380",
+    "accessed": "2026-12-08",
+    "excerpt": "시내 인사동에 있는 합자회사 ... 회사조합 : 대정권번 , 경성권번"
+   },
+   {
+    "citation": "一記者, 「京城의 花柳界」, 『開闢』 48호 (1924.6), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/ma_013_0470_0190",
+    "accessed": "2026-12-08",
+    "excerpt": "현재 京城의 四券番 중(大同券番은 간판만 有하고 폐지상태에 在함으로 제외함) 純 朝鮮人의 경영하는 것은 漢城, 漢南뿐이오"
+   },
+   {
+    "citation": "권도희, 「대정권번」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0072431",
+    "accessed": "2026-12-08",
+    "excerpt": "1913년에 설립된 다동기생조합 은 1918년 1월에 대정권번으로 개칭되었다."
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "검색어 '종로구 청진동 120' → 서울특별시 종로구 청진동 70 그랑서울 (종로 33)"
+   }
+  ]
+ },
+ {
+  "id": "kw_daedong",
+  "name_hanja": "大同券番(株)",
+  "name_hangul": "대동권번",
+  "name_mr": "Taedong kwŏnbŏn",
+  "type": "kwonbeon",
+  "period_address": "京城府 淸進洞 120",
+  "modern_address": "서울 종로구 청진동 (그랑서울 block)",
+  "lat": 37.571,
+  "lng": 126.9813,
+  "confidence": "APPROXIMATE",
+  "active_from": "1920-08-14",
+  "active_to": "c.1924 (defunct; premises pass to 대정권번)",
+  "janghan_role": "Not operating in January 1927; do not map as a 1927 institution.",
+  "notes": "Same address as the later 대정권번(合資). 개벽 (June 1924) says only the signboard remained; 시대일보 1924-06-09 headline: evicted. Newspaper index terms still use the name in 1926-30, so the name lingered in usage.",
+  "sources": [
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1923년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/id/hs_001_1923_08_15_0190",
+    "accessed": "2026-12-08",
+    "excerpt": "大同券番(株) 본점주소 경성부 청진동 120 설립일 1920-08-14"
+   },
+   {
+    "citation": "一記者, 「京城의 花柳界」, 『開闢』 48호 (1924.6), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/ma_013_0470_0190",
+    "accessed": "2026-12-08",
+    "excerpt": "현재 京城의 四券番 중(大同券番은 간판만 有하고 폐지상태에 在함으로 제외함) 純 朝鮮人의 경영하는 것은 漢城, 漢南뿐이오"
+   },
+   {
+    "citation": "시대일보 1924-06-09, 1면 (색인), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/npsd_1924_06_09_v0001_0110",
+    "accessed": "2026-12-08",
+    "excerpt": "집조차 쫒겨난 대동권번의 말로, 어깨춤추는 대정권번의 득의"
+   },
+   {
+    "citation": "권도희, 「대동권번」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0072430",
+    "accessed": "2026-12-08",
+    "excerpt": "평양출신 기생들이 대정권번(다동기생조합)으로부터 독립해 나온 후 설립한 조직."
+   }
+  ]
+ },
+ {
+  "id": "kw_gyeonghwa",
+  "name_hanja": "京和券番",
+  "name_hangul": "경화권번",
+  "name_mr": "Kyŏnghwa kwŏnbŏn",
+  "type": "kwonbeon",
+  "period_address": "not found",
+  "modern_address": "",
+  "lat": null,
+  "lng": null,
+  "confidence": "UNLOCATED",
+  "active_from": "1909 (시곡기생조합); 1915 신창조합; 1918 경화권번",
+  "active_to": "1923-08 (bought out, becomes 조선권번)",
+  "janghan_role": "Not operating in 1927; predecessor of 조선권번.",
+  "notes": "No address found in the sources consulted.",
+  "sources": [
+   {
+    "citation": "권도희, 「조선권번」, 한국민족문화대백과사전 (2013)",
+    "url": "https://encykorea.aks.ac.kr/Article/E0072433",
+    "accessed": "2026-12-08",
+    "excerpt": "시곡기생조합은 1915년에 신창조합이 되었고, 1918년 경화권번으로 개칭되었다."
+   },
+   {
+    "citation": "一記者, 「京城의 花柳界」, 『開闢』 48호 (1924.6), 국사편찬위원회 한국사데이터베이스",
+    "url": "https://db.history.go.kr/id/ma_013_0470_0190",
+    "accessed": "2026-12-08",
+    "excerpt": "현재 京城의 四券番 중(大同券番은 간판만 有하고 폐지상태에 在함으로 제외함) 純 朝鮮人의 경영하는 것은 漢城, 漢南뿐이오"
+   }
+  ]
+ },
+ {
+  "id": "kw_gyeongseong",
+  "name_hanja": "京城券番(合資)",
+  "name_hangul": "경성권번 (조선인 권번; 대정권번의 후신)",
+  "name_mr": "Kyŏngsŏng kwŏnbŏn",
+  "type": "kwonbeon",
+  "period_address": "京城府 仁寺洞 141-2 (1929 register)",
+  "modern_address": "서울 종로구 인사동 141-2 (인사동3길 5-2)",
+  "lat": 37.5719,
+  "lng": 126.9862,
+  "confidence": "VERIFIED",
+  "active_from": "1927-08 (rename of 대정권번)",
+  "active_to": "c.1930 (renamed 大亢券番, 인사동 106); merged into 종로권번 1935",
+  "janghan_role": "After the magazine: successor of 대정권번. Not to be confused with the Japanese 京城券番 of the 本町 police district.",
+  "notes": "Lot survives in the address register. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication. The successor's 인사동 106 is not in the current register.",
+  "sources": [
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1929년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/id/hs_001_1929_03_15_0120",
+    "accessed": "2026-12-08",
+    "excerpt": "京城券番(合資) 본점주소 경성부 인사동 141-2 설립일 1923-10-04"
+   },
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1931년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/id/hs_001_1931_03_15_2120",
+    "accessed": "2026-12-08",
+    "excerpt": "大亢券番(合資) 본점주소 경성부 인사동 106 설립일 1923-10-04"
+   },
+   {
+    "citation": "동아일보 1928-11-26, 2면 (기사 제목 색인)",
+    "url": "https://db.history.go.kr/id/npda_1928_11_26_v0002_0300",
+    "accessed": "2026-12-08",
+    "excerpt": "京城券番復活"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 인사동 141-2 / 인사동3길 5-2"
+   }
+  ]
+ },
+ {
+  "id": "kw_jongno",
+  "name_hanja": "鍾路券番(株)",
+  "name_hangul": "종로권번",
+  "name_mr": "Chongno kwŏnbŏn",
+  "type": "kwonbeon",
+  "period_address": "京城府 lot 164: 淸進町 (1937 register), 樂園町 (1939, 1942), 永樂町 (1941)",
+  "modern_address": "서울 종로구 낙원동 (lot 164 not in current register)",
+  "lat": 37.5722,
+  "lng": 126.9876,
+  "confidence": "APPROXIMATE",
+  "active_from": "1935-09-11",
+  "active_to": "1940s",
+  "janghan_role": "After the magazine: 1935 forced merger of 한남, 대항, 경성 권번.",
+  "notes": "The registers disagree on the 町 for lot 164; 낙원정 is the most frequent and agrees with the encyclopedia. Coordinate is the 낙원동 centroid.",
+  "sources": [
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1939년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/id/hs_001_1939_03_15_4900",
+    "accessed": "2026-12-08",
+    "excerpt": "鍾路券番(株) 본점주소 경성부 낙원정 164 설립일 1935-09-11"
+   },
+   {
+    "citation": "권도희, 「종로권번」, 한국민족문화대백과사전 (2013)",
+    "url": "https://encykorea.aks.ac.kr/Article/E0072436",
+    "accessed": "2026-12-08",
+    "excerpt": "종로서 관할 안에 있었던 한남·대항·경성 권번은 1935년 종로권번으로 통합되었다."
+   }
+  ]
+ },
+ {
+  "id": "pub_janghansa",
+  "name_hanja": "長恨社",
+  "name_hangul": "장한사",
+  "name_mr": "Changhansa",
+  "type": "publisher",
+  "period_address": "京城府 觀水洞 14ノ1 (電話 光化門 930; 振替 京城 14358)",
+  "modern_address": "서울 종로구 관수동 14-1 (수표로 89-8)",
+  "lat": 37.5694,
+  "lng": 126.9889,
+  "confidence": "VERIFIED",
+  "active_from": "1927-01",
+  "active_to": "1927-02 (last known issue)",
+  "janghan_role": "Publisher of both issues; also the address given for 編輯兼發行人 金寶貝.",
+  "notes": "Same address in the January and February colophons. Lot 14-1 exists in the current register. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 판권 (scan p.126); 2월호 판권 in 손종흠 외 편, 『근대 기생의 문화와 예술: 자료편 1』(보고사, 2009)",
+    "url": "file:edition/transcription/jh01/s126.md",
+    "accessed": "2026-12-08",
+    "excerpt": "發行所 長恨社 京城府觀水洞一四ノ一 電話光化門九三〇番 振替京城一四三五八"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 관수동 14-1 / 수표로 89-8"
+   }
+  ]
+ },
+ {
+  "id": "prn_hanseongdoseo",
+  "name_hanja": "漢城圖書株式會社",
+  "name_hangul": "한성도서주식회사",
+  "name_mr": "Hansŏng Tosŏ Chusik Hoesa",
+  "type": "printer",
+  "period_address": "京城府 堅志洞 32",
+  "modern_address": "서울 종로구 견지동 32 (parcel subdivided; 32-3 = 우정국로 63 survives)",
+  "lat": 37.5747,
+  "lng": 126.9825,
+  "confidence": "VERIFIED",
+  "active_from": "1920-03-28",
+  "active_to": "1950s (at 서린동 26 by 1957)",
+  "janghan_role": "Printer of both issues; 印刷人 魯基禎 at the same address.",
+  "notes": "Address identical in every company register 1921-42. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 판권 (scan p.126)",
+    "url": "file:edition/transcription/jh01/s126.md",
+    "accessed": "2026-12-08",
+    "excerpt": "印刷人 魯基禎 京城府堅志洞三二 印刷所 漢城圖書株式會社"
+   },
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1931년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/modern/hs/level.do",
+    "accessed": "2026-12-08",
+    "excerpt": "漢城圖書(株) 본점주소 경성부 견지동 32 업종 인쇄업 설립일 1920-03-28"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 견지동 32-3 / 우정국로 63"
+   }
+  ]
+ },
+ {
+  "id": "res_myeongwolgwan",
+  "name_hanja": "明月館",
+  "name_hangul": "명월관 (본점)",
+  "name_mr": "Myŏngwŏlgwan",
+  "type": "restaurant",
+  "period_address": "京城府 敦義洞 (lot 139 per encyclopedia; 145 in some literature)",
+  "modern_address": "서울 종로구 돈의동 137 (돈화문로5가길 1, 피카디리 극장 자리)",
+  "lat": 37.5711,
+  "lng": 126.9911,
+  "confidence": "VERIFIED",
+  "active_from": "1918/1919 at 돈의동 (name taken over by 장춘관 이종구)",
+  "active_to": "1950 (burnt in the war)",
+  "janghan_role": "Advertiser in issue 1 (朝鮮料理 元祖 明月館); setting of the issue 2 story where 김남수 meets 채봉이.",
+  "notes": "Not the original 1909 명월관 at 황토현 (광화문, burnt 1918-05-24), and not 태화관. The ad gives no lot number. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 광고 (scan p.123)",
+    "url": "file:edition/transcription/jh01/s123.md",
+    "accessed": "2026-12-08",
+    "excerpt": "京城府敦義洞 朝鮮料理 元祖 明月館"
+   },
+   {
+    "citation": "「명월관」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0018335",
+    "accessed": "2026-12-08",
+    "excerpt": "서울 돈의동 139번지(종로구 돈화문로5가길 1번지, 지금의 피카디리극장 자리)에 명월관 별관 간판을 걸게 하였다."
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 돈의동 137 피카디리플러스 / 돈화문로5가길 1"
+   }
+  ]
+ },
+ {
+  "id": "res_myeongwolgwan_branch",
+  "name_hanja": "明月館支店",
+  "name_hangul": "명월관 지점",
+  "name_mr": "Myŏngwŏlgwan chijŏm",
+  "type": "restaurant",
+  "period_address": "京城府 武橋町 (no lot)",
+  "modern_address": "서울 중구 무교동",
+  "lat": 37.5677,
+  "lng": 126.9784,
+  "confidence": "APPROXIMATE",
+  "active_from": "by 1927-01",
+  "active_to": "",
+  "janghan_role": "Advertiser in issue 1, same advertisement as the main house (電光 725).",
+  "notes": "Coordinate is the 무교동 centroid. Later literature often places a 명월관 지점 in 서린동; the 1927 advertisement prints 武橋町.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 광고 (scan p.123)",
+    "url": "file:edition/transcription/jh01/s123.md",
+    "accessed": "2026-12-08",
+    "excerpt": "京城府武橋町 明月館支店"
+   },
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "무교동, 명동, 중구 37.5677346 126.9783841"
+   }
+  ]
+ },
+ {
+  "id": "adv_geulbeotjip",
+  "name_hanja": "글벗집",
+  "name_hangul": "글벗집",
+  "name_mr": "Kŭlbŏtchip",
+  "type": "bookseller_publisher",
+  "period_address": "京城府 公平洞 121番地 (振替 京城 5444)",
+  "modern_address": "서울 종로구 공평동 (lot 121 not in current register)",
+  "lat": 37.5714,
+  "lng": 126.9828,
+  "confidence": "APPROXIMATE",
+  "active_from": "by 1927-01",
+  "active_to": "",
+  "janghan_role": "Advertiser in issue 1: publisher of 崔曙海 『血痕』 (現代文藝叢書 第一編); 최서해 was the magazine's working editor.",
+  "notes": "Lot is documented but the parcel has gone (공평 redevelopment); coordinate is the 공평동 centroid. Neighbouring 119, 120-2, 124 survive, so a lot-level point is recoverable from the 1929 lot map.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 광고 (scan p.125)",
+    "url": "file:edition/transcription/jh01/s125.md",
+    "accessed": "2026-12-08",
+    "excerpt": "發行所 京城府公平洞一二一番地 글벗집 振替京城五四四四番"
+   },
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "공평동, 종로구 37.57144 126.98279"
+   }
+  ]
+ },
+ {
+  "id": "adv_jejungwon",
+  "name_hanja": "濟衆院",
+  "name_hangul": "제중원 (매약상)",
+  "name_mr": "Chejungwŏn",
+  "type": "medicine_house",
+  "period_address": "京城府 禮智洞 225 (電話 光化門 1164; 振替 京城 15211)",
+  "modern_address": "서울 종로구 예지동",
+  "lat": 37.5696,
+  "lng": 126.9983,
+  "confidence": "APPROXIMATE",
+  "active_from": "by 1927-01",
+  "active_to": "",
+  "janghan_role": "Advertiser in issue 1: six-page patent-medicine supplement (scan pp.114-119).",
+  "notes": "A mail-order medicine house, not the Severance 제중원. Lot read as 二二五 in the project transcription from a 72-ppi scan (二五 is a possible misreading). Coordinate is the 예지동 centroid.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 광고 부록 (scan p.119)",
+    "url": "file:edition/transcription/jh01/s119.md",
+    "accessed": "2026-12-08",
+    "excerpt": "京城府禮智洞二二五 濟衆院 振替京城一五二壹壹番 電話光化門一一六四番"
+   },
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "예지동, 종로구 37.5695591 126.9982556"
+   }
+  ]
+ },
+ {
+  "id": "adv_gumi_tailor",
+  "name_hanja": "歐美式洋服店",
+  "name_hangul": "구미식양복점",
+  "name_mr": "Kumisik Yangbokchŏm",
+  "type": "tailor",
+  "period_address": "京城 鍾路 中央靑年會內 (電話 光化門 1734)",
+  "modern_address": "서울 종로구 종로2가 9 (종로 69, 서울 YMCA)",
+  "lat": 37.5706,
+  "lng": 126.9852,
+  "confidence": "APPROXIMATE",
+  "active_from": "by 1927-01",
+  "active_to": "",
+  "janghan_role": "Advertiser in issue 1.",
+  "notes": "Inside the 중앙기독교청년회 (YMCA) building. The point is the present Seoul YMCA parcel; that the 1927 회관 stood on this same parcel is general knowledge not checked against a cited source here, hence APPROXIMATE. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 광고 (scan p.124)",
+    "url": "file:edition/transcription/jh01/s124.md",
+    "accessed": "2026-12-08",
+    "excerpt": "京城鍾路中央靑年會內 歐美式洋服店 電話光化門一七三四番"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 종로2가 9 서울 YMCA / 종로 69"
+   }
+  ]
+ },
+ {
+  "id": "adv_gramophone",
+  "name_hanja": "朝鮮蓄音器商會",
+  "name_hangul": "조선축음기상회",
+  "name_mr": "Chosŏn Ch'ugŭmgi Sanghoe",
+  "type": "record_dealer",
+  "period_address": "京城 鍾路 塔洞公園 正門前 (reading uncertain)",
+  "modern_address": "서울 종로구 종로2가, 탑골공원 정문(삼일문) 앞",
+  "lat": 37.5706,
+  "lng": 126.9879,
+  "confidence": "APPROXIMATE",
+  "active_from": "by 1927-01",
+  "active_to": "",
+  "janghan_role": "Back-cover advertiser in issue 1: 日東(제비標) records, 朝鮮總販賣元.",
+  "notes": "Address line is badly broken in the scan: 鍾路 and 塔洞 are flagged doubtful in the project transcription. Point is the 탑골공원 parcel point, not the shop.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 뒤표지 광고 (scan p.128)",
+    "url": "file:edition/transcription/jh01/s128.md",
+    "accessed": "2026-12-08",
+    "excerpt": "京城[?鍾][?路][?塔][?洞]公園正門前 日東제비標레코-드朝鮮總販賣元 朝鮮蓄音器商會"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 종로2가 38-1 탑골공원 / 종로 99"
+   }
+  ]
+ },
+ {
+  "id": "adv_gye",
+  "name_hanja": "順桶稧·産業稧·大正親睦稧·復興社甲乙組",
+  "name_hangul": "계 사무소 (계장 강백순)",
+  "name_mr": "kye office",
+  "type": "mutual_credit_society",
+  "period_address": "京城府 笠井町 258番地",
+  "modern_address": "서울 중구 입정동 258 (청계천로 124)",
+  "lat": 37.568,
+  "lng": 126.991,
+  "confidence": "VERIFIED",
+  "active_from": "by 1927-01",
+  "active_to": "",
+  "janghan_role": "Advertiser in issue 1: four rotating credit societies under 稧長 姜栢淳.",
+  "notes": "Lot 258 exists in the current register (with sub-lots 258-9, 258-10). Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "『長恨』 창간호(1927.1), 1927 scan in project (Literature/장한 volume1_original1927.pdf); project transcription edition/transcription/jh01/ 광고 (scan p.122)",
+    "url": "file:edition/transcription/jh01/s122.md",
+    "accessed": "2026-12-08",
+    "excerpt": "京城府笠井町二百五拾八番地 順桶稧 産業稧 大正親睦稧 復興社甲乙組 稧長 姜栢淳"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 중구 입정동 258 동명빌딩 / 청계천로 124"
+   }
+  ]
+ },
+ {
+  "id": "res_sikdowon",
+  "name_hanja": "食道園",
+  "name_hangul": "식도원",
+  "name_mr": "Sikdowŏn",
+  "type": "restaurant",
+  "period_address": "京城府 南大門通 1丁目 16番地 및 三角町 78番地",
+  "modern_address": "서울 중구 남대문로1가 / 삼각동",
+  "lat": 37.5673,
+  "lng": 126.9826,
+  "confidence": "APPROXIMATE",
+  "active_from": "1920-11-25",
+  "active_to": "1940s",
+  "janghan_role": "Not named in the magazine; context for the 요리점 circuit.",
+  "notes": "Lots documented by the museum record; present parcels not confirmed, so the point is the 남대문로1가 centroid. The encyclopedia's 안순환 entry says 'in present 명동', which is loose.",
+  "sources": [
+   {
+    "citation": "서울역사박물관 서울역사아카이브, 「조선요리점 식도원(食道園)의 동정원(東庭園) 풍경」 (H-TRNS-103152-833)",
+    "url": "https://museum.seoul.go.kr/archive/archiveNew/NR_archiveView.do?ctgryId=CTGRY833&upperNodeId=CTGRY833&type=D&fileSn=300&fileId=H-TRNS-103152-833",
+    "accessed": "2026-12-08",
+    "excerpt": "조선요리점 식도원(食道園, 남대문통 1정목 16번지 및 삼각정 78번지)"
+   },
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "남대문로1가, 명동, 중구 37.5673 126.98262"
+   }
+  ]
+ },
+ {
+  "id": "res_gugilgwan",
+  "name_hanja": "國一館",
+  "name_hangul": "국일관",
+  "name_mr": "Kugilgwan",
+  "type": "restaurant",
+  "period_address": "京城府 觀水洞 20 (觀水町 21 in the 1942 register)",
+  "modern_address": "서울 종로구 관수동 20 (수표로 96, 국일관드림팰리스)",
+  "lat": 37.5697,
+  "lng": 126.9899,
+  "confidence": "VERIFIED",
+  "active_from": "c.1920",
+  "active_to": "name continues on the site",
+  "janghan_role": "Not named in the magazine; about 90 m east of 장한사.",
+  "notes": "Named building survives on the lot. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "「국일관」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0006420",
+    "accessed": "2026-12-08",
+    "excerpt": "1920년 무렵 현재의 서울특별시 종로구 관수동 20번지에서 문을 연 유흥음식점."
+   },
+   {
+    "citation": "朝鮮銀行會社(組合)要錄 1942년판, 국사편찬위원회 한국사데이터베이스 근현대회사조합자료",
+    "url": "https://db.history.go.kr/id/hs_001_1942_09_14_0150",
+    "accessed": "2026-12-08",
+    "excerpt": "國一舘(有限) 본점주소 경성부 관수정 21 설립일 1942-01-16"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 관수동 20 국일관드림펠리스 / 수표로 96"
+   }
+  ]
+ },
+ {
+  "id": "res_taeseogwan",
+  "name_hanja": "",
+  "name_hangul": "태서관",
+  "name_mr": "T'aesŏgwan",
+  "type": "restaurant",
+  "period_address": "京城府 公平洞 (lot not found)",
+  "modern_address": "서울 종로구 공평동",
+  "lat": 37.5714,
+  "lng": 126.9828,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Not named in the magazine.",
+  "notes": "Only the 洞 is given by the source, and for the 1930s; hanja form and 1927 status not checked. Coordinate is the 공평동 centroid.",
+  "sources": [
+   {
+    "citation": "서울역사박물관 서울역사아카이브, 「요릿집」 해설",
+    "url": "https://museum.seoul.go.kr/archive/archiveNew/NR_archiveList.do?ctgryId=CTGRY833&type=D",
+    "accessed": "2026-12-08",
+    "excerpt": "천향원(인사동), 식도원(남대문통), 국일관(관수동), 태서관(공평동) 등이 있었으며"
+   }
+  ]
+ },
+ {
+  "id": "res_taehwagwan",
+  "name_hanja": "泰和館 (太華館)",
+  "name_hangul": "태화관",
+  "name_mr": "T'aehwagwan",
+  "type": "restaurant",
+  "period_address": "京城府 仁寺洞 194 (순화궁 터)",
+  "modern_address": "서울 종로구 인사동 194-27 (인사동5길 29, 태화빌딩)",
+  "lat": 37.572,
+  "lng": 126.9847,
+  "confidence": "VERIFIED",
+  "active_from": "1918",
+  "active_to": "c.1919-1921 as a restaurant",
+  "janghan_role": "Not a 1927 venue: closed as a restaurant after March 1919. Include only to prevent confusion with 명월관 지점.",
+  "notes": "Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "「태화관」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0059109",
+    "accessed": "2026-12-08",
+    "excerpt": "순화궁(順和宮: 지금의 종로구 인사동 194)에 명월관의 분점격인 태화관(太華館)을 차렸다가"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 인사동 194-27 태화빌딩 / 인사동5길 29"
+   }
+  ]
+ },
+ {
+  "id": "th_danseongsa",
+  "name_hanja": "團成社",
+  "name_hangul": "단성사",
+  "name_mr": "Tansŏngsa",
+  "type": "theatre",
+  "period_address": "京城府 授恩洞 (lot 56 by modern address)",
+  "modern_address": "서울 종로구 묘동 56 (돈화문로 26, 단성사)",
+  "lat": 37.5711,
+  "lng": 126.9923,
+  "confidence": "VERIFIED",
+  "active_from": "1907",
+  "active_to": "site continuous (cinema closed 2000s; building rebuilt)",
+  "janghan_role": "Venue of 권번 performances (조선권번 연쇄극 1925-05; 대동권번 debut 1921-04).",
+  "notes": "Period lot number not seen in a period source; location rests on continuous occupation of the site. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "「단성사」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0013595",
+    "accessed": "2026-12-08",
+    "excerpt": "1907년, 서울특별시 종로구 묘동에 설립된 극장."
+   },
+   {
+    "citation": "동아일보 1925-05-12, 2면 (기사 제목 색인)",
+    "url": "https://db.history.go.kr/id/npda_1925_05_12_v0002_0510",
+    "accessed": "2026-12-08",
+    "excerpt": "活動寫眞連鎖劇 處女의 運命, 금일부터 단성사에서 朝鮮券番出演"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 묘동 56 단성사 / 돈화문로 26"
+   }
+  ]
+ },
+ {
+  "id": "th_joseon",
+  "name_hanja": "朝鮮劇場",
+  "name_hangul": "조선극장",
+  "name_mr": "Chosŏn Kŭkchang",
+  "type": "theatre",
+  "period_address": "京城府 仁寺洞 130",
+  "modern_address": "서울 종로구 인사동 130 (130-2 해봉빌딩, 인사동1길 7)",
+  "lat": 37.5714,
+  "lng": 126.9867,
+  "confidence": "VERIFIED",
+  "active_from": "1922-11",
+  "active_to": "1936/1937 (fire)",
+  "janghan_role": "Opening programme included dances by the five 권번.",
+  "notes": "Site fixed by an overlay of the 1915 cadastral map on current imagery (Seoul city article). Sources give the fire as 1936 or June 1937. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "「조선극장」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0051950",
+    "accessed": "2026-12-08",
+    "excerpt": "1937년 6월 화재로 소실되어 현재는 그 터[종로구 인사동 130]만 남아 있다."
+   },
+   {
+    "citation": "박혜리, 「조선극장의 문화지문을 잇는 인사동 '조선살롱'」, 내 손안에 서울 (서울특별시)",
+    "url": "https://mediahub.seoul.go.kr/archives/2004847",
+    "accessed": "2026-12-08",
+    "excerpt": "경성부 지적원도(1915)와 현재의 위성사진을 겹쳐봤다."
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 인사동 130-2 해봉빌딩 / 인사동1길 7"
+   }
+  ]
+ },
+ {
+  "id": "th_umigwan",
+  "name_hanja": "優美館",
+  "name_hangul": "우미관",
+  "name_mr": "Umigwan",
+  "type": "theatre",
+  "period_address": "京城府 貫鐵洞 89",
+  "modern_address": "서울 종로구 관철동 15-1 (종로14길 4; 우미관 터 표석)",
+  "lat": 37.5699,
+  "lng": 126.9866,
+  "confidence": "VERIFIED",
+  "active_from": "1912-12",
+  "active_to": "1959 (fire; moved)",
+  "janghan_role": "Venue of the 1927 조선가무대회 with 김녹주 and other 기생-born singers.",
+  "notes": "Period lot 89 and the marker's lot 15-1 differ: point is the heritage marker's parcel, as stated by the Seoul city article. Lot-level point: juso.go.kr parcel point converted to WGS84 by a local affine fit to six OSM building centroids (residuals <= 18 m); treat as +/-20 m. Assumes the 1912 cadastral lot number was kept when 町 became 洞 in 1946; check against the 1929 lot map before publication.",
+  "sources": [
+   {
+    "citation": "「우미관」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0039890",
+    "accessed": "2026-12-08",
+    "excerpt": "1912년 12월 서울 관철동 89번지에 일본인 하야시다(林田金次郎)가 설립하였는데"
+   },
+   {
+    "citation": "신병주, 「우미관, 단성사…지금은 사라진 추억의 극장을 만나다」, 내 손안에 서울 (2023-11-01)",
+    "url": "https://mediahub.seoul.go.kr/archives/2009449",
+    "accessed": "2026-12-08",
+    "excerpt": "현재 관철동 15-1번지 원래 우미관의 자리에 ... 표석이 설치된"
+   },
+   {
+    "citation": "행정안전부 주소정보누리집(도로명주소 안내시스템) 지번 검색",
+    "url": "https://www.juso.go.kr/",
+    "accessed": "2026-12-08",
+    "excerpt": "서울특별시 종로구 관철동 15-1 / 종로14길 4"
+   }
+  ]
+ },
+ {
+  "id": "th_gwangmudae",
+  "name_hanja": "光武臺",
+  "name_hangul": "광무대",
+  "name_mr": "Kwangmudae",
+  "type": "theatre",
+  "period_address": "京城府 黃金町 黃金遊園 내 (lot not found)",
+  "modern_address": "서울 중구 을지로4가 일대",
+  "lat": 37.5666,
+  "lng": 126.9982,
+  "confidence": "APPROXIMATE",
+  "active_from": "1913 (at 황금유원; founded 1907 at 동대문)",
+  "active_to": "1930-05-02 (fire)",
+  "janghan_role": "Traditional-performance house of the period; not named in the magazine.",
+  "notes": "Sources disagree between 을지로3가 and 을지로4가; no lot number. Point is the 을지로4가 station node, a placeholder only.",
+  "sources": [
+   {
+    "citation": "「광무대」, 한국민족문화대백과사전",
+    "url": "https://encykorea.aks.ac.kr/Article/E0005119",
+    "accessed": "2026-12-08",
+    "excerpt": "1913년 을지로 3가 근처에 있던 황금유원지 안의 일본인 소유 극장 연기관을 임대하여 다시 광무대라 칭하고"
+   },
+   {
+    "citation": "「광무대」, 위키백과 (secondary, unverified)",
+    "url": "https://ko.wikipedia.org/wiki/광무대",
+    "accessed": "2026-12-08",
+    "excerpt": "황금유원내(현재 을지로4가)로 옮겨졌고, 그 위치는 국도극장의 동남쪽이라고 알려져 있다."
+   }
+  ]
+ },
+ {
+  "id": "th_gonghoedang",
+  "name_hanja": "京城公會堂",
+  "name_hangul": "경성공회당",
+  "name_mr": "Kyŏngsŏng Konghoedang",
+  "type": "hall",
+  "period_address": "京城府 長谷川町 (lot not found)",
+  "modern_address": "서울 중구 소공동",
+  "lat": 37.5637,
+  "lng": 126.9795,
+  "confidence": "APPROXIMATE",
+  "active_from": "by 1922",
+  "active_to": "",
+  "janghan_role": "Venue of the 조선권번 온습회, 15-17 Dec 1927.",
+  "notes": "Only the 町 is attested here; building history and lot not researched. Coordinate is the 소공동 centroid.",
+  "sources": [
+   {
+    "citation": "동아일보 1927-12-16, 3면 (기사 제목 색인)",
+    "url": "https://db.history.go.kr/id/npda_1927_12_16_v0003_0450",
+    "accessed": "2026-12-08",
+    "excerpt": "朝鮮券番溫習 十五日부터 三日間 長谷川町公會堂에서"
+   },
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "소공동, 중구 37.5636592 126.9794961"
+   }
+  ]
+ },
+ {
+  "id": "pl_pyongyang",
+  "name_hanja": "平壤",
+  "name_hangul": "평양",
+  "name_mr": "P'yŏngyang",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "평양",
+  "lat": 39.04,
+  "lng": 125.76,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Home of the lost friend 매화 (issue 1 sijo); origin of 대정/대동권번 기생; '평양에 모란이' as exemplar.",
+  "notes": "City-level point only. Company register: 平壤券番(株), 평양부 앵정 51, founded 1921-05-14 (1929 edition).",
+  "sources": [
+   {
+    "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",
+    "url": "file:janghan_dh_landscape/coded/stage2_place_ontology_v1_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "modern_coords_lat, modern_coords_lng (city-level)"
+   }
+  ]
+ },
+ {
+  "id": "pl_daegu",
+  "name_hanja": "大邱",
+  "name_hangul": "대구",
+  "name_mr": "Taegu",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "대구",
+  "lat": 35.87,
+  "lng": 128.6,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Departure point in the issue 1 migration narrative.",
+  "notes": "City-level point only. Company register: 大邱券番(株) 대구부 상정 13 (1922-06-10); 達城券番(合資) 대구부 상서정 20, founded 1927-01-06, the month of issue 1.",
+  "sources": [
+   {
+    "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",
+    "url": "file:janghan_dh_landscape/coded/stage2_place_ontology_v1_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "modern_coords_lat, modern_coords_lng (city-level)"
+   }
+  ]
+ },
+ {
+  "id": "pl_busan",
+  "name_hanja": "釜山",
+  "name_hangul": "부산",
+  "name_mr": "Pusan",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "부산",
+  "lat": 35.18,
+  "lng": 129.08,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Return port from Japan (issue 2 fiction).",
+  "notes": "City-level point only.",
+  "sources": [
+   {
+    "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",
+    "url": "file:janghan_dh_landscape/coded/stage2_place_ontology_v1_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "modern_coords_lat, modern_coords_lng (city-level)"
+   }
+  ]
+ },
+ {
+  "id": "pl_tokyo",
+  "name_hanja": "東京",
+  "name_hangul": "도쿄 (동경)",
+  "name_mr": "Tōkyō",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "도쿄 (동경)",
+  "lat": 35.68,
+  "lng": 139.65,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Setting of the editor's fiction in issue 2; most frequent place outside Korea.",
+  "notes": "City-level point only.",
+  "sources": [
+   {
+    "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",
+    "url": "file:janghan_dh_landscape/coded/stage2_place_ontology_v1_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "modern_coords_lat, modern_coords_lng (city-level)"
+   }
+  ]
+ },
+ {
+  "id": "pl_toyo_univ",
+  "name_hanja": "東洋大學",
+  "name_hangul": "동양대학",
+  "name_mr": "Tōyō Daigaku",
+  "type": "institution",
+  "period_address": "",
+  "modern_address": "동양대학",
+  "lat": 35.71,
+  "lng": 139.76,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Fictional alma mater of 김남수 (issue 2).",
+  "notes": "City-level point only. Campus coordinate from the project ontology, not rechecked.",
+  "sources": [
+   {
+    "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",
+    "url": "file:janghan_dh_landscape/coded/stage2_place_ontology_v1_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "modern_coords_lat, modern_coords_lng (city-level)"
+   }
+  ]
+ },
+ {
+  "id": "pl_yangju",
+  "name_hanja": "楊州",
+  "name_hangul": "양주",
+  "name_mr": "Yangju",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "양주",
+  "lat": 37.83,
+  "lng": 127.03,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Monastery of 김남수's childhood (issue 2); the temple itself is unidentifiable.",
+  "notes": "City-level point only.",
+  "sources": [
+   {
+    "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",
+    "url": "file:janghan_dh_landscape/coded/stage2_place_ontology_v1_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "modern_coords_lat, modern_coords_lng (city-level)"
+   }
+  ]
+ },
+ {
+  "id": "pl_changchun",
+  "name_hanja": "長春",
+  "name_hangul": "장춘",
+  "name_mr": "Changchun",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "장춘",
+  "lat": 43.89,
+  "lng": 125.32,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Transit point in 王大名's essay (issue 1).",
+  "notes": "City-level point only. Name in pinyin (owner's decision 2026-12-10: pinyin for Chinese places); Korean reading Ch'angch'un.",
+  "sources": [
+   {
+    "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",
+    "url": "file:janghan_dh_landscape/coded/stage2_place_ontology_v1_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "modern_coords_lat, modern_coords_lng (city-level)"
+   }
+  ]
+ },
+ {
+  "id": "pl_seogwangsa",
+  "name_hanja": "釋王寺",
+  "name_hangul": "석왕사",
+  "name_mr": "Sŏgwangsa",
+  "type": "temple",
+  "period_address": "",
+  "modern_address": "석왕사",
+  "lat": 38.98,
+  "lng": 127.52,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Title-place of 박점홍's travel poem (issue 1).",
+  "notes": "City-level point only. Temple at 안변 (now in North Korea); project coordinate, approximate.",
+  "sources": [
+   {
+    "citation": "Project ontology stage2_place_ontology_v1_1.csv (provisional city-level coordinates)",
+    "url": "file:janghan_dh_landscape/coded/stage2_place_ontology_v1_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "modern_coords_lat, modern_coords_lng (city-level)"
+   }
+  ]
+ },
+ {
+  "id": "pl_jinju",
+  "name_hanja": "晋州",
+  "name_hangul": "진주",
+  "name_mr": "Chinju",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "진주",
+  "lat": 35.18,
+  "lng": 128.11,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "'진주에 론개': 논개 as historical exemplar (issue 2); not a contemporary scene.",
+  "notes": "City-level point only.",
+  "sources": [
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "진주시, 경상남도 35.1803459 128.1079953"
+   }
+  ]
+ },
+ {
+  "id": "pl_incheon",
+  "name_hanja": "仁川",
+  "name_hangul": "인천",
+  "name_mr": "Inch'ŏn",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "인천",
+  "lat": 37.46,
+  "lng": 126.71,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "One mention (issue 2), uncoded candidate.",
+  "notes": "City-level point only.",
+  "sources": [
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "인천광역시 37.456 126.7052"
+   }
+  ]
+ },
+ {
+  "id": "pl_shanghai",
+  "name_hanja": "上海",
+  "name_hangul": "상해",
+  "name_mr": "Shanghai",
+  "type": "city",
+  "period_address": "",
+  "modern_address": "상해",
+  "lat": 31.23,
+  "lng": 121.47,
+  "confidence": "APPROXIMATE",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Mentioned in issue 2, uncoded candidate.",
+  "notes": "City-level point only.",
+  "sources": [
+   {
+    "citation": "OpenStreetMap Nominatim (법정동/도시 중심점, ODbL)",
+    "url": "https://nominatim.openstreetmap.org/",
+    "accessed": "2026-12-08",
+    "excerpt": "上海市 31.2312707 121.4700152"
+   }
+  ]
+ },
+ {
+  "id": "pl_gando",
+  "name_hanja": "間島",
+  "name_hangul": "간도",
+  "name_mr": "Kando",
+  "type": "region",
+  "period_address": "",
+  "modern_address": "중국 지린성 옌볜 일대 (region)",
+  "lat": null,
+  "lng": null,
+  "confidence": "UNLOCATED",
+  "active_from": "",
+  "active_to": "",
+  "janghan_role": "Three mentions in one issue 2 item; a region, not a point.",
+  "notes": "Do not plot as a point; no coordinate assigned.",
+  "sources": [
+   {
+    "citation": "Project sweep issue2_place_candidates_v0_1.csv",
+    "url": "file:janghan_dh_landscape/coded/issue2_place_candidates_v0_1.csv",
+    "accessed": "2026-12-08",
+    "excerpt": "C2-0037,jh02.b31,235,257,UNLISTED,間島,open-detector"
+   }
+  ]
+ }
+]

@@ -5,7 +5,7 @@ from _lib import Browser, BASE, ROUTES, check
 CURRENT = {
     "/": "Home", "/about/": "About", "/projects/": "Projects",
     "/publications/": "Publications", "/cv/": "CV", "/cv/ko/": "CV", "/contact/": "Contact",
-    "/projects/janghan/": "Projects", "/projects/janghan/data/": "Projects",
+    "/janghan/": "Projects", "/janghan/read/": "Projects", "/janghan/method/": "Projects",
     "/projects/buddhist-bridges/": "Projects", "/projects/buddhist-bridges/explore/": "Projects",
     "/projects/buddhist-bridges/data/": "Projects",
     "/projects/buddhist-bridges/people/P-0001/": "Projects",

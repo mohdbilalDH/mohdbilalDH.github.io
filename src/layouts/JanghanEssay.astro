@@ -1,0 +1,25 @@
+---
+// One essay: heading left, standfirst right, then a single reading column. Slots: default (prose), "sources".
+import Janghan from './Janghan.astro';
+interface Props { title: string; description: string; n: number; standfirst: string }
+const { title, description, n, standfirst } = Astro.props;
+---
+<Janghan title={`${title} · Essays on 長恨`} description={description} section="essays">
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker"><a href="/janghan/essays/">Essays</a> · {n} of 3</p>
+        <h1 class="jh-title" set:html={title.replace('長恨', '<span lang="ko">長恨</span>')} />
+      </div>
+      <div class="jh-prose"><p class="jh-lede">{standfirst}</p><p class="jh-note">Mohd Bilal · December 2026 · <a href="/janghan/method/#machine">How the quoted texts were made</a></p></div>
+    </div>
+  </header>
+  <article class="jh-band jh-band--leaf"><div class="wrap"><div class="jh-prose essay"><slot /></div></div></article>
+  <section class="jh-band"><div class="wrap jh-split"><h2>Sources</h2><div class="jh-prose essay-src"><slot name="sources" /></div></div></section>
+</Janghan>
+
+<style>
+  .essay { margin-inline: auto; }
+  .essay :global(h2) { margin-top: 2em; }
+  .essay-src :global(li) { font-size: 15px; overflow-wrap: anywhere; }
+</style>

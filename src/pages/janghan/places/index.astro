@@ -1,0 +1,152 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import { places } from '../../../lib/jh';
+import bm from '../../../data/jh/basemap.json';
+
+const TYPE: Record<string, string> = { kwonbeon: 'Kisaeng guilds (券番)', publisher: 'Making the magazine', printer: 'Making the magazine', restaurant: 'Restaurants', theatre: 'Theatres and halls', hall: 'Theatres and halls' };
+const groupOf = (t: string) => TYPE[t] ?? (['city', 'region', 'temple'].includes(t) ? 'Places named outside the city' : 'Advertisers and others');
+const order = ['Making the magazine', 'Kisaeng guilds (券番)', 'Restaurants', 'Theatres and halls', 'Advertisers and others', 'Places named outside the city'];
+const groups = order.map((g) => ({ g, list: places.filter((p) => groupOf(p.type) === g) })).filter((x) => x.list.length);
+const num = new Map(groups.flatMap((x) => x.list).map((p, n) => [p.id, n + 1]));
+
+// Central Keijō on the 1922 survey sheet. basemap.json holds the affine from WGS84 to image pixels.
+const box = { s: 37.556, n: 37.582, w: 126.972, e: 127.002 };
+const inBox = places.filter((p) => p.lat && p.lng && p.lat > box.s && p.lat < box.n && p.lng > box.w && p.lng < box.e);
+const W = bm.w, H = bm.h;
+const x = (lng: number, lat: number) => bm.cx[0] * lng + bm.cx[1] * lat + bm.cx[2];
+const y = (lng: number, lat: number) => bm.cy[0] * lng + bm.cy[1] * lat + bm.cy[2];
+const metres = 500 / bm.m_per_px; // 500 m in image pixels
+const g = (c: string) => c.toLowerCase();
+const count = (c: string) => places.filter((p) => p.confidence === c).length;
+
+// Period photographs of places, dated honestly: none shows the 1927 scene (decision D21g; research/09_images_register.md).
+const BOOK37 = '『大京城都市大觀』 (1937)';
+const SHA = (id: string, c = '889') => `https://museum.seoul.go.kr/archive/archiveNew/NR_archiveView.do?ctgryId=CTGRY${c}&type=D&upperNodeId=CTGRY${c}&fileSn=300&fileId=H-TRNS-${id}-${c}`;
+const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string; url: string }> = {
+  prn_hanseongdoseo: { h: 668, alt: 'A plain two-storey brick office building on a street.', cap: 'The printer of both issues, as photographed for a 1937 book: ten years after the magazine.', book: BOOK37, url: SHA('98033') },
+  res_myeongwolgwan: { h: 443, alt: 'A two-storey Western-style building with a balcony over the entrance, behind gate posts and trees.', cap: 'Myŏngwŏl-gwan as published in 1937. Whether this is the building of 1927 is not confirmed.', book: BOOK37, url: SHA('98136') },
+  res_sikdowon: { h: 387, alt: 'A gateway under a tiled roof, with a signboard reading 食道園.', cap: 'Sikdowŏn as published in 1937.', book: BOOK37, url: SHA('98056') },
+  th_umigwan: { h: 595, alt: 'A brick building with large film posters across its front.', cap: 'Umigwan as published in 1937.', book: BOOK37, url: SHA('98042') },
+  th_danseongsa: { h: 602, alt: 'A modern building with round windows and a signboard reading 團成社.', cap: 'Tansŏngsa as published in 1937 (not c. 1920, as one online copy says).', book: BOOK37, url: SHA('98306') },
+  adv_gramophone: { h: 1049, alt: 'A shopfront covered in signboards and record advertisements, with people and a bicycle in front.', cap: 'The back-cover advertiser of both issues, as published in 1937. Whether it traded from these premises in 1927 is not confirmed.', book: BOOK37, url: SHA('98449') },
+  th_gonghoedang: { h: 558, alt: 'A large Western-style corner building with a dome, on a wide street.', cap: 'Keijō Public Hall, opened 1920, as published in 1921: six years before the magazine.', book: '『寫眞帖 朝鮮』 (1921)', url: SHA('78687', '875') },
+};
+---
+<Janghan
+  title="Places of 長恨: the magazine's city, located as far as the evidence goes"
+  description="Where 長恨 was made and the guilds, restaurants and theatres around it in 1927 Keijō: 38 places, each graded verified, approximate or unlocated, with its source."
+  section="places"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker">Historical geography · {places.length} places</p>
+        <h1 class="jh-title">A few streets north of the stream</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          The colophon puts the magazine's office at 14-1 Kwansu-dong and its printer at 32 Kyŏnji-dong.
+          Those two addresses, the restaurants that advertised in it and the theatres where its
+          writers' profession was performed all lie within about a kilometre of each other in the
+          Korean quarter of the colonial city.
+        </p>
+        <p>
+          {count('VERIFIED')} places are located to a documented lot, {count('APPROXIMATE')} only to a
+          neighbourhood, and {count('UNLOCATED')} not at all. None of the four guilds that the
+          press named as the magazine's backers can be fixed to a lot for January 1927: their
+          addresses are attested for earlier or later years, and guilds moved.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band jh-band--leaf">
+    <div class="wrap">
+      <figure class="plot">
+        <div class="plot__scroll" tabindex="0" role="group" aria-label="Map, scrollable"><svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="plot-t plot-d">
+          <title id="plot-t">Plot of {inBox.length} located places in central Keijō</title>
+          <desc id="plot-d">Numbered points; the numbers match the list below. Filled points are located to a lot, half-filled points to a neighbourhood only.</desc>
+          <image href={bm.src} width={W} height={H} />
+          <rect class="plot__frame" x="0.5" y="0.5" width={W - 1} height={H - 1} />
+          <g class="plot__scale" transform={`translate(40 ${H - 44})`}>
+            <rect x="-16" y="-44" width={metres + 32} height="64" />
+            <line x1="0" y1="0" x2={metres} y2="0" /><text x="0" y="-12">500 m · north is up</text>
+          </g>
+          {inBox.map((p) => (
+            <a href={`#${p.id}`} aria-label={`${num.get(p.id)}: ${p.name_mr}, ${g(p.confidence)}`}>
+              <g transform={`translate(${x(p.lng!, p.lat!).toFixed(1)} ${y(p.lng!, p.lat!).toFixed(1)})`} class={`plot__pt plot__pt--${g(p.confidence)}`}>
+                <circle r="34" class="plot__hit" /><circle r="20" />
+                <text y="7" text-anchor="middle">{num.get(p.id)}</text>
+              </g>
+            </a>
+          ))}
+        </svg></div>
+        <figcaption class="jh-note">
+          Base map: 「京城圖」, 1:10,000, Government-General of Korea Land Survey, surveyed 1915, revised
+          1921, printed 1922; public domain, from
+          <a href="https://commons.wikimedia.org/wiki/File:%EA%B2%BD%EC%84%B1%EB%8F%84_(1922).jpg">Wikimedia Commons</a>
+          (original at the Seoul Museum of History). It shows the city five years before the magazine.
+          The sheet was fitted to modern coordinates by eye on {bm.control.length} landmarks; the fit is
+          good to about {bm.rms_m} m (worst {bm.worst_m} m). A half-filled point sits at the centre of
+          its 洞 or 町 and could be a few hundred metres from the real building. On a phone, scroll the map sideways.
+          </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {groups.map(({ g: title, list }, n) => (
+    <section class:list={['jh-band', { 'jh-band--leaf': n % 2 === 1 }]}>
+      <div class="wrap jh-split">
+        <h2>{title}</h2>
+        <ol class="gz">
+          {list.map((p) => (
+            <li id={p.id}>
+              <span class="gz__n">{num.get(p.id)}</span>
+              <div>
+                <h3><span lang="ko">{p.name_hanja}</span> <small>{p.name_mr}</small></h3>
+                <p><span class="jh-ev" data-g={g(p.confidence)}>{g(p.confidence)}</span></p>
+                {p.period_address && <p><span lang="ko">{p.period_address}</span>{p.modern_address && <> · now {p.modern_address}</>}</p>}
+                <p>{p.janghan_role}</p>
+                {p.notes && <p class="jh-note">{p.notes}</p>}
+                <p class="jh-note">{p.sources.map((s, i) => <>{i > 0 && ' · '}{s.url ? <a href={s.url}>{s.citation}</a> : s.citation}</>)}</p>
+                {PHOTO[p.id] && (
+                  <figure class="gz__ph">
+                    <img src={`/janghan/assets/places/${p.id}.jpg`} width="720" height={PHOTO[p.id].h} loading="lazy" alt={PHOTO[p.id].alt} />
+                    <figcaption class="jh-note">{PHOTO[p.id].cap} <span lang="ko">{PHOTO[p.id].book}</span>. <a href={PHOTO[p.id].url}>서울역사박물관 서울역사아카이브</a>, 공공누리 제1유형.</figcaption>
+                  </figure>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+</Janghan>
+
+<style>
+  .gz__ph { margin: 16px 0 8px; max-width: 420px; }
+  .gz__ph img { display: block; width: 100%; height: auto; }
+  .gz__ph figcaption { margin-top: 6px; }
+  .plot { margin: 0; }
+  .plot__scroll { overflow-x: auto; }
+  .plot svg { display: block; width: 100%; min-width: 860px; height: auto; background: var(--jh-paper); }
+  .plot__scale rect { fill: var(--jh-leaf); opacity: 0.9; }
+  .plot__frame { fill: none; stroke: var(--jh-ink); }
+  .plot__scale line { stroke: var(--jh-ink); stroke-width: 4; }
+  .plot__scale text { font: 500 24px var(--f-mono); fill: var(--jh-muted); }
+  .plot__hit { fill: transparent; stroke: none; }
+  .plot__pt circle:not(.plot__hit) { stroke: var(--jh-vermilion-ink); stroke-width: 4; fill: var(--jh-leaf); }
+  .plot__pt--verified circle:not(.plot__hit) { fill: var(--jh-vermilion-ink); }
+  .plot__pt text { font: 600 20px var(--f-mono); fill: var(--jh-vermilion-ink); }
+  .plot__pt--verified text { fill: var(--jh-paper); }
+  .plot a:hover circle:not(.plot__hit), .plot a:focus circle:not(.plot__hit) { stroke: var(--jh-vermilion); stroke-width: 4; }
+  .plot figcaption { max-width: 70ch; margin-top: 14px; }
+  .gz { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); }
+  .gz li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 12px; padding: 18px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 80px; }
+  .gz li:target { background: var(--jh-paper-deep); }
+  .gz__n { font: 500 13px var(--f-mono); color: var(--jh-indigo); padding-top: 6px; }
+  .gz h3 { margin: 0 0 6px; font: 700 20px/1.3 var(--f-jh-han); }
+  .gz h3 small { font: 400 15px var(--f-body); color: var(--jh-muted); margin-left: 8px; }
+  .gz p { margin: 0 0 6px; max-width: 62ch; overflow-wrap: anywhere; }
+</style>

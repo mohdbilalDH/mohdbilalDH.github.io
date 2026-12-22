@@ -1,0 +1,191 @@
+---
+import Janghan from '../../layouts/Janghan.astro';
+import { items, items2, people, places, reception } from '../../lib/jh';
+
+const texts = items.filter((i) => i.kind === 'item');
+const unknown = people.filter((p) => ['UNIDENTIFIED', 'POSSIBLE'].includes(p.identification_grade)).length;
+const direct = reception.filter((r) => r.category === 'a').length;
+const parts = [
+  ['/janghan/read/', 'Read', `Issue 1 entire: ${texts.length} texts and ${items.length - texts.length} covers, notices and advertisements, transcribed afresh from the 1927 pages.${items2.length ? ` Issue 2: ${items2.filter((i) => i.kind === 'item').length} texts as a 2009 edition gives them.` : ''}`],
+  ['/janghan/people/', 'People', `${people.length} names, each with the evidence for who stood behind it. ${unknown} cannot be identified.`],
+  ['/janghan/places/', 'Places', `${places.length} places in and around colonial Keijō, graded by how well each can be located.`],
+  ['/janghan/reception/', 'Reception', `${direct} press references from 1926 to 1930, quoted in the original, with a log of what was and was not searched.`],
+  ['/janghan/material/', 'Material', 'The two covers, the portraits beside the bylines, and the advertising pages a reprint left out.'],
+  ['/janghan/essays/', 'Essays', 'Three arguments from the evidence, and a table of what scholarship holds and on what grounds.'],
+  ['/janghan/method/', 'Method and data', 'Sources, marks of doubt, rights, limits, downloads and how to cite.'],
+];
+
+// The magazine's year in dated events: the two colophons and every direct press reference.
+const T0 = Date.UTC(1926, 10, 1), T1 = Date.UTC(1927, 10, 1), TW = 1200;
+const tx = (d: string) => Math.round(((Date.parse(d) - T0) / (T1 - T0)) * (TW - 80)) + 40;
+const events = [
+  { date: '1927-01-10', kind: 'issue', label: 'Issue 1 published', note: 'Colophon: printed 8 January, published 10 January.', href: '/janghan/read/jh01-067/' },
+  { date: '1927-02-12', kind: 'issue', label: 'Issue 2 published', note: 'Colophon, seen in facsimile in the 2009 edition.', href: items2.length ? '/janghan/read/jh02-002/' : '/janghan/read/issue-2/' },
+  ...reception.filter((r) => r.category === 'a' && r.date < '1927-11').map((r) => ({ date: r.date, kind: 'press', label: r.source.split(' (')[0], note: r.english_gloss, href: `/janghan/reception/#${r.id}` })),
+].sort((a, b) => a.date.localeCompare(b.date));
+const months = Array.from({ length: 12 }, (_, k) => { const d = new Date(Date.UTC(1926, 10 + k, 1)); return { x: tx(d.toISOString().slice(0, 10)), l: d.toLocaleString('en', { month: 'short', timeZone: 'UTC' }) + (d.getUTCMonth() === 0 || k === 0 ? ` ${d.getUTCFullYear()}` : '') }; });
+const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<Janghan
+  title="長恨 1927: Reconstructing a Kisaeng Public"
+  description="A critical digital edition and study of 長恨 (Changhan), the magazine published in the name of Seoul's kisaeng in January and February 1927: text, people, places, reception."
+  section="overview"
+>
+  <header class="jh-band jh-band--night hero">
+    <div class="wrap hero__in">
+      <figure class="hero__cover">
+        <img src="/janghan/assets/jh01-cover-emuseum.jpg" width="900" height="1350" fetchpriority="high"
+          alt="Front cover of 長恨, January 1927: the title in two red discs above a photograph of a woman in hanbok seated inside a birdcage." />
+        <figcaption class="jh-note">
+          Issue 1, January 1927. Photograph: National Museum of Korean Contemporary History, <span lang="ko">구14026</span>, KOGL Type 4, shown whole.
+          <a href="/janghan/material/">Both covers, side by side</a>.
+        </figcaption>
+      </figure>
+      <div>
+        <p class="jh-kicker">A critical digital edition · Keijō, January and February 1927</p>
+        <h1 class="jh-title"><span lang="ko">長恨</span> 1927 <span class="hero__sub">Reconstructing a kisaeng public</span></h1>
+        <p class="jh-lede">
+          For two months in 1927 a magazine appeared in Seoul under the names of the city's kisaeng.
+          Its cover put a woman in a birdcage and asked her friends to think about it.
+        </p>
+        <p>
+          <span lang="ko">長恨</span> (<i>Changhan</i>, “long sorrow”) cost forty <i>chŏn</i>, named a
+          woman as its editor and publisher, and stopped after its second number. This project asks
+          how kisaeng tried to establish a public identity through print, and what social,
+          institutional and editorial conditions shaped the attempt. It treats that as a question.
+          Who wrote the magazine is one of the things not known.
+        </p>
+        <p class="hero__go"><a class="hero__btn" href="/janghan/read/">Read the first issue</a> <a href="/janghan/essays/">or start with the arguments</a></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="jh-band jh-band--leaf voice">
+    <div class="wrap">
+      <h2 class="jh-kicker">In its own words</h2>
+      <blockquote class="voice__q">
+        <p lang="ko">될수만잇스면 기생자신을위하야 ᄯᅩ는 일반사회를 위하야 기생이란 부자연한 제도가어서 폐지되여야하겟다</p>
+        <p class="voice__en">“If it can be done, for the kisaeng's own sake and for society's, the unnatural institution called kisaeng should be abolished soon.”</p>
+        <footer>Printed under the name <span lang="ko">金月仙</span>, <a href="/janghan/read/jh01-004/">“On the founding”</a>, issue 1</footer>
+      </blockquote>
+      <div class="jh-split voice__more">
+        <blockquote>
+          <p>“It is more fitting to call this our mouth than to call it a book.”</p>
+          <footer>Editorial postscript, signed <span lang="ko">寶貝</span>; <a href="/janghan/read/jh01-066/">several characters there are uncertain</a></footer>
+        </blockquote>
+        <div class="jh-prose">
+          <p>
+            The founding statement does not defend the profession. It says the institution should
+            end, that the present order will not allow that, and that until it does kisaeng need
+            “a cultural institution” and “an organ of improvement and progress”. The first of those
+            phrases, <span lang="ko">문화뎍시설</span>, is the one the newspapers had used a month
+            earlier when they reported the plan.
+          </p>
+          <p class="jh-note">Working translations by the editor from a machine-assisted transcription.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--night year" aria-labelledby="year-h">
+    <div class="wrap">
+      <h2 id="year-h">Eleven months, two issues</h2>
+      <p class="jh-note year__lede">Every dated trace of the magazine found so far, from the first report of a plan to the first mention of it in the past tense. Squares are the two issues; dots are the press.</p>
+      <svg class="year__axis" viewBox={`0 0 ${TW} 70`} role="img" aria-label="Time axis, November 1926 to October 1927; the events are listed below.">
+        <line x1="40" x2={TW - 40} y1="30" y2="30" />
+        {months.map((m) => <g><line x1={m.x} x2={m.x} y1="24" y2="36" /><text x={m.x} y="58" text-anchor="middle">{m.l}</text></g>)}
+        {events.map((e) => e.kind === 'issue' ? <rect x={tx(e.date) - 9} y="21" width="18" height="18" class="year__i" /> : <circle cx={tx(e.date)} cy="30" r="7" class="year__p" />)}
+      </svg>
+      <ol class="year__list">
+        {events.map((e) => (
+          <li class={`year__e year__e--${e.kind}`}>
+            <time datetime={e.date}>{fmt(e.date)}</time>
+            <a href={e.href}>{e.label}</a>
+            <span>{e.note.length > 150 ? e.note.slice(0, 148).replace(/\s\S*$/, '') + '…' : e.note}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="jh-note"><a href="/janghan/reception/">All press references, in the original</a>, with a log of what was and was not searched.</p>
+    </div>
+  </section>
+
+  <section class="jh-band">
+    <div class="wrap jh-split">
+      <div>
+        <h2>What is known, and what is not</h2>
+      </div>
+      <div class="jh-prose">
+        <p>
+          <strong>Known.</strong> The first issue was printed on 8 January 1927 and published on the
+          10th by <span lang="ko">長恨社</span> at 14-1 Kwansu-dong; its colophon names
+          <span lang="ko">金寶貝</span> as editor and publisher. A newspaper called it the organ of the
+          kisaeng of the four Seoul guilds. A second issue followed in February. By October the press
+          wrote of it in the past tense.
+        </p>
+        <p>
+          <strong>Not known.</strong> Who <span lang="ko">金寶貝</span> was. Whether the novelist
+          Ch'oe Sŏhae edited it, as reference works say: no source of 1926 or 1927 found so far
+          connects him to it. Whether the women named in the bylines wrote the pieces, which
+          a popular magazine denied within two months. How many copies were printed, who read them, and
+          why it stopped.
+        </p>
+        <p>
+          Two issues are a small body of evidence. This edition reads the first from its 1927
+          pages, gives the second as a 2009 edition reset it until an original can be had, and
+          marks at every step how sure it is.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jh-band jh-band--deep">
+    <div class="wrap jh-split">
+      <h2>The edition</h2>
+      <ol class="jh-ledger">
+        {parts.map(([href, t, d], n) => (
+          <li><a class="jh-row" href={href}>
+            <span class="jh-row__n">{String(n + 1).padStart(2, '0')}</span>
+            <span class="jh-row__t">{t}<small>{d}</small></span>
+            <span class="jh-row__m">→</span>
+          </a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Janghan>
+
+<style>
+  .hero__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 6vw, 96px); align-items: center; }
+  .hero__cover { margin: 0; }
+  .hero__cover img { display: block; width: 100%; max-width: 440px; height: auto; }
+  .hero__cover figcaption { color: var(--jh-on-night); opacity: 0.8; margin-top: 10px; max-width: 440px; }
+  .hero__sub { display: block; font-size: 0.5em; line-height: 1.2; margin-top: 0.3em; }
+  .hero p { max-width: 58ch; }
+  .hero__go { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+  .hero__btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px; border-radius: var(--r-pill); background: var(--jh-on-night); color: var(--jh-night); font: 600 15px var(--f-ui); text-decoration: none; }
+  .hero a:not(.hero__btn) { color: var(--jh-on-night); }
+  .hero__go a:not(.hero__btn) { display: inline-flex; align-items: center; min-height: 44px; }
+  .voice__q { margin: 12px 0 0; padding: 0; border: 0; }
+  .voice__q > p[lang='ko'] { font: 700 clamp(26px, 3.6vw, 52px)/1.45 var(--f-jh-han); color: var(--jh-ink); max-width: 22em; margin: 0; word-break: keep-all; }
+  .voice__en { font: italic 400 clamp(18px, 1.6vw, 24px)/1.5 var(--f-title); max-width: 40em; margin: 20px 0 0; }
+  .voice__more { margin-top: clamp(40px, 6vw, 80px); padding-top: 32px; border-top: 1px solid var(--jh-rule); }
+  .voice__more blockquote { margin: 0; font: italic 400 22px/1.45 var(--f-title); }
+  .year h2, .year a { color: var(--jh-on-night); }
+  .year .jh-note { color: var(--jh-on-night); opacity: 0.8; max-width: 68ch; }
+  .year__axis { display: block; width: 100%; height: auto; margin: 28px 0 8px; }
+  .year__axis line { stroke: var(--jh-on-night); stroke-width: 1; opacity: 0.6; }
+  .year__axis text { font: 500 13px var(--f-mono); fill: var(--jh-on-night); opacity: 0.8; }
+  .year__i { fill: var(--jh-vermilion); }
+  .year__p { fill: var(--jh-night); stroke: var(--jh-on-night); stroke-width: 2; }
+  .year__list { list-style: none; margin: 16px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px 32px; color: var(--jh-on-night); }
+  .year__e { border-top: 1px solid var(--jh-rule); padding-top: 12px; display: grid; gap: 4px; align-content: start; font-size: 14px; line-height: 1.5; }
+  .year__e--issue { border-top: 4px solid var(--jh-vermilion); padding-top: 9px; }
+  .year__e time { font: 500 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+  .year__e a { font: 600 17px/1.3 var(--f-title); display: inline-flex; align-items: center; min-height: 44px; }
+  .year__e span { opacity: 0.85; }
+  @media (max-width: 640px) { .year__axis { display: none; } }
+  blockquote footer { font-size: 14px; color: var(--jh-muted); margin-top: 6px; }
+  blockquote footer a { text-decoration: underline; text-underline-offset: 2px; }
+  /* phone: title and argument first, then the cover */
+  @media (max-width: 900px) { .hero__in { grid-template-columns: minmax(0, 1fr); } .hero__cover { order: 2; } .hero__cover img { max-width: 260px; } }
+</style>

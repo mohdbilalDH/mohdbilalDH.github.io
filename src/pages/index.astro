@@ -13,7 +13,7 @@ import presentations from '../data/presentations.json';
 const forthcoming = byStatus('forthcoming')[0];
 const latestTalk = presentations[0];
 const news = [
-  { href: '/publications/', date: 'Forthcoming · 2026', title: forthcoming.title, meta: `${forthcoming.venue} ${forthcoming.volume}, no. ${forthcoming.issue}` },
+  { href: '/publications/', date: 'Forthcoming · 2026', title: forthcoming.title, meta: forthcoming.volume ? `${forthcoming.venue} ${forthcoming.volume}, no. ${forthcoming.issue}` : forthcoming.venue },
   { href: '/publications/', date: latestTalk.when, title: latestTalk.title, meta: `${latestTalk.venue}${latestTalk.place ? `, ${latestTalk.place}` : ''}` },
   { href: '/projects/buddhist-bridges/', date: 'Dataset · 17 August 2026', title: 'Buddhist Bridges dataset V3.0 frozen and checksummed', meta: '43 documented mediators, 187 graded sources, CC-BY-4.0' },
 ];

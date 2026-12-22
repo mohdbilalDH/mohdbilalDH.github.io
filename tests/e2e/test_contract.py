@@ -3,7 +3,8 @@
 # not articles, so there is a floor on substance and no ceiling.
 from _lib import Browser, BASE, check
 
-SLUGS = ["janghan", "buddhist-bridges", "hallyu-indian-press", "hallyu-india-events"]
+# 長恨 is not here: since 2026-12-09 its edition at /janghan/ is the project page (test_edition.py).
+SLUGS = ["buddhist-bridges", "hallyu-indian-press", "hallyu-india-events"]
 MIN_PROSE = 900
 
 PROSE_JS = """

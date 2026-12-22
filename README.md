@@ -73,16 +73,14 @@ errors on every route.
 ## Maintenance scripts
 
 ```bash
-npm run edition        # post-process public/janghan/: five-item nav, per-record citations, sitemap
 npm run romanise       # apply the McCune-Reischauer display layer to the JSON copies in src/data and public/data
-npm run janghan:views  # derive src/data/janghan-{corpus,places}.json from the edition's published JSON
 npm run art            # public/art/*.png card backgrounds, rendered from the site's own figures
 npm run og          # public/og.png
 npm run build && npm run cv:pdf && npm run build    # public/files/mohd-bilal-cv.pdf
 ```
 
-`edition` and `romanise` are idempotent and must be re-run after any regeneration or re-export
-from a project repository. Neither ever writes to frozen research data: `romanise` rewrites only
+`romanise` is idempotent and must be re-run after any regeneration or re-export
+from a project repository. It never writes to frozen research data: it rewrites only
 the display copies, never the frozen CSVs, and never touches source citations or URLs. Person-name
 mappings are listed explicitly in `scripts/romanise.mjs` so every change is reviewable.
 
@@ -92,11 +90,14 @@ mappings are listed explicitly in `scripts/romanise.mjs` so every change is revi
   tier, copied (never symlinked) from that repository's `outputs/web/`; `public/data/` holds the
   runtime copies the explore page fetches.
 - `src/data/hallyu.json` — verified counts from the `hallyu-indian-press` pilot.
-- `src/data/janghan.json` — written only by the Janghan `build_site.py --to-website`.
+- `src/data/jh/*.json` and `public/janghan/data/v2/` — the 長恨 1927 edition data, written only by
+  `python3 scripts/build_edition.py --site ../website` in the 장한 repository. Never edit by hand.
 - `src/data/presentations.json` — conference presentations.
 - `src/data/{site,projects,publications,cv}.ts` — typed site content (identity and nav, project
   cards with category, year label, art and overlay, articles with status, CV entries).
-- `public/janghan/` — the static 長恨 edition, generated from the frozen corpus by
-  `build_site.py` in the 장한 repository, then finished by `npm run edition`.
+- `src/pages/janghan/` — the 長恨 1927 edition (layout `Janghan.astro`, styles `janghan.css`, data
+  access `src/lib/jh.ts`). `public/janghan/` now holds only the two museum cover photographs, the
+  data downloads, and redirect stubs for the 170 URLs of the retired edition
+  (`node scripts/janghan-redirects.mjs`).
 
 Deployment: GitHub Actions builds `master` and publishes to GitHub Pages.

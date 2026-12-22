@@ -1,0 +1,47 @@
+---
+import Janghan from '../../../layouts/Janghan.astro';
+import JhText from '../../../components/JhText.astro';
+import JhPending from '../../../components/JhPending.astro';
+import { items, slug, plain, pagesOf, mark, pendingOf } from '../../../lib/jh';
+---
+<Janghan
+  title="長恨, issue 1 (January 1927): the whole issue on one page"
+  description="The first issue of the 1927 kisaeng magazine 長恨 from cover to colophon as one continuous page, in 1927 spelling, so that the browser's find-in-page searches all of it."
+  section="read"
+>
+  <header class="jh-head">
+    <div class="wrap jh-split">
+      <div>
+        <p class="jh-kicker"><a href="/janghan/read/">The edition</a> · Issue 1 · cover to colophon</p>
+        <h1 class="jh-title">The whole issue, in one sitting</h1>
+      </div>
+      <div class="jh-prose">
+        <p>
+          Every record of the first issue in printed order, as one page. Use the browser's find
+          (Ctrl or ⌘ F) to search the whole text; spelling is that of 1927, so search for
+          <span lang="ko">긔생</span> as well as <span lang="ko">기생</span>. Each heading opens the
+          record with its modern Korean and English versions, where they exist.
+        </p>
+        <p class="jh-note"><a href="/janghan/method/#marks">How to read the marks of doubt</a>.</p>
+      </div>
+    </div>
+  </header>
+  <div class="jh-band jh-band--leaf">
+    <div class="wrap whole">
+      {items.map((i) => (
+        <section id={slug(i.id)}>
+          <h2 lang="ko"><a href={`/janghan/read/${slug(i.id)}/`}>{plain(i.title) || i.kind}</a></h2>
+          <p class="jh-note">{i.id} · {pagesOf(i)}{i.byline && <> · printed byline <span lang="ko" set:html={mark(i.byline)} /></>}</p>
+          {i.withheld ? <p class="jh-note">Text withheld: <a href="/janghan/method/#rights">possibly in copyright</a>.</p> : <><JhPending entries={pendingOf(i)} /><JhText item={i} /></>}
+        </section>
+      ))}
+    </div>
+  </div>
+</Janghan>
+
+<style>
+  .whole section { padding: 40px 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 70px; }
+  .whole h2 { font: 700 26px/1.4 var(--f-jh-han); margin: 0 0 4px; }
+  .whole h2 a { text-decoration: none; }
+  .whole .jh-note { margin-bottom: 20px; }
+</style>

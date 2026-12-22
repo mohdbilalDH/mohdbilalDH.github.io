@@ -16,4 +16,6 @@ const { items } = Astro.props;
   .pub-list li:first-child { border-top: var(--rule-w) solid var(--rule); }
   .title { font-weight: 600; }
   .meta { display: block; margin-top: 0.35rem; }
+  /* A link inside the citation (the DOI) is underlined like a link in running text. */
+  .venue :global(a) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 </style>
