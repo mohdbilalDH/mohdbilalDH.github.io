@@ -50,6 +50,7 @@ const alt = `Grouped bars of ${unit}, by period (${periods.join(', ')}). ` +
   <div slot="table">
     <div class="tablewrap" tabindex="0" role="region" aria-label={`Figure ${number}, data table`}>
       <table>
+        <caption class="small muted">Figure {number}. Per cent of {unit}, by period</caption>
         <thead><tr><th scope="col">{rowHead}</th>{periods.map((p) => <th scope="col" class="num">{p} (%)</th>)}</tr></thead>
         <tbody>
           {rows.map((r) => <tr><th scope="row">{r.label}</th>{periods.map((p) => <td class="num">{pc(r.values[p])}</td>)}</tr>)}

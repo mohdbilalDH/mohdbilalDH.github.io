@@ -14,6 +14,13 @@
 // from the left, so a square stays a finger wide. Squares are in viewBox units; the lettering is in em.
 import FigKit from '../FigKit.astro';
 import D from '../../data/kcci.json';
+// `chart`: the chart's number on the page (the kicker "Chart 2"). Slot `controls`: the step buttons, which the
+// page writes and its scrolly script drives; they sit under the title, above the plot.
+interface Props { chart: string }
+const { chart } = Astro.props;
+// The title says what is plotted and in what unit, nothing else: the finding stands in the steps beside the
+// chart, with its reliability mark.
+const title = 'Heritage editions in each period, by their relation to Hallyu';
 const A = D.alpha as Record<string, Record<string, { a: number; n: number }>>;
 type R = (typeof D.fig3a)[number];
 const order = ['bridged', 'umbrella', 'co-located', 'other role', 'no Hallyu'] as const;
@@ -60,7 +67,12 @@ const nEm = D.fig3a.length * Nr.HEAD + (D.fig3a.length - 1) * Nr.GAP, nUnits = D
 if (Math.ceil(most / Nr.PER) * nP > Nr.W) throw new Error('KcciRelation: the longest period does not fit the narrow drawing.');
 ---
 <FigKit />
-<figure class="ew fk" id="fig-relation" data-state="3" data-fk="read" data-fk-json="src/data/kcci.json">
+<figure class="ew fk" id="fig-relation" data-state="3" data-fk="read" data-fk-json="src/data/kcci.json" aria-labelledby="fig-relation-t">
+  <div class="ek-head">
+    <span class="label">Chart {chart}</span>
+    <p class="fig-title" id="fig-relation-t">{title}</p>
+  </div>
+  <slot name="controls" />
   <div class="fk-plot" tabindex="0" role="group"
     aria-label="Chart. Arrow keys read each group of squares; the same values are in the data table below.">
     <div role="img" aria-label={alt}>
@@ -147,7 +159,7 @@ if (Math.ceil(most / Nr.PER) * nP > Nr.W) throw new Error('KcciRelation: the lon
     <span class="k2"><i class="sw sw-h"></i>with Hallyu content</span>
     <span class="k3"><i class="sw sw-b"></i>Hallyu as bridge or umbrella</span>
   </p>
-  <p class="fk-hint small muted" hidden>Point at, tap or use the arrow keys on the chart to read each group of squares.</p>
+  <p class="fk-hint small muted" hidden>Point at, tap or use the arrow keys on the chart to read each group of squares.<span class="ek-touch"> After a tap, Previous and Next step from group to group.</span></p>
   <figcaption>
     One square per heritage edition; each edition is counted once, by its strongest relation to Hallyu (bridge, then
     umbrella, then side by side, then another role). The bridge-or-umbrella code agreed with the human coder at
@@ -159,6 +171,7 @@ if (Math.ceil(most / Nr.PER) * nP > Nr.W) throw new Error('KcciRelation: the lon
     <summary>Data table for this chart</summary>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Heritage editions and Hallyu, data table">
       <table>
+        <caption>{title}</caption>
         <thead><tr><th scope="col">Period</th><th scope="col" class="num">Heritage editions</th><th scope="col" class="num">No Hallyu</th>
           <th scope="col" class="num">Other Hallyu role</th><th scope="col" class="num">Side by side</th><th scope="col" class="num">Hallyu as bridge</th>
           <th scope="col" class="num">Under a Hallyu umbrella</th><th scope="col" class="num">Bridge or umbrella, %</th></tr></thead>

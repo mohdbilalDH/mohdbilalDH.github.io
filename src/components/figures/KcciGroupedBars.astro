@@ -222,6 +222,8 @@ const titleOf = (r: Row) => `${r.label}: ${periods.map((p) => `${p} ${pc(r.value
   /* The caption's download link is a link in running text: underlined (the caption sits in a div, which the
      base rule for figcaption links does not reach). */
   figure.fig:has(.kb) > figcaption a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  /* The data table's caption starts on the table's left edge. */
+  figure.fig:has(.kb) caption { text-align: left; padding: 0 0 var(--s-1); }
   /* From 1100px the reading hint and the caption with its source and download sit beside the plot, so
      the 860px drawing leaves no empty strip to its right. The keys join them from 1380px, where the side
      column holds the three on one line; below that they stay above the plot. The 1fr row takes up

@@ -16,6 +16,10 @@
 // placed in em and stepped by the width of the plot, so it stays near 12px on screen at every width.
 import FigKit from '../FigKit.astro';
 import D from '../../data/kcci.json';
+// `chart`: the chart's number on the page (the kicker "Chart 1"). Slot `controls`: the step buttons, which the
+// page writes and its scrolly script drives; they sit under the title, above the plot.
+interface Props { chart: string }
+const { chart } = Astro.props;
 const T = D.timeline, ys = T.years;
 type Y = (typeof ys)[number];
 const day = new Date(D.counts.collected).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -27,6 +31,9 @@ const num = Object.fromEntries(P.map((p) => [p, ys.filter((y) => per(y.year) ===
 const max = Math.max(...ys.map((y) => y.editions));
 const YMAX = (Math.floor(max / 10) + 1) * 10; // the next ten above the tallest year, so its count has room under the period rule
 const ticks = [0, 20, 40, 60].filter((v) => v <= max);
+// The title says what is plotted and in what unit, nothing else: the findings stand in the steps beside the
+// chart, each with its reliability mark.
+const title = `Programme editions per year and those that included heritage, ${ys[0].year}–${ys.at(-1)!.year}`;
 const alt = `Column chart of programme editions per year, ${ys[0].year}–${ys.at(-1)!.year}, with the editions that included heritage inside each column. ` +
   ys.map((y) => `${y.year}${y.year === T.partial_year ? ' (partial year)' : ''}: ${y.editions} editions, ${y.heritage} with heritage`).join('; ') +
   `. Heritage share by period: ${P.map((p) => `${p} ${share[p]}% (${num[p]} of ${den[p]})`).join('; ')}.`;
@@ -52,7 +59,12 @@ const draw = (k: 'w' | 'n') => {
 const drawings = [draw('w'), draw('n')];
 ---
 <FigKit />
-<figure class="ek fk" id="fig-years" data-state="3" data-fk="read" data-fk-json="src/data/kcci.json">
+<figure class="ek fk" id="fig-years" data-state="3" data-fk="read" data-fk-json="src/data/kcci.json" aria-labelledby="fig-years-t">
+  <div class="ek-head">
+    <span class="label">Chart {chart}</span>
+    <p class="fig-title" id="fig-years-t">{title}</p>
+  </div>
+  <slot name="controls" />
   <div class="fk-plot" tabindex="0" role="group"
     aria-label="Chart. Arrow keys read each year; the same values are in the data table below.">
     <div role="img" aria-label={alt}>
@@ -115,7 +127,7 @@ const drawings = [draw('w'), draw('n')];
     <span><i class="sw sw-unk"></i>content unknown</span>
     <span class="k2"><i class="sw sw-her"></i>with heritage</span>
   </p>
-  <p class="fk-hint small muted" hidden>Point at, tap or use the arrow keys on the chart to read each year.</p>
+  <p class="fk-hint small muted" hidden>Point at, tap or use the arrow keys on the chart to read each year.<span class="ek-touch"> After a tap, Previous and Next step from year to year.</span></p>
   <figcaption>
     Programme editions per year on the centre’s English and Korean websites. * {T.partial_year} ends on {day}, when the
     posts were collected. Posts missing from the live site can be dated only to a period
@@ -127,6 +139,7 @@ const drawings = [draw('w'), draw('n')];
     <summary>Data table for this chart</summary>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Editions per year, data table">
       <table>
+        <caption>{title}</caption>
         <thead><tr><th scope="col">Year</th><th scope="col" class="num">Editions</th><th scope="col" class="num">Content unknown</th><th scope="col" class="num">With heritage</th></tr></thead>
         <tbody>
           {ys.map((y) => <tr><th scope="row">{y.year}{y.year === T.partial_year ? ' (partial)' : ''}</th><td class="num">{y.editions}</td><td class="num">{y.unknown}</td><td class="num">{y.heritage}</td></tr>)}

@@ -10,8 +10,15 @@
 // lettering stays near 12px on screen at every width: bar lengths and x positions are in viewBox units, the
 // lettering and every vertical measure are in em, and the type steps with the width of the plot.
 import D from '../../data/kcci.json';
-interface Props { part: 'shares' | 'pairs' }
-const { part } = Astro.props;
+// `chart`: the chart's number on the page (the kicker "Chart 3"). Slot `controls` (pairs only): the step
+// buttons, which the page writes and its scrolly script drives; they sit under the title, above the plot.
+interface Props { part: 'shares' | 'pairs'; chart: string }
+const { part, chart } = Astro.props;
+// Each title says what is plotted and in what unit, nothing else: the findings stand in the text beside the
+// charts, each with its reliability mark.
+const title = part === 'shares'
+  ? 'The English and Korean websites compared: per cent of each language’s documents'
+  : 'Posts published in both languages: number of pairs with a feature in only one version';
 const claim = (id: string) => D.findings.flatMap((f) => f.claims).find((c) => c.id === id)!;
 const ev = (id: string, label: string) => (claim(id).evidence as { label: string; n?: string; d?: string; pct?: string }[]).find((e) => e.label === label)!;
 const num = (s?: string) => Number(s);
@@ -50,7 +57,11 @@ const altPairs = `Mirrored bar chart of posts published in both languages, count
   pr.map((r) => `${r.label.toLowerCase()} English only ${r.b.en}, Korean only ${r.b.ko}`).join('; ') + '.';
 ---
 {part === 'shares' ? (
-  <figure class="el" id="fig-lang-shares">
+  <figure class="el" id="fig-lang-shares" aria-labelledby="fig-lang-shares-t">
+    <div class="ek-head">
+      <span class="label">Chart {chart}</span>
+      <p class="fig-title" id="fig-lang-shares-t">{title}</p>
+    </div>
     <div class="elg" role="img" aria-label={altShares}>
       {variants.map((k) => {
         const g = SG[k], track = g.W - g.G - g.V;
@@ -86,13 +97,19 @@ const altPairs = `Mirrored bar chart of posts published in both languages, count
     <details class="fig-table">
       <summary>Data table for this chart</summary>
       <div class="tablewrap" tabindex="0" role="region" aria-label="Shares by language, data table"><table>
+        <caption>{title}</caption>
         <thead><tr><th scope="col">Feature</th><th scope="col">English</th><th scope="col">Korean</th></tr></thead>
         <tbody>{shareRows.map((r) => <tr><th scope="row">{r.label}</th><td>{fmt(r.en)}</td><td>{fmt(r.ko)}</td></tr>)}</tbody>
       </table></div>
     </details>
   </figure>
 ) : (
-  <figure class="el" id="fig-lang-pairs" data-state="2">
+  <figure class="el" id="fig-lang-pairs" data-state="2" aria-labelledby="fig-lang-pairs-t">
+    <div class="ek-head">
+      <span class="label">Chart {chart}</span>
+      <p class="fig-title" id="fig-lang-pairs-t">{title}</p>
+    </div>
+    <slot name="controls" />
     <div class="elg" role="img" aria-label={altPairs}>
       {variants.map((k) => {
         const g = PG[k];
@@ -138,6 +155,7 @@ const altPairs = `Mirrored bar chart of posts published in both languages, count
     <details class="fig-table">
       <summary>Data table for this chart</summary>
       <div class="tablewrap" tabindex="0" role="region" aria-label="Paired posts, data table"><table>
+        <caption>{title}</caption>
         <thead><tr><th scope="col">Feature</th><th scope="col" class="num">All pairs: English only</th><th scope="col" class="num">All pairs: Korean only</th>
           <th scope="col" class="num">Centre-written pairs: English only</th><th scope="col" class="num">Centre-written pairs: Korean only</th></tr></thead>
         <tbody>{pr.map((r) => <tr><th scope="row">{r.label}</th><td class="num">{r.a.en}</td><td class="num">{r.a.ko}</td><td class="num">{r.b.en}</td><td class="num">{r.b.ko}</td></tr>)}</tbody>

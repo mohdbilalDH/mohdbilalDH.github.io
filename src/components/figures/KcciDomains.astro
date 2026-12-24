@@ -41,6 +41,7 @@ const alt = `Grouped bars of the share of programme editions containing each of 
   <div slot="table">
     <div class="tablewrap" tabindex="0" role="region" aria-label="Domains by period, data table">
       <table>
+        <caption class="small muted">Figure 1. Per cent of programme editions containing each domain, by period</caption>
         <thead><tr><th scope="col">Domain</th>{periods.map((p) => <th scope="col" class="num">{p} (%)</th>)}</tr></thead>
         <tbody>
           {rows.map((r) => <tr><td>{r.domain}</td>{periods.map((p) => <td class="num">{pc(r[p])}</td>)}</tr>)}

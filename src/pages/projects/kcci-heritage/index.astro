@@ -176,10 +176,11 @@ const jsonld = {
       <h2 id="years-h"><span class="mark">1</span>Fourteen years of programmes</h2>
       <div class="scrolly">
         <div class="scrolly-fig">
-          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
-            <button type="button" data-go="1">The record</button><button type="button" data-go="2">Heritage</button><button type="button" data-go="3">By period</button>
-          </div>
-          <KcciTimeline />
+          <KcciTimeline chart="1">
+            <div slot="controls" class="stepper" role="group" aria-label="Steps of the chart" hidden>
+              <button type="button" data-go="1">The record</button><button type="button" data-go="2">Heritage</button><button type="button" data-go="3">By period</button>
+            </div>
+          </KcciTimeline>
           <p class="visually-hidden" aria-live="polite" data-live></p>
         </div>
         <div class="steps">
@@ -216,10 +217,11 @@ const jsonld = {
       </div>
       <div class="scrolly">
         <div class="scrolly-fig">
-          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
-            <button type="button" data-go="1">Heritage editions</button><button type="button" data-go="2">With Hallyu</button><button type="button" data-go="3">Bridge or umbrella</button>
-          </div>
-          <KcciRelation />
+          <KcciRelation chart="2">
+            <div slot="controls" class="stepper" role="group" aria-label="Steps of the chart" hidden>
+              <button type="button" data-go="1">Heritage editions</button><button type="button" data-go="2">With Hallyu</button><button type="button" data-go="3">Bridge or umbrella</button>
+            </div>
+          </KcciRelation>
           <p class="visually-hidden" aria-live="polite" data-live></p>
         </div>
         <div class="steps">
@@ -238,14 +240,15 @@ const jsonld = {
           <p>The centre publishes in English and in Korean. {claim('C8').text}</p><ReliabilityMark claim={claim('C8')} />
           <p>{claim('C12').text}</p><ReliabilityMark claim={claim('C12')} />
         </div>
-        <KcciLanguages part="shares" />
+        <KcciLanguages part="shares" chart="3" />
       </div>
       <div class="scrolly">
         <div class="scrolly-fig">
-          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
-            <button type="button" data-go="1">All paired posts</button><button type="button" data-go="2">Written by the centre</button>
-          </div>
-          <KcciLanguages part="pairs" />
+          <KcciLanguages part="pairs" chart="4">
+            <div slot="controls" class="stepper" role="group" aria-label="Steps of the chart" hidden>
+              <button type="button" data-go="1">All paired posts</button><button type="button" data-go="2">Written by the centre</button>
+            </div>
+          </KcciLanguages>
           <p class="visually-hidden" aria-live="polite" data-live></p>
         </div>
         <div class="steps">
@@ -532,10 +535,13 @@ const jsonld = {
     show('en');
   }
 
-  // 2. Stepped charts. Each chart's figure carries data-state; the step paragraphs set it as they are read (on wide
-  // screens, where they sit beside the chart, as they reach the upper part of the screen; on narrow ones, where they
-  // follow it, the middle), and the step buttons set it by click, tap or keyboard. Without JavaScript the markup's last
-  // state shows and the buttons stay hidden. Reduced motion is handled in CSS (no transitions); states still change.
+  // 2. Stepped charts. Each chart's figure carries data-state, and the step buttons set it by click, tap or keyboard
+  // at every width. From 960px the steps sit beside a chart that stays in view, and each step also sets the state as
+  // it reaches the upper part of the screen. Under 960px the chart comes first and has left the screen by the time
+  // its steps are read, so nothing there is bound to scrolling: the chart rests in its last state, the one the markup
+  // shows without JavaScript, the steps read as ordinary text, and the buttons reach the earlier states. Without
+  // JavaScript the buttons stay hidden. Reduced motion is handled in CSS (no transitions); states still change.
+  const beside = matchMedia('(min-width: 960px)');
   document.querySelectorAll<HTMLElement>('.scrolly').forEach((sc) => {
     const fig = sc.querySelector<HTMLElement>('[data-state]')!;
     const btns = Array.from(sc.querySelectorAll<HTMLButtonElement>('.stepper button'));
@@ -550,14 +556,22 @@ const jsonld = {
       live.textContent = `Chart step ${n} of ${btns.length}: ${b?.textContent ?? ''}`;
     };
     sc.querySelector<HTMLElement>('.stepper')!.hidden = false;
-    fig.dataset.state = '';
-    set('1');
     btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.go!)));
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set((e.target as HTMLElement).dataset.step!)),
-        { rootMargin: matchMedia('(min-width: 960px)').matches ? '-33% 0px -55% 0px' : '-50% 0px -40% 0px' });
-      steps.forEach((st) => io.observe(st));
-    }
+    let io: IntersectionObserver | undefined;
+    // Run at load and again when the window crosses 960px (a turned tablet, a resized window).
+    const bind = () => {
+      io?.disconnect();
+      io = undefined;
+      fig.dataset.state = '';
+      if (!beside.matches) return set(btns[btns.length - 1].dataset.go!);
+      set('1');
+      if (!('IntersectionObserver' in window)) return;
+      io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set((e.target as HTMLElement).dataset.step!)),
+        { rootMargin: '-33% 0px -55% 0px' });
+      steps.forEach((st) => io!.observe(st));
+    };
+    bind();
+    beside.addEventListener('change', bind);
   });
 
   // 3. A link to a part of the full record opens it (and a link to anything inside one opens its parent).
@@ -579,6 +593,10 @@ const jsonld = {
   @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
   .kicker { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 14px; }
   .hero h1 { font: 600 var(--t-page)/1.15 var(--f-title); color: var(--title); margin: 0 0 14px; max-width: 18ch; text-wrap: balance; }
+  /* 1000 to 1279px: the title is sized from the viewport so its 18ch stays inside the narrower column and
+     it keeps the three lines it has from 1280px, not five beside a small photograph. 42px at 1000px,
+     rising to --t-page at 1280px. */
+  @media (min-width: 1000px) and (max-width: 1279px) { .hero h1 { font-size: min(calc(4.6vw - 4px), var(--t-page)); } }
   .full-title { font: 400 17px/1.5 var(--f-ui); color: var(--heading); margin: 0 0 6px; max-width: 46ch; }
   .ko-title { font: 500 15px/1.6 var(--f-body); color: var(--heading); margin: 0 0 22px; word-break: keep-all; }
   .lede { font: 400 clamp(20px, 2.2vw, 25px)/1.4 var(--f-title); color: var(--heading); margin: 0 0 22px; max-width: 30ch; }
@@ -632,18 +650,32 @@ const jsonld = {
     .scrolly-fig { grid-row: 1; grid-column: 2; position: sticky; top: 72px; z-index: 4; }
   }
   .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  /* the rule above would draw the buttons in spite of the attribute: without JavaScript they do nothing and stay out */
+  .stepper[hidden] { display: none; }
   .stepper button { min-height: 40px; padding: 0 14px; font: 500 13px/1 var(--f-ui); color: var(--navy); background: var(--white);
     border: 1px solid var(--hairline); border-radius: var(--r-pill); cursor: pointer; }
   .stepper button[aria-pressed='true'] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  /* 40px is the toolbar toggle; under a finger the step buttons are full tap targets */
+  @media (pointer: coarse) { .stepper button { min-height: 44px; } }
 
   /* the essay charts (components in figures/) share these */
   :global(.ek, .ew, .el) { margin: 0; }
+  /* each chart opens with its number and a title that says what is plotted; its step buttons follow, then the plot */
+  :global(.ek-head) { display: grid; gap: 4px; margin: 0 0 12px; }
+  :global(.ek-head .fig-title) { font: 700 var(--t-h3)/1.35 var(--f-title); color: var(--heading); margin: 0; text-wrap: balance; max-width: var(--w-prose); }
+  /* the hint's sentence about Previous and Next shows where the kit shows those buttons */
+  :global(.ek-touch) { display: none; }
+  @media (max-width: 640px), (pointer: coarse) { :global(.ek-touch) { display: inline; } }
+  :global(.ek caption, .ew caption, .el caption) { text-align: left; font: 400 var(--t-small)/1.5 var(--f-ui); color: var(--heading); padding: 0 0 var(--s-1); }
+  :global(.el figcaption code) { font-size: var(--t-label); }
   :global(.ek > svg, .el > svg) { display: block; width: 100%; height: auto; }
   :global(.ek-key) { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 13px/1.5 var(--f-ui); color: var(--heading); margin: 10px 0 0; }
   :global(.ek-key span) { display: inline-flex; align-items: center; gap: 6px; }
   :global(.sw) { display: inline-block; width: 13px; height: 13px; border: 1.2px solid var(--navy); border-radius: 2px; }
   :global(.ek figcaption, .ew figcaption, .el figcaption) { font: 400 13px/1.6 var(--f-ui); color: var(--heading); margin-top: 10px; max-width: 70ch; }
-  :global(.ek .fig-table summary, .ew .fig-table summary, .el .fig-table summary) { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 36px; display: flex; align-items: center; }
+  /* a 44px target on a 36px row: the caption above runs straight into this row and carries links, so the
+     extra 8px hangs below the row, in the space under the figure, and the label stays where it was */
+  :global(.ek .fig-table summary, .ew .fig-table summary, .el .fig-table summary) { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 44px; padding-bottom: 8px; margin-bottom: -8px; display: flex; align-items: center; }
   @media (max-width: 700px) {
     :global(.ek > svg) { min-width: 520px; }
     :global(.ek) { overflow-x: auto; }
@@ -678,6 +710,7 @@ const jsonld = {
   .langswitch button { height: 40px; padding: 0 16px; font: 500 13px/1 var(--f-ui); color: var(--navy); background: var(--white);
     border: 1px solid var(--hairline); border-radius: var(--r-pill); cursor: pointer; }
   .langswitch button[aria-pressed='true'] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  @media (pointer: coarse) { .langswitch button { height: 44px; } }
   .sumlabel { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 6px; }
   .sumpanel[lang='ko'] p:not(.sumlabel) { word-break: keep-all; line-height: 1.95; }
 
@@ -691,7 +724,8 @@ const jsonld = {
   .ev { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font: 400 13.5px/1.6 var(--f-ui); color: var(--heading); }
   .ev-v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
   .claim-more { margin-top: 8px; }
-  .claim-more summary { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 32px; display: flex; align-items: center; }
+  /* a 44px target that overhangs its 32px row by 6px each way, so the claim keeps its spacing */
+  .claim-more summary { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 44px; margin-block: -6px; display: flex; align-items: center; }
   .claim-more dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 0; font: 400 14px/1.6 var(--f-ui); color: var(--text); }
   .claim-more dt { font-weight: 600; color: var(--heading); }
   .claim-more dd { margin: 0; }
