@@ -90,6 +90,11 @@
 /* Previous and Next under a pinned readout: full-size targets that stand in for thin marks (2.5.8). */
 .fk-steps { position: sticky; bottom: 8px; z-index: 5; display: flex; gap: 8px; max-width: 22rem; margin-top: 8px; }
 .fk-steps[hidden] { display: none; }
+/* Under a readout that keeps to the foot of the screen (the script sets .fk-dock) the bar is a strip in the
+   ground colour, ruled off above, 60px high, and the readout stands on it: nothing of the figure shows
+   between or around the two buttons. In a figure that gives the bar a place of its own it stays as above. */
+.fk-steps.fk-dock { bottom: 0; max-width: none; margin-top: 0; padding: 7px 8px 8px; background: var(--fk-band); border-top: 1px solid var(--fk-line); }
+.fk-steps.fk-dock .fk-step { max-width: 11rem; }
 .fk-step { flex: 1 1 0; min-height: 44px; padding: 0 16px; border: 1px solid var(--fk-accent); border-radius: var(--r-pill); background: var(--fk-paper); color: var(--fk-accent); font: 500 13px/1.2 var(--fk-font); cursor: pointer; }
 .fk-step[aria-disabled='true'] { border-color: var(--fk-line); color: var(--fk-soft); cursor: default; }
 
@@ -98,6 +103,12 @@
 /* The arrow keys move focus from mark to mark; with the site's smooth scrolling the page is still
    travelling when the next readout is placed. Jump instead while the keyboard is in use. */
 html:has(.fk):has(:focus-visible) { scroll-behavior: auto; }
+/* Under a finger every control the kit draws is 44px high (40px otherwise, DESIGN row 70). The link in the
+   readout keeps its line: the target hangs 6px over the line above and takes the readout's 10px foot. */
+@media (pointer: coarse) {
+  :where(.fk-key) { min-height: 44px; }
+  .fk-tip-a { min-height: 44px; margin: -6px 0 -10px; }
+}
 :where(.fk-swipe) { margin: 8px 0 0; font: 500 12px/1.4 var(--fk-font); color: var(--fk-soft); }
 :where(.fig-source) { display: block; margin-top: 0.5em; }
 /* base.css underlines a link that is a direct child of running text; the source line sits one level deeper */

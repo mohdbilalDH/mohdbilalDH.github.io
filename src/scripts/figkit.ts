@@ -3,9 +3,10 @@
 // 24dec/ledgers/figkit-contract.md. Loaded only by FigKit.astro.
 //
 // A mark is any element with data-tip. Nothing is registered: every listener is delegated from
-// the document, so marks a figure draws later behave like the rest. The script draws nothing and
-// moves nothing; it shows one readout per figure, lights the mark in hand, and steps through the
-// marks from the keyboard. Without it the figure, its <title> texts, caption and table still read.
+// the document, so marks a figure draws later behave like the rest. The script draws nothing; it
+// shows one readout per figure, lights the mark in hand, steps through the marks from the keyboard
+// or the Previous and Next buttons, and scrolls the mark it names into view. Without it the figure,
+// its <title> texts, caption and table still read.
 
 const d = document;
 const ROOT = '[data-fk]';
@@ -22,6 +23,11 @@ const states = new WeakMap<Element, State>();
 const swipes = new WeakMap<Element, HTMLElement>();
 const live = new Set<Element>(); // figures that show a readout or hold a locked legend key
 let pointer = 'mouse';
+// Where the pointer last was, and whether the kit has moved the page under it since. A browser sends the mark
+// that arrives under a resting pointer (or under the place a finger last tapped) a pointerover of its own;
+// nobody pointed at that mark, so it is not read until the pointer moves.
+let at: [number, number] | null = null;
+let rested = false;
 
 const st = (root: Element): State => {
   let s = states.get(root);
@@ -53,6 +59,10 @@ const hrefOf = (m: Element) => {
   const h = m.getAttribute('data-href') || (m.localName === 'a' ? m.getAttribute('href') || m.getAttribute('xlink:href') : null);
   return h && h[0] === '/' && h[1] !== '/' ? h : null;
 };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const floats = (tip: Element) => getComputedStyle(tip).position === 'absolute';
+type Box = { left: number; top: number; right: number; bottom: number };
+const meets = (a: Box, b: Box) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
 
 function tipOf(root: Element): HTMLElement {
   let tip = root.querySelector<HTMLElement>('.fk-tip');
@@ -71,46 +81,213 @@ function tipOf(root: Element): HTMLElement {
 }
 
 // The visible shapes of a mark, without its hit area: the readout sits beside what the reader sees.
+function shapesOf(mark: Element): DOMRect[] {
+  const kids = Array.from(mark.children).filter((c) => !c.matches('.fk-hit, title'));
+  const out = (kids.length ? kids : [mark]).map((n) => n.getBoundingClientRect()).filter((q) => q.width || q.height);
+  return out.length ? out : [mark.getBoundingClientRect()];
+}
+// What a readout laid over a mark would hide: the mark's shapes and lettering that are painted. A row's band
+// that shows only while the row is lit, like a hit area, is nothing a reader would miss.
+const LEAF = 'rect, circle, ellipse, path, line, polyline, polygon, text, image, use';
+const blank = (paint: string) => paint === 'none' || paint === 'transparent' || /[,/]\s*0\)$/.test(paint);
+function inkOf(mark: Element): DOMRect[] {
+  if (!(mark instanceof SVGElement)) return shapesOf(mark);
+  const out: DOMRect[] = [];
+  for (const n of mark.matches(LEAF) ? [mark] : Array.from(mark.querySelectorAll(LEAF))) {
+    const q = n.getBoundingClientRect();
+    if (!(q.width || q.height) || n.closest('.fk-hit')) continue;
+    const cs = getComputedStyle(n);
+    if (cs.visibility === 'hidden') continue;
+    const fill = !blank(cs.fill) && Number(cs.fillOpacity) > 0;
+    const line = !blank(cs.stroke) && Number(cs.strokeOpacity) > 0 && parseFloat(cs.strokeWidth) > 0;
+    if (!fill && !line && !n.matches('image, use')) continue;
+    let a: Element | null = n;
+    for (; a && Number(getComputedStyle(a).opacity) > 0; a = a.parentElement) if (a === mark) break;
+    if (a === mark) out.push(q);
+  }
+  return out;
+}
 function boxOf(mark: Element) {
   let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-  const kids = Array.from(mark.children).filter((c) => !c.matches('.fk-hit, title'));
-  for (const n of kids.length ? kids : [mark]) {
-    const q = n.getBoundingClientRect();
-    if (!q.width && !q.height) continue;
+  for (const q of shapesOf(mark)) {
     l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
-  }
-  if (l === Infinity) {
-    const q = mark.getBoundingClientRect();
-    l = q.left; t = q.top; r = q.right; b = q.bottom;
   }
   return { left: l, top: t, right: r, bottom: b, width: r - l };
 }
+// What the page has to bring into view for a mark: its shapes, and for a mark that is a line of HTML its own box.
+function frameOf(mark: Element): Box {
+  const b = boxOf(mark);
+  if (mark instanceof SVGElement) return b;
+  const q = mark.getBoundingClientRect();
+  return { left: Math.min(b.left, q.left), top: Math.min(b.top, q.top), right: Math.max(b.right, q.right), bottom: Math.max(b.bottom, q.bottom) };
+}
 
+// The part of that frame that can ever be seen: what its svg, or any other box that clips and does not
+// scroll, leaves of it (a rule drawn past the chart's edge, a band that runs out of the window).
+function partOf(mark: Element, root: Element): Box {
+  const f = frameOf(mark);
+  for (let a = mark.parentElement; a && root.contains(a); a = a.parentElement) {
+    const svg = a instanceof SVGElement;
+    if (svg && a.localName !== 'svg') continue;
+    const cs = getComputedStyle(a), q = a.getBoundingClientRect();
+    if (cs.overflowX !== 'visible' && (svg || a.scrollWidth <= a.clientWidth + 1)) { f.left = Math.max(f.left, q.left); f.right = Math.min(f.right, q.right); }
+    if (cs.overflowY !== 'visible' && (svg || a.scrollHeight <= a.clientHeight + 1)) { f.top = Math.max(f.top, q.top); f.bottom = Math.min(f.bottom, q.bottom); }
+  }
+  return f.right > f.left && f.bottom > f.top ? f : frameOf(mark);
+}
+
+// What a bar stuck to the top of the screen (the project's section nav, the edition's header) takes from it,
+// read at one x. An element that holds the figure itself is not in its way.
+function roofAt(x: number, root: Element) {
+  let y = 0;
+  for (let i = 0; i < 3; i++) {
+    let low = y;
+    for (const n of d.elementsFromPoint(x, y + 1)) {
+      for (let a: Element | null = n; a && a !== d.body && a !== d.documentElement; a = a.parentElement) {
+        if (a.contains(root)) break;
+        if (root.contains(a)) continue;
+        const p = getComputedStyle(a).position;
+        if (p !== 'fixed' && p !== 'sticky') continue;
+        const q = a.getBoundingClientRect();
+        if (q.top <= y + 1) low = Math.max(low, q.bottom);
+        break;
+      }
+    }
+    if (low <= y) break;
+    y = low;
+  }
+  return y;
+}
+
+// Where the floating readout goes. Every place beside the mark that lies inside the plot's box is scored by
+// the number of other marks it would lie on, and the least wins; a place the screen cuts off comes after
+// every place it shows whole. Ties go to the order the kit has always tried them in: above, right, left,
+// below. The mark in hand is never covered: each place starts a gap away from its box.
 function place(root: Element, tip: HTMLElement, mark: Element) {
   const plot = mark.closest('.fk-plot');
   if (plot && tip.previousElementSibling !== plot) plot.after(tip);
   tip.style.left = tip.style.top = '';
   // At 640px and below, or under a finger, the stylesheet makes it a block under the plot.
-  if (getComputedStyle(tip).position !== 'absolute') return;
+  if (!floats(tip)) return;
   const host = (tip.offsetParent || root).getBoundingClientRect();
   const lim = (plot || root).getBoundingClientRect();
   const b = boxOf(mark);
   const w = tip.offsetWidth, h = tip.offsetHeight, gap = 8;
-  const ceil = lim.top - host.top;
-  let left = Math.max(0, Math.min(b.left + b.width / 2 - w / 2 - host.left, host.width - w));
+  const ceil = lim.top - host.top, floor = lim.bottom - host.top;
+  const inX = (v: number) => Math.max(0, Math.min(v - host.left, host.width - w));
+  const inY = (v: number) => Math.max(ceil, Math.min(v - host.top, floor - h));
+  let left = inX(b.left + b.width / 2 - w / 2);
   let top = b.top - host.top - h - gap;
+  const under = b.bottom - host.top + gap;
+  const right = b.right - host.left + gap, before = b.left - host.left - w - gap;
+  const mid = inY(b.top);
   // A mark under the plot (an axis strip) asks for its readout below, clear of the marks it names.
-  if (mark.getAttribute('data-tip-at') === 'below') top = b.bottom - host.top + gap;
-  else if (top < ceil) {
-    // No room above inside the plot: stand beside the mark, and only then below it.
-    const right = b.right - host.left + gap, before = b.left - host.left - w - gap;
-    const mid = Math.max(ceil, Math.min(b.top - host.top, lim.bottom - host.top - h));
-    if (right + w <= host.width) { left = right; top = mid; }
-    else if (before >= 0) { left = before; top = mid; }
-    else top = b.bottom - host.top + gap;
+  if (mark.getAttribute('data-tip-at') === 'below') top = under;
+  else {
+    const xs = [left, inX(b.left), inX(b.right - w)];
+    const ys = [mid, inY((b.top + b.bottom) / 2 - h / 2), inY(b.bottom - h)];
+    const spots: [number, number][] = [];
+    if (top >= ceil) xs.forEach((x) => spots.push([x, top]));
+    if (h <= floor - ceil) {
+      if (right + w <= host.width) ys.forEach((y) => spots.push([right, y]));
+      if (before >= 0) ys.forEach((y) => spots.push([before, y]));
+    }
+    if (under + h <= floor) xs.forEach((x) => spots.push([x, under]));
+    if (spots.length > 1) {
+      const others = marksOf(root, plot).filter((m) => m !== mark).map(inkOf);
+      const page = d.documentElement;
+      const sky = spots.some((p) => host.top + p[1] < 160) ? roofAt(Math.max(1, Math.min(b.left + b.width / 2, page.clientWidth - 1)), root) : 0;
+      let best = Infinity;
+      for (const [x, y] of spots) {
+        // scored where it will stand: on the whole pixel the readout is set to
+        const l = host.left + Math.round(x), t = host.top + Math.round(y);
+        const c = { left: l, top: t, right: l + w, bottom: t + h };
+        const cut = c.top < sky || c.bottom > page.clientHeight || c.left < 0 || c.right > page.clientWidth;
+        const n = (cut ? 1e4 : 0) + others.filter((shapes) => shapes.some((q) => meets(c, q))).length;
+        if (n < best) { best = n; left = x; top = y; }
+      }
+    } else if (spots.length) [left, top] = spots[0];
+    else if (top < ceil) {
+      // Nothing fits inside the plot: stand beside the mark, and only then below it.
+      if (right + w <= host.width) { left = right; top = mid; }
+      else if (before >= 0) { left = before; top = mid; }
+      else top = under;
+    }
   }
   tip.style.left = `${Math.round(left)}px`;
   tip.style.top = `${Math.round(top)}px`;
+}
+
+// A figure in a box that is held in place (the essay's chart beside its steps) does not move when the page does.
+// A sticky box holds it only while it sits at its inset: in its own place, or carried off by the end of its
+// container, it still travels with the page.
+function held(root: Element) {
+  for (let a: Element | null = root; a && a !== d.body; a = a.parentElement) {
+    const cs = getComputedStyle(a);
+    if (cs.position === 'fixed') return true;
+    if (cs.position !== 'sticky' || !(a instanceof HTMLElement)) continue;
+    const q = a.getBoundingClientRect(), was = a.style.position;
+    a.style.position = 'static';
+    const free = a.getBoundingClientRect().top;
+    a.style.position = was;
+    if (Math.abs(q.top - free) <= 1) continue;
+    const top = parseFloat(cs.top), foot = parseFloat(cs.bottom);
+    if (Math.abs(q.top - top) <= 1.5 || Math.abs(d.documentElement.clientHeight - q.bottom - foot) <= 1.5) return true;
+  }
+  return false;
+}
+
+// After a tap, a step or a key shows a mark, the page brings that mark to where it can be read: sideways
+// inside a plot that scrolls, then into the free band of the screen, under a bar stuck to its top and
+// above the readout that keeps to its foot. A readout that has a place of its own in the page is brought
+// in with its mark as far as the mark allows. The pointer alone never moves the page.
+function reveal(root: Element, mark: Element) {
+  const tip = root.querySelector<HTMLElement>('.fk-tip');
+  if (!tip || tip.hidden) return;
+  for (let a = mark.parentElement; a && root.contains(a); a = a.parentElement) {
+    if (a.scrollWidth <= a.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(a).overflowX)) continue;
+    const p = a.getBoundingClientRect(), f = frameOf(mark), room = 16;
+    const was = a.scrollLeft;
+    if (f.left < p.left || f.right - f.left > p.width - 2 * room) a.scrollLeft += f.left - p.left - room;
+    else if (f.right > p.right) a.scrollLeft += f.right - p.right + room;
+    if (a.scrollLeft !== was) {
+      rested = true;
+      if (floats(tip)) place(root, tip, mark);
+    }
+    break;
+  }
+  if (held(root)) return;
+  const page = d.documentElement, pad = 8;
+  const f = partOf(mark, root);
+  const top = roofAt(Math.max(1, Math.min((f.left + f.right) / 2, page.clientWidth - 1)), root) + pad;
+  let bottom = page.clientHeight - pad;
+  let want = 0; // what the readout asks for, granted as far as the mark stays in the band
+  const cs = getComputedStyle(tip);
+  if (cs.position === 'sticky') {
+    // The readout keeps to the foot of the screen: the mark has to clear it. Where the page can also go on
+    // until the readout and the bar reach their own place under the plot, it does, so they rest on nothing.
+    const stuck = page.clientHeight - (parseFloat(cs.bottom) || 0) - tip.offsetHeight;
+    bottom = stuck - pad;
+    tip.style.position = 'static';
+    const own = tip.getBoundingClientRect().top;
+    tip.style.position = '';
+    want = Math.max(0, own - stuck);
+    if (want > f.top - top) want = 0;
+  } else {
+    const q = tip.getBoundingClientRect();
+    const bar = root.querySelector<HTMLElement>('.fk-steps:not([hidden])');
+    const end = Math.max(q.bottom, bar && !floats(tip) ? bar.getBoundingClientRect().bottom : q.bottom);
+    want = q.top < top ? q.top - top : end > bottom ? end - bottom : 0;
+  }
+  const lo = f.bottom - bottom, hi = f.top - top;
+  const dy = lo > hi ? hi : Math.max(lo, Math.min(want, hi)); // a mark taller than the band shows its top
+  if (Math.abs(dy) < 1) return;
+  rested = true;
+  try {
+    scrollBy({ top: dy, behavior: calm() ? 'instant' : 'auto' });
+  } catch {
+    scrollBy(0, dy);
+  }
 }
 
 // Under a finger a thin column is a small target. A pinned readout that sits under the plot carries a
@@ -118,7 +295,7 @@ function place(root: Element, tip: HTMLElement, mark: Element) {
 // control of full size). The bar is a sibling of the readout, not part of its live region.
 function steps(root: Element, tip: HTMLElement, mark: Element, open: boolean) {
   let bar = root.querySelector<HTMLElement>('.fk-steps');
-  const list = open && getComputedStyle(tip).position !== 'absolute' ? marksOf(root, mark.closest('.fk-plot')) : [];
+  const list = open && !floats(tip) ? marksOf(root, mark.closest('.fk-plot')) : [];
   const i = list.indexOf(mark);
   if (i < 0 || list.length < 2) {
     if (bar) bar.hidden = true;
@@ -137,6 +314,8 @@ function steps(root: Element, tip: HTMLElement, mark: Element, open: boolean) {
     }
   }
   if (tip.nextElementSibling !== bar) tip.after(bar);
+  // Under a readout that keeps to the foot of the screen the bar is a strip of its own (figkit.css).
+  bar.classList.toggle('fk-dock', getComputedStyle(tip).position === 'sticky');
   bar.querySelectorAll('.fk-step').forEach((b) => {
     const j = i + Number(b.getAttribute('data-fk-step'));
     b.setAttribute('aria-disabled', String(j < 0 || j >= list.length));
@@ -288,11 +467,15 @@ function setup(root: Element) {
 }
 
 // ---------- pointer ----------
-d.addEventListener('pointerdown', (e) => { pointer = e.pointerType || 'mouse'; }, true);
+d.addEventListener('pointerdown', (e) => {
+  pointer = e.pointerType || 'mouse';
+  at = [e.clientX, e.clientY];
+  rested = false;
+}, true);
 d.addEventListener('touchstart', () => { pointer = 'touch'; }, { capture: true, passive: true });
 
-d.addEventListener('pointerover', (e) => {
-  if (e.pointerType === 'touch') return;
+// A pointer that is not a finger reads the mark or the legend label it comes to.
+function point(e: PointerEvent) {
   const t = el(e);
   if (!t) return;
   const key = t.closest(KEY);
@@ -300,6 +483,29 @@ d.addEventListener('pointerover', (e) => {
   if (key && kr) return series(kr, key.getAttribute('data-series'));
   const m = markOf(t);
   if (m) show(rootOf(m)!, m);
+}
+const moved = (e: PointerEvent) => !!at && (Math.abs(e.clientX - at[0]) > 1 || Math.abs(e.clientY - at[1]) > 1);
+
+d.addEventListener('pointermove', (e) => {
+  if (rested && moved(e)) {
+    // The pointer itself moves again: it reads what it is on, which no pointerover will announce a second time.
+    rested = false;
+    if (e.pointerType !== 'touch') point(e);
+  }
+  at = [e.clientX, e.clientY];
+}, { capture: true, passive: true });
+
+d.addEventListener('pointerover', (e) => {
+  if (e.pointerType === 'touch') return;
+  if (rested) {
+    // The page moved, not the pointer: the mark that arrived under it was not pointed at.
+    if (!moved(e)) {
+      at = at || [e.clientX, e.clientY];
+      return;
+    }
+    rested = false;
+  }
+  point(e);
 });
 
 d.addEventListener('pointerout', (e) => {
@@ -332,19 +538,14 @@ d.addEventListener('click', (e) => {
   const by = t.closest('.fk-step');
   const br = rootOf(by);
   if (by && br) {
-    // Previous or Next: the neighbouring mark takes the pinned readout; a plot that scrolls sideways follows it.
+    // Previous or Next: the neighbouring mark takes the pinned readout, and the page and the plot follow it.
     const cur = st(br).pinned || st(br).shown;
     if (!cur || by.getAttribute('aria-disabled') === 'true') return;
-    const plot = cur.closest('.fk-plot');
-    const list = marksOf(br, plot);
+    const list = marksOf(br, cur.closest('.fk-plot'));
     const next = list[list.indexOf(cur) + Number(by.getAttribute('data-fk-step'))];
     if (!next) return;
-    if (plot && plot.scrollWidth > plot.clientWidth + 1) {
-      const p = plot.getBoundingClientRect(), b = boxOf(next);
-      if (b.left < p.left) plot.scrollLeft -= p.left - b.left + 16;
-      else if (b.right > p.right) plot.scrollLeft += b.right - p.right + 16;
-    }
-    return show(br, next, 'pin');
+    show(br, next, 'pin');
+    return reveal(br, next);
   }
   if (t.closest('.fk-tip')) return; // the readout's own link
   const m = markOf(t);
@@ -364,12 +565,14 @@ d.addEventListener('click', (e) => {
     if (touch && s.pinned !== m) {
       if (m.localName === 'a') e.preventDefault();
       show(root, m, 'pin');
+      reveal(root, m);
     }
     return;
   }
   if (touch) {
     e.preventDefault();
-    return show(root, m, 'pin');
+    show(root, m, 'pin');
+    return reveal(root, m);
   }
   const href = hrefOf(m);
   if (href) {
@@ -381,7 +584,11 @@ d.addEventListener('click', (e) => {
     root.querySelector('.fk-tip')?.classList.remove('fk-open');
     const bar = root.querySelector<HTMLElement>('.fk-steps');
     if (bar) bar.hidden = true;
-  } else show(root, m, 'pin');
+  } else {
+    show(root, m, 'pin');
+    // A mouse is on the mark it clicked: the page moves only for a readout that does not float beside it.
+    if (!floats(tipOf(root))) reveal(root, m);
+  }
 });
 
 // ---------- keyboard ----------
@@ -398,6 +605,7 @@ d.addEventListener('focusin', (e) => {
     if (t.matches(MARK)) {
       roving(root, t);
       show(root, t, st(root).pinned === t ? 'pin' : 'key');
+      if (byKeyboard(t)) reveal(root, t);
     }
     return;
   }
@@ -405,7 +613,10 @@ d.addEventListener('focusin', (e) => {
     const s = st(root);
     const list = marksOf(root, t);
     const m = s.last && list.includes(s.last) ? s.last : list[0];
-    if (m) show(root, m, 'key');
+    if (m) {
+      show(root, m, 'key');
+      reveal(root, m);
+    }
   }
 });
 
@@ -453,7 +664,7 @@ d.addEventListener('keydown', (e) => {
   if (rove) (next as HTMLElement).focus();
   else {
     show(root, next, 'key');
-    next.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    reveal(root, next);
   }
 });
 
@@ -488,8 +699,10 @@ addEventListener('resize', () => {
     live.forEach((root) => {
       const s = st(root);
       if (!s.shown) return;
-      if (seen(s.shown)) place(root, tipOf(root), s.shown);
-      else {
+      if (seen(s.shown)) {
+        place(root, tipOf(root), s.shown);
+        steps(root, tipOf(root), s.shown, s.pinned === s.shown);
+      } else {
         s.pinned = null;
         clear(root);
       }
