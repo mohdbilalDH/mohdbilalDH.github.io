@@ -51,9 +51,18 @@ const year = new Date().getFullYear();
   .bar { background: var(--navy); color: var(--white); }
   .bar-inner { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
   .bar-mark { font: 600 20px/1 var(--f-title); color: var(--white); }
-  .bar-links { display: inline-flex; align-items: center; gap: 12px; }
-  .bar-label { font-size: 12px; color: var(--white); opacity: 0.85; margin-right: 4px; }
-  .icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--white); color: var(--white); font: 700 11px/1 var(--f-body); text-decoration: none; transition: background var(--ease), color var(--ease); }
-  .icon:hover { background: var(--white); color: var(--navy); text-decoration: none; }
+  /* Each icon link is a 44px tap target round a 34px ring. The ring is drawn by ::before, 5px inside
+     the link, and the link's extra 5px on every side is taken back with negative margins and a 2px
+     gap, so the bar looks and measures as it did: rings 12px apart (5 + 2 + 5), 16px after the label
+     (9 + 2 + 5), the last ring on the content edge, and a row 34px high. */
+  .bar-links { display: inline-flex; align-items: center; gap: 2px; margin-right: -5px; }
+  .bar-label { font-size: 12px; color: var(--white); opacity: 0.85; margin-right: 9px; }
+  .icon { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-block: -5px; border-radius: 50%; color: var(--white); font: 700 11px/1 var(--f-body); text-decoration: none; transition: color var(--ease); }
+  .icon::before { content: ''; position: absolute; inset: 5px; z-index: -1; border-radius: 50%; border: 1.5px solid var(--white); transition: background var(--ease); }
+  .icon:hover { color: var(--navy); text-decoration: none; }
+  .icon:hover::before { background: var(--white); }
+  /* The site's focus ring is navy, which cannot be seen on the navy bar: here it is white, a 2px band
+     directly outside the ring and inside the link's own box, so it clears the neighbouring icon. */
+  .icon:focus-visible { outline-color: var(--white); outline-offset: -3px; }
   @media (max-width: 640px) { .copy, .stamp { flex-direction: column; } .contact { text-align: left; } .note { text-align: left; } }
 </style>

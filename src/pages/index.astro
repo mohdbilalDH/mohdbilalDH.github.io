@@ -74,7 +74,9 @@ const talks = presentations.slice(0, 6);
   /* The hero is an ordinary band (--band-y above and below): no padding of its own. */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: var(--gap-col); align-items: center; }
   .hero-text .page-title { line-height: 1.2; margin-bottom: var(--gap-head); }
-  .hero-text .intro { margin-bottom: 0; max-width: 54ch; font-size: 19px; line-height: 1.65; }
+  /* The lede runs to the site's measure (68ch), so on a wide screen it reaches towards the figure,
+     and wraps without leaving its last word alone on a line. */
+  .hero-text .intro { margin-bottom: 0; max-width: 68ch; font-size: 19px; line-height: 1.65; text-wrap: pretty; }
   .hero-fig { margin: 0; justify-self: stretch; }
   .hero-fig img { display: block; width: auto; max-width: 100%; max-height: 400px; height: auto; margin: 0 auto; }
   .hero-fig { background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 24px; }

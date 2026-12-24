@@ -14,8 +14,9 @@ const Tag = href ? 'a' : 'div';
   a.tile:hover { border-color: var(--yellow); transform: translateY(-2px); text-decoration: none; color: inherit; }
   .tile-date { font: 500 13px/1.4 var(--f-body); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
   .tile-title { font: 700 18px/1.35 var(--f-title); color: var(--heading); text-wrap: balance; }
-  /* Pinned to the bottom so the meta lines of one row share a baseline. */
-  .tile-meta { font-size: 13px; line-height: 1.5; color: var(--muted); margin-top: auto; padding-top: 4px; }
+  /* The meta line follows the title at one fixed step (the 8px gap plus 4px). In a row of equal
+     tiles the spare height of a shorter tile falls below its text, never between title and meta. */
+  .tile-meta { font-size: 13px; line-height: 1.5; color: var(--muted); padding-top: 4px; }
 </style>
 <style is:global>
   .tile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-grid); }
