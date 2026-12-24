@@ -252,18 +252,33 @@ export function renderTimeline(data: TLData, state: TLState, opts: { width: numb
     put(left, line, text, 'tl-era', sw);
     group = [];
   };
+  const late: (typeof vis)[] = [];
   for (const v of vis) {
     const bw = v.x1 - v.x0;
     const full = `${v.b.id} · ${v.b.start}–${bandEnd(v.b)}`;
     const pick = [full, v.b.id].find((t) => 4 + lead(1) + tw(t, FT) + 4 < bw);
     if (!pick) { group.push(v); continue; }
-    flush();
-    put(v.x0 + 4, 0, pick, 'tl-era', [markColour(v.b.id)]);
+    let left = v.x0 + 4;
+    if (group.length) {
+      // The narrow eras before this one are lettered from where they begin, and that lettering runs
+      // on over this era's ground. This era's label then starts after theirs when its band has the
+      // room; when it has not, it keeps its place and theirs waits for a free line, found once
+      // every wide era is lettered.
+      const a = group[0], z = group[group.length - 1];
+      const gneed = lead(group.length) + tw(group.length > 1 ? `${a.b.id}–${z.b.id} · ${a.b.start}–${bandEnd(z.b)}` : `${a.b.id} · ${a.b.start}–${bandEnd(a.b)}`, FT);
+      const gleft = Math.max(2, Math.min(a.x0 + 4, W - 3 - gneed));
+      const after = gleft + gneed + 10;
+      const taken = head.some((h) => h.line === 0 && h.a - 6 < gleft + gneed && gleft < h.b + 6);
+      if (after > left && (taken || after + lead(1) + tw(pick, FT) + 4 > v.x1)) { late.push(group); group = []; }
+      else { flush(); left = Math.max(left, after); }
+    }
+    put(left, 0, pick, 'tl-era', [markColour(v.b.id)]);
     const rest = bandRest(v.b);
-    const second = [/^\d{3,4}–\d{3,4}$/.test(rest) ? '' : rest, pick === full ? '' : `${v.b.start}–${bandEnd(v.b)}`].find((t) => t && 4 + tw(t, FT) + 4 < bw);
-    if (second) put(v.x0 + 4, 1, second, 'tl-era2', []);
+    const second = [/^\d{3,4}–\d{3,4}$/.test(rest) ? '' : rest, pick === full ? '' : `${v.b.start}–${bandEnd(v.b)}`].find((t) => t && left - v.x0 + tw(t, FT) + 4 < bw);
+    if (second) put(left, 1, second, 'tl-era2', []);
   }
   flush();
+  for (const g of late) { group = g; flush(); }
   const headLines = Math.max(1, ...head.map((h) => h.line + 1));
   let y = 4 + headLines * HL + 2;
 
@@ -455,11 +470,12 @@ export function renderTimeline(data: TLData, state: TLState, opts: { width: numb
       + `<td class="num">${fmtSpan(m)}</td><td>${m.precision.toLowerCase()}</td><td>${tiesOf(m) || 'none'}</td><td>${m.confidence}</td><td>${src}</td><td>${m.status.toLowerCase()}</td><td>${m.scope.toLowerCase()}</td></tr>`;
   })).join('');
 
-  const count = `${marks.length} marks shown of ${data.marks.length} in the dataset · scope: ${state.context ? 'carried + context/excluded' : 'carried only'}${state.corrob ? ' · corroborated only' : ''}`;
+  const shown = `${marks.length} ${marks.length === 1 ? 'mark' : 'marks'} shown`;
+  const count = `${shown} of ${data.marks.length} in the dataset · scope: ${state.context ? 'carried + context/excluded' : 'carried only'}${state.corrob ? ' · corroborated only' : ''}`;
   const laneParts = L.lanes.map((l) => `${LANE_LABELS[l.lane] ?? l.lane} ${l.boxes.length}`);
   const eraParts = vis.map((v) => `${v.b.id} ${marks.filter((m) => m.band === v.b.id).length}`);
   const summary = marks.length
-    ? `Timeline, ${t0} to ${t1}: ${marks.length} marks shown. By lane: ${laneParts.join(', ')}. By era: ${eraParts.join(', ')}. The data table under the chart lists every mark.`
+    ? `Timeline, ${t0} to ${t1}: ${shown}. By lane: ${laneParts.join(', ')}. By era: ${eraParts.join(', ')}. The data table under the chart lists every mark.`
     : `Timeline, ${t0} to ${t1}: no mark matches the filters chosen.`;
 
   return { svg, rows, count, summary, shown: marks.length, width: W, height: H };

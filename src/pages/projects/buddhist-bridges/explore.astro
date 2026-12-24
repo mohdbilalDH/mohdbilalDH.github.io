@@ -29,14 +29,17 @@ const TYPO: Record<string, string> = {
 const life = (p) => {
   if (p.birth && p.death) return `${p.birth}–${p.death}`;
   if (p.birth) return `b. ${p.birth}`;
-  if (p.floruit[0]) return `fl. ${p.floruit[0]}–${p.floruit[1]} ?`;
+  // a floruit of one year prints the year once ("fl. 384 ?"), as the timeline prints a one-year span
+  if (p.floruit[0]) return `fl. ${p.floruit[0] === p.floruit[1] ? p.floruit[0] : `${p.floruit[0]}–${p.floruit[1]}`} ?`;
   return 'undated';
 };
 const start = (p) => Number(p.birth ?? p.floruit?.[0] ?? 9999);
 const GRADE: Record<string, number> = { HIGH: 1, MEDIUM: 2, LOW: 3, SPECULATIVE: 4 };
 const columns = [
   { key: 'name', label: 'Name', sortable: true },
-  { key: 'hangul', label: '' },
+  // the column holds the name in hangul: its heading is the field's own name in people.json, read by
+  // screen readers and not printed
+  { key: 'hangul', label: 'Hangul', hide: true },
   { key: 'band', label: 'Era', sortable: true },
   { key: 'start', label: 'Dates', sortable: true, numeric: true },
   { key: 'typology', label: 'Mediation' },
@@ -127,13 +130,13 @@ const columns = [
     </section>
 
     <section class="section register" id="register">
-      <h2>The register</h2>
+      <h2 id="reg-title">The register</h2>
       <p class="small muted prose">All {people.people.length} carried mediators. Search by name, era, or mediation type; select a row for the full record.</p>
       <div class="search-row">
         <input class="reg-search" id="reg-search" type="search" placeholder="Search the 43 mediators…" aria-label="Search register" name="q" autocomplete="off" spellcheck="false" />
         <p class="mono muted" id="reg-count" aria-live="polite"></p>
       </div>
-      <DataTable id="reg-table" columns={columns}>
+      <DataTable id="reg-table" columns={columns} labelledby="reg-title">
         {people.people.map((p) => (
           <tr class="reg-row" data-row data-person={p.id} data-name={p.name} data-band={p.band} data-start={start(p)} data-confidence={GRADE[p.confidence] ?? 5}
               data-search={`${p.name} ${p.hangul} ${p.band} ${TYPO[p.typology] ?? p.typology}`.toLowerCase()} tabindex="0">
@@ -158,7 +161,7 @@ const columns = [
   </div>
 
   <script>
-    import { renderTimeline, defaultState, PRESETS, ZOOMS, NARROW } from '../../../lib/bbTimeline';
+    import { renderTimeline, defaultState, PRESETS, ZOOMS, NARROW, LANE_LABELS } from '../../../lib/bbTimeline';
 
     // ——— register ———
     document.querySelectorAll('.reg-row').forEach((r) => {
@@ -172,6 +175,9 @@ const columns = [
     const regCount = document.getElementById('reg-count');
     const regEmpty = document.getElementById('reg-empty-row');
     const regEmptyMsg = document.getElementById('reg-empty-msg');
+    // The era codes the hint offers are the ones the register holds, read from its rows.
+    const regEras = [...new Set(regRows.map((r) => r.dataset.band).filter(Boolean))].sort();
+    const regEraList = regEras.length > 1 ? `${regEras.slice(0, -1).join(', ')} or ${regEras[regEras.length - 1]}` : regEras.join('');
     function filterRegister() {
       const raw = regInput.value.trim();
       const q = raw.toLowerCase();
@@ -186,7 +192,7 @@ const columns = [
         : `${regRows.length} of ${regRows.length} mediators`;
       regEmpty.hidden = shown > 0;
       if (shown === 0) {
-        regEmptyMsg.textContent = `No mediators match “${raw}”. Try a name, an era code (B1–B5), or a mediation type such as pilgrim or student.`;
+        regEmptyMsg.textContent = `No mediators match “${raw}”. Try a name, an era code (${regEraList}), or a mediation type such as pilgrim or student.`;
       }
     }
     function syncUrl(key, value) {
@@ -260,11 +266,19 @@ const columns = [
     function syncLaneBoxes() {
       document.querySelectorAll('#adv-lanes input').forEach((box) => { box.checked = state.lanes.has(box.dataset.lane); });
     }
+    // The view is kept in the address so that a reload or a shared link opens the same chart:
+    // view (a preset), zoom (one of the zoom buttons), lanes (the lanes ticked by hand) and the
+    // three filters. Always replaceState, so the Back button never steps through filter changes.
+    const LANE_KEYS = Object.keys(LANE_LABELS);
+    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k); // "constructor" is not a preset
+    const FLAGS = { corrob: 'adv-corrob', context: 'adv-context', legendary: 'adv-legendary' };
+    const lanesParam = () => LANE_KEYS.filter((k) => state.lanes.has(k)).join(',') || 'none';
     document.getElementById('adv-lanes').addEventListener('change', (e) => {
       const lane = e.target.dataset.lane;
       if (!lane) return;
       e.target.checked ? state.lanes.add(lane) : state.lanes.delete(lane);
       clearPresetPressed(); render();
+      syncUrl('lanes', lanesParam());
     });
     document.querySelectorAll('.preset').forEach((b) => b.addEventListener('click', () => {
       state.preset = b.dataset.preset;
@@ -275,6 +289,8 @@ const columns = [
       setZoomPressed(p.zoom);
       syncLaneBoxes(); render();
       syncUrl('view', state.preset === 'bridges' ? '' : state.preset);
+      // a preset sets its own lanes and zoom, so the two hand-set values leave the address
+      syncUrl('lanes', ''); syncUrl('zoom', '');
     }));
     function clearPresetPressed() {
       document.querySelectorAll('.preset').forEach((x) => x.setAttribute('aria-pressed', 'false'));
@@ -285,21 +301,45 @@ const columns = [
     document.querySelectorAll('.zoombar button').forEach((b) => b.addEventListener('click', () => {
       state.domain = ZOOMS[b.dataset.zoom].slice();
       setZoomPressed(b.dataset.zoom); render();
+      syncUrl('zoom', b.dataset.zoom);
     }));
-    ['adv-corrob', 'adv-context', 'adv-legendary'].forEach((id) => {
+    Object.entries(FLAGS).forEach(([key, id]) => {
       document.getElementById(id).addEventListener('change', (e) => {
-        if (id === 'adv-corrob') state.corrob = e.target.checked;
-        if (id === 'adv-context') state.context = e.target.checked;
-        if (id === 'adv-legendary') state.legendary = e.target.checked;
+        state[key] = e.target.checked;
         render();
+        syncUrl(key, state[key] ? '1' : '');
       });
     });
     {
-      // A preset named in the address is restored. Otherwise a phone opens on the first era, where
-      // the marks have room; the full span is one tap away.
-      const v = new URLSearchParams(location.search).get('view');
-      if (v && PRESETS[v]) document.querySelector(`.preset[data-preset="${v}"]`)?.click();
-      else if (plotWidth() < NARROW) { state.domain = ZOOMS.B1.slice(); setZoomPressed('B1'); }
+      // The view named in the address is restored before the first drawing: the preset, then the
+      // zoom, the lanes and the filters set by hand after it. Values the page does not know are
+      // ignored. With no zoom in the address a phone opens on the first era, where the marks have
+      // room; the full span is one tap away.
+      const q = new URLSearchParams(location.search);
+      const v = q.get('view'), z = q.get('zoom'), l = q.get('lanes');
+      const preset = v && own(PRESETS, v) ? document.querySelector(`.preset[data-preset="${v}"]`) : null;
+      if (preset) {
+        // the click is the page's own way into a preset; it clears zoom and lanes from the address,
+        // so they are written back below when the address named them
+        preset.click();
+      }
+      if (z && own(ZOOMS, z)) {
+        state.domain = ZOOMS[z].slice(); setZoomPressed(z); syncUrl('zoom', z);
+      } else if (!preset && plotWidth() < NARROW) { state.domain = ZOOMS.B1.slice(); setZoomPressed('B1'); }
+      let byHand = false;
+      if (l !== null && (l === 'none' || l.split(',').some((k) => LANE_KEYS.includes(k)))) {
+        state.lanes = new Set(l.split(',').filter((k) => LANE_KEYS.includes(k)));
+        clearPresetPressed(); syncLaneBoxes(); syncUrl('lanes', lanesParam());
+        byHand = true;
+      }
+      Object.entries(FLAGS).forEach(([key, id]) => {
+        if (q.get(key) !== '1') return;
+        state[key] = true;
+        document.getElementById(id).checked = true;
+        byHand = true;
+      });
+      // filters restored from the address are shown, not left behind a closed disclosure
+      if (byHand) document.querySelector('#timeline details.adv').open = true;
     }
     // Until the file arrives the built drawing is fitted to the plot.
     PLOT.style.removeProperty('--fk-min');
@@ -320,10 +360,15 @@ const columns = [
   .zoombar .label { margin-right: var(--s-1); }
   .zoombar button { font-variant-numeric: tabular-nums; }
   details.adv { font-size: var(--t-small); margin: var(--s-1) 0 var(--s-2); }
-  details.adv summary { color: var(--muted); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+  /* 44px to press, and the 32px it has always taken in the page: the margins give the rest back,
+     as the table rows under the figures do (FigureFrame.astro, .fig-table summary) */
+  details.adv summary { color: var(--muted); cursor: pointer; min-height: 44px; margin-block: -6px; display: flex; align-items: center; }
   details.adv summary:hover { color: var(--accent); }
   details.adv .row { display: flex; flex-wrap: wrap; gap: 0.4rem var(--s-3); padding: var(--s-1) 0 0.2rem; color: var(--muted); }
-  details.adv label { cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 32px; }
+  details.adv label { cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; }
+  .register :global(th button) { min-height: 40px; }
+  /* 40px is the toolbar height on this page; a finger gets the full 44px */
+  @media (pointer: coarse) { details.adv label, .register :global(th button) { min-height: 44px; } }
   details.adv input { accent-color: var(--accent); }
   #tl-count { margin: var(--s-2) 0 0; }
   .search-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin: var(--s-2) 0 0; }
@@ -373,7 +418,8 @@ const columns = [
   #timeline .tl-band { fill: var(--fk-mark); fill-opacity: 0.07; }
   #timeline .tl-sw { fill: var(--fk-mark); }
   #timeline .tl-rule { fill: none; stroke: var(--fk-line); stroke-width: 1px; shape-rendering: crispEdges; }
-  #timeline .tl-void { stroke: var(--void); }
+  /* the dotted line across Chosŏn keeps the kit's soft ink (figkit.css, .fk-m-void): --void is 2.2:1,
+     under the 3:1 a mark needs */
   #timeline .tl-mark { cursor: default; }
   #timeline .tl-mark[data-href] { cursor: pointer; }
   #timeline .tl-shape { stroke: var(--fk-mark); stroke-width: 1px; }
@@ -393,7 +439,8 @@ const columns = [
   #timeline .tl-more { fill: none; stroke: var(--fk-soft); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; }
   #timeline .tl-hatch-ground { fill: var(--fk-paper); }
   #timeline .tl-hatch-line { stroke: var(--fk-mark); stroke-width: 1.8px; }
-  #timeline .tl-ribbar { fill: var(--fk-soft); fill-opacity: 0.55; }
+  /* a decade with one record is a bar 2px high: at full ink it is 5:1 on white, a mark that can be seen */
+  #timeline .tl-ribbar { fill: var(--fk-soft); }
   /* context and excluded records stand back; their names stay readable */
   #timeline .tl-dim .tl-shape, #timeline .tl-dim .tl-span, #timeline .tl-dim .tl-exact, #timeline .tl-dim .tl-neg { opacity: 0.45; }
   #timeline .tl-dim .tl-name { fill: var(--fk-soft); }

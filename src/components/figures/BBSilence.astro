@@ -258,7 +258,9 @@ const hatch = Array.from({ length: Math.ceil((xb - xa) / 11 / HP) + 6 }, (_, i) 
   #silence .sl-ax { stroke: var(--fk-ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
   #silence .sl-edge { stroke: var(--fk-soft); stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
   #silence .sl-ground { fill: var(--fk-band); stroke: none; }
-  #silence .sl-hatch { fill: none; stroke: var(--void); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+  /* The hatch is the figure's statement, so it is a mark and needs 3:1: --void is 2.2:1 on the ground;
+     the soft ink is the kit's own colour for an absence (figkit.css, .fk-m-void). */
+  #silence .sl-hatch { fill: none; stroke: var(--fk-soft); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
   #silence .sl-win { fill: none; stroke: var(--fk-soft); stroke-width: 1px; vector-effect: non-scaling-stroke; }
   #silence .fk-on .sl-win { stroke: var(--fk-accent); stroke-width: 2px; }
   #silence .sl-dot { fill: var(--fk-mark); stroke: var(--fk-paper); stroke-width: 2px; vector-effect: non-scaling-stroke; transform: scale(calc(var(--fs) * 0.5)); }

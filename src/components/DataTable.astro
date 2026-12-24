@@ -1,18 +1,20 @@
 ---
 // Table shell with optional sortable headers. Rows come through the default slot as
 // <tr data-row data-<key>="value">; a trailing <tr class="empty-row"> stays last after sorting.
-interface Props { id: string; columns: { key: string; label: string; sortable?: boolean; numeric?: boolean }[] }
-const { id, columns } = Astro.props;
+// `labelledby` names the table from a heading already on the page; a column with `hide` keeps its
+// label for screen readers and prints nothing.
+interface Props { id: string; labelledby?: string; columns: { key: string; label: string; sortable?: boolean; numeric?: boolean; hide?: boolean }[] }
+const { id, columns, labelledby } = Astro.props;
 ---
 <div class="tablewrap">
-  <table id={id} class="data-table">
+  <table id={id} class="data-table" aria-labelledby={labelledby}>
     <thead>
       <tr>
         {columns.map((c) => (
           <th scope="col" aria-sort={c.sortable ? 'none' : undefined}>
             {c.sortable
               ? <button type="button" data-sort={c.key} data-numeric={c.numeric ? '1' : undefined}>{c.label}<span class="arrow" aria-hidden="true"></span></button>
-              : c.label}
+              : c.hide ? <span class="visually-hidden">{c.label}</span> : c.label}
           </th>
         ))}
       </tr>

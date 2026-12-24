@@ -429,9 +429,19 @@ function rows(slice: 'b2' | 'b6', key: string, g: Graph, t: T): string {
 const tree2 = forest(b2, g2).map((t) => `<ul class="nw-comp">${rows('b2', 'b2_circle', g2, t)}</ul>`).join('');
 const tree6 = forest(b6, g6).map((t) => `<ul class="nw-comp">${rows('b6', 'b6_web', g6, t)}</ul>`).join('');
 
+// The key lists only what the slice on screen draws (QB-29): each entry names the slices that
+// hold its mark, worked out with the same tests the marks themselves use (dotClass, the edge class).
+const SLICE = { b2, b6 } as const;
+const SHOWN = 'b2'; // the slice shown first: the pressed button in the markup below
+const inSlices = (has: (s: Slice) => boolean) => (Object.keys(SLICE) as (keyof typeof SLICE)[]).filter((k) => has(SLICE[k]));
 const eras = [...new Set([...b2.nodes, ...b6.nodes].map((n) => n.band).filter(Boolean))].sort();
-const noEra = [...b2.nodes, ...b6.nodes].some((n) => !n.band);
-const oneSource = [...b2.nodes, ...b6.nodes].some((n) => n.single_source === '1');
+const legend = [
+  ...eras.map((band) => ({ slices: inSlices((s) => s.nodes.some((n) => n.band === band)), dot: 'nw-dot fk-m-solid', style: `--fk-mark: var(--${band.toLowerCase()}); --d: 2`, text: `${ERA[band] ?? band} (${band})` })),
+  { slices: inSlices((s) => s.nodes.some((n) => dotClass(n) === 'nw-none')), dot: 'nw-dot nw-none', style: '--d: 2', text: 'No era recorded' },
+  { slices: inSlices((s) => s.nodes.some((n) => dotClass(n) === 'fk-m-hatch')), dot: 'nw-dot fk-m-hatch', style: '--fk-mark: var(--fk-ink); --d: 2', text: 'Single source' },
+  { slices: inSlices((s) => s.edges.some((e) => e.confidence === 'HIGH')), dot: 'ln', style: undefined, text: 'Corroborated tie' },
+  { slices: inSlices((s) => s.edges.some((e) => e.confidence !== 'HIGH')), dot: 'ln dash', style: undefined, text: 'Weaker documentation' },
+].filter((k) => k.slices.length);
 const personLink = (s: Slice, id: string) => {
   const n = s.nodes.find((x) => x.id === id);
   return { label: n?.label ?? id, href: n && n.type === 'PEOPLE' && PAGE.has(id) ? `/projects/buddhist-bridges/people/${id}/` : undefined };
@@ -547,11 +557,7 @@ const personLink = (s: Slice, id: string) => {
     </div>
 
     <p class="nw-legend">
-      {eras.map((band) => <span><i class="nw-dot fk-m-solid" style={`--fk-mark: var(--${band.toLowerCase()}); --d: 2`}></i>{ERA[band] ?? band} ({band})</span>)}
-      {noEra && <span><i class="nw-dot nw-none" style="--d: 2"></i>No era recorded</span>}
-      {oneSource && <span><i class="nw-dot fk-m-hatch" style="--fk-mark: var(--fk-ink); --d: 2"></i>Single source</span>}
-      <span><i class="ln"></i>Corroborated tie</span>
-      <span><i class="ln dash"></i>Weaker documentation</span>
+      {legend.map((k) => <span data-slices={k.slices.join(' ')} hidden={!k.slices.includes(SHOWN)}><i class={k.dot} style={k.style}></i>{k.text}</span>)}
       <span class="muted">Node size is the number of ties, capped at five.</span>
     </p>
   </div>
@@ -564,6 +570,10 @@ const personLink = (s: Slice, id: string) => {
     same release always produces the same picture. Line weight and dashing carry confidence, on the
     grammar used across this site.
   </div>
+  <Fragment slot="source">
+    Source: {net._meta.dataset}; network.json (the two period slices). The inclusion criteria and the grading are on
+    <a href="/projects/buddhist-bridges/data/">the project's data page</a>.
+  </Fragment>
 
   <div slot="table">
     <div class="tablewrap" tabindex="0" role="region" aria-label="Network ties, data table">
@@ -595,6 +605,7 @@ const personLink = (s: Slice, id: string) => {
     #networks .nw-modes { display: none; }
     #networks .nw-panel[hidden] { display: block; }
     #networks .nw-ptitle { display: block; }
+    #networks .nw-legend span[hidden] { display: inline-flex; } /* both slices show, so does the whole key */
   </style>
 </noscript>
 
@@ -672,6 +683,7 @@ const personLink = (s: Slice, id: string) => {
   #networks .nw-note { font: 400 14px/1.7 var(--f-ui); color: var(--text); max-width: 68ch; margin: 14px 0 0; }
   #networks .nw-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 400 12.5px/1.6 var(--f-ui); color: var(--text); margin: 18px 0 0; align-items: center; }
   #networks .nw-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  #networks .nw-legend span[hidden] { display: none; } /* a key the slice on screen does not draw */
   #networks .nw-legend .ln { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--fk-soft); }
   #networks .nw-legend .ln.dash { border-top-style: dashed; }
 
@@ -689,12 +701,15 @@ const personLink = (s: Slice, id: string) => {
     const panels = Array.from(root.querySelectorAll<HTMLElement>('.nw-panel'));
     const modes = Array.from(root.querySelectorAll<HTMLButtonElement>('.nw-mode'));
     const edges = Array.from(root.querySelectorAll<SVGElement>('.nw-edge'));
+    const keys = Array.from(root.querySelectorAll<HTMLElement>('.nw-legend [data-slices]'));
     const unhand = () => root.querySelectorAll('.nw-hand').forEach((n) => n.classList.remove('nw-hand'));
     const dark = () => { edges.forEach((e) => e.classList.remove('lit')); unhand(); };
     modes.forEach((b) => {
       b.addEventListener('click', () => {
         modes.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         panels.forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.slice; });
+        // the key follows the slice: only the marks this slice draws stay listed
+        keys.forEach((k) => { k.hidden = !(k.dataset.slices ?? '').split(' ').includes(b.dataset.slice ?? ''); });
         dark();
         // the marks on screen have changed: the kit drops the readout and counts them again
         root.dispatchEvent(new CustomEvent('fk:refresh', { bubbles: true }));

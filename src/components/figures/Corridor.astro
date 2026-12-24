@@ -210,7 +210,8 @@ const alt = `${routed.length} documented journey routes between Korea, China, Ce
   #routes .rt-drop { transform: scaleY(calc(var(--k) * var(--fs))); }
   #routes .rt-dot { fill: var(--fk-paper); stroke: var(--rt-edge); stroke-width: 2px; vector-effect: non-scaling-stroke; transform: scale(calc(var(--fs) * 0.82)); }
   #routes .fk-on .rt-dot { stroke: var(--fk-accent); }
-  #routes .rt-n { font-size: calc(var(--fk-fs) * 0.92); font-weight: 700; }
+  /* the stop number is lettering like any other: the kit's size, 11px on a phone, never a fraction of it */
+  #routes .rt-n { font-size: var(--fk-fs); font-weight: 700; }
   #routes .rt-num { font-weight: 700; fill: var(--fk-ink); }
   #routes .fk-on .rt-name { text-decoration: underline; }
   #routes .rt-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.4); stroke-linejoin: round; }
@@ -220,5 +221,5 @@ const alt = `${routed.length} documented journey routes between Korea, China, Ce
   #routes .rt-legend li { display: flex; align-items: center; gap: 8px; margin: 0; }
   #routes .rt-legend svg { flex: none; width: 30px; height: 16px; overflow: visible; }
   #routes .rt-key-dot { fill: var(--fk-paper); stroke: var(--rt-edge); stroke-width: 2px; }
-  #routes .rt-key-n { font: 700 10px var(--f-ui); fill: var(--fk-ink); }
+  #routes .rt-key-n { font: 700 11px var(--f-ui); fill: var(--fk-ink); }
 </style>

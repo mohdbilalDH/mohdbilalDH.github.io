@@ -167,7 +167,7 @@ const panels = new Map(eras.map((e) => [e.id, panel(e)]));
     {eras.map((e) => {
       const P = panels.get(e.id);
       return (
-        <section class:list={['era-pane', { 'is-open': e.id === 'B1' }]} data-era={e.id} aria-labelledby={`era-${e.id}-h`} style={`--fk-mark: var(${e.color})`}>
+        <section class:list={['era-pane', { 'is-open': e.id === 'B1', 'era-pane--text': !P }]} data-era={e.id} aria-labelledby={`era-${e.id}-h`} style={`--fk-mark: var(${e.color})`}>
           <h3 id={`era-${e.id}-h`}>{e.name} <span class="era-meta">{e.years} · <span data-fk-json="src/data/story.json" data-key={`cohort_sizes.${e.id}`} data-v={e.n}>{e.n}</span> {e.n === 1 ? 'person' : 'people'}</span></h3>
           <p class="era-line">{e.line}</p>
           {P ? (
@@ -221,7 +221,7 @@ const panels = new Map(eras.map((e) => [e.id, panel(e)]));
               ))}
             </div>
           ) : (
-            <>
+            <div class="era-text">
               <p class="era-void">
                 The five Chosŏn centuries carry <b>zero records</b>. Eleven candidate rows (three people, three
                 texts, one place, four links) were classified and all excluded on evidence, as the
@@ -231,7 +231,7 @@ const panels = new Map(eras.map((e) => [e.id, panel(e)]));
                 nineteenth-century encyclopedia entries on India.
               </p>
               <p class="era-note">The void is a finding under stated inclusion criteria, not a claim that no contact ever occurred.</p>
-            </>
+            </div>
           )}
         </section>
       );
@@ -258,7 +258,22 @@ const panels = new Map(eras.map((e) => [e.id, panel(e)]));
         // the kit moves its one tab stop to a lifeline that is on screen
         root.dispatchEvent(new CustomEvent('fk:refresh', { bubbles: true }));
       };
-      all('.era-tab, .cs-blk').forEach((n) => n.addEventListener('click', () => open(n.getAttribute('data-era'))));
+      // The era in view is kept in the address (?era=B2), so a reload or a shared link opens the same
+      // era. replaceState: choosing an era adds no history entry. The era the page is built open on
+      // is left out of the address.
+      const built = root.querySelector('.era-tab[aria-pressed="true"]');
+      const home = built ? built.getAttribute('data-era') : '';
+      const ids = all('.era-tab').map((t) => t.getAttribute('data-era'));
+      const keep = (id) => {
+        try {
+          const u = new URL(location.href);
+          if (id === home) u.searchParams.delete('era'); else u.searchParams.set('era', id);
+          history.replaceState(history.state, '', u);
+        } catch (e) { /* an address that cannot be rewritten leaves the figure working */ }
+      };
+      all('.era-tab, .cs-blk').forEach((n) => n.addEventListener('click', () => { const id = n.getAttribute('data-era'); open(id); keep(id); }));
+      const want = new URLSearchParams(location.search).get('era');
+      if (want && want !== home && ids.indexOf(want) !== -1) open(want);
     })();
   </script>
 
@@ -376,6 +391,15 @@ const panels = new Map(eras.map((e) => [e.id, panel(e)]));
   #chronology .era-line { font-size: var(--t-small); color: var(--muted); margin: 0 0 var(--s-2); max-width: 68ch; }
   #chronology .era-void { margin: 0; max-width: 68ch; }
   #chronology .era-note { font: 400 13px/1.6 var(--f-ui); color: var(--muted); margin: var(--s-2) 0 0; max-width: 68ch; }
+  /* An era with no lifelines is a heading and running text: from 1000px it takes the page's own
+     split, heading left and text right (Project.astro), so the text is not left alone at 68ch in a
+     figure twice as wide. The second row is the flexible one, so the heading and its line stay together. */
+  @media (min-width: 1000px) {
+    #chronology .era-pane--text { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: var(--gap-col); }
+    #chronology .era-pane--text > h3 { grid-area: 1 / 1; }
+    #chronology .era-pane--text > .era-line { grid-area: 2 / 1; }
+    #chronology .era-pane--text > .era-text { grid-area: 1 / 2 / span 2; }
+  }
 
   /* the lifelines */
   #chronology .cl.fk-wide { --pitch: calc(var(--fs) * 2.1); aspect-ratio: 1000 / calc(var(--fs) * (3.3 + var(--n) * 2.1)); }
