@@ -59,7 +59,7 @@ const rows = [
       <p class="small muted breadcrumb"><a href={p.href}>← {p.shortTitle}</a></p>
 
       <section class="section first">
-        <h2>The four channels</h2>
+        <h2 id="four-channels-h">The four channels</h2>
         <div class="prose">
           <p>
             Each channel was harvested politely with an identified user agent, and every response was
@@ -72,7 +72,7 @@ const rows = [
         {/* The roles are written out because .reflow turns the rows into blocks on a phone, and some browsers
             then stop reporting a table to assistive technology. */}
         <div class="tablewrap reflow">
-          <table role="table">
+          <table role="table" aria-labelledby="four-channels-h">
             <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Channel</th><th scope="col" role="columnheader">What was read</th><th scope="col" role="columnheader">Span</th><th scope="col" role="columnheader" class="num">Records documented</th></tr></thead>
             <tbody role="rowgroup">
               {channels.map((c) => (
@@ -125,7 +125,7 @@ const rows = [
       </section>
 
       <section class="section" id="gaps">
-        <h2>Known gaps</h2>
+        <h2 id="gaps-h">Known gaps</h2>
         <div class="prose">
           <p>
             What the register cannot show, by construction. Each row names the gap, its cause and
@@ -133,7 +133,7 @@ const rows = [
           </p>
         </div>
         <div class="tablewrap reflow">
-          <table role="table">
+          <table role="table" aria-labelledby="gaps-h">
             <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">#</th><th scope="col" role="columnheader">Gap</th><th scope="col" role="columnheader">Cause</th><th scope="col" role="columnheader">Closable?</th></tr></thead>
             <tbody role="rowgroup">
               {gaps.map((g) => (

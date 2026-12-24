@@ -83,11 +83,14 @@ const clears = (i: number) => [rows[i - 1], rows[i + 1]].every((n) => !n || !(n.
 // The ids of the year marks a period lights (kept out of the template: the compiler reads "<" as a tag).
 const yearIds = (k: string, a: number, z: number) => rows.filter((r) => !(r.year < a) && !(r.year > z)).map((r) => `series-${k}-${r.year}`).join(' ');
 const turnLabel = `${h1}–${String(h1 + 1).slice(2)}`;
+// A year's hit area rides the drop of the period strip (--hs-drop, 1.9 lines of lettering), so it starts
+// this far above the drawing and still covers the top row at the largest lettering step (20 units a line).
+const HIT_UP = 40;
 const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
 ---
 <FigureFrame kicker="Figure 1 · The curve"
   title="The visibility curve turns in 2018–19, and 2017 is a trough rather than the hinge"
-  id="series" wide interactive kit="read" json="src/data/hallyu.json">
+  id="series" wide interactive kit="read" json="src/data/hallyu.json" hint="">
 
   <div class="hs-toggles" role="group" aria-label="Show or hide a newspaper">
     {papers.map((p) => (
@@ -97,6 +100,7 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
         {names[p]}
       </label>
     ))}
+    <span class="hs-say" id="hs-say" role="status" data-msg="At least one paper stays on."></span>
     <span class="hs-note mono" id="hs-total" data-key="print_series.total" data-v={S.total}>{fmt(S.total)} articles · all three papers</span>
   </div>
 
@@ -147,7 +151,7 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
                 ))}
                 <text class:list={['fk-label', 'hs-val', 'hs-halo', { 'hs-val--off': !labelled }]} data-turn={L.narrow && turn ? '' : undefined}
                   x={n2(L.cx(i))} y={n2(L.y(r.total))} dy="-0.45em" text-anchor="middle">{fmt(r.total)}</text>
-                <rect class="fk-hit" x={n2(L.x(i))} y="0" width={n2(L.slot)} height={L.Y1 + 12} />
+                <rect class="fk-hit" x={n2(L.x(i))} y={-HIT_UP} width={n2(L.slot)} height={L.Y1 - 2 + HIT_UP} />
               </g>
             );
           })}
@@ -224,6 +228,13 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
     Hatched: a suspected database gap ({names[anomaly.paper as Paper]}, {anomaly.year}) or a partial year ({S.partial_year}).
   </p>
 
+  {/* The kit shows this once its script runs. Under a finger the readout opens under the chart with the
+      kit's Previous and Next buttons, so the hint says that instead. */}
+  <p class="fk-hint small muted" hidden>
+    <span class="hs-hint-fine">Point at, tap or use the arrow keys on the chart to read each value.</span>
+    <span class="hs-hint-touch">Tap anywhere in a column to read its year. Previous and Next, under the readout, step one year at a time and then through the periods.</span>
+  </p>
+
   <Fragment slot="caption">
     Each column is one year of print-edition articles matching the project's candidate Hallyu
     vocabulary in the licensed full-text workbench, stacked by newspaper; the brackets under the
@@ -239,8 +250,9 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
   </Fragment>
 
   <div slot="table">
-    <div class="tablewrap">
-      <table>
+    {/* The table is wider than a phone: a focusable, named region, so the keyboard can scroll it. It takes the figure's title as its name. */}
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Print articles by year and newspaper, data table">
+      <table aria-labelledby="series-t">
         <thead><tr><th scope="col">Year</th>{papers.map((p) => <th scope="col" class="num">{names[p]}</th>)}<th scope="col" class="num">Print total</th><th scope="col">Note</th></tr></thead>
         <tbody>
           {rows.map((r) => (
@@ -271,13 +283,16 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
   #series .hs-toggle:has(input:not(:checked)) { color: var(--muted); }
   #series .hs-toggle:has(input:not(:checked)) .sw { opacity: 0.3; }
   #series .hs-note { font-size: 12.5px; color: var(--muted); margin-left: auto; }
+  /* Why the last ticked paper stays ticked. Empty until then, and an empty item takes no gap of the row. */
+  #series .hs-say { font: 400 13px/1.4 var(--f-ui); color: var(--text); }
+  #series .hs-say:empty { margin-left: -22px; }
 
   /* Type inside the drawing is sized in viewBox units and stepped by the width of the plot, so it
      stays near 12px on screen from a phone to a wide desktop. The rows under the axis are placed
      in em, and the drawing is cropped to the height those rows need at each step. */
   #series .fk-wide { --hs-fs: 11; aspect-ratio: 1000 / calc(360 + 4.8 * var(--hs-fs)); }
   #series .fk-narrow { --hs-fs: 8.5; aspect-ratio: 360 / calc(312 + 4.9 * var(--hs-fs)); }
-  #series .fk-wide, #series .fk-narrow { --fk-fs: calc(var(--hs-fs) * 1px); }
+  #series .fk-wide, #series .fk-narrow { --fk-fs: calc(var(--hs-fs) * 1px); --hs-drop: calc(var(--hs-fs) * 1.9px); }
   @container fk (max-width: 1099px) { #series .fk-wide { --hs-fs: 12.5; } }
   @container fk (max-width: 959px) { #series .fk-wide { --hs-fs: 14; } }
   @container fk (max-width: 839px) { #series .fk-wide { --hs-fs: 16; } #series .hs-odd { display: none; } }
@@ -298,7 +313,11 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
   #series .hs-val--off { display: none; }
   #series .hs-rule { stroke: var(--heading); }
   #series .hs-brk { fill: none; stroke: var(--fk-soft); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-  #series .hs-strip { transform: translateY(calc(var(--fk-fs) * 1.9)); }
+  /* The period strip sits one row of year labels under the axis. A year's hit area rides the same drop:
+     it runs from the top of the drawing to the bracket under it, with no gap, at every lettering step.
+     The axis and the year labels are drawn over it, so they let the pointer through. */
+  #series .hs-strip, #series .hs-year .fk-hit { transform: translateY(var(--hs-drop)); }
+  #series .fk-axis, #series .fk-plot svg > .fk-tick { pointer-events: none; }
   #series .hs-trough--over { transform: translateY(calc(var(--fk-fs) * -1.25)); }
 
   /* The annotations describe whole-year totals, so they recede while a paper is hidden. */
@@ -311,6 +330,13 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
   #series .hs-key { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; }
   #series .hs-key-sw { flex: none; width: 14px; height: 14px; margin-top: 3px; }
   #series .hs-key-sw .fk-m-hatch { stroke: var(--fk-soft); }
+  /* Two wordings of the hint. A finger gets the one about tapping; a narrow window with a mouse or a
+     keyboard (a desktop zoomed to 400%, say) keeps the one that names the arrow keys. */
+  #series .hs-hint-touch { display: none; }
+  @media (pointer: coarse) {
+    #series .hs-hint-fine { display: none; }
+    #series .hs-hint-touch { display: inline; }
+  }
   @media (prefers-reduced-motion: reduce) { #series .hs-anno { transition: none; } }
 
   /* The period table that follows the figure on the page carries the same means as the brackets:
@@ -327,6 +353,7 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
   // underneath it. The drawing the page arrives with is already final: this only answers a change.
   const root = document.getElementById('series');
   const out = document.getElementById('hs-total');
+  const say = document.getElementById('hs-say');
   if (root && out) {
     const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('.hs-toggle input'));
     const TOTAL = Number(out.dataset.v);
@@ -416,7 +443,13 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
     };
 
     boxes.forEach((b) => b.addEventListener('change', () => {
-      if (!boxes.some((x) => x.checked)) { b.checked = true; return; }
+      // The last paper stays ticked, so the chart is never empty: the figure says so instead of refusing in silence.
+      if (!boxes.some((x) => x.checked)) {
+        b.checked = true;
+        if (say) say.textContent = say.dataset.msg || '';
+        return;
+      }
+      if (say) say.textContent = '';
       draw();
     }));
     // A reload can restore an unticked box: the drawing then has to follow the form.

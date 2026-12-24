@@ -145,7 +145,7 @@ const em = (v: number) => `${n2(v)}em`;
   </Fragment>
   <div slot="table">
     <div class="tablewrap" tabindex="0" role="region" aria-label="Organising channels by year, data table">
-      <table>
+      <table aria-labelledby="channels-t">
         <thead><tr><th scope="col">Year</th><th scope="col" class="num">Outside only</th><th scope="col" class="num">Mission and outside</th><th scope="col" class="num">Mission only</th><th scope="col" class="num">All</th></tr></thead>
         <tbody>
           {rows.map((r) => (

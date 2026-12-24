@@ -124,8 +124,9 @@ const n2 = (v: number) => Math.round(v * 100) / 100;
   </Fragment>
 
   <div slot="table">
-    <div class="tablewrap">
-      <table>
+    {/* The table is wider than a phone: a focusable, named region, so the keyboard can scroll it. It takes the figure's title as its name. */}
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Source coverage by database, data table">
+      <table aria-labelledby="coverage-t">
         <thead><tr><th scope="col">Source</th><th scope="col" class="num">From</th><th scope="col" class="num">To</th><th scope="col">Kind</th><th scope="col">Note</th></tr></thead>
         <tbody>
           {rows.map((r) => (
