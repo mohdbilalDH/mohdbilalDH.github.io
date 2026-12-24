@@ -1,82 +1,144 @@
 ---
-// A project-directory entry, on the pattern the DH directories share: an image drawn from the
-// project's own material, then the method, the span and the status, then a title, then one line
-// stating scope and size, then the counts in the corpus's own units. The image is a band above
-// the text rather than a wash behind it, so a primary source reads as a primary source.
+// A project-directory entry. One anatomy everywhere: a 2:1 plate drawn at build time from the
+// project's own data (src/components/cards/), its caption, then what kind of work it is and the span
+// it covers, the title, one line of scope, three counts in the corpus's own units, and the status.
+// The title is the card's only link and is stretched over the whole card; "View project" is a cue,
+// not a second link, so a keyboard meets each project once.
 import type { Project } from '../data/projects';
 import { kindLabel } from '../data/projects';
-import Button from './Button.astro';
-interface Props { project: Project; feature?: boolean }
-const { project: p, feature = false } = Astro.props;
+import PlateJanghan from './cards/PlateJanghan.astro';
+import PlateBuddhistBridges from './cards/PlateBuddhistBridges.astro';
+import PlateHallyuPress from './cards/PlateHallyuPress.astro';
+import PlateHallyuEvents from './cards/PlateHallyuEvents.astro';
+import PlateKcci from './cards/PlateKcci.astro';
+
+// `eager` is for a card that is on screen when the page opens (the first row of /projects/): its
+// photographs, if it has any, load at once instead of lazily.
+interface Props { project: Project; eager?: boolean }
+const { project: p, eager = false } = Astro.props;
+// Hanja and hangul in a title are marked as Korean, so a screen reader does not read them as English.
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const titleHtml = esc(p.title).replace(/[\u3400-\u9fff\uac00-\ud7af]+/g, '<span lang="ko">$&</span>');
+const plates: Record<string, (props: { eager?: boolean }) => any> = {
+  janghan: PlateJanghan,
+  'buddhist-bridges': PlateBuddhistBridges,
+  'hallyu-indian-press': PlateHallyuPress,
+  'hallyu-india-events': PlateHallyuEvents,
+  'kcci-heritage': PlateKcci,
+};
+const Plate = plates[p.slug];
+if (!Plate) throw new Error(`ProjectCard: no plate in src/components/cards/ for "${p.slug}"`);
 ---
-<article class:list={['pcard', { 'pcard--feature': feature }]}>
-  <div class="pcard-art">
-    <img src={p.art} width="1200" height="420" loading="lazy" alt={p.artAlt} />
-  </div>
-  <div class="pcard-body">
+<article class="pcard" data-slug={p.slug}>
+  <Plate eager={eager} />
+  <div class="pcard-text">
     <p class="pcard-meta">
       <span class="pcard-kind">{kindLabel[p.kind]}</span>
       <span class="pcard-dates mono">{p.dates}</span>
-      <span class={`pcard-state pcard-state--${p.state}`}>{p.stateShort}</span>
     </p>
-    <h3 class="pcard-title"><a href={p.href}>{p.title}</a></h3>
+    <h3 class="pcard-title"><a href={p.href} set:html={titleHtml} /></h3>
     <p class="pcard-blurb">{p.blurb}</p>
-    <dl class="pcard-counts">
-      {p.counts.map((c) => (
-        <div>
-          <dt class="mono">{c.n}</dt>
-          <dd>{c.unit}</dd>
-        </div>
-      ))}
-    </dl>
-    <div class="pcard-go"><Button href={p.href} variant="primary">View project</Button></div>
   </div>
+  <dl class="pcard-counts">
+    {p.counts.map((c) => (
+      <div>
+        <dt class="mono">{c.n}</dt>
+        <dd>{c.unit}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="pcard-foot">
+    <span class={`pcard-state pcard-state--${p.state}`}>{p.stateShort}</span>
+    <span class="pcard-go" aria-hidden="true">View project
+      <svg viewBox="0 0 16 10" width="16" height="10" focusable="false"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+    </span>
+  </p>
 </article>
 <style>
+  /* Four rows: plate and caption, text, counts, status. In a row of cards (CardRow) the rows are
+     shared through subgrid, so plates, counts and status lines sit on the same lines across the row. */
   .pcard {
-    position: relative; display: flex; flex-direction: column; background: var(--white);
-    border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden;
-    transition: border-color var(--ease), transform var(--ease);
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto;
+    background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden;
+    transition: border-color var(--ease);
   }
-  .pcard:hover { border-color: var(--navy); transform: translateY(-2px); }
-  .pcard-art { background: var(--white); border-bottom: 1px solid var(--hairline); }
-  .pcard-art img { display: block; width: 100%; height: 190px; object-fit: cover; object-position: center; }
-  .pcard-body { display: flex; flex-direction: column; flex: 1; padding: 24px 28px 28px; }
+  .pcard:hover { border-color: var(--navy); }
+  .pcard > :global(.pfig) { border-bottom: 1px solid var(--hairline); }
 
-  .pcard-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
-  .pcard-kind { font: 500 11px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); }
+  .pcard-text { padding: 20px 24px 0; }
+  .pcard-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 10px; }
+  .pcard-kind { font: 600 11px/1.5 var(--f-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); }
   .pcard-dates { font-size: 12px; color: var(--muted); }
-  .pcard-state { font: 400 12px/1.4 var(--f-ui); color: var(--muted); margin-left: auto; }
-  .pcard-state--frozen, .pcard-state--released { color: var(--grade-high); }
-  .pcard-state--in-progress { color: var(--grade-medium); }
 
-  .pcard-title { font: 700 24px/1.3 var(--f-title); color: var(--heading); margin: 0 0 12px; text-wrap: balance; }
+  .pcard-title { font: 700 24px/1.3 var(--f-title); color: var(--heading); margin: 0 0 10px; text-wrap: balance; }
   .pcard-title a { color: inherit; text-decoration: none; }
-  .pcard-title a::after { content: ''; position: absolute; inset: 0; }
+  .pcard-title a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
   .pcard:hover .pcard-title a { color: var(--navy); }
   .pcard-title a:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
-
-  .pcard-blurb { font: 400 14.5px/1.65 var(--f-ui); color: var(--text); margin: 0 0 20px; }
-
-  .pcard-counts { display: grid; grid-auto-flow: column; justify-content: start; gap: 0; margin: auto 0 22px; padding-top: 16px; border-top: 1px solid var(--hairline); }
-  .pcard-counts > div { padding-right: 20px; margin-right: 20px; border-right: 1px solid var(--hairline); }
-  .pcard-counts > div:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
-  .pcard-counts dt { font: 500 19px/1.15 var(--f-mono); color: var(--navy); font-variant-numeric: tabular-nums; margin: 0; }
-  .pcard-counts dd { font: 400 11.5px/1.4 var(--f-ui); color: var(--muted); margin: 3px 0 0; max-width: 14ch; }
-  .pcard-go { position: relative; z-index: 2; }
-
-  /* A single card in its own row reads as a feature: image beside the text, not above it. */
-  @media (min-width: 900px) {
-    .pcard--feature { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
-    .pcard--feature .pcard-art { border-bottom: 0; border-right: 1px solid var(--hairline); }
-    .pcard--feature .pcard-art img { height: 100%; min-height: 300px; }
-    .pcard--feature .pcard-body { padding: 32px 36px; }
-    .pcard--feature .pcard-title { font-size: 28px; }
-    .pcard--feature .pcard-blurb { font-size: 15.5px; max-width: 58ch; }
+  /* Where :has() is supported the focus ring is drawn round the card, which is the link's real target. */
+  @supports selector(:has(a)) {
+    .pcard:has(.pcard-title a:focus-visible) { outline: 2px solid var(--navy); outline-offset: 3px; border-color: var(--navy); }
+    .pcard-title a:focus-visible { outline: 0; color: var(--navy); }
   }
+
+  .pcard-blurb { font: 400 14.5px/1.65 var(--f-ui); color: var(--text); margin: 0 0 20px; max-width: 62ch; }
+
+  .pcard-counts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; align-items: start;
+    margin: 0 24px; padding: 16px 0 0; border-top: 1px solid var(--hairline);
+  }
+  .pcard-counts dt { font: 500 20px/1.15 var(--f-mono); color: var(--navy); font-variant-numeric: tabular-nums; margin: 0; }
+  .pcard-counts dd { font: 400 12px/1.4 var(--f-ui); color: var(--muted); margin: 4px 0 0; }
+
+  .pcard-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px;
+    margin: 0; padding: 18px 24px 22px;
+  }
+  /* Status: the mark is filled when the work is frozen or released and a ring while it is in progress,
+     as on the project page; the words say which. */
+  .pcard-state { display: inline-flex; align-items: center; gap: 6px; font: 400 12.5px/1.4 var(--f-ui); color: var(--muted); }
+  .pcard-state::before { content: ''; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--grade-medium); flex: none; }
+  .pcard-state--frozen::before, .pcard-state--released::before { border-color: var(--grade-high); background: var(--grade-high); }
+  .pcard-go { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.4 var(--f-ui); color: var(--navy); margin-left: auto; }
+  .pcard-go svg { flex: none; }
+
+  /* Side by side (CardRow decides when): the four rows become the row's rows. */
+  @supports (grid-template-rows: subgrid) {
+    @container cards (min-width: 700px) {
+      :global(.card-row--pair) > .pcard { grid-row: span 4; grid-template-rows: subgrid; }
+    }
+    @container cards (min-width: 1060px) {
+      :global(.card-row--trio) > .pcard { grid-row: span 4; grid-template-rows: subgrid; }
+    }
+  }
+  /* Three-up the measure is short: the title steps down so a long one keeps to four lines. */
+  @container cards (min-width: 1060px) {
+    :global(.card-row--trio) .pcard-title { font-size: 21px; }
+  }
+
+  /* A row too narrow for its columns: each card runs the full width, plate beside text, with the
+     counts and the status beneath them across the card, so neither column is left with a dead end. */
+  @media (min-width: 641px) {
+    @container cards (max-width: 699.98px) {
+      :global(.card-row--pair) > .pcard { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto; }
+      :global(.card-row--pair) > .pcard > :global(.pfig) { grid-column: 1; grid-row: 1; border-bottom: 0; border-right: 1px solid var(--hairline); }
+      :global(.card-row--pair) > .pcard > .pcard-text { grid-column: 2; grid-row: 1; }
+      :global(.card-row--pair) > .pcard > :is(.pcard-counts, .pcard-foot) { grid-column: 1 / -1; }
+      :global(.card-row--pair) > .pcard > .pcard-counts { margin: 0; padding: 16px 24px 0; }
+    }
+    @container cards (max-width: 1059.98px) {
+      :global(.card-row--trio) > .pcard { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto; }
+      :global(.card-row--trio) > .pcard > :global(.pfig) { grid-column: 1; grid-row: 1; border-bottom: 0; border-right: 1px solid var(--hairline); }
+      :global(.card-row--trio) > .pcard > .pcard-text { grid-column: 2; grid-row: 1; }
+      :global(.card-row--trio) > .pcard > :is(.pcard-counts, .pcard-foot) { grid-column: 1 / -1; }
+      :global(.card-row--trio) > .pcard > .pcard-counts { margin: 0; padding: 16px 24px 0; }
+    }
+  }
+
   @media (max-width: 640px) {
-    .pcard-body { padding: 20px 22px 24px; }
+    .pcard-text { padding: 18px 20px 0; }
     .pcard-title { font-size: 21px; }
-    .pcard-art img { height: 150px; }
+    .pcard-counts { margin: 0 20px; column-gap: 12px; }
+    .pcard-foot { padding: 16px 20px 20px; }
   }
 </style>

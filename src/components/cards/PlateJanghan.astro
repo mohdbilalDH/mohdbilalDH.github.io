@@ -1,0 +1,50 @@
+---
+// 長恨 1927: the museum's photographs of the two front covers, whole, on the edition's paper ground.
+// They are KOGL Type 4 (attribution, non-commercial, no alteration): contained, never cropped,
+// recoloured or overlaid, and credited in the caption. The publication dates are read from the two
+// colophons in the edition's own transcription (src/data/jh/items.json), not typed here; if an
+// issue's colophon is not in the tracked data, its date is left out.
+import PlateFrame from './PlateFrame.astro';
+import jh from '../../data/jh/items.json';
+
+interface Props { eager?: boolean }
+const loading = Astro.props.eager ? 'eager' : 'lazy';
+
+type Blk = { kind: string; lines: string[] };
+const HAN: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+const han = (s: string) => {
+  if (!s.includes('十')) return HAN[s];
+  const [t, u] = s.split('十');
+  return (t ? HAN[t] : 1) * 10 + (u ? HAN[u] : 0);
+};
+/** The colophon's 發行 line, e.g. 昭和二年一月十日 發行 (Shōwa 2 = 1927). */
+const issued = (issue: 'jh01' | 'jh02') => {
+  const list = ((jh as Record<string, { blocks?: Blk[] }[]>)[issue] ?? []);
+  for (const it of list) for (const b of it.blocks ?? []) if (b.kind === 'colophon') for (const l of b.lines) {
+    const m = l.match(/^昭和(.+?)年(.+?)月(.+?)日\s*發行$/);
+    if (!m) continue;
+    const [y, mo, d] = [han(m[1]), han(m[2]), han(m[3])];
+    if ([y, mo, d].every((n) => Number.isInteger(n)))
+      return new Date(Date.UTC(1925 + y, mo - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+  return null;
+};
+const d1 = issued('jh01'), d2 = issued('jh02');
+---
+<PlateFrame paper>
+  <div class="covers" data-plate="janghan" data-issued-1={d1} data-issued-2={d2}>
+    <img src="/janghan/assets/jh01-cover-emuseum.jpg" width="900" height="1350" loading={loading}
+      srcset="/images/jh01-cover-600.webp 600w, /janghan/assets/jh01-cover-emuseum.jpg 900w" sizes="(min-width: 1100px) 190px, 130px"
+      alt="Front cover of 長恨, January 1927: the title in two red discs, and below it a halftone photograph of a woman in hanbok seated inside a domed birdcage." />
+    <img src="/janghan/assets/jh02-cover-emuseum.jpg" width="900" height="1350" loading={loading}
+      alt="Front cover of 長恨, February 1927: the title in red, and a blue line block of two women, one in hanbok and one in Western dress with bobbed hair, clasping hands before a rising sun." />
+  </div>
+  <Fragment slot="caption">
+    Front covers of issue 1{d1 && ` (${d1})`} and issue 2{d2 && ` (${d2})`}. Photographs: National Museum of Korean
+    Contemporary History, KOGL Type 4, shown whole.
+  </Fragment>
+</PlateFrame>
+<style>
+  .covers { position: absolute; inset: 7% 0; display: flex; justify-content: center; gap: 3%; }
+  .covers img { display: block; height: 100%; width: auto; max-width: none; }
+</style>

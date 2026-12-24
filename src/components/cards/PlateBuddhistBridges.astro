@@ -1,0 +1,72 @@
+---
+// Buddhist Bridges: every carried mediator as one mark on a linear time axis, stacked from the
+// baseline, above the cohort strip that Chronology.astro draws (same axis, same cohort colours, the
+// Chosŏn band as a dotted line with nothing above it). A solid bar is a documented lifespan (birth and
+// death both recorded); a hollow mark is a person dated by active years or by a birth year alone.
+// Dates and cohorts come from people.json, the band limits from core.json; nothing is typed here.
+import PlateFrame from './PlateFrame.astro';
+import PlateKey from './PlateKey.astro';
+import core from '../../data/core.json';
+import story from '../../data/story.json';
+import peopleData from '../../data/people.json';
+
+const bands = core.bands;
+const T0 = bands[0].start, T1 = bands[bands.length - 1].end, LAST = T1 - 1;
+const X0 = 24, X1 = 376, BASE = 150, H = 6, PITCH = 10, PAD = 1.6;
+const x = (yr: number) => X0 + ((yr - T0) / (T1 - T0)) * (X1 - X0);
+const int = (s?: string | null) => (s ? parseInt(s, 10) : null);
+
+const lives = peopleData.people.map((p) => {
+  const b = int(p.birth), d = int(p.death), fs = int(p.floruit?.[0]), fe = int(p.floruit?.[1]);
+  const documented = b != null && d != null;
+  const s = documented ? b : fs ?? b, e = documented ? d : fe ?? s;
+  return { id: p.id, band: p.band, s: s as number, e: e as number, documented, x1: 0, x2: 0, row: 0 };
+}).sort((a, b) => a.s - b.s || a.e - b.e);
+if (lives.some((l) => l.s == null) || lives.length !== core.counts.people_carried)
+  throw new Error('card plate: people.json and core.json disagree on the carried mediators');
+const sizes = story.cohort_sizes as Record<string, number>;
+for (const b of bands)
+  if (lives.filter((l) => l.band === b.id).length !== sizes[b.id]) throw new Error(`card plate: cohort ${b.id} does not match story.json`);
+
+// Pack the marks into rows from the baseline up: each takes the lowest row that is free at its start.
+const ends: number[] = [];
+for (const l of lives) {
+  let x1 = x(l.s), x2 = x(l.e);
+  if (x2 - x1 < H) { const m = (x1 + x2) / 2; x1 = m - H / 2; x2 = m + H / 2; }
+  let r = ends.findIndex((end) => end + PAD <= x1);
+  if (r < 0) { r = ends.length; ends.push(0); }
+  ends[r] = x2; l.row = r; l.x1 = x1; l.x2 = x2;
+}
+const empty = bands.filter((b) => sizes[b.id] === 0);
+// Axis labels: the first year, and the two years that bound the empty band. The last year is in the
+// caption: on a phone its label would run into the one before it.
+const ticks = [T0, ...empty.flatMap((b) => [b.start, b.end])];
+const SY = 158, SH = 7;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+---
+<PlateFrame>
+  <svg class="pl" viewBox="0 0 400 200" aria-hidden="true" focusable="false" data-plate="buddhist-bridges" data-n={lives.length}>
+    {lives.map((l) => (
+      <rect class="life" data-id={l.id} data-band={l.band} data-s={l.s} data-e={l.e} data-doc={l.documented ? '1' : '0'}
+        x={r2(l.x1 + (l.documented ? 0 : 0.6))} y={r2(BASE - l.row * PITCH - H + (l.documented ? 0 : 0.6))}
+        width={r2(l.x2 - l.x1 - (l.documented ? 0 : 1.2))} height={l.documented ? H : H - 1.2} rx={H / 2}
+        fill={l.documented ? 'var(--navy)' : 'var(--ground)'} stroke={l.documented ? 'none' : 'var(--navy)'} stroke-width="1.2" />
+    ))}
+    {bands.map((b) => sizes[b.id] === 0
+      ? <line class="cohort cohort--void" data-band={b.id} x1={r2(x(b.start) + 4)} x2={r2(x(b.end) - 4)} y1={SY + SH / 2} y2={SY + SH / 2}
+          stroke="var(--void)" stroke-width="2.4" stroke-dasharray="0.1 5.4" stroke-linecap="round" />
+      : <rect class="cohort" data-band={b.id} data-n={sizes[b.id]} x={r2(x(b.start) + 0.4)} y={SY} width={r2(x(b.end) - x(b.start) - 0.8)} height={SH} rx="1.5"
+          fill={`var(--${b.id.toLowerCase()})`} stroke="var(--navy)" stroke-width="0.6" />)}
+  </svg>
+  {ticks.map((t, i) => (
+    <span class:list={['pl-t', { 'pl-t--c': i > 0 }]} style={`left:${r2(x(t) / 4)}%;top:${(SY + SH + 6) / 2}%`}>{t}</span>
+  ))}
+  <Fragment slot="caption">
+    {lives.length} mediators on one time axis, {T0}–{LAST}:
+    <PlateKey label="documented lifespan,"><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0" y="2" width="14" height="6" rx="3" fill="var(--navy)" /></svg></PlateKey>
+    <PlateKey label="active years or birth year only."><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.6" y="2.6" width="12.8" height="4.8" rx="2.4" fill="none" stroke="var(--navy)" stroke-width="1.2" /></svg></PlateKey>
+    {empty.map((b) => (
+      <PlateKey label={`Chosŏn, ${b.start}–${b.end}: no carried records.`}><svg viewBox="0 0 14 10" aria-hidden="true"><line x1="1.5" x2="12.5" y1="5" y2="5" stroke="var(--void)" stroke-width="2.4" stroke-dasharray="0.1 5.4" stroke-linecap="round" /></svg></PlateKey>
+    ))}
+  </Fragment>
+</PlateFrame>

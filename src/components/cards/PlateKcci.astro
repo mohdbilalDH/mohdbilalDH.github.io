@@ -1,0 +1,52 @@
+---
+// Heritage at KCC India: programme editions per year in the grammar of KcciTimeline.astro. A navy
+// column is the year's editions; the yellow part rising from the baseline is the editions with
+// heritage (a subset, never added on top); the hatched part at the head is the editions whose content
+// is unknown; the partial final year is hollow with a dashed outline. Every height comes from kcci.json.
+import PlateFrame from './PlateFrame.astro';
+import PlateKey from './PlateKey.astro';
+import D from '../../data/kcci.json';
+
+const T = D.timeline, ys = T.years;
+if (ys.reduce((a, y) => a + y.editions, 0) !== D.counts.editions) throw new Error('card plate: kcci.json years do not sum to the editions count');
+
+const X0 = 24, X1 = 376, Y0 = 34, Y1 = 166;
+const max = Math.max(...ys.map((y) => y.editions));
+const slot = (X1 - X0) / ys.length, BW = slot - 7;
+const bx = (i: number) => X0 + i * slot + 3.5;
+const h = (v: number) => (v / max) * (Y1 - Y0);
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const peak = ys.reduce((a, b) => (b.editions > a.editions ? b : a));
+const first = ys[0].year, last = ys[ys.length - 1].year;
+---
+<PlateFrame>
+  <svg class="pl" viewBox="0 0 400 200" aria-hidden="true" focusable="false" data-plate="kcci-heritage">
+    <defs>
+      <pattern id="plk-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="4" height="4" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="4" stroke="var(--muted)" stroke-width="1.6" />
+      </pattern>
+    </defs>
+    <line x1={X0} x2={X1} y1={Y1} y2={Y1} stroke="var(--muted)" stroke-width="0.8" />
+    {ys.map((y, i) => {
+      const partial = y.year === T.partial_year, x = bx(i) + 0.5, w = BW - 1, top = Y1 - h(y.editions);
+      return (
+        <g class="col" data-year={y.year} data-editions={y.editions} data-heritage={y.heritage} data-unknown={y.unknown} data-partial={partial ? '1' : '0'}>
+          <rect class="ed" x={r2(x)} y={r2(top)} width={r2(w)} height={r2(h(y.editions))} fill={partial ? 'var(--ground)' : 'var(--navy)'}
+            stroke="var(--navy)" stroke-width="1" stroke-dasharray={partial ? '3 2' : undefined} />
+          {y.unknown > 0 && <rect class="unk" x={r2(x)} y={r2(top)} width={r2(w)} height={r2(h(y.unknown))} fill="url(#plk-hatch)" stroke="var(--navy)" stroke-width="1" />}
+          {y.heritage > 0 && <rect class="her" x={r2(x)} y={r2(Y1 - h(y.heritage))} width={r2(w)} height={r2(h(y.heritage))} fill="var(--yellow)" stroke="var(--navy)" stroke-width="1" />}
+        </g>
+      );
+    })}
+  </svg>
+  <span class="pl-t" style={`left:${X0 / 4}%;top:${(Y1 + 8) / 2}%`}>{first}</span>
+  <span class="pl-t pl-t--r" style={`left:${X1 / 4}%;top:${(Y1 + 8) / 2}%`}>{last}</span>
+  <span class="pl-t pl-t--up pl-t--v" style={`left:${r2((bx(ys.indexOf(peak)) + BW / 2) / 4)}%;top:${r2((Y1 - h(peak.editions) - 5) / 2)}%`}>{peak.editions}</span>
+  <Fragment slot="caption">
+    Programme editions per year, {first}–{last}:
+    <PlateKey label="all programme editions,"><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="9" fill="var(--navy)" stroke="var(--navy)" /></svg></PlateKey>
+    <PlateKey label="with heritage,"><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="9" fill="var(--yellow)" stroke="var(--navy)" /></svg></PlateKey>
+    <PlateKey label="content unknown,"><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="9" fill="url(#plk-hatch)" stroke="var(--navy)" /></svg></PlateKey>
+    <PlateKey label={`partial year (${T.partial_year}).`}><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="9" fill="var(--ground)" stroke="var(--navy)" stroke-dasharray="3 2" /></svg></PlateKey>
+  </Fragment>
+</PlateFrame>

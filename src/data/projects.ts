@@ -1,6 +1,8 @@
-// Project registry. The card fields (category, yearLabel, art, overlay) drive the home and
-// projects-page cards; the project fields (kind, question, finding, version, summaryKo, explore)
-// drive the project pages themselves. Adding a project means one entry here plus its pages.
+// Project registry. The card fields (category, kind, dates, stateShort, blurb, counts) drive the home
+// and projects-page cards; the project fields (question, finding, version, summaryKo, explore) drive
+// the project pages themselves. A card's plate is drawn from the project's data files by a component
+// in src/components/cards/, chosen by slug in ProjectCard.astro. Adding a project means one entry
+// here, its pages, and its plate.
 
 import jhItems from './jh/items.json';
 import jhPeople from './jh/people.json';
@@ -23,17 +25,13 @@ export type Project = {
   method: string;
   state: State;
   stateLabel: string;
-  /** Short form for cards, where the meta row must stay on one line. */
+  /** Short form for the status line of the card. */
   stateShort: string;
   tags: string[];
+  /** Which row of cards the project sits in. */
   category: Category;
-  yearLabel: string;
-  art: string;
-  /** What the card image actually shows. Alt text describes the thing, not the project. */
-  artAlt: string;
-  overlay: 1 | 2 | 3 | 4;
 
-  /** What kind of scholarly output this is. Shown on the project page, not on the card. */
+  /** What kind of scholarly output this is. Shown on the card and on the project page. */
   kind: Kind;
   /** The span the project covers. */
   dates: string;
@@ -94,7 +92,6 @@ export const projects: Project[] = [
     version: 'Edition 2.0 (December 2026)',
     tags: ['Digital edition', 'diplomatic transcription', 'prosopography', 'Korean colonial print culture'],
     category: 'editions',
-    yearLabel: '1927 · edition 2.0',
     blurb:
       `The first issue of a 1927 kisaeng magazine transcribed from the original pages, with every name, place and press notice graded by evidence: ${jhTexts} texts, ${jhPeople.length} names, ${jhPlaces.length} places.`,
     counts: [
@@ -102,9 +99,6 @@ export const projects: Project[] = [
       { n: String(jhPeople.length), unit: 'names examined' },
       { n: String(jhPlaces.length), unit: 'places graded' },
     ],
-    art: '/art/janghan.png',
-    artAlt: 'The two surviving 1927 issues of 長恨 photographed side by side: a woman seated inside a birdcage, and two women in hanbok and Western dress beneath a rising sun.',
-    overlay: 1,
     summaryKo:
       '1927년 1월과 2월 경성 장한사에서 기생들의 이름으로 발행된 잡지 『장한(長恨)』의 비평적 디지털 편집본입니다. 창간호는 2009년 재조판본이 아니라 1927년 지면 스캔에서 새로 전사했으며, 당시의 표기와 띄어쓰기를 그대로 두고 불확실한 글자와 판독 불가 글자를 표시했습니다. 판권장에는 편집 겸 발행인 김보패가 적혀 있고, 1926~27년의 신문 기사는 김은희, 김기화 등 여성의 이름만을 전합니다. 최서해가 편집했다는 통설은 1933년 이후의 자료에 근거한 것으로, 당대 자료로는 확인되지 않았습니다. 서명은 저자성의 증거가 아니라 “그 이름으로 발표되었다”는 사실로만 기록하며, 인물 비정에는 확정·개연·가능·미상의 등급을 붙였습니다. 전사는 기계 보조로 이루어졌고 아직 사람의 교정을 거치지 않았습니다. 2월호는 1927년 지면을 확보하지 못해 목차만 제시합니다.',
   },
@@ -131,7 +125,6 @@ export const projects: Project[] = [
     doiConcept: '10.5281/zenodo.22770859',
     tags: ['Prosopography', 'timeline', 'network', 'Python + Astro', 'data CC-BY-4.0'],
     category: 'editions',
-    yearLabel: '300–2026 · Dataset v3.0 frozen',
     blurb:
       'A source-graded prosopography of documented mediators of India–Korea Buddhist exchange across sixteen centuries, with a page for every person and every excluded candidate retained.',
     counts: [
@@ -139,9 +132,6 @@ export const projects: Project[] = [
       { n: '187', unit: 'graded sources' },
       { n: '6', unit: 'cohorts' },
     ],
-    art: '/art/buddhist-bridges.png',
-    artAlt: 'Route ribbons for the eight journeys whose intermediate stations the sources record, running between Korea, China, Central Asia, Tibet, India and Persia.',
-    overlay: 3,
     summaryKo:
       '인도와 한국 사이의 불교 교류를 매개한 인물들을 300년부터 2026년까지 문헌 근거에 따라 기록한 소규모 프로소포그래피입니다. 총 76명을 검토하여 불교 관련성 기준을 통과한 43명을 본 데이터셋에 포함했고, 41건의 이동, 30건의 텍스트, 31개 기관, 19건의 사건이 187개의 등급화된 사료 위에 놓여 있습니다. 수집 원칙은 하나입니다. 문헌 증거 없이 어떤 관계도 "영향"으로 기록하지 않으며, 두 나라 모두와 관련이 있다는 사실만으로는 영향이 되지 않습니다. 결과는 연속된 하나의 다리가 아니라 다섯 개의 짧은 다리이며, 조선 시대 500년(1392–1900)에는 기준을 충족하는 기록이 하나도 없습니다. 이 영(零)은 명시된 포함 기준 아래에서의 발견이며, 접촉이 전혀 없었다는 주장이 아닙니다. 제외된 11명의 후보는 문서화된 음성 사례로 데이터셋에 남아 있습니다. 모든 기록은 확실성 등급과 연대 정밀도를 함께 가지며, 안전한 연대가 없는 기록은 연표에 놓지 않습니다.',
     explore: {
@@ -172,7 +162,6 @@ export const projects: Project[] = [
     version: 'Source audit v1 (18 August 2026) · print series 2006–2026, 4,796 articles · pilot corpus 50 documents',
     tags: ['Web archives', 'SQLite + FTS5', 'Python', 'metadata-only publishing'],
     category: 'corpora',
-    yearLabel: '2000–2026 · Source audit complete',
     blurb:
       'An audit of what Indian English-language newspaper archives can support as evidence about Korean popular culture, and a corpus being built on it. Counts only: the text is copyrighted.',
     counts: [
@@ -180,9 +169,6 @@ export const projects: Project[] = [
       { n: '6', unit: 'archives audited' },
       { n: '1', unit: 'use of “Hallyu” before 2011' },
     ],
-    art: '/art/hallyu.png',
-    artAlt: 'Coverage bars showing when each newspaper archive begins its licensed full text, from 2005 to 2015, with a marker where online editions enter the index in 2017.',
-    overlay: 2,
     summaryKo:
       '2000년부터 2026년까지 인도 영자 일간지가 한국 대중문화를 어떻게 다루었는지 연구하기 위한 말뭉치 구축 및 자료 가용성 조사입니다. 현재 완료된 것은 프레이밍 분석이 아니라 자료 조사 단계이며, 그 결과 자체가 하나의 발견입니다. 라이선스 전문 검색(ProQuest: Times of India, Hindustan Times, Indian Express)에서 2000–2010년 한국 관련 기사는 10,146건이지만 "Hallyu" 또는 "Korean wave"라는 단어는 전 기간에 걸쳐 단 1회 나타납니다. 인터넷 아카이브를 통한 The Hindu 독립 수집에서도 문화 맥락의 한류 표제어는 0건으로, 같은 결과가 독립적으로 확인되었습니다. 지면판만으로 집계한 2006–2026년 계열(4,796건)에서 곡선이 꺾이는 지점은 2017년이 아니라 2018–19년이며, 2017년은 오히려 국지적 저점입니다. 또한 각 신문의 전문 수록 개시 연도가 서로 다르고 2017년부터 온라인판이 색인에 들어오기 때문에 기사 수의 증가를 곧 인기의 증가로 읽을 수 없습니다. 신문 본문은 저작권 대상이므로 이 저장소는 메타데이터·빈도·파생 통계만 공개합니다.',
   },
@@ -207,7 +193,6 @@ export const projects: Project[] = [
     version: 'v0.2.0, built 5 November 2026 · 724 occurrences · 1,357 sources · codebook v0.2 (D-01 to D-47)',
     tags: ['Event data', 'Leaflet', 'Python + DuckDB', 'evidence grades', 'data CC-BY-4.0'],
     category: 'corpora',
-    yearLabel: '2012–2025 · First complete build',
     blurb:
       'A register of 724 documented Korean popular-culture occurrences across 34 Indian cities, 2012–2025, read from the Korean Cultural Centre, the Embassy, KOFICE correspondents and the press, each record graded by its evidence and placed on a map.',
     counts: [
@@ -215,9 +200,6 @@ export const projects: Project[] = [
       { n: '34', unit: 'cities' },
       { n: '1,357', unit: 'sources' },
     ],
-    art: '/art/hallyu-india-events.png',
-    artAlt: 'Dot matrix of the All India K-Pop Contest’s rounds by city and year: a single row for New Delhi in 2012 widens to fifteen cities in 2019, a grey band marks three online years, and eleven rows return after 2022.',
-    overlay: 3,
     summaryKo:
       '2012년 주인도한국문화원 개원부터 2025년까지 인도에서 열린 한국 대중문화 행사를 기록한 사료 비판적 행사 대장입니다. 한국문화원과 주인도 한국대사관의 게시물, KOFICE 해외통신원 리포트, 인도 영자 언론과 setlist.fm의 네 채널을 서로 독립적으로 읽어 724건의 행사 발생(occurrence)을 코딩했습니다. 각 기록에는 증거 등급(A: 행사 후 주최 측 외부 자료로 확인, B: 주최 측 자체 사후 기록만 존재, C: 사전 공지만 존재)과 날짜·장소의 정밀도, 기록한 채널을 함께 적었습니다. 지도에 표시되는 것은 일어난 행사가 아니라 기록된 행사입니다. 전인도 케이팝 경연대회는 한국 국가 프로그램이 인도 각지로 뻗어 나간 통로였습니다. 2012년 델리 한 곳에서 시작한 대회는 2019년 15개 도시로 늘었고, 2020–22년에는 지역별 온라인 예선(18–20개 지역)으로 이어지다가 그 뒤 10–11개 도시로 자리를 잡았습니다. 대회 밖의 국가 프로그램은 대부분 델리를 벗어나지 않았습니다. 누구의 기록을 읽느냐에 따라 보이는 것도 달라집니다. 국가 기관이 관여하지 않은 유료 케이팝 콘서트와 팬미팅 42건 가운데 문화원과 대사관 기록에 남은 것은 7건뿐입니다. 반대로 문화원이 주최한 대중문화 행사 260건 중 89건은 주최 측 기록 말고는 어떤 자료도 없습니다. 동북부 인도의 비중은 2017–19년(82건 중 19건)에 가장 높았고, 팬 단체가 국가 브랜드 행사를 주최하거나 공동 주최한 사례는 2019–22년에 몰려 있습니다. 지도의 국경선은 Natural Earth의 인도 관점(India point of view) 자료를 따릅니다. 1차 코딩은 2026년 10월 27일 저자의 위임에 따라 Claude(Anthropic)가 맡았고, 코딩 규칙(D-01~D-47) 전체가 저자의 검토를 기다리고 있습니다. 데이터는 CC BY 4.0, 코드는 MIT로 공개합니다.',
     explore: {
@@ -248,7 +230,6 @@ export const projects: Project[] = [
     version: 'Dataset v1.1',
     tags: ['Heritage diplomacy', 'Content analysis', 'Korea–India'],
     category: 'corpora',
-    yearLabel: '2012–2026 · Article, 2026',
     blurb:
       'A census of the Korean Cultural Centre India’s English and Korean websites, 2012–2026, coded for heritage, Hallyu and India–Korea devices, with a blind human check of the AI coding and a published dataset.',
     counts: [
@@ -256,9 +237,6 @@ export const projects: Project[] = [
       { n: '2,472', unit: 'posts' },
       { n: '589', unit: 'programme editions' },
     ],
-    art: '/art/kcci-heritage.png',
-    artAlt: 'Grouped bars of the share of programme editions in eight content domains across three periods; the heritage bar for 2022–26 is the longest in the chart.',
-    overlay: 2,
     summaryKo:
       '본고는 주인도한국문화원 웹사이트의 영어·한국어 게시물 전체(2012~2026년, 2,472건)를 분석해 문화원이 한류와 함께 한국 유산을 어떻게 소개했는지 살폈다. 코딩은 연구 코드북에 따라 AI 모델이 했고, 독립 코더가 표본을 블라인드 코딩해 검증했다(유산·한류 유무 α≥0.96, 종목명 0.63). 유산은 한류에 밀려나지 않았고 2022~2026년에는 가장 많은 프로그램이 다룬 분야였다. 종목은 한복과 사물놀이에 치우쳤으며 체험형 프로그램이 크게 늘었다. 유네스코 등재 종목을 소개한 문서 중 등재 사실을 밝힌 것은 영어판 36%, 한국어판 22%에 그쳤다. 2020년 이후 특히 2022년부터 케이팝·드라마를 매개로 하거나 한류의 일부로 유산을 소개하는 사례가 늘었다. 한·인도 문화 요소를 짝지은 소개는 초기부터 있었으나 축제 비유는 2022년에야 글에 나타났다. 문화원이 쓴 글에서는 영어판이 한국어판보다 유산을 자주 설명했다. 끝으로 해외문화홍보원과 국가유산청에 제언했다.',
   },

@@ -18,6 +18,11 @@ with Browser() as b:
     check(p.locator(".pcard").count() == 5, "five project entries")
     check(p.locator(".pcard-counts > div").count() == 15, "every entry carries its counts")
     check(p.locator(".pcard-blurb").count() == 5, "every entry states its scope")
+    check(p.evaluate("[...document.querySelectorAll('.card-row')].map(r => r.querySelectorAll(':scope > .pcard').length)") == [2, 3],
+          "the entries sit in a row of two and a row of three, as on the projects page")
+    check(p.locator(".pcard figure.pfig > figcaption.pcap").count() == 5 and p.locator(".pcard a").count() == 5,
+          "every entry has a captioned plate and one link")
+    check(p.locator("img[src^='/art/']").count() == 0, "no card image files: the plates are drawn from the data")
     check(p.locator("a.btn[href='/projects/']").inner_text().strip() == "View all projects »", "view all projects button")
     check(p.locator(".tile").count() >= 6, "news and talk tiles")
     check(p.locator("header nav a[aria-current='page']").text_content().strip() == "Home", "Home is current")

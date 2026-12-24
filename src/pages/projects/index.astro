@@ -12,13 +12,13 @@ import { projects, categories } from '../../data/projects';
     lede="Digital Humanities projects built on documented sources, graded evidence, and reproducible pipelines. Each project publishes its data, its method, and its limits." />
   <section class="band band--flush">
     <div class="wrap">
-      {categories.map((c) => {
+      {categories.map((c, i) => {
         const items = projects.filter((p) => p.category === c.key);
         return (
           <>
             <SectionHeading>{c.title}</SectionHeading>
-            <CardRow cols={items.length === 1 ? 1 : items.length === 2 ? 2 : 3}>
-              {items.map((p) => <ProjectCard project={p} feature={items.length === 1} />)}
+            <CardRow count={items.length}>
+              {items.map((p) => <ProjectCard project={p} eager={i === 0} />)}
             </CardRow>
           </>
         );
@@ -32,5 +32,5 @@ import { projects, categories } from '../../data/projects';
   </section>
 </Base>
 <style>
-  .closing { margin-top: 40px; font-size: 14px; line-height: 1.6; }
+  .closing { margin: var(--gap-block) 0 0; font-size: 14px; line-height: 1.6; }
 </style>

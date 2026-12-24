@@ -1,0 +1,69 @@
+---
+// Hallyu in the Indian press: the yearly print series as HallyuSeries.astro draws it (one column a
+// year, stacked by newspaper in the same colours and order, on the same fixed scale), with the two
+// marks of doubt that figure carries: the single-paper collapse treated as a suspected database gap,
+// and the partial final year. Every height comes from hallyu.json; the outline keeps the palest
+// newspaper colour at 3:1 against the ground.
+import PlateFrame from './PlateFrame.astro';
+import PlateKey from './PlateKey.astro';
+import hallyu from '../../data/hallyu.json';
+
+const S = hallyu.print_series, rows = S.rows, anomaly = S.anomaly;
+const papers = S.papers as ('HT' | 'TOI' | 'IE')[];
+const names = S.paper_names as Record<string, string>;
+const FILL: Record<string, string> = { HT: 'var(--b4)', TOI: 'var(--b1)', IE: 'var(--b2)' };
+if (rows.reduce((a, r) => a + r.total, 0) !== S.total) throw new Error('card plate: hallyu.json print series does not sum to its total');
+
+const X0 = 24, X1 = 376, Y0 = 30, Y1 = 166;
+const YMAX = Math.ceil(Math.max(...rows.map((r) => r.total)) / 250) * 250;
+const slot = (X1 - X0) / rows.length, BW = slot - 4.4;
+const bx = (i: number) => X0 + i * slot + 2.2;
+const h = (v: number) => (v / YMAX) * (Y1 - Y0);
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const peak = rows.reduce((a, b) => (b.year === S.partial_year ? a : b.total > a.total ? b : a));
+const iOf = (year: number) => rows.findIndex((r) => r.year === year);
+const first = rows[0].year, last = rows[rows.length - 1].year;
+---
+<PlateFrame>
+  <svg class="pl" viewBox="0 0 400 200" aria-hidden="true" focusable="false" data-plate="hallyu-indian-press">
+    <defs>
+      <pattern id="plp-suspect" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="5" height="5" fill="var(--ground)" /><rect width="2.2" height="5" fill="var(--b1)" />
+      </pattern>
+      <pattern id="plp-partial" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="5" height="5" fill="var(--ground)" /><rect width="2.2" height="5" fill="var(--muted)" />
+      </pattern>
+    </defs>
+    <line x1={X0} x2={X1} y1={Y1} y2={Y1} stroke="var(--muted)" stroke-width="0.8" />
+    {rows.map((r, i) => {
+      const partial = r.year === S.partial_year;
+      let acc = 0;
+      return (
+        <g class="col" data-year={r.year} data-total={r.total}>
+          {papers.map((p) => {
+            const v = r[p] as number, y = Y1 - h(acc + v);
+            acc += v;
+            const suspect = r.year === anomaly.year && p === anomaly.paper;
+            return v > 0 && (
+              <rect class="seg" data-paper={p} data-v={v} data-mark={partial ? 'partial' : suspect ? 'suspect' : 'solid'}
+                x={r2(bx(i))} y={r2(y)} width={r2(BW)} height={r2(h(v))}
+                fill={partial ? 'url(#plp-partial)' : suspect ? 'url(#plp-suspect)' : FILL[p]} stroke="var(--navy)" stroke-width="0.6" />
+            );
+          })}
+        </g>
+      );
+    })}
+  </svg>
+  <span class="pl-t" style={`left:${X0 / 4}%;top:${(Y1 + 8) / 2}%`}>{first}</span>
+  <span class="pl-t pl-t--c" style={`left:${r2((bx(iOf(anomaly.year)) + BW / 2) / 4)}%;top:${(Y1 + 8) / 2}%`}>{anomaly.year}</span>
+  <span class="pl-t pl-t--r" style={`left:${X1 / 4}%;top:${(Y1 + 8) / 2}%`}>{last}</span>
+  <span class="pl-t pl-t--up pl-t--v" style={`left:${r2((bx(iOf(peak.year)) + BW / 2) / 4)}%;top:${r2((Y1 - h(peak.total) - 5) / 2)}%`}>{peak.total}</span>
+  <Fragment slot="caption">
+    Print articles per year, {first}–{last}:
+    {papers.map((p) => (
+      <PlateKey label={`${names[p]},`}><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="9" fill={FILL[p]} stroke="var(--navy)" stroke-width="0.8" /></svg></PlateKey>
+    ))}
+    <PlateKey label={`suspected database gap (${anomaly.year}),`}><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="9" fill="url(#plp-suspect)" stroke="var(--navy)" stroke-width="0.8" /></svg></PlateKey>
+    <PlateKey label={`partial year (${S.partial_year}).`}><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="9" fill="url(#plp-partial)" stroke="var(--navy)" stroke-width="0.8" /></svg></PlateKey>
+  </Fragment>
+</PlateFrame>

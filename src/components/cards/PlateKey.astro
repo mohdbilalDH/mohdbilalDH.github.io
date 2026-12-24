@@ -1,0 +1,9 @@
+---
+// One entry of a plate's key, inside the caption: the mark (slotted) and its label. A short label
+// stays on one line with its mark; a long one may wrap, but its mark is held to its first word, so
+// the two never part at a line end.
+interface Props { label: string }
+const { label } = Astro.props;
+const [first, ...rest] = label.length <= 24 ? [label] : label.split(' ');
+---
+{' '}<span class="pk"><slot />{first}</span>{rest.length ? ` ${rest.join(' ')}` : ''}
