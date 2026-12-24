@@ -87,10 +87,13 @@ const name = personName(p);
 </Janghan>
 
 <style>
+  /* the facts are a ruled block, not running text: they run to the column's edge like the ledgers under them */
+  .jh-head .jh-prose { max-width: none; }
+  .jh-head .jh-prose > p { max-width: var(--jh-measure); }
   .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 28px; margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--jh-rule); }
   .who dt { font: 500 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); }
   .who dd { margin: 4px 0 0; font-size: 16px; }
-  .ev { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); max-width: 46em; }
+  .ev { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); }
   .ev li { padding: 16px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); }
   .ev p { margin: 0 0 6px; font-size: 16px; line-height: 1.6; }
   .ev blockquote { margin: 6px 0 8px 1.5em; font: 400 16px/1.8 var(--f-jh-han); }

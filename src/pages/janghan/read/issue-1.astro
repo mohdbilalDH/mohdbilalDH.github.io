@@ -29,10 +29,14 @@ import { items, slug, plain, pagesOf, mark, pendingOf } from '../../../lib/jh';
   <div class="jh-band jh-band--leaf">
     <div class="wrap whole">
       {items.map((i) => (
-        <section id={slug(i.id)}>
-          <h2 lang="ko"><a href={`/janghan/read/${slug(i.id)}/`}>{plain(i.title) || i.kind}</a></h2>
-          <p class="jh-note">{i.id} · {pagesOf(i)}{i.byline && <> · printed byline <span lang="ko" set:html={mark(i.byline)} /></>}</p>
-          {i.withheld ? <p class="jh-note">Text withheld: <a href="/janghan/method/#rights">possibly in copyright</a>.</p> : <><JhPending entries={pendingOf(i)} /><JhText item={i} /></>}
+        <section id={slug(i.id)} class="jh-split">
+          <div class="whole__h">
+            <h2 lang="ko"><a href={`/janghan/read/${slug(i.id)}/`}>{plain(i.title) || i.kind}</a></h2>
+            <p class="jh-note">{i.id} · {pagesOf(i)}{i.byline && <> · printed byline <span lang="ko" set:html={mark(i.byline)} /></>}</p>
+          </div>
+          <div class="whole__t">
+            {i.withheld ? <p class="jh-note">Text withheld: <a href="/janghan/method/#rights">possibly in copyright</a>.</p> : <><JhPending entries={pendingOf(i)} /><JhText item={i} /></>}
+          </div>
         </section>
       ))}
     </div>
@@ -40,8 +44,17 @@ import { items, slug, plain, pagesOf, mark, pendingOf } from '../../../lib/jh';
 </Janghan>
 
 <style>
-  .whole section { padding: 40px 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 70px; }
+  /* Each record is a row of the edition's split: its title and reference on the left, where they stay in
+     view under the section bar while a long text is read, and the text on the right at its own measure. */
+  .whole section { padding: 32px 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 70px; }
+  .whole section:first-child { padding-top: 0; }
+  .whole section:last-child { padding-bottom: 0; border-bottom: 0; }
   .whole h2 { font: 700 26px/1.4 var(--f-jh-han); margin: 0 0 4px; }
   .whole h2 a { text-decoration: none; }
-  .whole .jh-note { margin-bottom: 20px; }
+  .whole .jh-note { margin: 0; }
+  .whole__t :global(.jt > .jt-page:first-child) { margin-top: 0; }
+  @media (min-width: 1000px) {
+    .whole__h { position: sticky; top: calc(var(--jh-bar-h) + 24px); }
+    .whole__t { padding-top: 12px; }
+  }
 </style>

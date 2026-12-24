@@ -82,14 +82,14 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
           ))}
         </svg></div>
         <figcaption class="jh-note">
-          Base map: 「京城圖」, 1:10,000, Government-General of Korea Land Survey, surveyed 1915, revised
+          <p>Base map: 「京城圖」, 1:10,000, Government-General of Korea Land Survey, surveyed 1915, revised
           1921, printed 1922; public domain, from
           <a href="https://commons.wikimedia.org/wiki/File:%EA%B2%BD%EC%84%B1%EB%8F%84_(1922).jpg">Wikimedia Commons</a>
-          (original at the Seoul Museum of History). It shows the city five years before the magazine.
-          The sheet was fitted to modern coordinates by eye on {bm.control.length} landmarks; the fit is
+          (original at the Seoul Museum of History). It shows the city five years before the magazine.</p>
+          <p>The sheet was fitted to modern coordinates by eye on {bm.control.length} landmarks; the fit is
           good to about {bm.rms_m} m (worst {bm.worst_m} m). A half-filled point sits at the centre of
-          its 洞 or 町 and could be a few hundred metres from the real building. On a phone, scroll the map sideways.
-          </figcaption>
+          its 洞 or 町 and could be a few hundred metres from the real building. On a phone, scroll the map sideways.</p>
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -108,7 +108,7 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
                 {p.period_address && <p><span lang="ko">{p.period_address}</span>{p.modern_address && <> · now {p.modern_address}</>}</p>}
                 <p>{p.janghan_role}</p>
                 {p.notes && <p class="jh-note">{p.notes}</p>}
-                <p class="jh-note">{p.sources.map((s, i) => <>{i > 0 && ' · '}{s.url ? <a href={s.url}>{s.citation}</a> : s.citation}</>)}</p>
+                <p class="jh-note">{p.sources.map((s, i) => <>{i > 0 && ' · '}{/^https?:\/\//.test(s.url ?? '') ? <a href={s.url}>{s.citation}</a> : s.citation}</>)}</p>
                 {PHOTO[p.id] && (
                   <figure class="gz__ph">
                     <img src={`/janghan/assets/places/${p.id}.jpg`} width="720" height={PHOTO[p.id].h} loading="lazy" alt={PHOTO[p.id].alt} />
@@ -125,9 +125,11 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
 </Janghan>
 
 <style>
-  .gz__ph { margin: 16px 0 8px; max-width: 420px; }
-  .gz__ph img { display: block; width: 100%; height: auto; }
-  .gz__ph figcaption { margin-top: 6px; }
+  /* The photograph keeps its 420px; its caption sits beside it at the foot where the column has room,
+     and under it where it has not, so no strip stays empty to the right of the picture. */
+  .gz__ph { margin: 16px 0 8px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 20px; }
+  .gz__ph img { display: block; flex: 0 1 420px; width: 420px; min-width: 0; max-width: 100%; height: auto; }
+  .gz__ph figcaption { flex: 1 1 190px; margin: 0; }
   .plot { margin: 0; }
   .plot__scroll { overflow-x: auto; }
   .plot svg { display: block; width: 100%; min-width: 860px; height: auto; background: var(--jh-paper); }
@@ -142,11 +144,21 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
   .plot__pt--verified text { fill: var(--jh-paper); }
   .plot a:hover circle:not(.plot__hit), .plot a:focus circle:not(.plot__hit) { stroke: var(--jh-vermilion); stroke-width: 4; }
   .plot figcaption { max-width: 70ch; margin-top: 14px; }
+  .plot figcaption p { margin: 0 0 6px; }
+  .plot figcaption p:last-child { margin: 0; }
+  @media (min-width: 700px) {
+    /* source on the left, accuracy on the right, on the columns of the bands below */
+    .plot figcaption { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--jh-gutter); }
+  }
   .gz { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); }
   .gz li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 12px; padding: 18px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 80px; }
   .gz li:target { background: var(--jh-paper-deep); }
   .gz__n { font: 500 13px var(--f-mono); color: var(--jh-indigo); padding-top: 6px; }
   .gz h3 { margin: 0 0 6px; font: 700 20px/1.3 var(--f-jh-han); }
   .gz h3 small { font: 400 15px var(--f-body); color: var(--jh-muted); margin-left: 8px; }
-  .gz p { margin: 0 0 6px; max-width: 62ch; overflow-wrap: anywhere; }
+  .gz p { margin: 0 0 6px; overflow-wrap: anywhere; }
+  .gz li > div > :last-child { margin-bottom: 0; }
+  @media (max-width: 640px) {
+    .gz li { grid-template-columns: 1.5rem minmax(0, 1fr); gap: 8px; }
+  }
 </style>

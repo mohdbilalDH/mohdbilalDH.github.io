@@ -1,8 +1,16 @@
 ---
-// One essay: heading left, standfirst right, then a single reading column. Slots: default (prose), "sources".
+// One essay: heading left, standfirst right; then each section the same way, its heading in the left
+// column and its text in the right, so the text keeps one left edge from the standfirst to the sources.
+// Slots: default (prose: paragraphs, with an h2 opening each section), "sources".
 import Janghan from './Janghan.astro';
 interface Props { title: string; description: string; n: number; standfirst: string }
 const { title, description, n, standfirst } = Astro.props;
+// The essay is written as flat prose. Cut it at each h2 so a section can be laid out as a row.
+const html = await Astro.slots.render('default');
+const parts = html.split(/(?=<h2[\s>])/).map((part) => {
+  const m = part.match(/^(<h2[\s\S]*?<\/h2>)([\s\S]*)$/);
+  return m ? { h: m[1], body: m[2] } : { h: '', body: part };
+}).filter((x) => x.h || x.body.trim());
 ---
 <Janghan title={`${title} · Essays on 長恨`} description={description} section="essays">
   <header class="jh-head">
@@ -14,12 +22,26 @@ const { title, description, n, standfirst } = Astro.props;
       <div class="jh-prose"><p class="jh-lede">{standfirst}</p><p class="jh-note">Mohd Bilal · December 2026 · <a href="/janghan/method/#machine">How the quoted texts were made</a></p></div>
     </div>
   </header>
-  <article class="jh-band jh-band--leaf"><div class="wrap"><div class="jh-prose essay"><slot /></div></div></article>
+  <article class="jh-band jh-band--leaf">
+    <div class="wrap essay">
+      {parts.map((x) => x.h
+        ? <section class="jh-split essay__s"><Fragment set:html={x.h} /><div class="jh-prose" set:html={x.body} /></section>
+        : <div class="jh-split essay__s essay__s--lead"><div class="jh-prose" set:html={x.body} /></div>)}
+    </div>
+  </article>
   <section class="jh-band"><div class="wrap jh-split"><h2>Sources</h2><div class="jh-prose essay-src"><slot name="sources" /></div></div></section>
 </Janghan>
 
 <style>
-  .essay { margin-inline: auto; }
-  .essay :global(h2) { margin-top: 2em; }
+  .essay__s + .essay__s { margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--jh-rule); }
+  .essay__s :global(h2) { margin: 0; }
+  /* one column: heading and text start at the page's left edge, under the title; the text keeps its measure */
+  @media (max-width: 999px) {
+    .essay__s + .essay__s { margin-top: 32px; padding-top: 32px; }
+  }
+  @media (min-width: 1000px) {
+    .essay__s--lead > .jh-prose { grid-column: 2; }
+    .essay__s :global(h2) { position: sticky; top: calc(var(--jh-bar-h) + 24px); }
+  }
   .essay-src :global(li) { font-size: 15px; overflow-wrap: anywhere; }
 </style>

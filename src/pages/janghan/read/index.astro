@@ -76,7 +76,7 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
         </div>
         <p class="jh-note" id="count" aria-live="polite">{items.length} records</p>
       </div>
-      <ol class="jh-ledger" id="ledger">
+      <ol class="jh-ledger jh-ledger--wide" id="ledger" style="--jh-row-meta: 9rem">
         {items.map((i) => (
           <li data-id={i.id} data-kind={i.kind === 'item' ? 'item' : 'para'} data-text={`${plain(i.title)} ${plain(i.byline ?? '')} ${E[i.id]?.en ?? ''} ${kindLabel(i)}`.toLowerCase()}>
             <a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
@@ -86,7 +86,7 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
                 <small>{E[i.id]?.en ?? kindLabel(i)}</small>
               </span>
               <span class="jh-row__m">
-                {i.byline ? <span lang="ko">{plain(i.byline)}</span> : i.kind === 'item' ? 'unsigned' : kindLabel(i)}
+                {i.byline ? <span lang="ko">{plain(i.byline)}</span> : i.kind === 'item' ? 'unsigned' : E[i.id]?.en ? kindLabel(i) : ''}
               </span>
             </a>
             <p class="hit jh-note" lang="ko" hidden></p>
@@ -127,7 +127,6 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
 
 <style>
   .strip { margin: 0; }
-  .strip h2 { margin-bottom: 20px; }
   .strip__cells { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: 4px; }
   .strip__cells li { margin: 0; }
   .strip__c { display: block; aspect-ratio: 2 / 3; min-height: 24px; border: 1px solid var(--jh-ink); }
@@ -137,7 +136,14 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
   .strip__c--ad { background: var(--jh-vermilion); }
   .strip__c--front { background: var(--jh-rule); }
   .strip__c:hover, .strip__c:focus-visible { outline: 3px solid var(--jh-vermilion-ink); outline-offset: 1px; }
-  .jh-tools { display: grid; gap: 10px; margin-bottom: 28px; }
+  .jh-tools { display: grid; gap: 10px; margin-bottom: var(--jh-stack); }
+  .jh-tools > * { margin: 0; }
+  /* wide: the box, the three filters and the count share one line under the label */
+  @media (min-width: 1000px) {
+    .jh-tools { grid-template-columns: minmax(0, 420px) auto minmax(0, 1fr); column-gap: 24px; align-items: center; }
+    .jh-tools label { grid-column: 1 / -1; }
+    .jh-tools #count { justify-self: end; }
+  }
   .jh-tools .jh-note { margin: 0; }
   .jh-ledger li[hidden] { display: none; }
   .hit mark { background: var(--jh-paper-deep); color: inherit; font-weight: 700; text-decoration: underline 2px var(--jh-vermilion); text-underline-offset: 3px; }

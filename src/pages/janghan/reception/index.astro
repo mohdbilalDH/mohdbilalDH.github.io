@@ -42,10 +42,10 @@ const PRESS: Record<string, [number, number]> = { R00: [828, 1090], R01: [703, 4
     <div class="wrap">
       <ol class="tl">
         {direct.map((r) => (
-          <li id={r.id}>
+          <li id={r.id} class:list={[PRESS[r.id] && 'tl__clip']}>
             <div class="tl__d"><time datetime={r.date}>{fmt(r.date)}</time><span lang="ko">{r.source.split(' (')[0]}</span><span>{r.page}</span>
               {PRESS[r.id] && (
-                <figure class="clip">
+                <figure class="clip" style={`--clip-w: ${Math.min(420, Math.round((560 * PRESS[r.id][0]) / PRESS[r.id][1]))}px`}>
                   <a href={`/janghan/assets/press/${r.id}.jpg`}><img src={`/janghan/assets/press/${r.id}.jpg`} width={PRESS[r.id][0]} height={PRESS[r.id][1]} loading="lazy" alt={`Newspaper clipping, ${r.source.split(' (')[0]}, ${r.date}: ${r.headline_orig}`} /></a>
                   <figcaption>The clipping as printed. Image: 국립중앙도서관 (National Library of Korea), via Wikimedia Commons; public domain.</figcaption>
                 </figure>
@@ -108,15 +108,29 @@ const PRESS: Record<string, [number, number]> = { R00: [828, 1090], R01: [703, 4
 
 <style>
   .tl { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); }
-  .tl li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 5vw, 80px); padding: 36px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 80px; }
+  .tl li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--jh-gutter); padding: 36px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); scroll-margin-top: 80px; }
   .tl__d time { display: block; font: 600 clamp(24px, 2.6vw, 34px)/1.15 var(--f-title); }
   .tl__d span { display: block; font: 500 13px/1.7 var(--f-mono); color: var(--jh-muted); }
   .tl__d span[lang] { font: 700 18px/1.6 var(--f-jh-han); color: var(--jh-vermilion-ink); margin-top: 6px; }
   .tl__b h2 { font: 700 20px/1.4 var(--f-jh-han); margin: 0 0 12px; }
-  .tl__b blockquote { margin: 0 0 14px; font: 400 17px/1.95 var(--f-jh-han); max-width: 34em; }
-  .tl__b p { max-width: 62ch; margin: 0 0 10px; overflow-wrap: anywhere; }
-  .clip { margin: 20px 0 0; max-width: 420px; }
-  .clip img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; object-position: left top; border: 1px solid var(--jh-rule); }
+  /* quotation, gloss and note share the column's right edge (they were capped at three different widths) */
+  .tl__b blockquote { margin: 0 0 14px; font: 400 17px/1.95 var(--f-jh-han); }
+  .tl__b p { margin: 0 0 10px; overflow-wrap: anywhere; }
+  .tl__b > :last-child { margin-bottom: 0; }
+  .tl li:last-child { border-bottom: 0; padding-bottom: 0; }
+  /* A clipping is at most 420px wide and 560px tall. --clip-w is the width that keeps a tall one inside
+     that height, so its frame is the size of the image and holds no empty strip. */
+  .clip { margin: 20px 0 0; max-width: var(--clip-w, 420px); }
+  .clip img { display: block; width: 100%; height: auto; border: 1px solid var(--jh-rule); }
   .clip figcaption { font: 400 12px/1.5 var(--f-ui); color: var(--jh-muted); margin-top: 8px; }
   @media (max-width: 999px) { .tl li { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+  /* tablet: date and source run across the top, and a clipping stands beside the text it is quoted in,
+     so no empty half is left to its right */
+  @media (min-width: 641px) and (max-width: 999px) {
+    .tl li.tl__clip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 var(--jh-gutter); }
+    .tl__clip .tl__d { display: contents; }
+    .tl__clip .tl__d time, .tl__clip .tl__d > span { grid-column: 1 / -1; }
+    .tl__clip .clip { grid-column: 1; margin-top: 16px; }
+    .tl__clip .tl__b { grid-column: 2; margin-top: 16px; }
+  }
 </style>

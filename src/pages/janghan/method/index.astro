@@ -4,6 +4,8 @@ import { items, items2, people, places, reception, PENDING, byId, slug, koRuns }
 const ko = (s: string) => koRuns(s).map(([t, k]) => (k ? `<span lang="ko">${t}</span>` : t.replace(/&/g, '&amp;').replace(/</g, '&lt;'))).join('');
 import limitsRaw from '../../../data/jh/limits.json';
 const limits = limitsRaw as { id: string; limit: string; consequence: string; status: string }[];
+// The limits are kept as plain text with two Markdown marks: `code` and *title*. Show neither mark raw.
+const lim = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replaceAll('`', '').replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
 const both = [...items, ...items2];
 const chars = both.reduce((n, i) => n + i.chars, 0);
@@ -208,7 +210,7 @@ const files = [
       </div>
       <ol class="lim">
         {limits.map((l) => (
-          <li><p><strong>{l.limit}</strong></p><p>{l.consequence.replaceAll('`', '')}</p><p class="jh-note">{l.status}</p></li>
+          <li><p><strong set:html={lim(l.limit)} /></p><p>{l.consequence.replaceAll('`', '')}</p><p class="jh-note">{l.status}</p></li>
         ))}
       </ol>
     </div>
@@ -252,6 +254,6 @@ const files = [
 
 <style>
   .lim { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); counter-reset: l; }
-  .lim li { padding: 16px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); max-width: 46em; }
+  .lim li { padding: 16px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); }  /* the rules run the column's width, like the ledger's */
   .lim p { margin: 0 0 4px; font-size: 16px; line-height: 1.6; }
 </style>

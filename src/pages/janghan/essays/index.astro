@@ -33,7 +33,7 @@ const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
   <section class="jh-band jh-band--leaf">
     <div class="wrap">
-      <ol class="jh-ledger">
+      <ol class="jh-ledger jh-ledger--wide" style="--jh-row-meta: 4rem">
         {essays.map(([s, t, d], n) => (
           <li><a class="jh-row" href={`/janghan/essays/${s}/`}>
             <span class="jh-row__n">{n + 1}</span>
@@ -47,17 +47,19 @@ const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
   <section class="jh-band" id="claims">
     <div class="wrap">
+      <div class="jh-split cl-head">
       <h2>What the scholarship holds, and on what grounds</h2>
       <p class="jh-note cl-note">
         {claims.length} claims from the literature on the magazine, with the evidence each rests on, as
         read for this project. The foundational study is Suh Ji-young (2006). Full references:
         <a href="/janghan/data/janghan-scholarship.bib">bibliography (BibTeX)</a>.
       </p>
+      </div>
       <table class="cl">
         <thead><tr><th scope="col">Claim</th><th scope="col">Made by</th><th scope="col">Rests on</th><th scope="col">How secure</th></tr></thead>
         <tbody>
           {claims.map((c) => (
-            <tr><th scope="row">{c.claim}</th><td>{c.who}</td><td>{c.evidence}</td><td set:html={md(c.security)} /></tr>
+            <tr><th scope="row">{c.claim}</th><td data-label="Made by">{c.who}</td><td data-label="Rests on">{c.evidence}</td><td data-label="How secure" set:html={md(c.security)} /></tr>
           ))}
         </tbody>
       </table>
@@ -66,13 +68,20 @@ const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 </Janghan>
 
 <style>
-  .cl-note { max-width: 70ch; margin-bottom: 24px; }
+  .cl-head { margin-bottom: 28px; }
+  .cl-note { margin: 0; }
+  @media (min-width: 1000px) { .cl-note { padding-top: 8px; } }
   .cl { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
   .cl thead th { text-align: left; font: 500 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); padding: 0 16px 10px 0; border-bottom: 2px solid var(--jh-ink); }
   .cl td, .cl tbody th { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--jh-rule); vertical-align: top; text-align: left; overflow-wrap: anywhere; }
-  .cl tbody th { font-weight: 600; width: 28%; color: var(--jh-ink); }
+  /* the claim is the row's subject: set as text, not as the site's small capital column heading */
+  .cl tbody th { font: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; width: 28%; color: var(--jh-ink); }
   @media (max-width: 768px) {
     .cl, .cl tbody, .cl tr, .cl td, .cl tbody th { display: block; width: auto; } .cl thead { display: none; }
     .cl td, .cl tbody th { border: 0; padding: 2px 0; } .cl tr { padding: 14px 0; border-bottom: 1px solid var(--jh-rule); }
+    /* the column headings are hidden here, so each line carries its own */
+    .cl td { position: relative; padding-left: calc(6.5rem + 12px); }
+    .cl td::before { content: attr(data-label); position: absolute; left: 0; top: 2px; font: 500 12px/1.9 var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--jh-muted); }
+    .cl tbody th { margin-bottom: 4px; }
   }
 </style>

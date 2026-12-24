@@ -64,7 +64,7 @@ const notice = PENDING.filter((r) => r.key === 'jh02');
     <section class="jh-band jh-band--leaf">
       <div class="wrap">
         <h2>The text</h2>
-        <ol class="jh-ledger">
+        <ol class="jh-ledger jh-ledger--wide" style="--jh-row-meta: 14rem">
           {items2.map((i) => (
             <li><a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
               <span class="jh-row__n">{i.w2_no ?? '·'}</span>
@@ -84,7 +84,7 @@ const notice = PENDING.filter((r) => r.key === 'jh02');
         Source: Yonsei University Library, article-level catalogue of its copy, retrieved August 2026.
         Titles are spelled as catalogued, which is not always as printed.
       </p>
-      <ol class="jh-ledger">
+      <ol class="jh-ledger jh-ledger--cols">
         {list.map((b) => (
           <li><a class="jh-row" href={b.source_url}>
             <span class="jh-row__n">{b.yonsei_no}</span>

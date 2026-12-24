@@ -150,11 +150,14 @@ const first = (i: (typeof items)[number]) => plain(i.blocks.filter((b) => b.kind
   .printer { margin: 28px 0 0; }
   .printer img { display: block; width: 100%; height: auto; }
   .printer figcaption { font: 400 13px/1.5 var(--f-ui); color: var(--jh-muted); margin-top: 8px; }
-  .covers { padding-bottom: 40px; }
-  .covers__in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 5vw, 80px); }
+  .covers__in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jh-stack) var(--jh-gutter); }
   .covers figure { margin: 0; }
   .covers img { display: block; width: 100%; height: auto; }
-  .covers figcaption { margin-top: 16px; font-size: 15px; line-height: 1.65; max-width: 46ch; }
-  .covers__credit { color: var(--jh-on-night); margin: 32px 0 0; max-width: 90ch; opacity: 0.85; }
-  @media (max-width: 640px) { .covers__in { grid-template-columns: minmax(0, 1fr); } }
+  /* each caption runs the width of its cover, and the credit sits in the same two columns under them */
+  .covers figcaption { margin-top: 16px; font-size: 15px; line-height: 1.65; }
+  .covers__credit { color: var(--jh-on-night); margin: 28px 0 0; opacity: 0.85; columns: 2; column-gap: var(--jh-gutter); }
+  @media (max-width: 640px) {
+    .covers__in { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+    .covers__credit { columns: auto; }
+  }
 </style>
