@@ -6,10 +6,7 @@ from _lib import BASE, ROUTES, Browser
 
 AXE = (Path(__file__).resolve().parents[2] / "node_modules/axe-core/axe.min.js").read_text()
 RUN = "axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}).then(r=>r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target.join(' ')]))"
-# shortcut: the three older project pages (/projects/<slug>/...) have known faults (scroll regions without
-# keyboard focus, a badge's contrast, the events map's year buttons under 24px, links inside an svg role=img);
-# add them back here once those are fixed on master.
-ROUTES = [r for r in ROUTES if not (r.startswith("/projects/") and r != "/projects/")]
+# Every route, the project pages included: their axe faults were cleared in the 24 Dec redesign.
 bad = []
 with Browser() as b:
     for w in (375, 1280):
