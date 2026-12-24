@@ -25,4 +25,13 @@ with Browser() as b:
     check(not d.locator("button.nav-toggle").is_visible() and d.locator("#site-nav").is_visible(), "desktop nav inline")
     check(d.evaluate("getComputedStyle(document.querySelector('#site-nav a')).textTransform") == "uppercase", "nav uppercase")
     check(d.evaluate("Math.round(document.querySelector('.site-header .inner').getBoundingClientRect().height)") == 96, "header 96px (DESIGN.md row 69)")
+    # The menu is collapsed by a script that runs as the parser passes the header. If that script runs after the
+    # page is parsed (a module does), a long page is first painted with the menu open and then jumps.
+    f = b.page(375, 812)
+    f.add_init_script("new MutationObserver((_, o) => { if (document.getElementById('main')) { window.__collapsedAtMain = document.getElementById('site-header').hasAttribute('data-js'); o.disconnect(); } }).observe(document, { childList: true, subtree: true });")
+    f.goto(BASE + "/projects/kcci-heritage/")
+    check(f.evaluate("window.__collapsedAtMain") is True, "menu collapsed before the page body is parsed (no open-menu flash)")
+    n = b.browser.new_context(viewport={"width": 375, "height": 812}, java_script_enabled=False).new_page()
+    n.goto(BASE + "/")
+    check(n.locator("#site-nav").is_visible() and not n.locator("button.nav-toggle").is_visible(), "without JavaScript the menu is open and the button hidden")
     check(b.errors == [], f"no console errors: {b.errors}")

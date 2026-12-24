@@ -28,6 +28,13 @@ with Browser() as b:
     check(p.locator("header nav a[aria-current='page']").text_content().strip() == "Home", "Home is current")
     check(p.evaluate("getComputedStyle(document.querySelector('h1.page-title')).fontFamily").startswith('"Playfair Display Variable"'), "Playfair title")
     check(p.evaluate("getComputedStyle(document.body).fontFamily").startswith('"Mulish Variable"'), "Mulish body")
+    # The three Latin text faces are preloaded so that the first paint is already set in them (no reflow when
+    # they arrive). Two entries for one address would mean the preload and the stylesheet each fetched the file.
+    pre = p.evaluate("[...document.querySelectorAll('link[rel=preload][as=font]')].map(l => l.href)")
+    got = p.evaluate("performance.getEntriesByType('resource').map(e => e.name)")
+    check(len(pre) == 3 and all(got.count(h) == 1 for h in pre), f"three Latin text faces preloaded, each fetched once: {pre}")
+    check(p.evaluate("['Playfair Display Variable', 'Mulish Variable', 'Open Sans Variable'].every(f => [...document.fonts].some(x => x.family.replace(/[\"']/g, '') === f && x.status === 'loaded'))"),
+          "each preloaded face is one the page uses")
     # hero stacks on tablet
     t = b.page(768, 1024)
     t.goto(BASE + "/")

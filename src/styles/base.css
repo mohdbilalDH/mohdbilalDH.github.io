@@ -127,8 +127,8 @@ main > div.wrap:last-of-type { padding-bottom: var(--band-y); }
    .rec-head is the title block: the h2 and, where the entries are dated, one line derived from
    the record (how many entries, which years). The entries lie on two tracks, the date and then
    the text: --rec-date wide and --rec-gap apart. The CV pages read those two. --rec-date is
-   registered so that the 68ch in it is measured once, in the section's own type, however small
-   the text of the block that uses it. */
+   registered so that the measure in it is taken once, in the section's own type size, however
+   small the text of the block that uses it. */
 @property --rec-date { syntax: "<length-percentage>"; inherits: true; initial-value: 144px; }
 :where(section).rec { --rec-date: 9rem; --rec-gap: var(--s-3); border-top: var(--rule-w) solid var(--rule); padding-top: var(--s-2); margin-top: var(--gap-block); }
 :where(section).rec .rec-head { margin: 0 0 var(--gap-head); }
@@ -149,8 +149,11 @@ main > div.wrap:last-of-type { padding-bottom: var(--band-y); }
      entries column takes the width. In it the text keeps the 68ch measure and ends at the page
      edge; the date track takes the rest, never under 9rem (the title column gives way first).
      Running text starts on the text track, so prose and entries share both edges. (The percentage
-     in --rec-date is of the entries column.) */
-  :where(section).rec { --rec-date: max(9rem, calc(100% - var(--rec-gap) - 68ch)); grid-template-columns: min(21.25rem, calc(100% - var(--gap-col) - 9rem - var(--rec-gap) - 68ch)) minmax(0, 1fr); }
+     in --rec-date is of the entries column.)
+     The measure is written 40.8em here, which is 68ch of the text face (its 0 is 0.6em wide). In ch
+     a track takes its width from whichever font is on screen, so both tracks moved, and Korean
+     text rewrapped, when the web font replaced the fallback after the first paint. */
+  :where(section).rec { --rec-date: max(9rem, calc(100% - var(--rec-gap) - 40.8em)); grid-template-columns: min(21.25rem, calc(100% - var(--gap-col) - 9rem - var(--rec-gap) - 40.8em)) minmax(0, 1fr); }
   :where(section).rec > .prose { margin-left: calc(var(--rec-date) + var(--rec-gap)); }
 }
 

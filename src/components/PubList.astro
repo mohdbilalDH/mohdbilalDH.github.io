@@ -31,8 +31,9 @@ const { items } = Astro.props;
   .venue :global(a) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   @media screen and (min-width: 1200px) {
     /* As on the CV: the citation keeps the 68ch measure and ends at the page edge, and the year
-       track takes the rest of the column. */
-    .pub-list li { grid-template-columns: max(4.5rem, calc(100% - var(--s-2) - 68ch)) minmax(0, 1fr); }
+       track takes the rest of the column. Written 40.8em (68ch of the text face) so the track
+       does not move when the web font replaces the fallback: see .rec in base.css. */
+    .pub-list li { grid-template-columns: max(4.5rem, calc(100% - var(--s-2) - 40.8em)) minmax(0, 1fr); }
   }
   @media screen and (min-width: 1360px) {
     /* Room for three tracks: the year, the title, and where it appeared. */

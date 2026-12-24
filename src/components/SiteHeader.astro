@@ -57,17 +57,21 @@ const { current = '' } = Astro.props;
     .lockup-mark, .lockup-rule { display: none; }
   }
 </style>
-<script>
-  const header = document.getElementById('site-header');
-  const toggle = header?.querySelector<HTMLButtonElement>('.nav-toggle');
-  const nav = document.getElementById('site-nav');
-  if (header && toggle && nav) {
+{/* Inline and not a module: it runs as the parser passes the header, before the first paint. A module runs
+    after the whole page is parsed, and on a long page the phone menu was painted open and then collapsed,
+    moving everything under it. Without JavaScript nothing here runs: the menu stays open, the button hidden. */}
+<script is:inline>
+  (() => {
+    const header = document.getElementById('site-header');
+    const toggle = header && header.querySelector('.nav-toggle');
+    const nav = document.getElementById('site-nav');
+    if (!header || !toggle || !nav) return;
     header.dataset.js = '';
     const isOpen = () => header.classList.contains('is-open');
-    const setOpen = (open: boolean) => { header.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', String(open)); };
+    const setOpen = (open) => { header.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', String(open)); };
     toggle.addEventListener('click', () => setOpen(!isOpen()));
-    nav.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); });
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { setOpen(false); toggle.focus(); } });
-    document.addEventListener('click', (e) => { if (isOpen() && !header.contains(e.target as Node)) setOpen(false); });
-  }
+    document.addEventListener('click', (e) => { if (isOpen() && !header.contains(e.target)) setOpen(false); });
+  })();
 </script>

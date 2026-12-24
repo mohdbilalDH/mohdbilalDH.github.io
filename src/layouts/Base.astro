@@ -5,6 +5,9 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../data/site';
 import krFonts from '../styles/fonts-kr.css?url';
+import playfairLatin from '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2?url';
+import mulishLatin from '@fontsource-variable/mulish/files/mulish-latin-wght-normal.woff2?url';
+import openSansLatin from '@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url';
 
 // indexable={false}: a page that is not a destination (the 404 page) carries no canonical address.
 interface Props { title?: string; description?: string; current?: string; indexable?: boolean }
@@ -27,6 +30,10 @@ const person = {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {/* The three Latin text faces (title, body, navigation: every page uses all three) are asked for with the page.
+      Left to the stylesheet they arrive after the first paint, text is set in a fallback face of another width
+      until then, and each line that wraps differently moves the page when the real face replaces it. */}
+  {[playfairLatin, mulishLatin, openSansLatin].map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
   <title>{pageTitle}</title>
   <meta name="description" content={description} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
