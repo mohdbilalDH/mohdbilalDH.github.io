@@ -2,63 +2,444 @@
 import FigureFrame from '../FigureFrame.astro';
 // The two documented network slices. The dataset deliberately exports no all-at-once graph:
 // a single figure spanning 300 to 2026 would draw a connected web across five centuries in
-// which nothing is recorded. Each slice is laid out deterministically — the Koryŏ circle
-// radially around its one hub, the modern web in columns by record type — so the picture does
-// not change between builds, and no force simulation invents structure the data does not have.
+// which nothing is recorded. Each slice is laid out at build time from network.json with no
+// randomness and no force simulation: the Koryŏ circle radially around its best-tied record,
+// the modern web in five columns by record type, one band per connected group of records.
+//
+// Figure kit, read mode (24dec/ledgers/figkit-contract.md): one tab stop per drawing, the
+// arrow keys read each record, Enter opens a person's page. A drawing needs room for its
+// lettering, so below a container width it gives way to the same ties as a nested list.
+// Colour is the record's era (--b1 to --b6 mean eras and nothing else); the record type is
+// carried by the column or by the line under the name.
 import net from '../../data/network.json';
+import peopleData from '../../data/people.json';
+import core from '../../data/core.json';
 
-type Node = { id: string; label: string; type: string; confidence: string; single_source: string };
+type Node = { id: string; label: string; type: string; band: string; confidence: string; single_source: string };
 type Edge = { id: string; source: string; target: string; kind: string; subtype: string; confidence: string; evidence: string };
+type Slice = { nodes: Node[]; edges: Edge[] };
+type Tie = { e: Edge; other: string };
+type Graph = { adj: Record<string, Tie[]>; byId: Record<string, Node>; comps: string[][] };
 
-const slices = net.slices as Record<string, { nodes: Node[]; edges: Edge[] }>;
+const slices = net.slices as unknown as Record<string, Slice>;
 const b2 = slices.b2_circle;
 const b6 = slices.b6_web;
-
-const degree = (edges: Edge[]) => {
-  const d: Record<string, number> = {};
-  for (const e of edges) { d[e.source] = (d[e.source] ?? 0) + 1; d[e.target] = (d[e.target] ?? 0) + 1; }
-  return d;
-};
-
-// ---- slice 1: radial around the hub ----
-const d2 = degree(b2.edges);
-const hub = b2.nodes.reduce((a, b) => ((d2[b.id] ?? 0) > (d2[a.id] ?? 0) ? b : a));
-const spokes = b2.nodes.filter((n) => n.id !== hub.id);
-const CX = 500, CY = 252, RAD = 196;
-const pos2: Record<string, { x: number; y: number }> = { [hub.id]: { x: CX, y: CY } };
-spokes.forEach((n, i) => {
-  const a = (-Math.PI / 2) + (i / spokes.length) * Math.PI * 2;
-  pos2[n.id] = { x: CX + Math.cos(a) * RAD, y: CY + Math.sin(a) * RAD };
-});
-
-// ---- slice 2: columns by record type ----
-const COLS: { key: string; x: number; label: string; types: string[] }[] = [
-  { key: 'people', x: 250, label: 'People', types: ['PEOPLE'] },
-  { key: 'inst', x: 545, label: 'Institutions', types: ['INSTITUTIONS'] },
-  { key: 'events', x: 855, label: 'Events and texts', types: ['EVENTS', 'TEXTS'] },
-];
-const d6 = degree(b6.edges);
-const ROW = 27, TOP = 78;
-const pos6: Record<string, { x: number; y: number; col: string }> = {};
-for (const c of COLS) {
-  const members = b6.nodes
-    .filter((n) => c.types.includes(n.type))
-    .sort((a, b) => (d6[b.id] ?? 0) - (d6[a.id] ?? 0) || a.label.localeCompare(b.label));
-  members.forEach((n, i) => { pos6[n.id] = { x: c.x, y: TOP + i * ROW, col: c.key }; });
-}
-const H6 = TOP + Math.max(...COLS.map((c) => b6.nodes.filter((n) => c.types.includes(n.type)).length)) * ROW + 36;
-
-const TYPE_FILL: Record<string, string> = {
-  PEOPLE: 'var(--b2)', INSTITUTIONS: 'var(--b6)', EVENTS: 'var(--b4)', TEXTS: 'var(--b5)',
-};
-const trim = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
-const r2 = (id: string, d: Record<string, number>) => 5 + Math.min(d[id] ?? 0, 5) * 1.7;
+const PAGE = new Set((peopleData.people as { id: string }[]).map((p) => p.id));
+const ERA: Record<string, string> = Object.fromEntries(core.bands.map((b) => [b.id, b.label]));
+const TYPE: Record<string, string> = { PEOPLE: 'Person', INSTITUTIONS: 'Institution', EVENTS: 'Event', TEXTS: 'Text' };
 const KIND: Record<string, string> = {
   PERSON_ENCOUNTER: 'met or taught', INSTITUTIONAL: 'institutional tie', TEXTUAL_TRANSMISSION: 'text',
 };
+const tieWords = (e: Edge) => `${KIND[e.kind] ?? e.kind.toLowerCase()}${e.subtype ? ` · ${e.subtype.replace(/_/g, ' ').toLowerCase()}` : ''}`;
+const plural = (k: number) => `${k} ${k === 1 ? 'tie' : 'ties'}`;
+
+// ---------- the graph of a slice ----------
+function graph(s: Slice, name: string): Graph {
+  const byId: Record<string, Node> = Object.fromEntries(s.nodes.map((n) => [n.id, n]));
+  const adj: Record<string, Tie[]> = Object.fromEntries(s.nodes.map((n) => [n.id, [] as Tie[]]));
+  for (const e of s.edges) {
+    if (!byId[e.source] || !byId[e.target]) throw new Error(`BBNetwork: ${name} tie ${e.id} names a record the slice does not hold.`);
+    adj[e.source].push({ e, other: e.target });
+    adj[e.target].push({ e, other: e.source });
+  }
+  const seen = new Set<string>();
+  const comps: string[][] = [];
+  for (const id of Object.keys(byId).sort()) {
+    if (seen.has(id)) continue;
+    const comp: string[] = [];
+    const q = [id];
+    seen.add(id);
+    while (q.length) {
+      const cur = q.shift()!;
+      comp.push(cur);
+      for (const t of adj[cur]) if (!seen.has(t.other)) { seen.add(t.other); q.push(t.other); }
+    }
+    comps.push(comp.sort());
+  }
+  comps.sort((a, b) => b.length - a.length || a[0].localeCompare(b[0]));
+  return { adj, byId, comps };
+}
+const g2 = graph(b2, 'b2_circle');
+const g6 = graph(b6, 'b6_web');
+const best = (g: Graph, ids: string[]) => [...ids].sort((a, b) => g.adj[b].length - g.adj[a].length || a.localeCompare(b))[0];
+
+// ---------- words ----------
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const words = (n: number) => (n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : '') : String(n));
+const Words = (n: number) => words(n).replace(/^./, (c) => c.toUpperCase());
+const count = (s: Slice, type: string) => s.nodes.filter((n) => n.type === type).length;
+const n2 = { people: count(b2, 'PEOPLE'), inst: count(b2, 'INSTITUTIONS'), texts: count(b2, 'TEXTS'), events: count(b2, 'EVENTS') };
+const n6 = { people: count(b6, 'PEOPLE'), inst: count(b6, 'INSTITUTIONS'), texts: count(b6, 'TEXTS'), events: count(b6, 'EVENTS') };
+const inst6 = b6.edges.filter((e) => e.kind === 'INSTITUTIONAL').length;
+// The two notes are the author's sentences with their counts read from the file. Their nouns are
+// fixed, so a release that changes a singular to a plural stops the build instead of printing
+// "one monasterys".
+if (n2.inst !== 1 || n2.texts !== 1 || n2.events !== 1 || n2.people < 2) throw new Error('BBNetwork: the Koryŏ note no longer matches network.json (one monastery, one text, one event).');
+if (Math.min(n6.people, n6.inst, n6.texts, n6.events) < 2) throw new Error('BBNetwork: the institutional note no longer matches network.json.');
+
+// ---------- lettering: a width estimate in em, generous on purpose ----------
+const KO = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3400-\u9FFF]/;
+const cw = (ch: string) =>
+  KO.test(ch) ? 1.02 : ch === ' ' ? 0.28 : "iljI.,;:'|!".includes(ch) ? 0.3 : 'ftr()[]/-'.includes(ch) ? 0.4
+    : 'mwMW'.includes(ch) ? 0.92 : /[A-Z]/.test(ch) ? 0.7 : /[0-9+>]/.test(ch) ? 0.61 : 0.59;
+const em = (s: string) => [...s].reduce((a, ch) => a + cw(ch), 0);
+function wrap(s: string, max: number): string[] {
+  // break at spaces; a word wider than the line may also break after a slash
+  const parts = s.split(' ').flatMap((w) => (em(w) > max ? w.split(/(?<=\/)/).map((p, i) => ({ t: p, glue: i > 0 })) : [{ t: w, glue: false }]));
+  const out: string[] = [];
+  let cur = '';
+  for (const p of parts) {
+    const next = cur ? cur + (p.glue ? '' : ' ') + p.t : p.t;
+    if (cur && em(next) > max) { out.push(cur); cur = p.t; } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+const KO_RUN = /([\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3400-\u9FFF]+(?: [\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3400-\u9FFF]+)*)/;
+const runs = (s: string) => s.split(KO_RUN).filter(Boolean).map((t) => ({ t, ko: KO.test(t) }));
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const koHtml = (s: string) => runs(s).map((r) => (r.ko ? `<span lang="ko">${esc(r.t)}</span>` : esc(r.t))).join('');
+
+// ---------- what a record says when it is read ----------
+// `pre` is the id prefix of the presentation: the drawing and the list each carry the marks.
+function mark(slice: 'b2' | 'b6', key: string, g: Graph, n: Node, pre: string, withEdges: boolean) {
+  const ties = g.adj[n.id];
+  const head = `${TYPE[n.type] ?? n.type}${n.band ? ` · ${ERA[n.band] ?? n.band} (${n.band})` : ''}`;
+  const href = n.type === 'PEOPLE' && PAGE.has(n.id) ? `/projects/buddhist-bridges/people/${n.id}/` : undefined;
+  const note = [
+    `Confidence ${n.confidence}${n.single_source === '1' ? ' · rests on a single source' : ''}`,
+    !n.band && 'The export records no era for this participant.',
+    href && 'The full cited record is on this person’s page.',
+  ].filter(Boolean).join('\n');
+  return {
+    id: `${pre}-${slice}-${n.id}`,
+    'data-id': n.id,
+    'data-tip': n.label,
+    'data-tip-v': [head, `${plural(ties.length)}:`, ...ties.map((t) => `· ${g.byId[t.other].label} (${tieWords(t.e)})`)].join('\n'),
+    'data-tip-n': note,
+    'data-fk-with': [...ties.map((t) => `${pre}-${slice}-${t.other}`), ...(withEdges ? ties.map((t) => `${pre}-${slice}-${t.e.id}`) : [])].join(' '),
+    'data-href': href,
+    'data-key': `slices.${key}.nodes[id=${n.id}].label`,
+    'data-v': n.label,
+  };
+}
+const say = (g: Graph, n: Node) => `${n.label}: ${(TYPE[n.type] ?? n.type).toLowerCase()}, ${plural(g.adj[n.id].length)}.`;
+const dotClass = (n: Node) => (!n.band ? 'nw-none' : n.single_source === '1' ? 'fk-m-hatch' : 'fk-m-solid');
+const eraVar = (n: Node) => (n.band ? `--fk-mark: var(--${n.band.toLowerCase()})` : undefined);
+const hatchBands = (s: Slice) => [...new Set(s.nodes.filter((n) => n.band && n.single_source === '1').map((n) => n.band))].sort();
+
+// =====================================================================================
+// Slice 1: the Koryŏ circle, drawn radially. viewBox units; the layout is sized for the
+// largest type step (FS2), the one a 640px container uses.
+// =====================================================================================
+const FS2 = 17.5, LEAD = 1.26, LH2 = FS2 * LEAD, RAD = 150;
+const rad2 = (id: string) => 5 + Math.min(g2.adj[id].length, 5) * 1.7;
+const hub = b2.nodes.reduce((a, b) => (g2.adj[b.id].length > g2.adj[a.id].length ? b : a));
+const main = g2.comps.find((c) => c.includes(hub.id))!;
+const apart = g2.comps.filter((c) => c !== main);
+const dist: Record<string, number> = { [hub.id]: 0 };
+for (const q = [hub.id]; q.length;) {
+  const cur = q.shift()!;
+  for (const t of g2.adj[cur]) if (dist[t.other] === undefined) { dist[t.other] = dist[cur] + 1; q.push(t.other); }
+}
+const ring = main.filter((id) => dist[id] === 1).sort();
+const outer = main.filter((id) => dist[id] > 1).sort();
+if (ring.length > 8) throw new Error('BBNetwork: the Koryŏ circle has outgrown its radial layout.');
+const perms = (xs: string[]): string[][] => (xs.length < 2 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
+// The order round the ring that keeps tied records side by side: every order is tried, the
+// first of the cheapest wins, so the same file always gives the same circle.
+let order = ring, cheapest = Infinity;
+for (const p of perms(ring.slice(1))) {
+  const o = [ring[0], ...p];
+  const at: Record<string, number> = Object.fromEntries(o.map((id, i) => [id, i]));
+  const apartBy = (i: number, j: number) => Math.min(Math.abs(i - j), o.length - Math.abs(i - j)) - 1;
+  let cost = 0;
+  for (const e of b2.edges) {
+    if (at[e.source] !== undefined && at[e.target] !== undefined) cost += apartBy(at[e.source], at[e.target]);
+  }
+  for (const id of outer) {
+    const ns = g2.adj[id].map((t) => at[t.other]).filter((v) => v !== undefined);
+    for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) cost += apartBy(ns[i], ns[j]);
+  }
+  if (cost < cheapest) { cheapest = cost; order = o; }
+}
+const slot: Record<string, number> = Object.fromEntries(order.map((id, i) => [id, i]));
+const STEP = (Math.PI * 2) / Math.max(order.length, 1);
+// an outer record sits beyond the middle of the ring records it is tied to
+const midSlot = (id: string) => {
+  const ns = g2.adj[id].map((t) => slot[t.other]).filter((v) => v !== undefined).sort((a, b) => a - b);
+  if (!ns.length) return 0;
+  if (ns.length > 1 && ns[ns.length - 1] - ns[0] > order.length / 2) ns[0] += order.length;
+  return ns.reduce((a, b) => a + b, 0) / ns.length;
+};
+// the first outer record points right, where its long name has room
+const A0 = outer.length ? -midSlot(outer[0]) * STEP : -Math.PI / 2;
+type P = { x: number; y: number; a: number | null };
+const pos2: Record<string, P> = { [hub.id]: { x: 0, y: 0, a: null } };
+for (const id of order) { const a = A0 + slot[id] * STEP; pos2[id] = { x: Math.cos(a) * RAD, y: Math.sin(a) * RAD, a }; }
+for (const id of outer) { const a = A0 + midSlot(id) * STEP; const r = RAD * (1 + 0.9 * (dist[id] - 1)); pos2[id] = { x: Math.cos(a) * r, y: Math.sin(a) * r, a }; }
+// records with no tie to the hub's group stand apart, lower left, as a chain
+const lowest = Math.max(...order.map((id) => pos2[id].y), 0);
+let apartX = -RAD - 250;
+for (const comp of apart) {
+  for (const id of comp) { pos2[id] = { x: apartX, y: lowest, a: Math.PI / 2 }; apartX += 170; }
+  apartX += 40;
+}
+
+type Box = { x: number; y: number; w: number; h: number };
+const hits = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+// does the segment p–q cross the box?
+function crosses(px: number, py: number, qx: number, qy: number, r: Box) {
+  let t0 = 0, t1 = 1;
+  const dx = qx - px, dy = qy - py;
+  for (const [p, q] of [[-dx, px - r.x], [dx, r.x + r.w - px], [-dy, py - r.y], [dy, r.y + r.h - py]]) {
+    if (p === 0) { if (q < 0) return false; continue; }
+    const t = q / p;
+    if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+  }
+  return true;
+}
+const grow = (b: Box, by: number): Box => ({ x: b.x - by, y: b.y - by, w: b.w + by * 2, h: b.h + by * 2 });
+// A label hangs from one point (ax, ay) and is set in em from there, so its line spacing follows
+// the type step; the box is its extent at the largest step, the one the layout is checked at.
+type Lab = { box: Box; anchor: 'start' | 'middle' | 'end'; ax: number; ay: number; dy: number; lines: string[]; type: string };
+const labels2: Record<string, Lab> = {};
+const DIRS = [
+  { k: 'E', a: 0 }, { k: 'S', a: Math.PI / 2 }, { k: 'W', a: Math.PI }, { k: 'N', a: -Math.PI / 2 },
+];
+const turn = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+for (const id of [hub.id, ...outer, ...order, ...apart.flat()]) {
+  const n = g2.byId[id], p = pos2[id], r = rad2(id);
+  const lines = wrap(n.label, 12.5);
+  const type = TYPE[n.type] ?? n.type;
+  const w = Math.max(...lines.map(em), em(type)) * FS2 * 1.04;
+  const h = (lines.length + 1) * LH2;
+  const prefer = p.a === null ? DIRS : [...DIRS].sort((x, y) => turn(x.a, p.a!) - turn(y.a, p.a!));
+  let pick: Lab | null = null, least = Infinity;
+  prefer.forEach((d, di) => {
+    [8, 18, 30].forEach((gap, gi) => {
+      const box: Box = d.k === 'E' ? { x: p.x + r + gap, y: p.y - h / 2, w, h }
+        : d.k === 'W' ? { x: p.x - r - gap - w, y: p.y - h / 2, w, h }
+        : d.k === 'N' ? { x: p.x - w / 2, y: p.y - r - gap - h, w, h }
+        : { x: p.x - w / 2, y: p.y + r + gap, w, h };
+      const wide = grow(box, 4);
+      let cost = di + gi * 0.5;
+      for (const e of b2.edges) if (crosses(pos2[e.source].x, pos2[e.source].y, pos2[e.target].x, pos2[e.target].y, wide)) cost += 10;
+      for (const o of b2.nodes) {
+        if (o.id === id) continue;
+        const q = pos2[o.id], qr = rad2(o.id) + 4;
+        if (hits(wide, { x: q.x - qr, y: q.y - qr, w: qr * 2, h: qr * 2 })) cost += 50;
+      }
+      for (const l of Object.values(labels2)) if (hits(wide, grow(l.box, 4))) cost += 100;
+      if (cost < least) {
+        least = cost;
+        const rows = lines.length + 1;
+        pick = d.k === 'E' ? { box, anchor: 'start', ax: box.x, ay: p.y, dy: 0.34 - ((rows - 1) / 2) * LEAD, lines, type }
+          : d.k === 'W' ? { box, anchor: 'end', ax: box.x + w, ay: p.y, dy: 0.34 - ((rows - 1) / 2) * LEAD, lines, type }
+          : d.k === 'N' ? { box, anchor: 'middle', ax: p.x, ay: box.y + h, dy: -0.3 - (rows - 1) * LEAD, lines, type }
+          : { box, anchor: 'middle', ax: p.x, ay: box.y, dy: 0.92, lines, type };
+      }
+    });
+  });
+  if (!pick || least >= 10) throw new Error(`BBNetwork: no clear place for the label of ${id} in the Koryŏ circle.`);
+  labels2[id] = pick;
+}
+const all2 = b2.nodes.flatMap((n) => {
+  const p = pos2[n.id], r = rad2(n.id);
+  return [{ x: p.x - r, y: p.y - r, w: r * 2, h: r * 2 }, labels2[n.id].box];
+});
+const X0 = Math.min(...all2.map((b) => b.x)), X1 = Math.max(...all2.map((b) => b.x + b.w));
+const Y0 = Math.min(...all2.map((b) => b.y)), Y1 = Math.max(...all2.map((b) => b.y + b.h));
+const W2 = 1000;
+if (X1 - X0 > W2 - 24) throw new Error('BBNetwork: the Koryŏ circle no longer fits its drawing.');
+const VB2 = { x: (X0 + X1) / 2 - W2 / 2, y: Y0 - 12, w: W2, h: Y1 - Y0 + 24 };
+const hit2 = (id: string): Box => {
+  const p = pos2[id], r = rad2(id) + 4, l = labels2[id].box;
+  const x = Math.min(p.x - r, l.x - 3), y = Math.min(p.y - r, l.y - 3);
+  return { x, y, w: Math.max(p.x + r, l.x + l.w + 3) - x, h: Math.max(p.y + r, l.y + l.h + 3) - y };
+};
+
+// =====================================================================================
+// Slice 2: the institutional web, in five columns. Each connected group of records is a
+// band; ties run only in the gutters between columns, so no line passes through a name.
+// =====================================================================================
+const FS6 = 14.5, LH6 = 18, PADY = 7, GAP6 = 6, BANDGAP = 22, TOP6 = 40, W6 = 1300;
+const C6 = [
+  { head: 'Texts', x: 0, w: 160 },
+  { head: 'People', x: 210, w: 192 },
+  { head: 'Institutions', x: 452, w: 244 },
+  { head: 'Events', x: 746, w: 310 },
+  { head: 'Participants', x: 1106, w: 194 },
+];
+const TEXT_X = 30, TEXT_PAD = 10;
+// A person whose every recorded tie is to an event stands with the participants, right of the events.
+const col6: Record<string, number> = Object.fromEntries(b6.nodes.map((n) => [n.id,
+  n.type === 'TEXTS' ? 0 : n.type === 'INSTITUTIONS' ? 2 : n.type === 'EVENTS' ? 3
+    : g6.adj[n.id].length && g6.adj[n.id].every((t) => g6.byId[t.other].type === 'EVENTS') ? 4 : 1]));
+const rad6 = (id: string) => 3.6 + Math.min(g6.adj[id].length, 5) * 1.25;
+const lines6: Record<string, string[]> = Object.fromEntries(b6.nodes.map((n) => [n.id, wrap(n.label, (C6[col6[n.id]].w - TEXT_X - TEXT_PAD) / FS6 / 1.04)]));
+const h6 = (id: string) => lines6[id].length * LH6 + PADY * 2;
+const box6: Record<string, Box> = {};
+const bandTops: number[] = [];
+let cursor = TOP6;
+const order6: string[] = [];
+for (const ids of g6.comps) {
+  // seed: breadth-first from the best-tied record, then barycentre sweeps to untangle the ties
+  const root = best(g6, ids);
+  const bfs: string[] = [root];
+  for (let i = 0; i < bfs.length; i++) for (const t of g6.adj[bfs[i]]) if (!bfs.includes(t.other)) bfs.push(t.other);
+  const cols: string[][] = [[], [], [], [], []];
+  for (const id of bfs) cols[col6[id]].push(id);
+  for (let it = 0; it < 10; it++) {
+    for (const ci of it % 2 ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4]) {
+      const rank: Record<string, number> = {};
+      cols.forEach((c) => c.forEach((id, i) => { rank[id] = (i + 0.5) / c.length; }));
+      const want = (id: string) => {
+        const far = g6.adj[id].filter((t) => col6[t.other] !== ci).map((t) => rank[t.other]);
+        if (far.length) return far.reduce((a, b) => a + b, 0) / far.length;
+        const near = g6.adj[id].map((t) => rank[t.other]);
+        return near.length ? Math.min(...near) + 1e-3 : rank[id];
+      };
+      const w = Object.fromEntries(cols[ci].map((id) => [id, want(id)]));
+      cols[ci] = [...cols[ci]].sort((a, b) => w[a] - w[b] || cols[ci].indexOf(a) - cols[ci].indexOf(b));
+    }
+  }
+  // the tallest column is set first, top down; the others line up with the records they are tied to
+  const tall = cols.map((c) => c.reduce((a, id) => a + h6(id) + GAP6, 0));
+  const ref = tall.indexOf(Math.max(...tall));
+  const seq = [0, 1, 2, 3, 4].filter((c) => cols[c].length).sort((a, b) => (a === ref ? -1 : b === ref ? 1 : Math.abs(a - ref) - Math.abs(b - ref) || a - b));
+  const top = cursor;
+  const mid = (id: string) => box6[id].y + box6[id].h / 2;
+  for (const ci of seq) {
+    const want: Record<string, number> = {};
+    for (const id of cols[ci]) {
+      const set = g6.adj[id].filter((t) => box6[t.other] && col6[t.other] !== ci).map((t) => mid(t.other));
+      want[id] = set.length ? set.reduce((a, b) => a + b, 0) / set.length : NaN;
+    }
+    // a person tied only to another person in the same column follows that person
+    for (const id of cols[ci]) if (Number.isNaN(want[id])) {
+      const mate = g6.adj[id].map((t) => t.other).find((o) => col6[o] === ci && !Number.isNaN(want[o]));
+      want[id] = mate ? want[mate] + 0.01 : ci === ref ? cols[ci].indexOf(id) : top;
+    }
+    const sorted = ci === ref ? cols[ci] : [...cols[ci]].sort((a, b) => want[a] - want[b] || cols[ci].indexOf(a) - cols[ci].indexOf(b));
+    let y = top;
+    for (const id of sorted) {
+      const h = h6(id);
+      const at = ci === ref ? y : Math.max(y, want[id] - h / 2);
+      box6[id] = { x: C6[ci].x, y: at, w: C6[ci].w, h };
+      y = at + h + GAP6;
+    }
+    cols[ci] = sorted;
+  }
+  bandTops.push(top);
+  cursor = Math.max(...ids.map((id) => box6[id].y + box6[id].h)) + BANDGAP;
+  for (const c of cols) order6.push(...c);
+}
+const H6 = cursor - BANDGAP + 8;
+// where a tie leaves a record: spread along the side it leaves from, in the order of where it goes
+type Port = { e: Edge; id: string; side: 'l' | 'r'; other: string };
+const ports: Port[] = b6.edges.flatMap((e) => {
+  const ca = col6[e.source], cb = col6[e.target];
+  if (ca === cb) return [{ e, id: e.source, side: 'l' as const, other: e.target }, { e, id: e.target, side: 'l' as const, other: e.source }];
+  const [lo, hi] = ca < cb ? [e.source, e.target] : [e.target, e.source];
+  return [{ e, id: lo, side: 'r' as const, other: hi }, { e, id: hi, side: 'l' as const, other: lo }];
+});
+const portY: Record<string, number> = {};
+for (const n of b6.nodes) for (const side of ['l', 'r'] as const) {
+  const mine = ports.filter((p) => p.id === n.id && p.side === side).sort((a, b) => box6[a.other].y - box6[b.other].y || a.e.id.localeCompare(b.e.id));
+  const b = box6[n.id];
+  const step = mine.length > 1 ? Math.min(7, (b.h - 12) / (mine.length - 1)) : 0;
+  mine.forEach((p, i) => { portY[`${p.e.id}|${n.id}`] = b.y + b.h / 2 + (i - (mine.length - 1) / 2) * step; });
+}
+// a clear height through a column: the nearest spot outside every box of that column
+function clearY(ci: number, y: number) {
+  const boxes = b6.nodes.filter((n) => col6[n.id] === ci).map((n) => box6[n.id]);
+  const inside = boxes.find((b) => y > b.y - GAP6 / 2 && y < b.y + b.h + GAP6 / 2);
+  if (!inside) return y;
+  const up = inside.y - GAP6 / 2, down = inside.y + inside.h + GAP6 / 2;
+  return y - up <= down - y ? up : down;
+}
+const f1 = (v: number) => Math.round(v * 10) / 10;
+function path6(e: Edge) {
+  const ca = col6[e.source], cb = col6[e.target];
+  if (ca === cb) {
+    const x = C6[ca].x, ya = portY[`${e.id}|${e.source}`], yb = portY[`${e.id}|${e.target}`];
+    return `M ${x} ${f1(ya)} C ${x - 30} ${f1(ya)}, ${x - 30} ${f1(yb)}, ${x} ${f1(yb)}`;
+  }
+  const [lo, hi] = ca < cb ? [e.source, e.target] : [e.target, e.source];
+  let x = C6[col6[lo]].x + C6[col6[lo]].w, y = portY[`${e.id}|${lo}`];
+  const endY = portY[`${e.id}|${hi}`];
+  let d = `M ${x} ${f1(y)}`;
+  const hop = (tx: number, ty: number) => {
+    const k = (tx - x) / 2;
+    d += ` C ${f1(x + k)} ${f1(y)}, ${f1(tx - k)} ${f1(ty)}, ${tx} ${f1(ty)}`;
+    x = tx; y = ty;
+  };
+  for (let ci = col6[lo] + 1; ci < col6[hi]; ci++) {
+    const through = clearY(ci, (y + endY) / 2);
+    hop(C6[ci].x, through);
+    x = C6[ci].x + C6[ci].w;
+    d += ` L ${x} ${f1(through)}`;
+  }
+  hop(C6[col6[hi]].x, endY);
+  return d;
+}
+
+// =====================================================================================
+// The same ties as a nested list, for a container too narrow for the drawing. Each group
+// hangs from its best-tied record; a tie the tree does not use is named on its later row.
+// =====================================================================================
+type T = { n: Node; via?: Edge; kids: T[]; also: Tie[] };
+function forest(s: Slice, g: Graph): T[] {
+  return g.comps.map((ids) => {
+    const top: T = { n: g.byId[best(g, ids)], kids: [], also: [] };
+    const at: Record<string, T> = { [top.n.id]: top };
+    const used = new Set<string>();
+    for (const q = [top]; q.length;) {
+      const t = q.shift()!;
+      for (const { e, other } of g.adj[t.n.id]) {
+        if (at[other]) continue;
+        const kid: T = { n: g.byId[other], via: e, kids: [], also: [] };
+        at[other] = kid; used.add(e.id); t.kids.push(kid); q.push(kid);
+      }
+    }
+    const seq: string[] = [];
+    const walk = (t: T) => { seq.push(t.n.id); t.kids.forEach(walk); };
+    walk(top);
+    for (const e of s.edges) {
+      if (used.has(e.id) || !at[e.source] || !at[e.target]) continue;
+      const [late, other] = seq.indexOf(e.source) > seq.indexOf(e.target) ? [e.source, e.target] : [e.target, e.source];
+      at[late].also.push({ e, other });
+    }
+    return top;
+  });
+}
+const attrs = (o: Record<string, string | undefined>) => Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}="${esc(v!)}"`).join(' ');
+function rows(slice: 'b2' | 'b6', key: string, g: Graph, t: T): string {
+  const n = t.n, k = g.adj[n.id].length;
+  const dots = (s: string) => s.replace(/ · /g, '\u00a0· ');
+  const meta = t.via ? `${TYPE[n.type] ?? n.type} · ${tieWords(t.via)}` : `${TYPE[n.type] ?? n.type} · ${plural(k)}`;
+  const also = t.also.map((a) => `<span class="nw-meta">Also tied to ${koHtml(g.byId[a.other].label)}${dots(` · ${esc(tieWords(a.e))}${a.e.confidence === 'HIGH' ? '' : ' · weaker documentation'}`)}</span>`).join('');
+  const dot = `<i class="nw-dot ${dotClass(n)}" style="${eraVar(n) ?? ''}; --d: ${Math.min(k, 5)}" aria-hidden="true"></i>`;
+  const row = `<div class="nw-row" ${attrs(mark(slice, key, g, n, 'nwt', false))}>${dot}<span class="nw-name">${koHtml(n.label)}</span><span class="nw-meta">${dots(`${esc(meta)}${t.via && t.via.confidence !== 'HIGH' ? ' · weaker documentation' : ''}`)}</span>${also}</div>`;
+  const cls = t.via ? ` class="${t.via.confidence === 'HIGH' ? 'nw-firm' : 'nw-weak'}"` : '';
+  return `<li${cls}>${row}${t.kids.length ? `<ul>${t.kids.map((kid) => rows(slice, key, g, kid)).join('')}</ul>` : ''}</li>`;
+}
+const tree2 = forest(b2, g2).map((t) => `<ul class="nw-comp">${rows('b2', 'b2_circle', g2, t)}</ul>`).join('');
+const tree6 = forest(b6, g6).map((t) => `<ul class="nw-comp">${rows('b6', 'b6_web', g6, t)}</ul>`).join('');
+
+const eras = [...new Set([...b2.nodes, ...b6.nodes].map((n) => n.band).filter(Boolean))].sort();
+const noEra = [...b2.nodes, ...b6.nodes].some((n) => !n.band);
+const oneSource = [...b2.nodes, ...b6.nodes].some((n) => n.single_source === '1');
+const personLink = (s: Slice, id: string) => {
+  const n = s.nodes.find((x) => x.id === id);
+  return { label: n?.label ?? id, href: n && n.type === 'PEOPLE' && PAGE.has(id) ? `/projects/buddhist-bridges/people/${id}/` : undefined };
+};
 ---
-<FigureFrame number="5 · Networks"
-  title="Two periods where the record supports a network, and nothing between them" id="networks" wide interactive>
+<FigureFrame kit="read" kicker="Figure 7 · Networks" json="src/data/network.json"
+  title="Two periods where the record supports a network, and nothing between them" id="networks" wide interactive
+  hint="Point at, tap or use the arrow keys on the drawing to read a record and light its ties. Enter opens a person’s page.">
 
   <div class="nw">
     <div class="nw-modes" role="group" aria-label="Choose a period slice">
@@ -67,82 +448,112 @@ const KIND: Record<string, string> = {
     </div>
 
     <div class="nw-panel" data-panel="b2">
-      <svg viewBox="0 0 1000 500" role="img"
-        aria-label={`Radial network of ${b2.nodes.length} records around ${hub.label}, with ${b2.edges.length} documented ties.`}>
-        {b2.edges.map((e) => (
-          <line x1={pos2[e.source].x} y1={pos2[e.source].y} x2={pos2[e.target].x} y2={pos2[e.target].y}
-            stroke="var(--heading)" stroke-width={e.confidence === 'HIGH' ? 1.8 : 1.2}
-            stroke-dasharray={e.confidence === 'HIGH' ? undefined : '4 3'} opacity="0.5" />
-        ))}
-        {b2.nodes.map((n) => (
-          <>
-            <circle cx={pos2[n.id].x} cy={pos2[n.id].y} r={r2(n.id, d2)} fill={TYPE_FILL[n.type]}
-              stroke="var(--white)" stroke-width="1.5" />
-            <text x={pos2[n.id].x} y={pos2[n.id].y - r2(n.id, d2) - 7} text-anchor="middle"
-              font-family="var(--f-body)" font-size="12.5" fill="var(--ink)"
-              stroke="var(--white)" stroke-width="3.5" paint-order="stroke">{trim(n.label, 30)}</text>
-          </>
-        ))}
-      </svg>
+      <p class="nw-ptitle">Koryŏ, 900–1392 · one circle</p>
+      <div class="fk-plot" tabindex="0" role="group"
+        aria-label="The Koryŏ circle. Arrow keys read each record and its ties; Enter opens a person’s page. The same ties are in the data table below.">
+        <div class="nw-draw" role="img"
+          aria-label={`Radial network of ${b2.nodes.length} records around ${hub.label}, with ${b2.edges.length} documented ties.`}>
+          <svg viewBox={`${f1(VB2.x)} ${f1(VB2.y)} ${VB2.w} ${f1(VB2.h)}`} aria-hidden="true">
+            <defs>
+              {hatchBands(b2).map((band) => (
+                <pattern id={`networks-b2-hatch-${band}`} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="4" height="4" fill="var(--fk-paper)" />
+                  <line x1="1" y1="0" x2="1" y2="4" stroke={`var(--${band.toLowerCase()})`} stroke-width="2" />
+                </pattern>
+              ))}
+            </defs>
+            {b2.edges.map((e) => (
+              <line class:list={['nw-edge', e.confidence !== 'HIGH' && 'nw-weak']} id={`nw-b2-${e.id}`} data-a={e.source} data-b={e.target}
+                x1={f1(pos2[e.source].x)} y1={f1(pos2[e.source].y)} x2={f1(pos2[e.target].x)} y2={f1(pos2[e.target].y)} />
+            ))}
+            {[hub.id, ...order, ...outer, ...apart.flat()].map((id) => {
+              const n = g2.byId[id], p = pos2[id], l = labels2[id], hb = hit2(id);
+              return (
+                <g class="nw-node" {...mark('b2', 'b2_circle', g2, n, 'nw', true)}>
+                  <title>{say(g2, n)}</title>
+                  <circle class={dotClass(n)} style={eraVar(n)} cx={f1(p.x)} cy={f1(p.y)} r={f1(rad2(id))}
+                    fill={dotClass(n) === 'fk-m-hatch' ? `url(#networks-b2-hatch-${n.band})` : undefined} />
+                  <text class="fk-label" text-anchor={l.anchor} x={f1(l.ax)} y={f1(l.ay)}>{l.lines.map((ln, i) => (
+                    <tspan x={f1(l.ax)} dy={`${i ? LEAD : Math.round(l.dy * 100) / 100}em`}>{runs(ln).map((r) => (r.ko ? <tspan lang="ko">{r.t}</tspan> : r.t))}</tspan>
+                  ))}<tspan class="fk-tick" x={f1(l.ax)} dy={`${LEAD}em`}>{l.type}</tspan></text>
+                  <rect class="fk-hit" x={f1(hb.x)} y={f1(hb.y)} width={f1(hb.w)} height={f1(hb.h)} />
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <div class="nw-tree" set:html={tree2} />
+      </div>
       <p class="nw-note">
-        Six people, one monastery, one text and one event. Every tie runs through
+        <span data-key="slices.b2_circle.nodes[type=PEOPLE].#count" data-v={n2.people}>{Words(n2.people)}</span> people,
+        <span data-key="slices.b2_circle.nodes[type=INSTITUTIONS].#count" data-v={n2.inst}>{words(n2.inst)}</span> monastery,
+        <span data-key="slices.b2_circle.nodes[type=TEXTS].#count" data-v={n2.texts}>{words(n2.texts)}</span> text and
+        <span data-key="slices.b2_circle.nodes[type=EVENTS].#count" data-v={n2.events}>{words(n2.events)}</span> event. Every tie runs through
         <b>{hub.label}</b>: the circle has a single hub because the era does, and a solid line is a
         corroborated tie while a dashed line rests on weaker documentation.
       </p>
     </div>
 
     <div class="nw-panel" data-panel="b6" hidden>
-      <svg viewBox={`0 0 1080 ${H6}`} role="img"
-        aria-label={`Three-column network of ${b6.nodes.length} records and ${b6.edges.length} ties among people, institutions, events and texts, 1990 to 2026.`}>
-        {COLS.map((c) => (
-          <text x={c.x} y="46" text-anchor="middle" font-family="var(--f-ui)" font-size="12.5"
-            fill="var(--muted)" letter-spacing="1">{c.label.toUpperCase()}</text>
-        ))}
-        {b6.edges.map((e) => {
-          const a = pos6[e.source], b = pos6[e.target];
-          if (!a || !b) return null;
-          const mx = (a.x + b.x) / 2;
-          return (
-            <path class="nw-edge" data-a={e.source} data-b={e.target}
-              d={`M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`}
-              fill="none" stroke="var(--heading)" stroke-width={e.confidence === 'HIGH' ? 1.4 : 1}
-              stroke-dasharray={e.confidence === 'HIGH' ? undefined : '4 3'} opacity="0.28" />
-          );
-        })}
-        {b6.nodes.map((n) => (
-          <g class="nw-node" data-id={n.id} tabindex="0" role="listitem"
-            aria-label={`${n.label}, ${n.type.toLowerCase()}, ${d6[n.id] ?? 0} ties`}>
-            <circle cx={pos6[n.id].x} cy={pos6[n.id].y} r={r2(n.id, d6)} fill={TYPE_FILL[n.type]}
-              stroke="var(--white)" stroke-width="1.2" />
-            <text
-              x={pos6[n.id].col === 'people'
-                ? pos6[n.id].x - r2(n.id, d6) - 6
-                : pos6[n.id].x + r2(n.id, d6) + 6}
-              y={pos6[n.id].y + 4}
-              text-anchor={pos6[n.id].col === 'people' ? 'end' : 'start'}
-              font-family="var(--f-body)" font-size="12" fill="var(--ink)"
-              stroke="var(--white)" stroke-width="3" paint-order="stroke">{trim(n.label, 34)}</text>
-          </g>
-        ))}
-      </svg>
+      <p class="nw-ptitle">Institutional, 1990–2026 · a web</p>
+      <div class="fk-plot" tabindex="0" role="group"
+        aria-label="The institutional web. Arrow keys read each record and its ties; Enter opens a person’s page. The same ties are in the data table below.">
+        <div class="nw-draw" role="img"
+          aria-label={`Five-column network of ${b6.nodes.length} records and ${b6.edges.length} ties among people, institutions, events and texts, 1990 to 2026.`}>
+          <svg viewBox={`0 0 ${W6} ${f1(H6)}`} aria-hidden="true">
+            <defs>
+              {hatchBands(b6).map((band) => (
+                <pattern id={`networks-b6-hatch-${band}`} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="4" height="4" fill="var(--fk-paper)" />
+                  <line x1="1" y1="0" x2="1" y2="4" stroke={`var(--${band.toLowerCase()})`} stroke-width="2" />
+                </pattern>
+              ))}
+            </defs>
+            {C6.map((c) => <text class="fk-tick nw-head" x={c.x} y="16">{c.head}</text>)}
+            <line class="fk-axis" x1="0" y1="26" x2={W6} y2="26" />
+            {bandTops.slice(1).map((y) => <line class="fk-grid" x1="0" y1={f1(y - BANDGAP / 2)} x2={W6} y2={f1(y - BANDGAP / 2)} />)}
+            {b6.edges.map((e) => (
+              <path class:list={['nw-edge', e.confidence !== 'HIGH' && 'nw-weak']} id={`nw-b6-${e.id}`} data-a={e.source} data-b={e.target} d={path6(e)} />
+            ))}
+            {order6.map((id) => {
+              const n = g6.byId[id], b = box6[id];
+              return (
+                <g class="nw-node" {...mark('b6', 'b6_web', g6, n, 'nw', true)}>
+                  <title>{say(g6, n)}</title>
+                  <rect class="nw-box" x={b.x} y={f1(b.y)} width={b.w} height={f1(b.h)} />
+                  <circle class={dotClass(n)} style={eraVar(n)} cx={b.x + 15} cy={f1(b.y + b.h / 2)} r={f1(rad6(id))}
+                    fill={dotClass(n) === 'fk-m-hatch' ? `url(#networks-b6-hatch-${n.band})` : undefined} />
+                  <text class="fk-label">{lines6[id].map((ln, i) => (
+                    <tspan x={b.x + TEXT_X} y={f1(b.y + PADY + (i + 0.76) * LH6)}>{runs(ln).map((r) => (r.ko ? <tspan lang="ko">{r.t}</tspan> : r.t))}</tspan>
+                  ))}</text>
+                  <rect class="fk-hit" x={b.x} y={f1(b.y)} width={b.w} height={f1(b.h)} />
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <div class="nw-tree" set:html={tree6} />
+      </div>
       <p class="nw-note">
-        Twenty-one people, sixteen institutions, seventeen events and three texts. Forty-two of the
-        {' '}{b6.edges.length} ties are institutional, which is the finding: this era is carried by
+        <span data-key="slices.b6_web.nodes[type=PEOPLE].#count" data-v={n6.people}>{Words(n6.people)}</span> people,
+        <span data-key="slices.b6_web.nodes[type=INSTITUTIONS].#count" data-v={n6.inst}>{words(n6.inst)}</span> institutions,
+        <span data-key="slices.b6_web.nodes[type=EVENTS].#count" data-v={n6.events}>{words(n6.events)}</span> events and
+        <span data-key="slices.b6_web.nodes[type=TEXTS].#count" data-v={n6.texts}>{words(n6.texts)}</span> texts.
+        <span data-key="slices.b6_web.edges[kind=INSTITUTIONAL].#count" data-v={inst6}>{Words(inst6)}</span> of the
+        {' '}<span data-key="slices.b6_web.edges.#count" data-v={b6.edges.length}>{b6.edges.length}</span> ties are institutional, which is the finding: this era is carried by
         orders, universities and programmes rather than by individual journeys. Select a record to
         light its own ties.
       </p>
     </div>
 
     <p class="nw-legend">
-      <span><i class="sw" style="background: var(--b2)"></i>People</span>
-      <span><i class="sw" style="background: var(--b6)"></i>Institutions</span>
-      <span><i class="sw" style="background: var(--b4)"></i>Events</span>
-      <span><i class="sw" style="background: var(--b5)"></i>Texts</span>
+      {eras.map((band) => <span><i class="nw-dot fk-m-solid" style={`--fk-mark: var(--${band.toLowerCase()}); --d: 2`}></i>{ERA[band] ?? band} ({band})</span>)}
+      {noEra && <span><i class="nw-dot nw-none" style="--d: 2"></i>No era recorded</span>}
+      {oneSource && <span><i class="nw-dot fk-m-hatch" style="--fk-mark: var(--fk-ink); --d: 2"></i>Single source</span>}
       <span><i class="ln"></i>Corroborated tie</span>
       <span><i class="ln dash"></i>Weaker documentation</span>
       <span class="muted">Node size is the number of ties, capped at five.</span>
     </p>
-    <p class="nw-detail" id="nw-detail" role="status" aria-live="polite"></p>
   </div>
 
   <div slot="caption">
@@ -155,21 +566,21 @@ const KIND: Record<string, string> = {
   </div>
 
   <div slot="table">
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Network ties, data table">
       <table>
         <thead><tr><th scope="col">Slice</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Tie</th><th scope="col">Confidence</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
           {[['Koryŏ circle', b2] as const, ['Institutional web', b6] as const].flatMap(([name, s]) =>
             s.edges.map((e) => {
-              const n = (id: string) => s.nodes.find((x) => x.id === id)?.label ?? id;
+              const from = personLink(s, e.source), to = personLink(s, e.target);
               return (
                 <tr>
                   <td>{name}</td>
-                  <td>{n(e.source)}</td>
-                  <td>{n(e.target)}</td>
-                  <td>{KIND[e.kind] ?? e.kind.toLowerCase()}{e.subtype ? ` · ${e.subtype.replace(/_/g, ' ').toLowerCase()}` : ''}</td>
+                  <td>{from.href ? <a href={from.href} set:html={koHtml(from.label)} /> : <Fragment set:html={koHtml(from.label)} />}</td>
+                  <td>{to.href ? <a href={to.href} set:html={koHtml(to.label)} /> : <Fragment set:html={koHtml(to.label)} />}</td>
+                  <td>{tieWords(e)}</td>
                   <td>{e.confidence}</td>
-                  <td>{e.evidence || '—'}</td>
+                  <td>{e.evidence ? <Fragment set:html={koHtml(e.evidence)} /> : '—'}</td>
                 </tr>
               );
             }),
@@ -179,59 +590,126 @@ const KIND: Record<string, string> = {
     </div>
   </div>
 </FigureFrame>
+<noscript>
+  <style is:inline>
+    #networks .nw-modes { display: none; }
+    #networks .nw-panel[hidden] { display: block; }
+    #networks .nw-ptitle { display: block; }
+  </style>
+</noscript>
 
-<style>
-  .nw-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
-  .nw-mode { font: 500 13px/1.2 var(--f-ui); min-height: 40px; padding: 0 16px; border: 1px solid var(--hairline); background: var(--white); color: var(--navy); cursor: pointer; border-radius: var(--r-pill); transition: background var(--ease), border-color var(--ease), color var(--ease); }
-  .nw-mode:hover { border-color: var(--navy); }
-  .nw-mode[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--white); }
-  .nw-panel[hidden] { display: none; }
-  .nw-panel svg { display: block; width: 100%; height: auto; }
-  .nw-node { cursor: pointer; }
-  .nw-node:focus-visible circle, .nw-node:hover circle { stroke: var(--navy); stroke-width: 2.5; }
-  .nw-node.dim { opacity: 0.22; }
-  .nw-edge.lit { opacity: 0.95; stroke: var(--navy); }
-  .nw-note { font: 400 14px/1.7 var(--f-ui); color: var(--text); max-width: 68ch; margin: 14px 0 0; }
-  .nw-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 400 12.5px/1.6 var(--f-ui); color: var(--text); margin: 18px 0 0; align-items: center; }
-  .nw-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  .nw-legend .ln { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--heading); margin-right: 6px; vertical-align: 4px; }
-  .nw-legend .ln.dash { border-top-style: dashed; }
-  .nw-detail { font: 400 13px/1.6 var(--f-ui); color: var(--muted); margin: 10px 0 0; min-height: 1.6em; }
-  @media (max-width: 700px) { .nw-panel svg { min-width: 620px; } .nw { overflow-x: auto; } }
+<style is:global>
+  /* Global and keyed on the figure id: the list is written as a string and the readout at run time,
+     and scoped styles reach neither (DESIGN rows 35, 42). */
+  #networks .nw-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  #networks .nw-mode { font: 500 13px/1.2 var(--f-ui); min-height: 40px; padding: 0 16px; border: 1px solid var(--hairline); background: var(--white); color: var(--navy); cursor: pointer; border-radius: var(--r-pill); transition: background var(--ease), border-color var(--ease), color var(--ease); }
+  #networks .nw-mode:hover { border-color: var(--navy); }
+  #networks .nw-mode[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  #networks .nw-panel[hidden] { display: none; }
+  #networks .nw-ptitle { display: none; font: 600 var(--t-small)/1.4 var(--f-ui); color: var(--heading); margin: 28px 0 10px; }
+  #networks .nw-panel:first-of-type .nw-ptitle { margin-top: 0; }
+
+  /* the drawing or the list: whichever the container has room for */
+  #networks .nw-draw { display: none; --fk-fs: calc(var(--nw-fs) * 1px); }
+  @container fk (min-width: 640px) {
+    #networks [data-panel='b2'] .nw-draw { display: block; }
+    #networks [data-panel='b2'] .nw-tree { display: none; }
+  }
+  @container fk (min-width: 1040px) {
+    #networks [data-panel='b6'] .nw-draw { display: block; }
+    #networks [data-panel='b6'] .nw-tree { display: none; }
+  }
+  /* type steps: lettering stays between about 11 and 14px on screen at every container width */
+  #networks [data-panel='b2'] .nw-draw { --nw-fs: 17.5; }
+  @container fk (min-width: 720px) { #networks [data-panel='b2'] .nw-draw { --nw-fs: 16; } }
+  @container fk (min-width: 840px) { #networks [data-panel='b2'] .nw-draw { --nw-fs: 14; } }
+  @container fk (min-width: 1000px) { #networks [data-panel='b2'] .nw-draw { --nw-fs: 12; } }
+  @container fk (min-width: 1180px) { #networks [data-panel='b2'] .nw-draw { --nw-fs: 10.5; } }
+  #networks [data-panel='b6'] .nw-draw { --nw-fs: 14.5; }
+  @container fk (min-width: 1160px) { #networks [data-panel='b6'] .nw-draw { --nw-fs: 13; } }
+
+  #networks .nw-edge { fill: none; stroke: var(--fk-soft); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transition: opacity 150ms ease-out, stroke 150ms ease-out; }
+  #networks .nw-edge.nw-weak { stroke-width: 1.25px; stroke-dasharray: 5 4; }
+  #networks.fk-active .nw-edge:not(.fk-on) { opacity: 0.22; }
+  #networks .nw-edge.fk-on, #networks .nw-edge.lit { stroke: var(--fk-accent); stroke-width: 2px; opacity: 1; }
+  #networks .nw-box { fill: var(--fk-band); }
+  /* in the web the box takes the ring of the record in hand; its dot keeps its own evidential mark */
+  #networks [data-panel='b6'] .nw-node.fk-on circle.fk-m-solid { stroke: none; }
+  #networks [data-panel='b6'] .nw-node.fk-on circle.fk-m-hatch { stroke: var(--fk-mark); stroke-width: 1px; }
+  #networks [data-panel='b6'] .nw-node.fk-on circle.nw-none { stroke: var(--fk-ink); stroke-width: 1.5px; }
+  #networks .nw-none { fill: var(--fk-paper); stroke: var(--fk-ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  #networks svg .fk-label { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.36); stroke-linejoin: round; }
+  #networks [data-panel='b6'] svg .fk-label { stroke: none; font-weight: 500; }
+  #networks .nw-head { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+  /* the list */
+  #networks .nw-tree { padding: 4px; }
+  #networks .nw-tree ul { list-style: none; margin: 0; padding: 0; }
+  #networks .nw-comp { break-inside: avoid; padding: 6px 0 10px; border-top: 1px solid var(--fk-line); }
+  #networks .nw-tree [lang='ko'] { word-break: keep-all; }
+  #networks .nw-comp ul { margin-left: 7px; }
+  #networks .nw-comp ul > li { padding-left: 12px; border-left: 2px solid var(--fk-soft); }
+  #networks .nw-comp ul > li.nw-weak { border-left-style: dashed; }
+  #networks .nw-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; align-items: start; padding: 5px 4px; }
+  #networks .nw-row > .nw-dot { grid-row: 1 / span 4; margin-top: 3px; justify-self: center; }
+  #networks .nw-name { font: 600 14px/1.35 var(--f-ui); color: var(--fk-ink); overflow-wrap: anywhere; }
+  #networks .nw-meta { grid-column: 2; font: 400 12.5px/1.45 var(--f-ui); color: var(--fk-soft); overflow-wrap: anywhere; }
+  /* In the list the marks are lines of text: the kit's half-opacity for the marks not in hand takes
+     them under 4.5:1 (2.77:1 measured by axe), so the list keeps full ink and rings the row in hand. */
+  #networks.fk-active .nw-row[data-tip]:not(.fk-on) { opacity: 1; }
+  #networks .nw-row.fk-on { outline: 1px solid var(--fk-accent); outline-offset: -1px; background: var(--fk-band); }
+  #networks .nw-row.nw-hand { outline-width: 2px; }
+  /* in the drawing the record in hand takes a heavier ring than the ties it lights */
+  #networks [data-panel='b2'] .nw-node.nw-hand circle:not(.fk-hit) { stroke-width: 3.5px; }
+  #networks [data-panel='b6'] .nw-node.nw-hand .nw-box { stroke-width: 3px; }
+  #networks .nw-dot { display: inline-block; flex: none; box-sizing: border-box; width: calc(8px + var(--d, 1) * 1.5px); height: calc(8px + var(--d, 1) * 1.5px); border-radius: var(--r-pill); }
+  #networks i.fk-m-solid { background: var(--fk-mark); }
+  #networks i.fk-m-hatch { border: 1px solid var(--fk-mark); background: repeating-linear-gradient(45deg, var(--fk-mark) 0 1.5px, transparent 1.5px 3.5px); }
+  #networks i.nw-none { border: 1.5px solid var(--fk-ink); background: var(--fk-paper); }
+  @container fk (min-width: 560px) { #networks [data-panel='b6'] .nw-tree { columns: 2; column-gap: 32px; } }
+  @container fk (min-width: 880px) { #networks [data-panel='b6'] .nw-tree { columns: 3; } }
+
+  #networks .nw-note { font: 400 14px/1.7 var(--f-ui); color: var(--text); max-width: 68ch; margin: 14px 0 0; }
+  #networks .nw-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 400 12.5px/1.6 var(--f-ui); color: var(--text); margin: 18px 0 0; align-items: center; }
+  #networks .nw-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  #networks .nw-legend .ln { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--fk-soft); }
+  #networks .nw-legend .ln.dash { border-top-style: dashed; }
+
+  /* A list of 57 records is taller than a phone: the readout rides the bottom of the screen
+     instead of waiting under the plot, out of sight. */
+  @media (max-width: 640px), (pointer: coarse) {
+    #networks .fk-tip { position: sticky; bottom: 8px; z-index: 6; }
+  }
+  @media (prefers-reduced-motion: reduce) { #networks .nw-mode, #networks .nw-edge { transition: none; } }
 </style>
 
 <script>
-  const panels = document.querySelectorAll('.nw-panel');
-  document.querySelectorAll('.nw-mode').forEach((b) => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('.nw-mode').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      panels.forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.slice; });
-    });
-  });
-
-  const detail = document.getElementById('nw-detail');
-  const nodes = Array.from(document.querySelectorAll('.nw-node'));
-  const edges = Array.from(document.querySelectorAll('.nw-edge'));
-  const clear = () => {
-    nodes.forEach((n) => n.classList.remove('dim'));
-    edges.forEach((e) => e.classList.remove('lit'));
-    detail.textContent = '';
-  };
-  nodes.forEach((n) => {
-    const light = () => {
-      const id = n.dataset.id;
-      const tied = new Set([id]);
-      edges.forEach((e) => {
-        const on = e.dataset.a === id || e.dataset.b === id;
-        e.classList.toggle('lit', on);
-        if (on) { tied.add(e.dataset.a); tied.add(e.dataset.b); }
+  const root = document.getElementById('networks');
+  if (root) {
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('.nw-panel'));
+    const modes = Array.from(root.querySelectorAll<HTMLButtonElement>('.nw-mode'));
+    const edges = Array.from(root.querySelectorAll<SVGElement>('.nw-edge'));
+    const unhand = () => root.querySelectorAll('.nw-hand').forEach((n) => n.classList.remove('nw-hand'));
+    const dark = () => { edges.forEach((e) => e.classList.remove('lit')); unhand(); };
+    modes.forEach((b) => {
+      b.addEventListener('click', () => {
+        modes.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        panels.forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.slice; });
+        dark();
+        // the marks on screen have changed: the kit drops the readout and counts them again
+        root.dispatchEvent(new CustomEvent('fk:refresh', { bubbles: true }));
       });
-      nodes.forEach((m) => m.classList.toggle('dim', !tied.has(m.dataset.id)));
-      detail.textContent = `${n.getAttribute('aria-label')}, lit above.`;
-    };
-    n.addEventListener('mouseenter', light);
-    n.addEventListener('focus', light);
-    n.addEventListener('mouseleave', clear);
-    n.addEventListener('blur', clear);
-  });
+    });
+    // the ties of the record in hand, in its own panel
+    root.addEventListener('fk:show', (ev) => {
+      const m = (ev as CustomEvent).detail as Element | null;
+      const id = m?.getAttribute('data-id');
+      const panel = m?.closest('.nw-panel');
+      // the kit lights the record and its ties alike (data-fk-with): mark which one is in hand
+      unhand();
+      m?.classList.add('nw-hand');
+      edges.forEach((e) => e.classList.toggle('lit', !!id && e.closest('.nw-panel') === panel && (e.dataset.a === id || e.dataset.b === id)));
+    });
+    root.addEventListener('fk:clear', dark);
+  }
 </script>

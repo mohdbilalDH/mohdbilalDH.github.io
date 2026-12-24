@@ -131,8 +131,8 @@ const rows = [
   .breadcrumb { margin: 0 0 24px; }
   .first { margin-top: 0; }
   .rule-line { font-style: italic; border-left: 3px solid var(--yellow); padding-left: 20px; }
-  .grades > div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+  .grades > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
   .grades dt { margin: 0; }
   .grades dd { margin: 0; font-size: 15px; line-height: 1.6; }
-  @media (max-width: 640px) { .grades > div { grid-template-columns: 1fr; gap: 4px; } }
+  @media (max-width: 640px) { .grades > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 </style>
