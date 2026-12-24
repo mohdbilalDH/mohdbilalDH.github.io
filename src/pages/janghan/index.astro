@@ -290,7 +290,10 @@ const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { 
   /* From 641px the readout has a place of its own beside the hint, under the plot, so it never covers a mark or
      the list. The hint holds the row open at the height of the tallest readout at that width (measured over the
      seventeen marks), so the list stays where it is as readouts come and go; a longer notice would move it down
-     by the difference and no more. From 1000px the two take the heading and text columns of the band. */
+     by the difference and no more. From 1000px the two take the heading and text columns of the band.
+     The steps below follow that height and stop there: as the page widens the tallest readout loses a line at
+     about 675px, at about 820px and at about 1180px, and from 900px it is set in two columns; each step starts
+     a little after the width at which the height is saved. */
   /* a readout pinned by a finger gains a line, "Open the record": where a finger can reach, the row is held open for it too */
   @media (any-pointer: coarse) { .year__fig { --pin: 1.75rem; } }
   @media (min-width: 641px) {
@@ -298,11 +301,19 @@ const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { 
     .year__fig > * { grid-column: 1 / -1; }
     .year .fk-hint { grid-column: 1; grid-row: 2; min-height: calc(10.5rem + var(--pin, 0rem)); }
   }
-  @media (min-width: 768px) { .year .fk-hint { min-height: calc(9.25rem + var(--pin, 0rem)); } }
+  /* Below 900px the hint's own column is narrow. While no readout shows (the kit sets fk-active on the figure
+     when one does) the hint has the row to itself and runs to its measure; it steps back into its column as a
+     readout takes the place beside it. The row keeps its height either way. */
+  @media (min-width: 641px) and (max-width: 899px) {
+    .year__fig:not(.fk-active) .fk-hint { grid-column: 1 / -1; }
+  }
+  @media (min-width: 700px) { .year .fk-hint { min-height: calc(9.25rem + var(--pin, 0rem)); } }
+  @media (min-width: 840px) { .year .fk-hint { min-height: calc(8.125rem + var(--pin, 0rem)); } }
   @media (min-width: 900px) { .year .fk-hint { min-height: calc(7.5rem + var(--pin, 0rem)); } }
   @media (min-width: 1000px) {
     .year__fig { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--jh-gutter); }
   }
+  @media (min-width: 1280px) { .year .fk-hint { min-height: calc(6.25rem + var(--pin, 0rem)); } }
   /* Balanced columns, read downwards in date order: every column fills, whatever the number of events. */
   .year__cols { margin-top: 16px; columns: 230px; column-gap: 32px; color: var(--jh-on-night); }
   .year__list { list-style: none; margin: 0; padding: 0; }

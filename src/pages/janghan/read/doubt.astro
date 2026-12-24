@@ -16,8 +16,11 @@ const unc = all.reduce((n, i) => n + i.uncertain, 0), gap = all.reduce((n, i) =>
 // Cut a window round the first mark; drop any apparatus the cut left half-open.
 const clip = (l: string) => { const k = l.search(/\[\?|□/); const a = Math.max(0, k - 40); const w = l.slice(a, k + 80).replace(/^[^{]*?\}/, '').replace(/\{[^}]*$/, '').replace(/^[^\[]*?\]/, (m) => (m.includes('[?') ? m : m.slice(0, -1))); return (a > 0 ? '…' : '') + w + (l.length > k + 80 ? '…' : ''); };
 // The key under the strip names a state only when the strip has cells in it, and gives counts, not shares.
+// A cell has one colour: flagged before second-read before first-read. So each entry counts the cells of its own
+// colour, and the three counts add up to the cells of the strip (a flagged page has been read twice as well).
 const plainSecond = proof.filter((p) => p.second && p.proof !== 'high').length;
 const firstOnly = proof.filter((p) => !p.second && p.proof !== 'high').length;
+const pages = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`;
 const made = (n: number) => `${n} ${n === 1 ? 'correction' : 'corrections'} made`;
 ---
 <Janghan
@@ -56,9 +59,9 @@ const made = (n: number) => `${n} ${n === 1 ? 'correction' : 'corrections'} made
         {proof.map((p) => <span class:list={['meter__c', { 'is-2': p.second, 'is-hi': p.proof === 'high' }]} title={label(p)} />)}
       </div>
       <p class="jh-note meter__key">
-        {plainSecond > 0 && <span class="kk"><span class="k k--2" /> second reading done ({done} of {proof.length} pages)</span>}
-        {first.length > 0 && <span class="kk"><span class="k k--hi" /> flagged for a human first ({first.length})</span>}
-        {firstOnly > 0 && <span class="kk"><span class="k" /> first reading only ({firstOnly})</span>}
+        {plainSecond > 0 && <span class="kk"><span class="k k--2" /> second reading done ({pages(plainSecond)}{first.length > 0 && ', not flagged'})</span>}
+        {first.length > 0 && <span class="kk"><span class="k k--hi" /> flagged for a human first ({pages(first.length)})</span>}
+        {firstOnly > 0 && <span class="kk"><span class="k" /> first reading only ({pages(firstOnly)})</span>}
       </p>
     </div>
   </header>

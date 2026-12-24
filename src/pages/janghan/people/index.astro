@@ -111,7 +111,7 @@ const withOf = (k: string, id: string) => tiesOf(id).flatMap((x) => [`${k}-tie-$
           <h2><span class="jh-ev" data-g={g.toLowerCase()}>{g.toLowerCase()}</span></h2>
           <p class="jh-note">{GRADE[g]}.</p>
         </div>
-        <ul class="jh-ledger">
+        <ul class="jh-ledger ppl">
           {list.map((p) => (
             <li>
               <a class="jh-row" href={`/janghan/people/${p.id}/`}>
@@ -189,6 +189,12 @@ const withOf = (k: string, id: string) => tiesOf(id).flatMap((x) => [`${k}-tie-$
 </Janghan>
 
 <style>
+  /* From 641px a person's part in the magazine stands in a column of its own beside the name and is set
+     left, so a row is read across: set right, it stood a long way from a short name. */
+  @media (min-width: 641px) {
+    .jh-ledger.ppl a.jh-row { grid-template-columns: 5.5rem minmax(0, 2fr) minmax(0, 3fr); }
+    .ppl .jh-row__m { text-align: left; }
+  }
   .ties-head { margin-bottom: var(--jh-stack); }
   .ties-head .jh-note { margin: 0; max-width: 68ch; }
   .net { margin: 0 0 var(--jh-stack); }

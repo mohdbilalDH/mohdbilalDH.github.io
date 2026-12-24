@@ -145,10 +145,13 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
   .strip__cells li { margin: 0; }
   .strip__c { display: block; aspect-ratio: 2 / 3; min-height: 24px; border: 1px solid var(--jh-ink); }
   .strip__k { display: inline-block; width: 12px; height: 16px; border: 1px solid var(--jh-ink); vertical-align: -3px; margin-left: 10px; }
+  /* A kind is told by its mark as well as by its colour: text is the plain square, a page that opens with a portrait
+     carries an oval, an advertising page a diagonal, and the cover, contents, notices and colophon a band at the
+     head. The swatches of the key are the same four classes, so they carry the same marks. */
   .strip__c--text { background: var(--jh-leaf); }
-  .strip__c--portrait { background: var(--jh-indigo); }
-  .strip__c--ad { background: var(--jh-vermilion); }
-  .strip__c--front { background: var(--jh-rule); }
+  .strip__c--portrait { background: radial-gradient(ellipse 30% 26% at 50% 50%, var(--jh-leaf) 0 calc(100% - 1px), transparent 100%) var(--jh-indigo); }
+  .strip__c--ad { background: linear-gradient(to bottom right, transparent calc(50% - 1.75px), var(--jh-leaf) calc(50% - 1.25px) calc(50% + 1.25px), transparent calc(50% + 1.75px)) var(--jh-vermilion); }
+  .strip__c--front { background: linear-gradient(var(--jh-ink) 0 22%, transparent 22%) var(--jh-rule); }
   /* the kit's plot is a scroller by default; this grid wraps, and a scroller would clip the outline of a square */
   .strip__cells.fk-plot { overflow: visible; }
   .strip__c:hover, .strip__c:focus-visible { outline: 4px solid var(--jh-vermilion-ink); outline-offset: 1px; position: relative; z-index: 2; }

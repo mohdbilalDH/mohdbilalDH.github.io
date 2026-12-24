@@ -27,9 +27,15 @@
 /* tablet: closer spacing lets all eight items stand on the line, so none is cut */
 @media (max-width: 900px) { .jh-bar ul { column-gap: 18px; } }
 @media (max-width: 767px) {
-  .jh-bar ul { column-gap: 26px; justify-content: flex-start; padding-right: 32px; }
-  /* the menu scrolls sideways on a phone: fade its right edge so the cut reads as "more" */
-  .jh-bar nav { mask-image: linear-gradient(to right, var(--jh-ink) calc(100% - 40px), transparent); }
+  /* the row is as wide as its links and the space after the last one, so that space counts when the row scrolls */
+  .jh-bar ul { column-gap: 26px; justify-content: flex-start; width: max-content; padding-right: 40px; }
+  /* The menu scrolls sideways on a phone, and a cut edge fades so it reads as "more". An edge fades only while
+     links are hidden beyond it, by as much as is hidden and by 40px at most: the bar's script reports the two
+     amounts (--jh-more-start, --jh-more-end), and then the row needs no space after its last link, only the
+     pixel that keeps a fraction of that link from being cut where the row's width is rounded. Without the
+     script the right edge fades as it always did, and that space lets the last link scroll clear of the fade. */
+  .jh-bar nav { mask-image: linear-gradient(to right, transparent, var(--jh-ink) min(40px, var(--jh-more-start, 0px)), var(--jh-ink) calc(100% - min(40px, var(--jh-more-end, 40px))), transparent); }
+  .jh-bar nav[data-edges] ul { padding-right: 1px; }
 }
 
 /* ---- type ---- */
@@ -66,6 +72,9 @@
    the section bar while its own list scrolls past (as the reading notes do on a text page). */
 @media (min-width: 1000px) {
   .jh-band > .jh-split > :first-child { position: sticky; top: calc(var(--jh-bar-h) + 24px); }
+  /* A band that holds a long list and no prose: the heading column is a narrow label (the heading and a line
+     or two under it) and the list takes the rest of the page width, where its rows are set across. */
+  .jh-split--ledger { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
 }
 .jh-head { padding: var(--jh-band) 0; }
 

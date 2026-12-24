@@ -203,7 +203,7 @@ const files = [
   </section>
 
   <section class="jh-band jh-band--deep" id="limits">
-    <div class="wrap jh-split">
+    <div class="wrap jh-split jh-split--ledger">
       <div>
         <h2>Limits</h2>
         <p class="jh-note">What the corpus and the method cannot support, and what follows for any claim made from them.</p>
@@ -256,4 +256,12 @@ const files = [
   .lim { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); counter-reset: l; }
   .lim li { padding: 16px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); }  /* the rules run the column's width, like the ledger's */
   .lim p { margin: 0 0 4px; font-size: 16px; line-height: 1.6; }
+  /* From 1000px the list has the page's width less its label (.jh-split--ledger), and a limit is read across:
+     what cannot be supported on the left, what follows from it and how long it holds on the right. */
+  @media (min-width: 1000px) {
+    .lim li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto minmax(0, 1fr); column-gap: var(--jh-gutter); }
+    .lim li > p:first-child { grid-row: 1 / span 2; margin-bottom: 0; }
+    .lim li > p:nth-child(n + 2) { grid-column: 2; }
+    .lim li > p:last-child { margin-bottom: 0; }
+  }
 </style>
