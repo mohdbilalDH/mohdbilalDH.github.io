@@ -1,222 +1,425 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
 // The visibility curve, print editions only. Online and Blogs objects are excluded because they
-// enter the database in 2017 and would fake a jump exactly where the real one occurs — which is
+// enter the database in 2017 and would fake a jump exactly where the real one occurs, which is
 // the whole reason this figure can be read at all. Two records are marked rather than smoothed:
 // a single-paper collapse that is probably a database gap, and a partial final year.
-// Papers can be isolated because the share between them is itself a stated finding: the
-// Hindustan Times carries 80% in 2006, 13.6% in 2013 and 80.3% again in 2024.
+// Papers can be isolated because the share between them is itself a stated finding.
+//
+// Built on the figure kit (read mode): every column is drawn at build time at its final height,
+// one mark per year and one per period. Nothing here is typed from the data: the multipliers,
+// shares, period spans and the trough are computed from src/data/hallyu.json, and the build stops
+// if the series no longer supports the sentence in the title.
 import hallyu from '../../data/hallyu.json';
 
+type Paper = 'HT' | 'TOI' | 'IE';
 const S = hallyu.print_series;
 const rows = S.rows;
-const papers = S.papers as ('HT' | 'TOI' | 'IE')[];
-const FILL: Record<string, string> = { HT: 'var(--b4)', TOI: 'var(--b1)', IE: 'var(--b2)' };
-
-const X0 = 74, X1 = 962, Y0 = 70, Y1 = 372, YMAX = 1000;
-const slot = (X1 - X0) / rows.length;
-const barW = slot - 9;
-const bx = (i: number) => X0 + i * slot + 4.5;
-const y = (v: number) => Y1 - (v / YMAX) * (Y1 - Y0);
-const gridlines = [0, 250, 500, 750, 1000];
-
-const idx = (year: number) => rows.findIndex((r) => r.year === year);
+type Row = (typeof rows)[number];
+const papers = S.papers as Paper[];
+const names = S.paper_names as Record<Paper, string>;
 const anomaly = S.anomaly;
-const trough = rows[idx(2017)];
-const peak = rows.reduce((a, b) => (b.year === S.partial_year ? a : b.total > a.total ? b : a));
 const blocks = hallyu.periodisation.blocks;
-const BLOCK_SPANS: [number, number][] = [[2006, 2011], [2012, 2016], [2017, 2018], [2019, 2022], [2023, 2025]];
-const share = (r: typeof rows[number], p: 'HT' | 'TOI' | 'IE') => Math.round(((r[p] as number) / r.total) * 1000) / 10;
+const YMAX = 1000;
+const SEP = 5; // a joint is drawn only between two segments at least this tall (viewBox units)
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const n2 = (v: number) => Math.round(v * 100) / 100;
+const idx = (year: number) => rows.findIndex((r) => r.year === year);
+const row = (year: number) => rows[idx(year)];
+const span = (b: (typeof blocks)[number]) => b.span.split('–').map(Number) as [number, number];
+const share = (r: Row, p: Paper) => Math.round((r[p] / r.total) * 1000) / 10;
+const ratio = (year: number) => (row(year).total / row(year - 1).total).toFixed(2);
+
+const first = rows[0], last = rows[rows.length - 1];
+const peak = rows.reduce((a, b) => (b.year === S.partial_year ? a : b.total > a.total ? b : a));
+const hinge = blocks.find((b) => b.character === 'hinge')!;
+const [h0, h1] = span(hinge);
+const trough = row(h0);
+const turnYears = [h0, h1, h1 + 1]; // the trough and the two steps after it
+
+// The title is a sentence about the data. If the data moves, the build says so.
+if (rows.reduce((t, r) => t + r.total, 0) !== S.total) throw new Error('HallyuSeries: print_series.total is not the sum of the rows.');
+if (peak.total > YMAX) throw new Error('HallyuSeries: a year exceeds the fixed vertical scale.');
+if (!(trough.total < row(h0 - 1).total && trough.total < row(h0 + 1).total) || h0 !== 2017 || h1 !== 2018) {
+  throw new Error('HallyuSeries: the series no longer makes 2017 a trough before a 2018–19 turn. The title and annotations need the owner.');
+}
+
+const yearNote = (r: Row) =>
+  r.year === anomaly.year ? `${names[anomaly.paper as Paper]} figure treated as a suspected database gap`
+  : r.year === S.partial_year ? `partial, ${S.partial_note}`
+  : turnYears.includes(r.year) ? `${ratio(r.year)}× the previous year`
+  : '';
+const tipV = (r: Row) => [`${fmt(r.total)} print articles`, ...papers.map((p) => `${names[p]} ${fmt(r[p])} (${share(r, p)}%)`)].join('\n');
+const titleOf = (r: Row) => `${r.year}: ${fmt(r.total)} print articles. ${papers.map((p) => `${names[p]} ${fmt(r[p])}`).join(', ')}.${yearNote(r) ? ` Note: ${yearNote(r)}.` : ''}`;
+const hatched = (r: Row, p: Paper) => r.year === S.partial_year || (r.year === anomaly.year && p === anomaly.paper);
+
+// Two build-time drawings of the same function: the wide chart, and a narrow one for phones.
+function chart(o: { k: 'w' | 'n'; W: number; H: number; X0: number; X1: number; Y0: number; Y1: number; pad: number }) {
+  const slot = (o.X1 - o.X0) / rows.length;
+  const x = (i: number) => o.X0 + i * slot;
+  const y = (v: number) => o.Y1 - (v / YMAX) * (o.Y1 - o.Y0);
+  const stack = (r: Row) => {
+    let acc = 0, prev = 0;
+    const joints: number[] = [];
+    const segs = papers.map((p) => {
+      const v = r[p];
+      const top = y(acc + v), h = y(acc) - top;
+      if (v > 0) { if (prev >= SEP && h >= SEP) joints.push(y(acc)); prev = h; }
+      acc += v;
+      return { p, v, top, h };
+    });
+    return { segs, joints };
+  };
+  return { ...o, narrow: o.k === 'n', lead: o.k === 'n' ? 26 : 42, slot, barW: slot - o.pad, x, bx: (i: number) => x(i) + o.pad / 2, cx: (i: number) => x(i) + slot / 2, y, stack };
+}
+const charts = [
+  chart({ k: 'w', W: 1000, H: 456, X0: 6, X1: 994, Y0: 34, Y1: 354, pad: 10 }),
+  chart({ k: 'n', W: 360, H: 398, X0: 2, X1: 358, Y0: 26, Y1: 306, pad: 3.5 }),
+];
+const gridlines = [250, 500, 750, 1000];
+// Whether a column stands at least as tall as both neighbours, so a total wider than the column has room.
+const clears = (i: number) => [rows[i - 1], rows[i + 1]].every((n) => !n || !(n.total > rows[i].total));
+// The ids of the year marks a period lights (kept out of the template: the compiler reads "<" as a tag).
+const yearIds = (k: string, a: number, z: number) => rows.filter((r) => !(r.year < a) && !(r.year > z)).map((r) => `series-${k}-${r.year}`).join(' ');
+const turnLabel = `${h1}–${String(h1 + 1).slice(2)}`;
+const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
 ---
-<FigureFrame number="2 · The curve"
-  title="The visibility curve turns in 2018–19, and 2017 is a trough rather than the hinge" id="series" wide interactive>
+<FigureFrame kicker="Figure 1 · The curve"
+  title="The visibility curve turns in 2018–19, and 2017 is a trough rather than the hinge"
+  id="series" wide interactive kit="read" json="src/data/hallyu.json">
 
-  <div class="hs">
-    <div class="hs-toggles" role="group" aria-label="Show or hide a newspaper">
-      {papers.map((p) => (
-        <label class="hs-toggle">
-          <input type="checkbox" data-paper={p} checked />
-          <i class="sw" style={`background: ${FILL[p]}`} aria-hidden="true"></i>
-          {S.paper_names[p]}
-        </label>
-      ))}
-      <span class="hs-note mono" id="hs-total"></span>
-    </div>
+  <div class="hs-toggles" role="group" aria-label="Show or hide a newspaper">
+    {papers.map((p) => (
+      <label class="hs-toggle" data-series={p}>
+        <input type="checkbox" data-paper={p} checked />
+        <i class="sw" aria-hidden="true"></i>
+        {names[p]}
+      </label>
+    ))}
+    <span class="hs-note mono" id="hs-total" data-key="print_series.total" data-v={S.total}>{fmt(S.total)} articles · all three papers</span>
+  </div>
 
-    <svg viewBox="0 0 1000 462" role="img"
-      aria-label={`Stacked bar chart of Indian print newspaper articles matching the project's Hallyu vocabulary, ${rows[0].year} to ${rows[rows.length - 1].year}, by newspaper. Totals rise from ${rows[0].total} in ${rows[0].year} to a peak of ${peak.total} in ${peak.year}. 2017 is a local trough at ${trough.total}. The final year is partial.`}>
+  <div class="fk-plot" tabindex="0" role="group"
+    aria-label="Chart. Arrow keys read each year, then each period; the same values are in the data table below.">
+    <div role="img"
+      aria-label={`Stacked bar chart of Indian print newspaper articles matching the project's Hallyu vocabulary, ${first.year} to ${last.year}, by newspaper. Totals rise from ${first.total} in ${first.year} to a peak of ${peak.total} in ${peak.year}. ${trough.year} is a local trough at ${trough.total}. The final year is partial.`}>
+      {charts.map((L) => (
+        <svg class={L.narrow ? 'fk-narrow' : 'fk-wide'} viewBox={`0 0 ${L.W} ${L.H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+          data-x-domain={`${first.year},${last.year + 1}`} data-x-range={`${L.X0},${L.X1}`}
+          data-y-domain={`0,${YMAX}`} data-y-range={`${L.Y1},${L.Y0}`} data-sep={SEP}>
+          <defs>
+            {papers.map((p) => (
+              <pattern id={`series-${L.k}-hatch-${p}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect class="hs-ground" width="6" height="6" />
+                <rect class={`hs-stripe hs-c-${p}`} width="2.6" height="6" />
+              </pattern>
+            ))}
+          </defs>
 
-      {BLOCK_SPANS.map(([a, b], k) => {
-        const x = X0 + idx(a) * slot;
-        const w = (idx(b) - idx(a) + 1) * slot;
-        return (
-          <>
-            <rect x={x} y={Y0 - 26} width={w} height={Y1 - Y0 + 26} fill={k % 2 ? 'var(--ground)' : 'transparent'} opacity="0.7" />
-            <text x={x + w / 2} y={Y0 - 32} text-anchor="middle" font-family="var(--f-ui)" font-size="11" fill="var(--muted)">
-              {blocks[k].per_year}/yr
-            </text>
-          </>
-        );
-      })}
+          {gridlines.map((g) => (
+            <>
+              <line class="fk-grid" x1={L.X0} y1={L.y(g)} x2={L.X1} y2={L.y(g)} />
+              <text class="fk-tick" x={L.X0} y={L.y(g)} dy="-0.4em">{g === YMAX ? `${fmt(g)} print articles a year` : g}</text>
+            </>
+          ))}
 
-      {gridlines.map((g) => (
-        <>
-          <line x1={X0} y1={y(g)} x2={X1} y2={y(g)} stroke="var(--hairline)" stroke-width="1" />
-          <text x={X0 - 10} y={y(g) + 4} text-anchor="end" font-family="var(--f-mono)" font-size="11" fill="var(--muted)">{g}</text>
-        </>
-      ))}
+          {rows.map((r, i) => {
+            const { segs, joints } = L.stack(r);
+            const note = yearNote(r);
+            // Every column carries its total. On a phone a total is wider than its column, so only the
+            // peak shows, and the first year of the turn when neither neighbour stands above it.
+            const turn = r.year === h1 + 1;
+            const labelled = !L.narrow || r.year === peak.year || (turn && clears(i));
+            return (
+              <g class="hs-year" id={`series-${L.k}-${r.year}`} data-tip={String(r.year)} data-tip-v={tipV(r)} data-tip-n={note || undefined}
+                data-key={`print_series.rows[year=${r.year}].total`} data-v={r.total}>
+                <title>{titleOf(r)}</title>
+                {segs.map((s) => (
+                  <rect class:list={['hs-seg', hatched(r, s.p) ? 'fk-m-hatch' : 'fk-m-solid']} data-series={s.p}
+                    data-key={`print_series.rows[year=${r.year}].${s.p}`} data-v={s.v} data-fk-geom="bar-y"
+                    x={n2(L.bx(i))} y={n2(s.top)} width={n2(L.barW)} height={n2(s.h)}
+                    fill={hatched(r, s.p) ? `url(#series-${L.k}-hatch-${s.p})` : undefined} />
+                ))}
+                {[0, 1].map((j) => (
+                  <line class="hs-sep" x1={n2(L.bx(i))} x2={n2(L.bx(i) + L.barW)} y1={n2(joints[j] ?? L.Y1)} y2={n2(joints[j] ?? L.Y1)}
+                    style={joints[j] === undefined ? 'display:none' : undefined} />
+                ))}
+                <text class:list={['fk-label', 'hs-val', 'hs-halo', { 'hs-val--off': !labelled }]} data-turn={L.narrow && turn ? '' : undefined}
+                  x={n2(L.cx(i))} y={n2(L.y(r.total))} dy="-0.45em" text-anchor="middle">{fmt(r.total)}</text>
+                <rect class="fk-hit" x={n2(L.x(i))} y="0" width={n2(L.slot)} height={L.Y1 + 12} />
+              </g>
+            );
+          })}
 
-      <defs>
-        <pattern id="suspect" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="var(--ground)" />
-          <rect width="2.5" height="6" fill="var(--b1)" />
-        </pattern>
-        <pattern id="partial" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="var(--ground)" />
-          <rect width="2.5" height="6" fill="var(--muted)" />
-        </pattern>
-      </defs>
+          <line class="fk-axis" x1={L.X0} y1={L.Y1} x2={L.X1} y2={L.Y1} />
+          {rows.map((r, i) => L.narrow
+            ? (i === 0 || r.year % 5 === 0) && <text class="fk-tick" x={i === 0 ? L.X0 : n2(L.cx(i))} y={L.Y1} dy="1.25em" text-anchor={i === 0 ? 'start' : 'middle'}>{r.year}</text>
+            : <text class:list={['fk-tick', { 'hs-odd': r.year % 2 === 1 }]} x={n2(L.cx(i))} y={L.Y1} dy="1.25em" text-anchor="middle">{r.year}</text>
+          )}
 
-      {rows.map((r, i) => {
-        const isPartial = r.year === S.partial_year;
-        return (
-          <>
-            {papers.map((p) => {
-              const v = r[p] as number;
-              const suspect = r.year === anomaly.year && p === anomaly.paper;
+          <g class="hs-anno">
+            <line class="fk-anno-line hs-rule" x1={n2(L.x(idx(h1)))} y1={L.Y0} x2={n2(L.x(idx(h1)))} y2={L.Y1} />
+            {L.narrow ? (
+              <>
+                <text class="fk-label hs-halo" x={n2(L.x(idx(h1)) - 5)} y={L.Y0} dy="1.5em" text-anchor="end">{turnLabel}</text>
+                <text class="fk-anno hs-halo" x={n2(L.x(idx(h1)) - 5)} y={L.Y0} dy="2.8em" text-anchor="end">the inflection</text>
+                <text class="fk-tick hs-halo" x={n2(L.x(idx(h1)) - 5)} y={L.Y0} dy="4.1em" text-anchor="end">{turnSteps}</text>
+              </>
+            ) : (
+              <>
+                <text class="fk-label hs-halo" x={n2(L.x(idx(h1)) - 9)} y={L.Y0} dy="1.6em" text-anchor="end">{turnLabel} · the inflection</text>
+                <text class="fk-tick hs-halo" x={n2(L.x(idx(h1)) - 9)} y={L.Y0} dy="2.95em" text-anchor="end">{turnSteps}, taking the</text>
+                <text class="fk-tick hs-halo" x={n2(L.x(idx(h1)) - 9)} y={L.Y0} dy="4.25em" text-anchor="end">year from {trough.total} to {row(h1 + 1).total}</text>
+              </>
+            )}
+          </g>
+
+          <g class:list={['hs-anno', 'hs-trough', { 'hs-trough--over': !L.narrow }]}>
+            <line class="fk-anno-line" x1={n2(L.cx(idx(h0)))} y1={n2(L.y(trough.total) - 5)} x2={n2(L.cx(idx(h0)))} y2={n2(L.y(trough.total) - L.lead)} />
+            <circle class="fk-anno-dot" cx={n2(L.cx(idx(h0)))} cy={n2(L.y(trough.total) - 5)} r="3" />
+            <text class="fk-tick hs-halo" x={n2(L.cx(idx(h0)) + 6)} y={n2(L.y(trough.total) - L.lead - 6)} text-anchor="end">{trough.year}: {trough.total}, a local trough</text>
+          </g>
+
+          <g class="hs-strip">
+            {L.narrow && <text class="fk-tick" x={L.X0} y={L.Y1 + 4} dy="2.65em">Mean a year, by period</text>}
+            {blocks.map((b, k) => {
+              const [a, z] = span(b);
+              const xa = L.x(idx(a)) + (L.narrow ? 1.5 : 3), xz = L.x(idx(z) + 1) - (L.narrow ? 1.5 : 3);
+              const with_ = yearIds(L.k, a, z);
               return (
-                <rect class="hs-seg" data-paper={p} data-value={v} data-i={i}
-                  x={bx(i)} y={Y1} width={barW} height="0"
-                  fill={isPartial ? 'url(#partial)' : suspect ? 'url(#suspect)' : FILL[p]}
-                  stroke={isPartial || suspect ? FILL[p] : 'none'} stroke-width={isPartial || suspect ? 1 : 0}>
-                  <title>{`${r.year} · ${S.paper_names[p]} · ${v} articles, ${share(r, p)}% of that year${suspect ? ' · suspected database gap' : ''}${isPartial ? ' · partial year' : ''}`}</title>
-                </rect>
+                <g class="hs-blk" data-tip={`${b.span} · ${b.character}`} data-tip-v={`Mean ${b.per_year} print articles per year`} data-tip-at="below"
+                  data-key={`periodisation.blocks[span=${b.span}].per_year`} data-v={b.per_year} data-fk-with={with_}>
+                  <title>{`${b.span}, ${b.character}: mean ${b.per_year} print articles per year`}</title>
+                  <path class="hs-brk" d={`M${n2(xa)} ${L.Y1} v5 H${n2(xz)} v-5`} />
+                  <text class="fk-label" x={n2((xa + xz) / 2)} y={L.Y1 + 4} dy="1.3em" text-anchor="middle">{!L.narrow && k === 0 ? `mean ${b.per_year} a year` : b.per_year}</text>
+                  {!L.narrow && <text class="fk-tick" x={n2((xa + xz) / 2)} y={L.Y1 + 4} dy="2.55em" text-anchor="middle">{b.character}</text>}
+                  <rect class="fk-hit" x={n2(L.x(idx(a)))} y={L.Y1 - 2} width={n2(L.x(idx(z) + 1) - L.x(idx(a)))} height={L.narrow ? 30 : 110} />
+                </g>
               );
             })}
-            {(r.year % 2 === 0 || r.year === 2017) && (
-              <text x={bx(i) + barW / 2} y={Y1 + 18} text-anchor="middle" font-family="var(--f-mono)" font-size="10.5"
-                fill={r.year === 2017 ? 'var(--heading)' : 'var(--muted)'}>{r.year}</text>
-            )}
-          </>
-        );
-      })}
+            <g class="hs-blk hs-blk--partial" data-tip={`${S.partial_year} · partial year`} data-tip-v={`${fmt(last.total)} print articles ${S.partial_note}`}
+              data-tip-n="The final partial year is excluded from every rate." data-tip-at="below"
+              data-key="print_series.partial_year" data-v={S.partial_year} data-fk-with={`series-${L.k}-${S.partial_year}`}>
+              <title>{`${S.partial_year}: partial year, ${S.partial_note}. Excluded from every rate.`}</title>
+              <path class="hs-brk" d={`M${n2(L.x(idx(S.partial_year)) + (L.narrow ? 1.5 : 3))} ${L.Y1} v5 H${n2(L.X1 - (L.narrow ? 1.5 : 3))} v-5`} />
+              <text class="fk-label" x={L.X1} y={L.Y1 + 4} dy={L.narrow ? '2.65em' : '1.3em'} text-anchor="end">{L.narrow ? `${S.partial_year}: partial` : 'partial'}</text>
+              <rect class="fk-hit" x={n2(L.x(idx(S.partial_year)))} y={L.Y1 - 2} width={n2(L.slot)} height={L.narrow ? 30 : 110} />
+            </g>
+          </g>
+        </svg>
+      ))}
+    </div>
+  </div>
 
-      <line x1={X0} y1={Y1} x2={X1} y2={Y1} stroke="var(--heading)" stroke-width="1.2" />
-
-      <g class="hs-anno">
-        <line x1={bx(idx(2018))} y1={Y0 - 4} x2={bx(idx(2018))} y2={Y1} stroke="var(--heading)" stroke-width="1.4" stroke-dasharray="5 4" />
-        <text x={bx(idx(2018)) - 10} y={Y0 + 10} text-anchor="end" font-family="var(--f-body)" font-size="13.5" font-weight="600" fill="var(--heading)">
-          2018–19 · the inflection
-        </text>
-        <text x={bx(idx(2018)) - 10} y={Y0 + 27} text-anchor="end" font-family="var(--f-ui)" font-size="11.5" fill="var(--muted)">
-          2.74× then 3.06×, taking the year from 34 to 285
-        </text>
-      </g>
-
-      <g class="hs-anno">
-        <line x1={bx(idx(2017)) + barW / 2} y1={y(trough.total) - 8} x2={bx(idx(2017)) + barW / 2} y2={y(trough.total) - 48} stroke="var(--muted)" stroke-width="1" />
-        <text x={bx(idx(2017)) + barW / 2} y={y(trough.total) - 54} text-anchor="middle" font-family="var(--f-ui)" font-size="11.5" fill="var(--muted)">
-          2017: {trough.total}, a local trough
-        </text>
-      </g>
-
-      <g font-family="var(--f-ui)" font-size="12.5">
-        <rect x={X0} y={Y1 + 40} width="13" height="13" fill="url(#suspect)" stroke="var(--b1)" />
-        <text x={X0 + 20} y={Y1 + 51} fill="var(--muted)">suspected database gap</text>
-        <rect x={X0 + 190} y={Y1 + 40} width="13" height="13" fill="url(#partial)" stroke="var(--muted)" />
-        <text x={X0 + 210} y={Y1 + 51} fill="var(--muted)">partial year</text>
-        <text x={X0 + 330} y={Y1 + 51} fill="var(--muted)">Print editions only · the vertical scale is fixed, so hiding a paper never rescales the chart</text>
-      </g>
+  <p class="hs-key small muted">
+    <svg class="hs-key-sw" viewBox="0 0 14 14" aria-hidden="true">
+      <defs>
+        <pattern id="series-k-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect class="hs-ground" width="6" height="6" /><rect class="hs-stripe" width="2.6" height="6" />
+        </pattern>
+      </defs>
+      <rect class="fk-m-hatch" x="0.5" y="0.5" width="13" height="13" fill="url(#series-k-hatch)" />
     </svg>
-  </div>
+    Hatched: a suspected database gap ({names[anomaly.paper as Paper]}, {anomaly.year}) or a partial year ({S.partial_year}).
+  </p>
 
-  <div slot="caption">
-    Counts of articles matching the project's candidate Hallyu vocabulary in the licensed
-    full-text workbench, restricted to print-edition objects. {S.source} The periodisation under
-    the bars is derived from the series rather than assumed: an earlier working hypothesis put the
-    break at 2017 on the strength of a BTS breakout, and the evidence contradicts it.
-    {anomaly.note} The final year runs {S.partial_note} and is never used in a rate. Isolating a
-    single paper shows the share swing that makes provenance a core variable of the design: the
-    Hindustan Times carries 80% of print coverage in 2006, 13.6% in 2013 and 80.3% again in 2024.
-  </div>
+  <Fragment slot="caption">
+    Each column is one year of print-edition articles matching the project's candidate Hallyu
+    vocabulary in the licensed full-text workbench, stacked by newspaper; the brackets under the
+    axis give the mean per year in each period. Untick a paper to read the others alone: the
+    vertical scale is fixed, so hiding a paper never rescales the chart. Hatched segments carry a
+    caveat. The first is the {names[anomaly.paper as Paper]} in {anomaly.year}, at {anomaly.value}.
+    {anomaly.note} The second is the final year, which runs {S.partial_note} and is never used in
+    a rate.
+  </Fragment>
+  <Fragment slot="source">
+    Source: {S.source} Counts, coverage and method are on
+    <a href="/projects/hallyu-indian-press/data/">the project's data page</a>.
+  </Fragment>
 
   <div slot="table">
     <div class="tablewrap">
       <table>
-        <thead><tr><th scope="col">Year</th>{papers.map((p) => <th scope="col" class="num">{S.paper_names[p]}</th>)}<th scope="col" class="num">Print total</th><th scope="col">Note</th></tr></thead>
+        <thead><tr><th scope="col">Year</th>{papers.map((p) => <th scope="col" class="num">{names[p]}</th>)}<th scope="col" class="num">Print total</th><th scope="col">Note</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr>
               <td class="num">{r.year}</td>
               {papers.map((p) => <td class="num">{r[p]}</td>)}
               <td class="num"><b>{r.total}</b></td>
-              <td>{r.year === anomaly.year ? 'Times of India figure treated as a suspected database gap' : r.year === S.partial_year ? `partial, ${S.partial_note}` : ''}</td>
+              <td>{r.year === anomaly.year || r.year === S.partial_year ? yearNote(r) : ''}</td>
             </tr>
           ))}
-          <tr><td class="num"><b>Total</b></td>{papers.map((p) => <td class="num"><b>{rows.reduce((s, r) => s + (r[p] as number), 0)}</b></td>)}<td class="num"><b>{S.total}</b></td><td></td></tr>
+          <tr><td class="num"><b>Total</b></td>{papers.map((p) => <td class="num"><b>{rows.reduce((s, r) => s + r[p], 0)}</b></td>)}<td class="num"><b>{S.total}</b></td><td></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </FigureFrame>
 
-<style>
-  .hs-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 18px; }
-  .hs-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; font: 400 14px/1.4 var(--f-ui); color: var(--text); cursor: pointer; }
-  .hs-toggle input { width: 17px; height: 17px; accent-color: var(--navy); cursor: pointer; }
-  .hs-toggle .sw { display: inline-block; width: 13px; height: 13px; border-radius: 2px; }
-  .hs-toggle:has(input:not(:checked)) { color: var(--muted); }
-  .hs-toggle:has(input:not(:checked)) .sw { opacity: 0.3; }
-  .hs-note { font-size: 12.5px; color: var(--muted); margin-left: auto; }
-  .hs .hs-seg { transition: y 260ms ease-out, height 260ms ease-out, opacity 200ms ease-out; }
-  .hs :global(.hs-anno) { transition: opacity 200ms ease-out; }
-  @media (prefers-reduced-motion: reduce) { .hs .hs-seg, .hs :global(.hs-anno) { transition: none; } }
+<style is:global>
+  /* Keyed on the figure id: the kit and the script below write classes at run time (DESIGN rows 35, 42). */
+  #series [data-series='HT'], #series .hs-c-HT { --fk-mark: var(--b4); }
+  #series [data-series='TOI'], #series .hs-c-TOI { --fk-mark: var(--b1); }
+  #series [data-series='IE'], #series .hs-c-IE { --fk-mark: var(--b2); }
+
+  #series .hs-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin: 0 0 4px; }
+  #series .hs-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 14px/1.4 var(--f-ui); color: var(--text); cursor: pointer; }
+  #series .hs-toggle input { width: 17px; height: 17px; margin: 0; accent-color: var(--navy); cursor: pointer; }
+  #series .hs-toggle .sw { display: inline-block; width: 13px; height: 13px; border-radius: 2px; background: var(--fk-mark); }
+  #series .hs-toggle:has(input:not(:checked)) { color: var(--muted); }
+  #series .hs-toggle:has(input:not(:checked)) .sw { opacity: 0.3; }
+  #series .hs-note { font-size: 12.5px; color: var(--muted); margin-left: auto; }
+
+  /* Type inside the drawing is sized in viewBox units and stepped by the width of the plot, so it
+     stays near 12px on screen from a phone to a wide desktop. The rows under the axis are placed
+     in em, and the drawing is cropped to the height those rows need at each step. */
+  #series .fk-wide { --hs-fs: 11; aspect-ratio: 1000 / calc(360 + 4.8 * var(--hs-fs)); }
+  #series .fk-narrow { --hs-fs: 8.5; aspect-ratio: 360 / calc(312 + 4.9 * var(--hs-fs)); }
+  #series .fk-wide, #series .fk-narrow { --fk-fs: calc(var(--hs-fs) * 1px); }
+  @container fk (max-width: 1099px) { #series .fk-wide { --hs-fs: 12.5; } }
+  @container fk (max-width: 959px) { #series .fk-wide { --hs-fs: 14; } }
+  @container fk (max-width: 839px) { #series .fk-wide { --hs-fs: 16; } #series .hs-odd { display: none; } }
+  @container fk (max-width: 739px) { #series .fk-wide { --hs-fs: 18; } }
+  @container fk (max-width: 649px) { #series .fk-wide { --hs-fs: 20; } }
+  @container fk (max-width: 519px) { #series .fk-narrow { --hs-fs: 9.5; } }
+  @container fk (max-width: 459px) { #series .fk-narrow { --hs-fs: 11; } }
+  @container fk (max-width: 399px) { #series .fk-narrow { --hs-fs: 12.5; } }
+  @container fk (max-width: 349px) { #series .fk-narrow { --hs-fs: 14; } }
+  @container fk (max-width: 309px) { #series .fk-narrow { --hs-fs: 15; } }
+  @container fk (max-width: 279px) { #series .fk-narrow { --hs-fs: 16.5; } }
+  @container fk (max-width: 249px) { #series .fk-narrow { --hs-fs: 17.5; } }
+
+  #series .hs-ground { fill: var(--fk-paper); }
+  #series .hs-stripe { fill: var(--fk-mark, var(--fk-soft)); }
+  #series .hs-sep { stroke: var(--fk-paper); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  #series .hs-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.4); stroke-linejoin: round; }
+  #series .hs-val--off { display: none; }
+  #series .hs-rule { stroke: var(--heading); }
+  #series .hs-brk { fill: none; stroke: var(--fk-soft); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #series .hs-strip { transform: translateY(calc(var(--fk-fs) * 1.9)); }
+  #series .hs-trough--over { transform: translateY(calc(var(--fk-fs) * -1.25)); }
+
+  /* The annotations describe whole-year totals, so they recede while a paper is hidden. */
+  #series .hs-anno { pointer-events: none; transition: opacity 150ms ease-out; }
+  #series.hs-partial .hs-anno { opacity: 0.22; }
+  /* A period lights its years by stepping the others back; the outline stays on the bracket in hand. */
+  #series svg:has(.hs-blk.fk-on) .hs-year.fk-on .fk-m-solid { stroke: none; }
+  #series svg:has(.hs-blk.fk-on) .hs-year.fk-on .fk-m-hatch { stroke: var(--fk-mark); stroke-width: 1px; }
+
+  #series .hs-key { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; }
+  #series .hs-key-sw { flex: none; width: 14px; height: 14px; margin-top: 3px; }
+  #series .hs-key-sw .fk-m-hatch { stroke: var(--fk-soft); }
+  @media (prefers-reduced-motion: reduce) { #series .hs-anno { transition: none; } }
+
+  /* The period table that follows the figure on the page carries the same means as the brackets:
+     a span never breaks, and the two short columns stay together instead of spreading over the page. */
+  .hs-means td:first-child { white-space: nowrap; }
+  @media (min-width: 641px) {
+    .hs-means th:nth-child(-n + 2), .hs-means td:nth-child(-n + 2) { width: 1%; white-space: nowrap; padding-right: 56px; }
+  }
 </style>
 
-<script define:vars={{ rows, papers, X: { Y1, Y0, YMAX } }}>
-  // Stacking is recomputed from the data on every toggle. The vertical scale is fixed, so
-  // hiding a paper reveals its share of each year rather than rescaling the chart underneath it.
-  const GAP = 2;
-  const TOTAL = rows.reduce((t, r) => t + r.total, 0);
-  const yOf = (v) => X.Y1 - (v / X.YMAX) * (X.Y1 - X.Y0);
-  const segs = Array.from(document.querySelectorAll('.hs-seg'));
-  const boxes = Array.from(document.querySelectorAll('.hs-toggle input'));
-  const totalOut = document.getElementById('hs-total');
+<script>
+  // Stacking is recomputed from the marks' own values on every toggle. The vertical scale is
+  // fixed, so hiding a paper reveals its share of each year rather than rescaling the chart
+  // underneath it. The drawing the page arrives with is already final: this only answers a change.
+  const root = document.getElementById('series');
+  const out = document.getElementById('hs-total');
+  if (root && out) {
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('.hs-toggle input'));
+    const TOTAL = Number(out.dataset.v);
+    const fmt = (n: number) => n.toLocaleString('en-US');
+    const r2 = (v: number) => String(Math.round(v * 100) / 100);
+    const charts = Array.from(root.querySelectorAll<SVGSVGElement>('svg[data-y-domain]')).map((svg) => {
+      const [d0, d1] = svg.dataset.yDomain!.split(',').map(Number);
+      const [p0, p1] = svg.dataset.yRange!.split(',').map(Number);
+      return { svg, sep: Number(svg.dataset.sep), y: (v: number) => p0 + ((v - d0) / (d1 - d0)) * (p1 - p0) };
+    });
 
-  function draw() {
-    const on = papers.filter((p) => boxes.find((b) => b.dataset.paper === p)?.checked);
-    let grand = 0;
-    rows.forEach((r, i) => {
-      let acc = 0;
-      papers.forEach((p) => {
-        const el = segs.find((s) => Number(s.dataset.i) === i && s.dataset.paper === p);
-        if (!el) return;
-        if (!on.includes(p)) { el.setAttribute('height', '0'); el.setAttribute('y', String(X.Y1)); el.style.opacity = '0'; return; }
-        const v = Number(el.dataset.value);
-        grand += v;
-        const top = yOf(acc + v);
-        const h = Math.max(yOf(acc) - top - GAP, v > 0 ? 1 : 0);
-        acc += v;
-        el.setAttribute('y', String(top));
-        el.setAttribute('height', String(h));
-        el.style.opacity = v > 0 ? '1' : '0';
+    // What the page arrived with, kept so that ticking every paper again restores it exactly.
+    const kept = (n: Element, attr: string) => {
+      const k = `data-full-${attr}`;
+      if (!n.hasAttribute(k)) n.setAttribute(k, (attr === 'text' ? n.textContent : n.getAttribute(attr)) || '');
+      return n.getAttribute(k)!;
+    };
+
+    const draw = () => {
+      const on = new Set(boxes.filter((b) => b.checked).map((b) => b.dataset.paper));
+      const all = on.size === boxes.length;
+      const shown = `${on.size} of ${boxes.length} papers`;
+      let grand = 0;
+      charts.forEach(({ svg, sep, y }, c) => {
+        const sums = new Map<string, number>();
+        svg.querySelectorAll<SVGGElement>('.hs-year').forEach((g) => {
+          let acc = 0, prev = 0;
+          const joints: number[] = [];
+          const lines = kept(g, 'data-tip-v').split('\n');
+          g.querySelectorAll<SVGRectElement>('.hs-seg').forEach((seg, k) => {
+            const v = on.has(seg.dataset.series) ? Number(seg.dataset.v) : 0;
+            if (!on.has(seg.dataset.series)) lines[k + 1] += ' · hidden';
+            const top = y(acc + v), h = y(acc) - top;
+            if (v > 0) { if (prev >= sep && h >= sep) joints.push(y(acc)); prev = h; }
+            acc += v;
+            seg.setAttribute('y', r2(top));
+            seg.setAttribute('height', r2(h));
+          });
+          g.querySelectorAll<SVGLineElement>('.hs-sep').forEach((ln, j) => {
+            ln.style.display = j < joints.length ? '' : 'none';
+            if (j < joints.length) { ln.setAttribute('y1', r2(joints[j])); ln.setAttribute('y2', r2(joints[j])); }
+          });
+          const val = g.querySelector('.hs-val');
+          if (val) { val.textContent = fmt(acc); val.setAttribute('y', r2(y(acc))); }
+          // The readout says what is drawn: the papers shown, out of the year's whole count.
+          if (!all) lines[0] = `${fmt(acc)} of ${lines[0]} · ${shown}`;
+          g.setAttribute('data-tip-v', lines.join('\n'));
+          sums.set(g.id, acc);
+          if (c === 0) grand += acc;
+        });
+        // On a phone the total stays on the tallest full year, and on the turn year when it clears its neighbours.
+        if (svg.classList.contains('fk-narrow')) {
+          const years = Array.from(svg.querySelectorAll<SVGGElement>('.hs-year'));
+          const partial = svg.querySelector('.hs-blk--partial')?.getAttribute('data-fk-with');
+          const at = (i: number) => (years[i] ? sums.get(years[i].id) || 0 : 0);
+          let top = -1;
+          years.forEach((g, i) => { if (g.id !== partial && (top < 0 || at(i) > at(top))) top = i; });
+          years.forEach((g, i) => {
+            const t = g.querySelector('.hs-val');
+            const turn = !!t && t.hasAttribute('data-turn') && at(i - 1) <= at(i) && at(i + 1) <= at(i);
+            if (t) t.classList.toggle('hs-val--off', !(i === top || turn));
+          });
+        }
+        // The period means follow the papers shown, as the columns do.
+        svg.querySelectorAll<SVGGElement>('.hs-blk').forEach((blk) => {
+          const ids = (blk.getAttribute('data-fk-with') || '').split(/\s+/).filter(Boolean);
+          const sum = ids.reduce((t, id) => t + (sums.get(id) || 0), 0);
+          const tip = kept(blk, 'data-tip-v');
+          const label = blk.querySelector('.fk-label');
+          const text = label ? kept(label, 'text') : '';
+          if (all || blk.classList.contains('hs-blk--partial')) {
+            blk.setAttribute('data-tip-v', all ? tip : `${fmt(sum)} of ${tip} · ${shown}`);
+            if (label) label.textContent = text;
+            return;
+          }
+          const mean = String(Math.round((sum / ids.length) * 10) / 10);
+          blk.setAttribute('data-tip-v', `${tip.replace(/[\d.,]+/, mean)} · ${shown}`);
+          if (label) label.textContent = text.replace(/[\d.,]+/, mean);
+        });
       });
-    });
-    totalOut.textContent = on.length === papers.length
-      ? `${grand.toLocaleString('en-US')} articles · all three papers`
-      : `${grand.toLocaleString('en-US')} of ${TOTAL.toLocaleString('en-US')} articles · ${on.length} of ${papers.length} papers`;
-    // The annotations describe whole-year totals and are positioned against them, so they are
-    // muted while a paper is hidden rather than left pointing at a bar that is no longer there.
-    const partialView = on.length !== papers.length;
-    document.querySelectorAll('.hs-anno').forEach((g) => {
-      g.style.opacity = partialView ? '0.22' : '1';
-      g.setAttribute('aria-hidden', partialView ? 'true' : 'false');
-    });
-  }
+      out.textContent = all
+        ? `${fmt(grand)} articles · all three papers`
+        : `${fmt(grand)} of ${fmt(TOTAL)} articles · ${shown}`;
+      root.classList.toggle('hs-partial', !all);
+      root.querySelectorAll('.hs-anno').forEach((g) => g.setAttribute('aria-hidden', all ? 'false' : 'true'));
+      root.dispatchEvent(new CustomEvent('fk:refresh', { bubbles: true }));
+    };
 
-  boxes.forEach((b) => b.addEventListener('change', () => {
-    if (!boxes.some((x) => x.checked)) { b.checked = true; return; }
-    draw();
-  }));
-  draw();
+    boxes.forEach((b) => b.addEventListener('change', () => {
+      if (!boxes.some((x) => x.checked)) { b.checked = true; return; }
+      draw();
+    }));
+    // A reload can restore an unticked box: the drawing then has to follow the form.
+    if (boxes.some((b) => !b.checked)) draw();
+  }
 </script>

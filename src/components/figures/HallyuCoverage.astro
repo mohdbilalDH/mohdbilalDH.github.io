@@ -1,100 +1,175 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
-// Source-coverage windows for the Indian press corpus. This figure exists because the
-// three-period growth bars it replaces asserted a rise in coverage that the denominator
-// cannot support: each database starts in a different year and begins indexing online
-// editions in 2017. Solid bars are licensed full text; the dashed bar is uneven web-archive
-// coverage, following the site's uncertainty grammar (pattern, not colour).
+// What the databases hold, and from when. The visibility curve cannot be read without this:
+// every rise in it coincides with a change in the archive underneath. Solid bars are licensed
+// full text; the dashed bar is web-archive coverage whose density measures archiving, not
+// publishing; the dotted bar is a window no licensed source covers, shown in place.
+//
+// Built on the figure kit (read mode): one mark per source, one for the online-edition marker and
+// one for the unvalidated window. Every span, label and note comes from src/data/hallyu.json.
 import hallyu from '../../data/hallyu.json';
 
 const rows = hallyu.coverage;
 const marker = hallyu.online_edition_marker;
 const unval = hallyu.unvalidated_window;
+const D0 = Math.min(unval.from, ...rows.map((r) => r.start));
+const D1 = Math.max(...rows.map((r) => r.end));
+// Five-year ticks, and the last year; a tick that would crowd the last year is dropped.
+const ticks = [...Array.from({ length: D1 - D0 }, (_, i) => D0 + i).filter((y) => y % 5 === 0 && D1 - y > 2), D1];
 
-const Y0 = 2000, Y1 = 2026;
-const X0 = 250, XW = 690, W = 980;
-const ROW_Y = 54, ROW_STEP = 42, BAR_H = 20;
-const x = (y: number) => X0 + ((y - Y0) / (Y1 - Y0)) * XW;
-const AXIS_Y = ROW_Y + rows.length * ROW_STEP + 6;
-const H = AXIS_Y + 96;
-const ticks = [2000, 2005, 2010, 2015, 2020, 2026];
-const markerX = x(marker.year);
+const kindOf = (r: (typeof rows)[number]) => (r.kind === 'uneven' ? 'web archive, uneven' : 'licensed full text');
+const spanOf = (r: { start: number; end: number }) => `${r.start}–${r.end}`;
+const markerLabel = `${marker.year} · ${marker.label}`;
+const unvalSpan = `${unval.from}–${unval.to}`;
+const unvalLines = [`No licensed full text covers ${unvalSpan}.`, 'That window is unvalidated, not empty.'];
+
+// The marker label breaks into the two most even lines on a phone.
+const words = markerLabel.split(' ');
+const cut = words.map((_, k) => k).slice(1).reduce((best, k) => {
+  const width = (n: number) => Math.max(words.slice(0, n).join(' ').length, words.slice(n).join(' ').length);
+  return width(k) < width(best) ? k : best;
+}, 1);
+const markerLines = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
+
+// Two build-time drawings of the same function: the wide chart, and a narrow one for phones.
+// A label sits at the start of its own bar when it fits there at the largest type step, and is
+// set against the bar's end when it does not.
+function chart(o: { k: 'w' | 'n'; W: number; H: number; X0: number; X1: number; bar: number; maxFs: number }) {
+  const x = (year: number) => o.X0 + ((year - D0) / (D1 - D0)) * (o.X1 - o.X0);
+  const fits = (text: string, at: number) => at + text.length * 0.6 * o.maxFs < o.X1;
+  return { ...o, narrow: o.k === 'n', x, fits };
+}
+const charts = [
+  chart({ k: 'w', W: 1000, H: 480, X0: 6, X1: 994, bar: 12, maxFs: 20 }),
+  chart({ k: 'n', W: 360, H: 440, X0: 2, X1: 358, bar: 9, maxFs: 16.5 }),
+];
+const n2 = (v: number) => Math.round(v * 100) / 100;
 ---
-<FigureFrame number="· Source coverage"
-  title="Every rise in the curve coincides with a change in what the databases hold" id="coverage" wide>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img"
-    aria-label={`Coverage chart, 2000 to 2026. ${rows.map((r) => `${r.source}: ${r.start} to ${r.end}${r.kind === 'uneven' ? ', uneven' : ''}`).join('; ')}. A marker at ${marker.year} shows where online editions enter the index.`}>
+<FigureFrame kicker="Figure 2 · Source coverage"
+  title="Every rise in the curve coincides with a change in what the databases hold"
+  id="coverage" wide kit="read" json="src/data/hallyu.json">
 
-    {rows.map((r, i) => {
-      const y = ROW_Y + i * ROW_STEP;
-      const x1 = x(r.start), x2 = x(r.end);
-      return (
-        <>
-          <text x={X0 - 18} y={y + 15} text-anchor="end" font-family="var(--f-body)" font-size="15" fill="var(--ink)">{r.source}</text>
-          {r.kind === 'uneven' ? (
-            <rect x={x1} y={y} width={x2 - x1} height={BAR_H} fill="none"
-              stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" />
-          ) : (
-            <rect x={x1} y={y} width={x2 - x1} height={BAR_H} fill="var(--navy)" opacity="0.72" />
-          )}
-          <text x={r.kind === 'uneven' ? x2 + 10 : x1 - 10} y={y + 15}
-            text-anchor={r.kind === 'uneven' ? 'start' : 'end'}
-            font-family="var(--f-mono)" font-size="12.5" fill="var(--muted)">
-            {r.kind === 'uneven' ? 'uneven' : r.start}
-          </text>
-        </>
-      );
-    })}
+  <div class="fk-plot" tabindex="0" role="group"
+    aria-label="Chart. Arrow keys read each source and its note; the same values are in the data table below.">
+    <div role="img"
+      aria-label={`Coverage chart, ${D0} to ${D1}. ${rows.map((r) => `${r.source}: ${r.start} to ${r.end}${r.kind === 'uneven' ? ', uneven' : ''}`).join('; ')}. A marker at ${marker.year} shows where online editions enter the index.`}>
+      {charts.map((L) => (
+        <svg class={L.narrow ? 'fk-narrow' : 'fk-wide'} viewBox={`0 0 ${L.W} ${L.H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+          data-x-domain={`${D0},${D1}`} data-x-range={`${L.X0},${L.X1}`} style={`--hc-bar:${L.bar}`}>
 
-    <line x1={markerX} y1={ROW_Y - 22} x2={markerX} y2={AXIS_Y + 8} stroke="var(--heading)" stroke-width="1.5" />
-    <text x={markerX - 10} y={ROW_Y - 28} text-anchor="end" font-family="var(--f-body)" font-size="14" font-weight="600" fill="var(--heading)">
-      {marker.year} · {marker.label}
-    </text>
+          <g class="hc-axis">
+            {ticks.map((t, i) => (
+              <>
+                <line class="fk-grid" x1={n2(L.x(t))} y1="0" x2={n2(L.x(t))} y2={L.H} />
+                <text class="fk-tick" x={n2(L.x(t))} y="0" dy="-0.55em" text-anchor={i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'}>{t}</text>
+              </>
+            ))}
+            <line class="fk-axis" x1={L.X0} y1="0" x2={L.X1} y2="0" />
+          </g>
 
-    <line x1={X0} y1={AXIS_Y} x2={X0 + XW} y2={AXIS_Y} stroke="var(--hairline)" stroke-width="1.5" />
-    {ticks.map((t) => (
-      <text x={x(t)} y={AXIS_Y + 22} text-anchor="middle" font-family="var(--f-mono)" font-size="13" fill="var(--muted)">{t}</text>
-    ))}
+          <g class="hc-marker" data-tip={markerLabel} data-tip-n={marker.note} data-key="online_edition_marker.year" data-v={marker.year}>
+            <title>{`${markerLabel}. ${marker.note}`}</title>
+            <path class="fk-anno-line hc-rule" data-fk-geom="at-x" d={`M${n2(L.x(marker.year))} 0 V${L.H}`} />
+            {(L.narrow ? markerLines : [markerLabel]).map((line, i) => (
+              <text class="fk-anno hc-halo" x={n2(L.x(marker.year) - 6)} y="0" dy={`${n2(1.25 + i * 1.3)}em`} text-anchor="end">{line}</text>
+            ))}
+            <rect class="fk-hit hc-hit-marker" x={n2(L.x(marker.year) - (L.narrow ? markerLines[0] : markerLabel).length * 0.6 * L.maxFs)} y="0"
+              width={n2((L.narrow ? markerLines[0] : markerLabel).length * 0.6 * L.maxFs + 12)} height="1" />
+          </g>
 
-    <rect x={x(unval.from)} y={AXIS_Y + 34} width={x(unval.to) - x(unval.from)} height="6" fill="var(--void)" opacity="0.55" />
-    <text x={X0} y={AXIS_Y + 64} font-family="var(--f-body)" font-size="14" fill="var(--muted)">
-      No licensed full text covers {unval.from}–{unval.to}. That window is unvalidated, not empty.
-    </text>
-  </svg>
+          {rows.map((r, i) => {
+            const label = `${r.source} ${spanOf(r)}${r.kind === 'uneven' ? ' · uneven' : ''}`;
+            const atStart = L.fits(label, L.x(r.start));
+            return (
+              <g class="hc-row" style={`--r:${i}`} data-tip={r.source} data-tip-v={`${spanOf(r)} · ${kindOf(r)}`} data-tip-n={r.note}
+                data-key={`coverage[source=${r.source}].{start,end}`} data-v={spanOf(r)}>
+                <title>{`${r.source}, ${r.start} to ${r.end}, ${kindOf(r)}. ${r.note}`}</title>
+                <text class="fk-label hc-halo" x={n2(atStart ? L.x(r.start) : L.x(r.end))} y="0" dy="1em" text-anchor={atStart ? 'start' : 'end'}>
+                  {r.source}<tspan class="fk-tick" dx="0.5em">{spanOf(r)}{r.kind === 'uneven' ? ' · uneven' : ''}</tspan>
+                </text>
+                <rect class:list={['hc-bar', r.kind === 'uneven' ? 'fk-m-dashed' : 'fk-m-solid']} data-fk-geom="span-x"
+                  x={n2(L.x(r.start))} y="0" width={n2(L.x(r.end) - L.x(r.start))} height={L.bar} />
+                <rect class="fk-hit hc-hit-row" x={L.X0} y="0" width={L.X1 - L.X0} height="1" />
+              </g>
+            );
+          })}
 
-  <div slot="caption">
-    Solid bars are licensed full text at the host institution; the dashed bar is Internet Archive coverage of
-    The Hindu's daily section indexes, drawn dashed because its density measures archiving rather than
-    publishing. The vertical marker is where the databases begin indexing online-only editions alongside
-    print, which inflates any count that mixes the two. Read together, the bars say that article counts cannot
-    be compared across this period until the denominator is held constant, which is why this project separates
-    print objects from online objects and reports counts per newspaper per year rather than as a single curve.
-    {hallyu.coverage_note}
+          <g class:list={['hc-row', 'hc-row--void', { 'hc-row--two': L.narrow }]} style={`--r:${rows.length}`}
+            data-tip={`${unvalSpan} · unvalidated window`} data-tip-n={unval.note}
+            data-key="unvalidated_window.{from,to}" data-v={unvalSpan}>
+            <title>{`${unvalSpan}: ${unval.note}`}</title>
+            {(L.narrow ? unvalLines : [unvalLines.join(' ')]).map((line, i) => (
+              <text class="fk-tick hc-halo" x={n2(L.x(unval.from))} y="0" dy={`${n2(1 + i * 1.3)}em`}>{line}</text>
+            ))}
+            <path class="hc-bar fk-m-void" data-fk-geom="span-x" d={`M${n2(L.x(unval.from))} ${L.bar / 2} H${n2(L.x(unval.to))}`} />
+            <rect class="fk-hit hc-hit-row" x={L.X0} y="0" width={L.X1 - L.X0} height="1" />
+          </g>
+        </svg>
+      ))}
+    </div>
   </div>
+
+  <Fragment slot="caption">
+    Solid bars are licensed full text at the host institution; the dashed bar is Internet Archive
+    coverage of The Hindu's daily section indexes, drawn dashed because its density measures
+    archiving rather than publishing. The vertical marker is where the databases begin indexing
+    online-only editions alongside print, which inflates any count that mixes the two. Read
+    together, the bars say that article counts cannot be compared across this period until the
+    denominator is held constant, which is why this project separates print objects from online
+    objects and reports counts per newspaper per year rather than as a single curve.
+  </Fragment>
+  <Fragment slot="source">
+    Source: {hallyu.coverage_note} The sources and their limits are on
+    <a href="/projects/hallyu-indian-press/data/">the project's data page</a>.
+  </Fragment>
 
   <div slot="table">
     <div class="tablewrap">
       <table>
-        <thead><tr><th scope="col">Source</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Kind</th><th scope="col">Note</th></tr></thead>
+        <thead><tr><th scope="col">Source</th><th scope="col" class="num">From</th><th scope="col" class="num">To</th><th scope="col">Kind</th><th scope="col">Note</th></tr></thead>
         <tbody>
           {rows.map((r) => (
-            <tr>
-              <td>{r.source}</td>
-              <td class="num">{r.start}</td>
-              <td class="num">{r.end}</td>
-              <td>{r.kind === 'uneven' ? 'web archive, uneven' : 'licensed full text'}</td>
-              <td>{r.note}</td>
-            </tr>
+            <tr><td>{r.source}</td><td class="num">{r.start}</td><td class="num">{r.end}</td><td>{kindOf(r)}</td><td>{r.note}</td></tr>
           ))}
-          <tr>
-            <td>{marker.year} marker</td>
-            <td class="num">{marker.year}</td>
-            <td class="num">—</td>
-            <td>index change</td>
-            <td>{marker.note}</td>
-          </tr>
+          <tr><td>{marker.year} marker</td><td class="num">{marker.year}</td><td class="num">—</td><td>index change</td><td>{marker.note}</td></tr>
+          <tr><td>Unvalidated window</td><td class="num">{unval.from}</td><td class="num">{unval.to}</td><td>no licensed full text</td><td>{unval.note}</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </FigureFrame>
+
+<style is:global>
+  /* Keyed on the figure id: the kit writes its state classes at run time (DESIGN rows 35, 42).
+     Type is sized in viewBox units and stepped by the width of the plot, so it stays near 12px on
+     screen at every width; the rows are placed in em, and the drawing is cropped to their height. */
+  #coverage .fk-wide { --hc-fs: 11; --hc-top: 3.6; --hc-head: 2; aspect-ratio: 1000 / calc(84 + 19.7 * var(--hc-fs)); }
+  #coverage .fk-narrow { --hc-fs: 8.5; --hc-top: 5; --hc-head: 3.4; aspect-ratio: 360 / calc(63 + 22.4 * var(--hc-fs)); }
+  #coverage .fk-wide, #coverage .fk-narrow { --fk-fs: calc(var(--hc-fs) * 1px); --hc-pitch: calc(var(--hc-fs) * 2.3 + var(--hc-bar)); }
+  @container fk (max-width: 1099px) { #coverage .fk-wide { --hc-fs: 12.5; } }
+  @container fk (max-width: 959px) { #coverage .fk-wide { --hc-fs: 14; } }
+  @container fk (max-width: 839px) { #coverage .fk-wide { --hc-fs: 16; } }
+  @container fk (max-width: 739px) { #coverage .fk-wide { --hc-fs: 18; } }
+  @container fk (max-width: 649px) { #coverage .fk-wide { --hc-fs: 20; } }
+  @container fk (max-width: 519px) { #coverage .fk-narrow { --hc-fs: 9.5; } }
+  @container fk (max-width: 459px) { #coverage .fk-narrow { --hc-fs: 11; } }
+  @container fk (max-width: 399px) { #coverage .fk-narrow { --hc-fs: 12.5; } }
+  @container fk (max-width: 349px) { #coverage .fk-narrow { --hc-fs: 14; } }
+  @container fk (max-width: 309px) { #coverage .fk-narrow { --hc-fs: 15; } }
+  @container fk (max-width: 279px) { #coverage .fk-narrow { --hc-fs: 16; } }
+  @container fk (max-width: 249px) { #coverage .fk-narrow { --hc-fs: 16.5; } }
+
+  #coverage .hc-axis, #coverage .hc-marker { transform: translateY(calc(var(--hc-fs) * 1.6px)); }
+  #coverage .hc-row { transform: translateY(calc((var(--hc-top) * var(--hc-fs) + var(--r) * var(--hc-pitch)) * 1px)); }
+  #coverage .hc-bar { transform: translateY(calc(var(--hc-fs) * 1.45px)); }
+  #coverage .hc-row--two .hc-bar { transform: translateY(calc(var(--hc-fs) * 2.75px)); }
+  #coverage .hc-hit-row { transform: scaleY(var(--hc-pitch)); }
+  #coverage .hc-row--void .hc-hit-row { transform: scaleY(calc(var(--hc-pitch) + var(--hc-fs) * 1.6)); }
+  #coverage .hc-hit-marker { transform: scaleY(calc(var(--hc-fs) * var(--hc-head))); }
+
+  #coverage .hc-rule { stroke: var(--heading); }
+  #coverage .hc-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.4); stroke-linejoin: round; }
+  /* The kit outlines the mark in hand. A dashed or dotted bar keeps its own stroke, so its pattern still reads. */
+  #coverage .fk-on .fk-m-dashed { stroke-width: 3px; }
+  #coverage .fk-on .fk-m-void { stroke: var(--fk-accent); stroke-width: 3px; }
+</style>

@@ -1,19 +1,46 @@
 ---
 // Every figure on the site: kicker, a takeaway title stating the finding, the chart,
 // a caption, and a data-table fallback. Charts are hand-built SVG passed in the default slot.
-interface Props { number?: string; title?: string; id?: string; wide?: boolean; labelledby?: string; interactive?: boolean }
-const { number, title, id, wide = false, labelledby, interactive = false } = Astro.props;
+//
+// `kit` opts the figure into the shared figure kit (src/scripts/figkit.ts, src/styles/figkit.css;
+// contract in 24dec/ledgers/figkit-contract.md): "read" for charts whose marks are values, "rove"
+// for collections whose marks are links. A kit figure needs an `id`. Without `kit` the output is
+// what it always was.
+import FigKit from './FigKit.astro';
+
+interface Props {
+  number?: string; title?: string; id?: string; wide?: boolean; labelledby?: string; interactive?: boolean;
+  kit?: 'read' | 'rove';
+  /** The whole kicker, "Figure 2 · The curve". Replaces "Figure {number}". */
+  kicker?: string;
+  /** How to read the marks; shown only once the kit script runs. An empty string leaves it out. */
+  hint?: string;
+  /** The data file the marks' data-key paths point into, from the site root: "src/data/hallyu.json". "none" opts out. */
+  json?: string;
+  /** kit="rove" only: how many marks make a row, so the up and down arrows move by rows. "auto" counts the row as laid out. */
+  cols?: number | 'auto';
+}
+const { number, title, id, wide = false, labelledby, interactive = false, kit, kicker, hint, json, cols } = Astro.props;
+if (kit && !id) throw new Error('FigureFrame: a figure with `kit` needs an `id`.');
+const titleId = kit && title ? `${id}-t` : undefined;
+const HINT = {
+  read: 'Point at, tap or use the arrow keys on the chart to read each value.',
+  rove: 'Point at or tap an item to read it. The arrow keys move between items; Enter opens one.',
+};
+const hintText = kit ? hint ?? HINT[kit] : '';
+const label = kicker ?? (number ? `Figure ${number}` : '');
 ---
-<figure class:list={['fig', { 'fig--wide': wide, 'fig--live': interactive }]} id={id} aria-labelledby={labelledby}>
-  {(number || title) && (
+{kit && <FigKit />}
+<figure class:list={['fig', { 'fig--wide': wide, 'fig--live': interactive, fk: !!kit }]} id={id} data-fk={kit} data-fk-json={kit ? json : undefined} data-fk-cols={kit === 'rove' ? cols : undefined} aria-labelledby={labelledby ?? titleId}>
+  {(label || title) && (
     <div class="fig-head">
-      {number && <span class="label">Figure {number}</span>}
+      {label && <span class="label">{label}</span>}
       {interactive && <span class="fig-live">Interactive</span>}
-      {title && <p class="fig-title">{title}</p>}
+      {title && <p class="fig-title" id={titleId}>{title}</p>}
     </div>
   )}
-  <div class="fig-body"><slot /></div>
-  {Astro.slots.has('caption') && <figcaption class="small muted"><slot name="caption" /></figcaption>}
+  <div class="fig-body"><slot />{hintText && <p class="fk-hint small muted" hidden>{hintText}</p>}</div>
+  {(Astro.slots.has('caption') || Astro.slots.has('source')) && <figcaption class="small muted"><slot name="caption" />{Astro.slots.has('source') && <span class="fig-source"><slot name="source" /></span>}</figcaption>}
   {Astro.slots.has('table') && (
     <details class="fig-table">
       <summary>Data table for this figure</summary>
@@ -21,9 +48,9 @@ const { number, title, id, wide = false, labelledby, interactive = false } = Ast
     </details>
   )}
 </figure>
+
 <style>
   .fig { margin: 40px 0; background: var(--white); border-radius: var(--r-card); padding: 30px; }
-  /* An instrument is marked so a reader can tell, before scrolling, what they can act on. */
   .fig--live { border-top: 3px solid var(--navy); border-top-left-radius: 0; border-top-right-radius: 0; }
   .fig-live { display: inline-block; margin-left: 10px; font: 500 10.5px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); border: 1px solid var(--navy); border-radius: 2px; padding: 2px 7px; vertical-align: 1px; }
   .fig-head { margin-bottom: 16px; }
@@ -38,5 +65,7 @@ const { number, title, id, wide = false, labelledby, interactive = false } = Ast
     .fig { padding: 20px; border-radius: var(--r-tile); }
     .fig-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .fig-body :global(> svg) { min-width: 620px; }
+    /* A kit figure scrolls inside its focusable .fk-plot, or carries a narrow variant: never here. */
+    .fk .fig-body { overflow-x: visible; }
   }
 </style>
