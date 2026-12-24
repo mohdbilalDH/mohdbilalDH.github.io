@@ -1,5 +1,6 @@
 ---
 import Janghan from '../../layouts/Janghan.astro';
+import FigKit from '../../components/FigKit.astro';
 import { items, items2, people, places, reception } from '../../lib/jh';
 
 const texts = items.filter((i) => i.kind === 'item');
@@ -16,14 +17,42 @@ const parts = [
 ];
 
 // The magazine's year in dated events: the two colophons and every direct press reference.
-const T0 = Date.UTC(1926, 10, 1), T1 = Date.UTC(1927, 10, 1), TW = 1200;
-const tx = (d: string) => Math.round(((Date.parse(d) - T0) / (T1 - T0)) * (TW - 80)) + 40;
+const T0 = Date.UTC(1926, 10, 1), T1 = Date.UTC(1927, 10, 1), DAY = 86400000;
+const pos = (t: number) => ((t - T0) / (T1 - T0)) * 100; // place on the axis, in percent of its length
+const at = (d: string) => pos(Date.parse(d)).toFixed(4);
 const events = [
-  { date: '1927-01-10', kind: 'issue', label: 'Issue 1 published', note: 'Colophon: printed 8 January, published 10 January.', href: '/janghan/read/jh01-067/' },
-  { date: '1927-02-12', kind: 'issue', label: 'Issue 2 published', note: 'Colophon, seen in facsimile in the 2009 edition.', href: items2.length ? '/janghan/read/jh02-002/' : '/janghan/read/issue-2/' },
-  ...reception.filter((r) => r.category === 'a' && r.date < '1927-11').map((r) => ({ date: r.date, kind: 'press', label: r.source.split(' (')[0], note: r.english_gloss, href: `/janghan/reception/#${r.id}` })),
+  { key: 'i1', date: '1927-01-10', kind: 'issue', label: 'Issue 1 published', note: 'Colophon: printed 8 January, published 10 January.', href: '/janghan/read/jh01-067/', head: '' },
+  { key: 'i2', date: '1927-02-12', kind: 'issue', label: 'Issue 2 published', note: 'Colophon, seen in facsimile in the 2009 edition.', href: items2.length ? '/janghan/read/jh02-002/' : '/janghan/read/issue-2/', head: '' },
+  ...reception.filter((r) => r.category === 'a' && r.date < '1927-11').map((r) => ({ key: r.id, date: r.date, kind: 'press', label: r.source.split(' (')[0], note: r.english_gloss, href: `/janghan/reception/#${r.id}`, head: r.headline_orig })),
 ].sort((a, b) => a.date.localeCompare(b.date));
-const months = Array.from({ length: 12 }, (_, k) => { const d = new Date(Date.UTC(1926, 10 + k, 1)); return { x: tx(d.toISOString().slice(0, 10)), l: d.toLocaleString('en', { month: 'short', timeZone: 'UTC' }) + (d.getUTCMonth() === 0 || k === 0 ? ` ${d.getUTCFullYear()}` : '') }; });
+const press = events.filter((e) => e.kind === 'press');
+const issues = events.filter((e) => e.kind === 'issue');
+const brief = (t: string) => (t.length > 150 ? t.slice(0, 148).replace(/\s\S*$/, '') + '…' : t);
+
+// The figure: every mark stands at its date on one axis, in percent, so the axis is as long as the page allows.
+// A mark is a 24px target. Where two of a kind would touch, the later one steps a row away from the axis: notices
+// upwards, issues downwards. Whether they touch depends on how long the axis is drawn, so the rows are worked out
+// for five plot widths and the stylesheet picks the set that fits (container queries on the plot, narrowest first).
+const BOX = 24, INSET = 14, PLOTS = [280, 330, 400, 590, 900];
+const rowsFor = (list: typeof events) => (plot: number) => {
+  const reach = BOX / ((plot - 2 * INSET) / ((T1 - T0) / DAY)); // days two marks must lie apart to share a row
+  const put: { t: number; l: number }[] = [];
+  return list.map((e) => {
+    const t = Date.parse(e.date) / DAY;
+    let l = 0;
+    while (put.some((q) => q.l === l && Math.abs(q.t - t) < reach)) l++;
+    put.push({ t, l });
+    return l;
+  });
+};
+const sets = PLOTS.map(rowsFor(press)), isets = PLOTS.map(rowsFor(issues));
+const rowOf = (key: string) => sets.map((set, n) => `--l${n}: ${set[press.findIndex((e) => e.key === key)]}`).join('; ');
+const irowOf = (key: string) => isets.map((set, n) => `--i${n}: ${set[issues.findIndex((e) => e.key === key)]}`).join('; ');
+const depth = (all: number[][], v: string) => all.map((set, n) => `--${v}${n}: ${Math.max(...set) + 1}`).join('; ');
+const months = Array.from({ length: 12 }, (_, k) => {
+  const a = Date.UTC(1926, 10 + k, 1), b = Date.UTC(1926, 11 + k, 1), d = new Date(a);
+  return { x: pos(a).toFixed(4), mid: pos((a + b) / 2).toFixed(4), l: d.toLocaleString('en', { month: 'short', timeZone: 'UTC' }), y: d.getUTCMonth() === 0 || k === 0 ? d.getUTCFullYear() : null, alt: k % 2 === 1 };
+});
 const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 <Janghan
@@ -93,23 +122,49 @@ const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { 
         <h2 id="year-h">Eleven months, two issues</h2>
         <p class="jh-note year__lede">Every dated trace of the magazine found so far, from the first report of a plan to the first mention of it in the past tense. Squares are the two issues; dots are the press.</p>
       </div>
-      <svg class="year__axis" viewBox={`0 0 ${TW} 70`} role="img" aria-label="Time axis, November 1926 to October 1927; the events are listed below.">
-        <line x1="40" x2={TW - 40} y1="30" y2="30" />
-        {months.map((m) => <g><line x1={m.x} x2={m.x} y1="24" y2="36" /><text x={m.x} y="58" text-anchor="middle">{m.l}</text></g>)}
-        {events.map((e) => e.kind === 'issue' ? <rect x={tx(e.date) - 9} y="21" width="18" height="18" class="year__i" /> : <circle cx={tx(e.date)} cy="30" r="7" class="year__p" />)}
-      </svg>
-      <div class="year__cols">
-      <ol class="year__list">
-        {events.map((e) => (
-          <li class={`year__e year__e--${e.kind}`}>
-            <time datetime={e.date}>{fmt(e.date)}</time>
-            <a href={e.href}>{e.label}</a>
-            <span>{e.note.length > 150 ? e.note.slice(0, 148).replace(/\s\S*$/, '') + '…' : e.note}</span>
-          </li>
-        ))}
-      </ol>
-      <p class="jh-note year__more"><a href="/janghan/reception/">All press references, in the original</a>, with a log of what was and was not searched.</p>
-      </div>
+      <FigKit />
+      <figure class="year__fig fk" id="year" data-fk="rove" data-fk-json="src/data/jh/reception.json">
+        <div class="year__plot fk-plot" role="group" aria-label="Time axis, November 1926 to October 1927; the events are listed below.">
+          <div class="year__in">
+            <p class="year__lane"><span class="year__sw"></span>The press, {press.length} notices</p>
+            <div class="year__track" style={`${depth(sets, 'r')}; ${depth(isets, 'q')}`}>
+              <span class="year__line"></span>
+              {months.map((m) => <span class="year__tick" style={`--x: ${m.x}`}></span>)}
+              <span class="year__tick" style="--x: 100"></span>
+              {issues.map((e) => <span class="year__guide" style={`--x: ${at(e.date)}; ${irowOf(e.key)}`}></span>)}
+              {events.map((e) => e.kind === 'issue' ? (
+                <a class="year__m year__m--issue" id={`year-m-${e.key}`} href={e.href} style={`--x: ${at(e.date)}; ${irowOf(e.key)}`}
+                  data-tip={`${e.label} · ${fmt(e.date)}`} data-tip-n={e.note} data-fk-with={`year-e-${e.key}`}>
+                  <span class="sr-only">{fmt(e.date)}: {e.label}</span>
+                  <span class={`year__il year__il--${e === issues[0] ? 'before' : 'after'}`} aria-hidden="true">{e.label.replace(' published', '')}<span class="year__il-d"> · {fmt(e.date).replace(/ \d{4}$/, '')}</span></span>
+                </a>
+              ) : (
+                <a class="year__m year__m--press" id={`year-m-${e.key}`} href={e.href} style={`--x: ${at(e.date)}; ${rowOf(e.key)}`}
+                  data-tip={`${e.label} · ${fmt(e.date)}`} data-tip-v={e.head} data-tip-n={brief(e.note)} data-fk-with={`year-e-${e.key}`}
+                  data-key={`[id=${e.key}].date`} data-v={e.date}>
+                  <span class="sr-only">{fmt(e.date)}: <span lang="ko">{e.label}</span></span>
+                </a>
+              ))}
+            </div>
+            <div class="year__months" aria-hidden="true">
+              {months.map((m) => <span class={`year__mo${m.alt ? ' year__mo--alt' : ''}`} style={`--x: ${m.mid}`}>{m.l}{m.y && <small>{m.y}</small>}</span>)}
+            </div>
+          </div>
+        </div>
+        <p class="fk-hint jh-note" hidden>Point at a mark or tap it to read the notice; its entry in the list below is ruled off with it. The arrow keys move from mark to mark by date; Enter, or a second tap, opens the record.</p>
+        <div class="year__cols">
+        <ol class="year__list">
+          {events.map((e) => (
+            <li class={`year__e year__e--${e.kind}`} id={`year-e-${e.key}`}>
+              <time datetime={e.date}>{fmt(e.date)}</time>
+              <a href={e.href}>{e.label}</a>
+              <span>{brief(e.note)}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="jh-note year__more"><a href="/janghan/reception/">All press references, in the original</a>, with a log of what was and was not searched.</p>
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -177,11 +232,77 @@ const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { 
   .year h2, .year a { color: var(--jh-on-night); }
   .year .jh-note { color: var(--jh-on-night); opacity: 0.8; max-width: 68ch; margin: 0; }
   .year__lede { font-size: 14px; }
-  .year__axis { display: block; width: 100%; height: auto; margin: var(--jh-stack) 0 8px; }
-  .year__axis line { stroke: var(--jh-on-night); stroke-width: 1; opacity: 0.6; }
-  .year__axis text { font: 500 13px var(--f-mono); fill: var(--jh-on-night); opacity: 0.8; }
-  .year__i { fill: var(--jh-vermilion); }
-  .year__p { fill: var(--jh-night); stroke: var(--jh-on-night); stroke-width: 2; }
+  /* The timing figure. Every mark is placed by --x, its date as a percentage of the axis, so the type and the
+     marks keep their size at any width; only the row a notice stands in changes with the width of the plot. */
+  .year__fig { margin: var(--jh-stack) 0 0; }
+  /* Nothing in this plot is wider than the plot, so it has no need of the kit's sideways scroller. */
+  .year__plot.fk-plot { overflow: visible; }
+  .year__in { margin: 0 14px; }
+  .year__lane { display: flex; align-items: center; gap: 8px; margin: 0 0 6px -14px; font: 500 12px/20px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-on-night); opacity: 0.8; }
+  .year__sw { flex: none; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid var(--jh-on-night); border-radius: 50%; }
+  .year__track { position: relative; --rows: var(--r0); --ir: var(--q0); --b: calc((var(--ir) - 1) * 24px); height: calc(34px + var(--b) + var(--rows) * 24px); margin-bottom: 6px; }
+  .year__line { position: absolute; left: 0; right: 0; bottom: calc(30px + var(--b)); border-top: 1px solid var(--jh-on-night); opacity: 0.6; }
+  .year__tick { position: absolute; left: calc(var(--x) * 1%); bottom: calc(25px + var(--b)); height: 6px; border-left: 1px solid var(--jh-on-night); opacity: 0.6; }
+  /* A hairline from each issue up through the notices. It is set on a whole pixel where the browser can round, so it stays sharp. */
+  .year__guide { --il: var(--i0); position: absolute; left: calc(var(--x) * 1%); left: round(calc(var(--x) * 1%), 1px); top: 0; bottom: calc(21px + var(--b) - var(--il) * 24px); border-left: 1px solid var(--jh-vermilion); opacity: 0.7; }
+  .year__m { position: absolute; left: calc(var(--x) * 1%); width: 24px; height: 24px; margin-left: -12px; }
+  .year__m::before { content: ''; position: absolute; inset: 3px; box-sizing: border-box; }
+  .year__m--press { --l: var(--l0); bottom: calc(34px + var(--b) + var(--l) * 24px); border-radius: 50%; }
+  .year__m--press::before { border: 2px solid var(--jh-on-night); border-radius: 50%; background: var(--jh-night); }
+  .year__m--press:hover::before, .year__m--press:focus-visible::before { background: var(--jh-on-night); }
+  .year__m--issue { --il: var(--i0); bottom: calc(var(--b) - var(--il) * 24px); }
+  .year__m--issue::before { background: var(--jh-vermilion); }
+  .year .year__m:focus-visible { outline: 2px solid var(--jh-on-night); outline-offset: 0; }
+  /* The issues are named where they stand: the first to the left of its square, the second to the right. */
+  .year__il { position: absolute; top: 6px; white-space: nowrap; font: 500 11px/1 var(--f-mono); color: var(--jh-on-night); }
+  .year__il--before { right: calc(100% + 4px); }
+  .year__il--after { left: calc(100% + 4px); }
+  .year__il-d { display: none; opacity: 0.8; }
+  .year__months { position: relative; height: 32px; }
+  .year__mo { position: absolute; left: calc(var(--x) * 1%); transform: translateX(-50%); font: 500 12px/1.3 var(--f-mono); text-align: center; color: var(--jh-on-night); opacity: 0.8; }
+  .year__mo small { display: block; font-size: 11px; }
+  .year__mo--alt { display: none; }
+  .year .fk-hint { margin: 10px 0 0; }
+  @container fk (min-width: 330px) {
+    .year__track { --rows: var(--r1); --ir: var(--q1); }
+    .year__m--press { --l: var(--l1); }
+    .year__m--issue, .year__guide { --il: var(--i1); }
+    .year__il { font-size: 12px; letter-spacing: 0.04em; }
+    .year__mo small { font-size: 12px; }
+  }
+  @container fk (min-width: 400px) {
+    .year__track { --rows: var(--r2); --ir: var(--q2); }
+    .year__m--press { --l: var(--l2); }
+    .year__m--issue, .year__guide { --il: var(--i2); }
+    .year__mo--alt { display: block; }
+  }
+  @container fk (min-width: 590px) {
+    .year__track { --rows: var(--r3); --ir: var(--q3); }
+    .year__m--press { --l: var(--l3); }
+    .year__m--issue, .year__guide { --il: var(--i3); }
+  }
+  @container fk (min-width: 900px) {
+    .year__track { --rows: var(--r4); --ir: var(--q4); }
+    .year__m--press { --l: var(--l4); }
+    .year__m--issue, .year__guide { --il: var(--i4); }
+    .year__il-d { display: inline; }
+  }
+  /* From 641px the readout has a place of its own beside the hint, under the plot, so it never covers a mark or
+     the list. The hint holds the row open at the height of the tallest readout at that width (measured over the
+     seventeen marks), so the list stays where it is as readouts come and go; a longer notice would move it down
+     by the difference and no more. From 1000px the two take the heading and text columns of the band. */
+  /* a readout pinned by a finger gains a line, "Open the record": where a finger can reach, the row is held open for it too */
+  @media (any-pointer: coarse) { .year__fig { --pin: 1.75rem; } }
+  @media (min-width: 641px) {
+    .year__fig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 32px; }
+    .year__fig > * { grid-column: 1 / -1; }
+    .year .fk-hint { grid-column: 1; grid-row: 2; min-height: calc(10.5rem + var(--pin, 0rem)); }
+  }
+  @media (min-width: 768px) { .year .fk-hint { min-height: calc(9.25rem + var(--pin, 0rem)); } }
+  @media (min-width: 900px) { .year .fk-hint { min-height: calc(7.5rem + var(--pin, 0rem)); } }
+  @media (min-width: 1000px) {
+    .year__fig { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--jh-gutter); }
+  }
   /* Balanced columns, read downwards in date order: every column fills, whatever the number of events. */
   .year__cols { margin-top: 16px; columns: 230px; column-gap: 32px; color: var(--jh-on-night); }
   .year__list { list-style: none; margin: 0; padding: 0; }
@@ -191,9 +312,8 @@ const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { 
   .year__e time { font: 500 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
   .year__e a { font: 600 17px/1.3 var(--f-title); display: inline-flex; align-items: center; min-height: 44px; }
   .year__e span { opacity: 0.85; }
-  /* phone: no axis; the date and the paper share a line, the note runs under them */
+  /* phone: the date and the paper share a line, the note runs under them */
   @media (max-width: 640px) {
-    .year__axis { display: none; }
     .year__cols { margin-top: var(--jh-stack); }
     .year__e { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; margin-bottom: 14px; padding-top: 4px; }
     .year__e--issue { padding-top: 1px; }
@@ -205,4 +325,35 @@ const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleString('en-GB', { 
   @media (max-width: 900px) { .hero__in { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
   /* phone: title and argument first, then the cover */
   @media (max-width: 640px) { .hero__in { grid-template-columns: minmax(0, 1fr); } .hero__cover { order: 2; } .hero__cover img { max-width: 260px; } }
+</style>
+<style is:global>
+  /* States the figure kit writes at run time: the mark in hand is filled and ringed, and its entry in the list is ruled off. */
+  #year .year__m.fk-on { outline: 2px solid var(--jh-on-night); outline-offset: 0; }
+  #year .year__m--press.fk-on::before { background: var(--jh-on-night); }
+  #year .year__e.fk-on { outline: none; box-shadow: inset 0 3px 0 var(--jh-on-night); }
+  /* The other marks step back, but their names stay at full strength. */
+  #year.fk-active [data-tip]:not(.fk-on) { opacity: 1; }
+  #year.fk-active .year__m:not(.fk-on)::before { opacity: 0.45; }
+  /* The readout is a paper slip on the night band: its link takes the paper's link colour, not the band's. */
+  #year .fk-tip-a { color: var(--jh-indigo); }
+  #year .fk-tip-n { color: var(--jh-ink); }
+  /* Its place is in the page, not floating by its mark: under the plot on a phone (the kit's own rule, which
+     keeps it at the foot of the screen), and from 641px in the cell beside the hint. It can then never cover a
+     mark or the list, however long a notice is. From 900px the slip is set in two columns, the notice on the
+     left and its gloss on the right, which keeps it short. */
+  @media (min-width: 641px) {
+    #year .fk-tip { position: static; margin-top: 10px; grid-column: 2; grid-row: 2; align-self: start; justify-self: start; max-width: min(32rem, calc(100% - 4px)); }
+    /* Previous and Next, which the kit sets by a readout pinned with a finger, take the hint's place while they
+       show, so nothing below moves. */
+    @supports selector(:has(*)) {
+      #year > .fk-steps { position: static; grid-column: 1; grid-row: 2; align-self: start; margin: 10px 0 0; }
+      #year:has(> .fk-steps:not([hidden])) > .fk-hint { visibility: hidden; }
+    }
+  }
+  @media (min-width: 900px) {
+    #year .fk-tip { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); column-gap: 16px; max-width: calc(100% - 4px); }
+    #year .fk-tip[hidden] { display: none; }
+    #year .fk-tip > * { grid-column: 1; }
+    #year .fk-tip > .fk-tip-n { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 0 0 0 16px; border-top: 0; border-left: 1px solid var(--jh-rule); }
+  }
 </style>

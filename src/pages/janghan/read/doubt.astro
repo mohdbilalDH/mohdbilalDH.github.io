@@ -15,7 +15,10 @@ const rows = all.filter((i) => i.uncertain + i.illegible > 0).map((i) => ({
 const unc = all.reduce((n, i) => n + i.uncertain, 0), gap = all.reduce((n, i) => n + i.illegible, 0);
 // Cut a window round the first mark; drop any apparatus the cut left half-open.
 const clip = (l: string) => { const k = l.search(/\[\?|□/); const a = Math.max(0, k - 40); const w = l.slice(a, k + 80).replace(/^[^{]*?\}/, '').replace(/\{[^}]*$/, '').replace(/^[^\[]*?\]/, (m) => (m.includes('[?') ? m : m.slice(0, -1))); return (a > 0 ? '…' : '') + w + (l.length > k + 80 ? '…' : ''); };
-const pct = Math.round((done / proof.length) * 100);
+// The key under the strip names a state only when the strip has cells in it, and gives counts, not shares.
+const plainSecond = proof.filter((p) => p.second && p.proof !== 'high').length;
+const firstOnly = proof.filter((p) => !p.second && p.proof !== 'high').length;
+const made = (n: number) => `${n} ${n === 1 ? 'correction' : 'corrections'} made`;
 ---
 <Janghan
   title="Register of doubt: uncertain readings in 長恨 1927"
@@ -52,7 +55,11 @@ const pct = Math.round((done / proof.length) * 100);
       <div class="meter" role="img" aria-label={`Second reading: ${done} of ${proof.length} pages, ${first.length} flagged for a human first`}>
         {proof.map((p) => <span class:list={['meter__c', { 'is-2': p.second, 'is-hi': p.proof === 'high' }]} title={label(p)} />)}
       </div>
-      <p class="jh-note meter__key"><span class="kk"><span class="k k--2" /> second reading done ({pct}%)</span> <span class="kk"><span class="k k--hi" /> flagged for a human first ({first.length})</span> <span class="kk"><span class="k" /> first reading only</span></p>
+      <p class="jh-note meter__key">
+        {plainSecond > 0 && <span class="kk"><span class="k k--2" /> second reading done ({done} of {proof.length} pages)</span>}
+        {first.length > 0 && <span class="kk"><span class="k k--hi" /> flagged for a human first ({first.length})</span>}
+        {firstOnly > 0 && <span class="kk"><span class="k" /> first reading only ({firstOnly})</span>}
+      </p>
     </div>
   </header>
 
@@ -66,7 +73,7 @@ const pct = Math.round((done / proof.length) * 100);
             <div class="pf__h">
               <h3><span class="k k--hi" aria-hidden="true" />{it ? <a href={`/janghan/read/${slug(it.id)}/#s${p.scan}`}>{label(p)}</a> : label(p)}</h3>
               {it && <p class="jh-note" lang="ko">{plain(it.title)}</p>}
-              <p class="jh-note">{p.changes ?? 0} corrections made · confidence {p.confidence}</p>
+              <p class="jh-note">{made(p.changes ?? 0)} · confidence {p.confidence}</p>
             </div>
             {p.checks.length > 0 && <div class="pf__b">
               <ul lang="ko">{p.checks.slice(0, 6).map((c) => <li>{c}</li>)}</ul>

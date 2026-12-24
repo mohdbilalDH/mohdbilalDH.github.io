@@ -1,5 +1,6 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
+import FigKit from '../../../components/FigKit.astro';
 import { places } from '../../../lib/jh';
 import bm from '../../../data/jh/basemap.json';
 
@@ -18,6 +19,33 @@ const y = (lng: number, lat: number) => bm.cy[0] * lng + bm.cy[1] * lat + bm.cy[
 const metres = 500 / bm.m_per_px; // 500 m in image pixels
 const g = (c: string) => c.toLowerCase();
 const count = (c: string) => places.filter((p) => p.confidence === c).length;
+
+// One mark for each recorded position. Where the gazetteer gives several places the same coordinates they share
+// the mark, which stays on those coordinates and carries every number; no point is moved to make room.
+const nameOf = (p: (typeof places)[number]) => p.name_hanja || p.name_hangul;
+const CONF: Record<string, string> = { verified: 'located to a documented lot', approximate: 'located to a neighbourhood only' };
+const at = new Map<string, typeof inBox>();
+inBox.forEach((p) => at.set(`${p.lat} ${p.lng}`, [...(at.get(`${p.lat} ${p.lng}`) ?? []), p]));
+const marks = [...at.values()].map((list) => {
+  const here = list.slice().sort((a, b) => num.get(a.id)! - num.get(b.id)!);
+  const first = here[0], shared = here.length > 1;
+  const label = here.map((p) => num.get(p.id)).join('·');
+  const w = shared ? Math.round(label.length * 14.4 + 30) : 44; // numbers are set at 24 units in the mono face
+  return {
+    here, first, shared, w, label,
+    id: `map-${first.id}`,
+    cx: x(first.lng!, first.lat!), cy: y(first.lng!, first.lat!),
+    kind: here.every((p) => p.confidence === 'VERIFIED') ? 'verified' : 'approximate',
+    tip: shared ? `${here.length} places recorded at one point` : `${num.get(first.id)} · ${nameOf(first)}`,
+    tipV: shared ? here.map((p) => `${num.get(p.id)} · ${nameOf(p)} · ${p.name_mr} · ${g(p.confidence)}`).join('\n') : first.name_mr,
+    tipN: shared ? 'The gazetteer gives these places the same coordinates.' : `${first.confidence[0]}${g(first.confidence).slice(1)}: ${CONF[g(first.confidence)]}`,
+    // the spoken name begins with the lettering on the mark, so a voice command for "3·12" finds it (WCAG 2.5.3)
+    say: (shared ? `${label}, ${here.length} places recorded at one point: ` : '') + here.map((p) => `${num.get(p.id)}: ${p.name_mr}, ${g(p.confidence)}`).join('; '),
+  };
+}).sort((a, b) => num.get(a.first.id)! - num.get(b.first.id)!);
+const markOf = new Map(marks.flatMap((m) => m.here.map((p) => [p.id, m] as const)));
+const sharedMarks = marks.filter((m) => m.shared);
+const onMap = (c: string) => inBox.filter((p) => p.confidence === c).length;
 
 // Period photographs of places, dated honestly: none shows the 1927 scene (decision D21g; research/09_images_register.md).
 const BOOK37 = '『大京城都市大觀』 (1937)';
@@ -62,8 +90,9 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
 
   <section class="jh-band jh-band--leaf">
     <div class="wrap">
-      <figure class="plot">
-        <div class="plot__scroll" tabindex="0" role="group" aria-label="Map, scrollable"><svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="plot-t plot-d">
+      <FigKit />
+      <figure class="plot fk" id="plot" data-fk="rove" data-fk-json="src/data/jh/gazetteer.json">
+        <div class="plot__scroll fk-plot"><svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="plot-t plot-d">
           <title id="plot-t">Plot of {inBox.length} located places in central Keijō</title>
           <desc id="plot-d">Numbered points; the numbers match the list below. Filled points are located to a lot, half-filled points to a neighbourhood only.</desc>
           <image href={bm.src} width={W} height={H} />
@@ -72,15 +101,27 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
             <rect x="-16" y="-44" width={metres + 32} height="64" />
             <line x1="0" y1="0" x2={metres} y2="0" /><text x="0" y="-12">500 m · north is up</text>
           </g>
-          {inBox.map((p) => (
-            <a href={`#${p.id}`} aria-label={`${num.get(p.id)}: ${p.name_mr}, ${g(p.confidence)}`}>
-              <g transform={`translate(${x(p.lng!, p.lat!).toFixed(1)} ${y(p.lng!, p.lat!).toFixed(1)})`} class={`plot__pt plot__pt--${g(p.confidence)}`}>
-                <circle r="34" class="plot__hit" /><circle r="20" />
-                <text y="7" text-anchor="middle">{num.get(p.id)}</text>
-              </g>
+          {marks.map((m) => (
+            <a id={m.id} href={`#${m.first.id}`} aria-label={m.say} class={`plot__pt plot__pt--${m.kind}`} transform={`translate(${m.cx.toFixed(1)} ${m.cy.toFixed(1)})`}
+              data-tip={m.tip} data-tip-v={m.tipV} data-tip-n={m.tipN}>
+              <title>{m.tip}. {m.tipV.replace(/\n/g, '; ')}. {m.tipN}</title>
+              {m.shared ? <rect class="plot__m" x={-m.w / 2} y="-22" width={m.w} height="44" rx="22" /> : <circle class="plot__m" r="22" />}
+              <text y="8.5" text-anchor="middle">{m.here.map((p, i) => <>{i > 0 && '·'}<tspan data-key={`[id=${p.id}].{lat,lng}`} data-v={`${p.lat}–${p.lng}`}>{num.get(p.id)}</tspan></>)}</text>
+              {m.shared ? <rect class="fk-hit" x={-m.w / 2 - 2} y="-34" width={m.w + 4} height="68" /> : <circle class="fk-hit" r="34" />}
             </a>
           ))}
         </svg></div>
+        <p class="fk-hint jh-note" hidden>Point at a number or tap it to read which place it is. The arrow keys move through the points in number order; Enter, or a second tap, goes to the entry in the list below.</p>
+        <ul class="plot__key jh-note">
+          <li><svg class="plot__k" viewBox="0 0 48 48" aria-hidden="true"><circle class="plot__m plot__m--verified" cx="24" cy="24" r="20" /></svg> Located to a documented lot ({onMap('VERIFIED')} on this map)</li>
+          <li><svg class="plot__k" viewBox="0 0 48 48" aria-hidden="true"><circle class="plot__m" cx="24" cy="24" r="20" /></svg> Located to a neighbourhood only ({onMap('APPROXIMATE')})</li>
+          {sharedMarks.length > 0 && (
+            <li class="plot__shared"><svg class="plot__k plot__k--wide" viewBox="0 0 84 48" aria-hidden="true"><rect class="plot__m" x="4" y="4" width="76" height="40" rx="20" /></svg>
+              One point, several places:
+              {sharedMarks.map((m, n) => <>{n > 0 && '; '}{m.here.map((p, i) => <>{i > 0 && ' · '}<a href={`#${p.id}`}>{num.get(p.id)} <span lang="ko">{nameOf(p)}</span></a></>)}</>)}
+            </li>
+          )}
+        </ul>
         <figcaption class="jh-note">
           <p>Base map: 「京城圖」, 1:10,000, Government-General of Korea Land Survey, surveyed 1915, revised
           1921, printed 1922; public domain, from
@@ -104,7 +145,9 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
               <span class="gz__n">{num.get(p.id)}</span>
               <div>
                 <h3><span lang="ko">{p.name_hanja}</span> <small>{p.name_mr}</small></h3>
-                <p><span class="jh-ev" data-g={g(p.confidence)}>{g(p.confidence)}</span></p>
+                <p><span class="jh-ev" data-g={g(p.confidence)}>{g(p.confidence)}</span>{markOf.has(p.id) && <>
+                  {' · '}<a href={`#${markOf.get(p.id)!.id}`}>Show on the map</a>{markOf.get(p.id)!.shared && <>, where it shares a point with {markOf.get(p.id)!.here.filter((q) => q.id !== p.id).map((q, i) => <>{i > 0 && ' and '}<a href={`#${q.id}`}>{num.get(q.id)} <span lang="ko">{nameOf(q)}</span></a></>)}</>}
+                </>}</p>
                 {p.period_address && <p><span lang="ko">{p.period_address}</span>{p.modern_address && <> · now {p.modern_address}</>}</p>}
                 <p>{p.janghan_role}</p>
                 {p.notes && <p class="jh-note">{p.notes}</p>}
@@ -132,17 +175,23 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
   .gz__ph figcaption { flex: 1 1 190px; margin: 0; }
   .plot { margin: 0; }
   .plot__scroll { overflow-x: auto; }
-  .plot svg { display: block; width: 100%; min-width: 860px; height: auto; background: var(--jh-paper); }
+  .plot__scroll svg { display: block; width: 100%; min-width: 860px; height: auto; background: var(--jh-paper); }
   .plot__scale rect { fill: var(--jh-leaf); opacity: 0.9; }
   .plot__frame { fill: none; stroke: var(--jh-ink); }
   .plot__scale line { stroke: var(--jh-ink); stroke-width: 4; }
   .plot__scale text { font: 500 24px var(--f-mono); fill: var(--jh-muted); }
-  .plot__hit { fill: transparent; stroke: none; }
-  .plot__pt circle:not(.plot__hit) { stroke: var(--jh-vermilion-ink); stroke-width: 4; fill: var(--jh-leaf); }
-  .plot__pt--verified circle:not(.plot__hit) { fill: var(--jh-vermilion-ink); }
-  .plot__pt text { font: 600 20px var(--f-mono); fill: var(--jh-vermilion-ink); }
+  .plot__m { stroke: var(--jh-vermilion-ink); stroke-width: 4; fill: var(--jh-leaf); }
+  .plot__pt--verified .plot__m, .plot__m--verified { fill: var(--jh-vermilion-ink); }
+  .plot__pt text { font: 600 24px var(--f-mono); fill: var(--jh-vermilion-ink); }
   .plot__pt--verified text { fill: var(--jh-paper); }
-  .plot a:hover circle:not(.plot__hit), .plot a:focus circle:not(.plot__hit) { stroke: var(--jh-vermilion); stroke-width: 4; }
+  .plot__pt:hover { text-decoration: none; }
+  .plot__pt:hover .plot__m, .plot__pt:focus-visible .plot__m { stroke: var(--jh-indigo); stroke-width: 8; }
+  /* the caption already says how a phone reads the map, with or without the script */
+  .plot :global(.fk-swipe) { display: none; }
+  .plot__key { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; }
+  .plot__key li { margin: 0; }
+  .plot__k { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
+  .plot__k--wide { width: 31.5px; }
   .plot figcaption { max-width: 70ch; margin-top: 14px; }
   .plot figcaption p { margin: 0 0 6px; }
   .plot figcaption p:last-child { margin: 0; }
@@ -161,4 +210,13 @@ const PHOTO: Record<string, { h: number; alt: string; cap: string; book: string;
   @media (max-width: 640px) {
     .gz li { grid-template-columns: 1.5rem minmax(0, 1fr); gap: 8px; }
   }
+</style>
+<style is:global>
+  /* States the figure kit writes at run time. On a map the points not in hand stay at full strength, since each
+     is read against the streets under it: the point in hand, or the one a list entry sends the reader to, takes an indigo ring. */
+  #plot.fk-active [data-tip]:not(.fk-on) { opacity: 1; }
+  #plot a.fk-on > .plot__m, #plot a:target > .plot__m { stroke: var(--jh-indigo); stroke-width: 8px; vector-effect: none; }
+  #plot .fk-tip-n { color: var(--jh-ink); }
+  /* a list entry's "Show on the map" link lands with the streets round the point in view, clear of the edition bar */
+  #plot a[data-tip] { scroll-margin: 220px 80px; }
 </style>

@@ -144,3 +144,15 @@
 }
 
 .jh .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- figures on the figure kit (figkit.css maps its --fk-* names to the theme above) ----------
+   The edition's figures stand on the paper, not in the site's white figure card, so each figure is the
+   kit root itself: it anchors its own readout. The readout's first line is a name or a title as the
+   source prints it, so it is set in the face that holds the 1927 spellings. */
+.jh .fk { position: relative; }
+.jh .fk-tip { box-shadow: 4px 4px 0 var(--jh-rule); }
+.jh .fk-tip.fk-open { box-shadow: inset 3px 0 0 var(--fk-accent), 4px 4px 0 var(--jh-rule); }
+.jh .fk-tip-h { font: 700 15px/1.4 var(--f-jh-han); }
+/* the hint is a paragraph of its own: a gap a little under one line parts it from the caption below it
+   (three classes, to stand over the kit's own margin rule for the hint, which keeps its gap above) */
+.jh .fk .fk-hint { margin-bottom: 16px; }
