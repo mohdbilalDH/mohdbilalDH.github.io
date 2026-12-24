@@ -99,7 +99,43 @@ export function createHallyuMap(L, root, opts = {}) {
   map.on('resize', fitMinZoom);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   map.attributionControl.addAttribution('Boundaries: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, India point of view');
-  L.control.zoom({ position: 'topright' }).addTo(map);
+  // The zoom buttons sit beside the toolbar. On a phone the toolbar takes the full width and wraps,
+  // so they move to the bottom corner, where Leaflet stacks them above the attribution.
+  const phone = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+  const zoomAt = () => (phone.matches ? 'bottomright' : 'topright');
+  const zoom = L.control.zoom({ position: zoomAt() }).addTo(map);
+  phone.addEventListener?.('change', () => zoom.setPosition(zoomAt()));
+  // The toolbar is one row on a wide screen and two or more on a phone. Its lower edge is kept in
+  // --hm-tools, which places the panels below it, and in the padding that keeps a popup clear of it:
+  // every popup holds this one array, and Leaflet reads it each time it pans a popup into view.
+  const popPad = [16, 70], popRoom = [16, 16];        // a popup's clearance: left and top, right and bottom
+  const measureTools = () => {
+    if (!toolbar.offsetHeight) return;                 // hidden: keep the last measure
+    const edge = toolbar.offsetTop + toolbar.offsetHeight;
+    popPad[1] = edge + 18;
+    stage.style.setProperty('--hm-tools', `${edge}px`);
+  };
+  if (window.ResizeObserver) new ResizeObserver(measureTools).observe(toolbar);
+  // A popup is sized to the map each time its content is set (when it opens, and when the map is
+  // resized under it), so that the whole record and its close button stay inside the frame on a
+  // phone. The widths are those of a wide map, cut to the room there is; a record taller than the
+  // room scrolls inside the popup. The margins and borders are measured, not repeated here.
+  const POP = { max: 360, min: 260, least: 160 };
+  function fitPopup(e) {
+    const pop = e.target, box = pop.getElement(), node = box && box.querySelector('.leaflet-popup-content');
+    if (!node) return;
+    measureTools();
+    const size = map.getSize();
+    const edgeW = box.offsetWidth - node.offsetWidth;
+    const edgeH = box.offsetHeight - node.offsetHeight + (parseFloat(getComputedStyle(box).marginBottom) || 0);   // with the pointer under the box
+    // on a phone the credit line runs under the whole map, and the record's mark stays above it
+    popRoom[1] = phone.matches ? map.attributionControl.getContainer().offsetHeight + 20 : 16;
+    const w = Math.max(0, Math.min(POP.max, size.x - popPad[0] - popRoom[0] - edgeW - 1));   // Leaflet adds a pixel to the width it sets
+    Object.assign(pop.options, { maxWidth: w, minWidth: Math.min(POP.min, w), maxHeight: Math.max(POP.least, size.y - popPad[1] - popRoom[1] - edgeH) });
+  }
+  map.on('resize', () => { const m = markers.get(selectedId); if (m && m.isPopupOpen()) m.getPopup().update(); });
+  // while a record is open the stage says so: on a phone the zoom buttons, which the popup would run behind, step aside (map.css)
+  map.on('popupopen popupclose', (e) => stage.classList.toggle('hm-reading', e.type === 'popupopen'));
 
   // The base map is drawn, not tiled: country polygons and India's state lines from Natural Earth's
   // India point-of-view release (basemap.json, built by src/build_basemap.py), which draws India's
@@ -144,19 +180,60 @@ export function createHallyuMap(L, root, opts = {}) {
     map.on('focus', () => map.scrollWheelZoom.enable());
     map.on('blur', () => map.scrollWheelZoom.disable());
   }
-  const SIZE = { s: 30, m: 38, l: 46 };
+  const SIZE = { s: 30, m: 38, l: 46 }, TAP = 44;   // the disc as drawn, and the tap target a smaller disc is given where the map has room
+  // A cluster is a button, and a number alone does not name it: its name gives the count, the city most
+  // of its records are in, and what selecting it does. The plugin spreads a cluster out in place when
+  // its records stay together at the closest clustered zoom, and zooms in otherwise (its own test).
+  const recOf = new WeakMap();                       // marker -> record
+  const NamedIcon = L.DivIcon.extend({
+    createIcon(old) { const el = L.DivIcon.prototype.createIcon.call(this, old); el.setAttribute('aria-label', this.options.label); return el; },
+  });
+  function clusterName(c) {
+    const by = new Map();
+    c.getAllChildMarkers().forEach((m) => { const city = recOf.get(m)?.city; if (city) by.set(city, (by.get(city) || 0) + 1); });
+    const place = [...by.entries()].sort((a, b) => b[1] - a[1])[0]?.[0], more = by.size - 1, n = c.getChildCount();
+    let deep = c;
+    while (deep._childClusters?.length === 1) deep = deep._childClusters[0];
+    const spreads = Number.isFinite(cluster._maxZoom) && deep._zoom === cluster._maxZoom && deep._childCount === c._childCount;
+    return `${n} records ${place ? `near ${place}` : 'close together'}${more > 0 ? ` and ${more} other place${more === 1 ? '' : 's'}` : ''}. Select to ${spreads ? 'spread them out' : 'zoom in'}.`;
+  }
   cluster = L.markerClusterGroup
     ? L.markerClusterGroup({
       showCoverageOnHover: false, maxClusterRadius: 34, spiderfyOnMaxZoom: true, disableClusteringAtZoom: 12,
       animate: !reduced, animateAddingMarkers: false, chunkedLoading: true, removeOutsideVisibleBounds: true,
       spiderLegPolylineOptions: { weight: 1, className: 'hm-leg' },
       iconCreateFunction: (c) => {
-        const n = c.getChildCount(), s = n < 10 ? 's' : n < 100 ? 'm' : 'l';
-        return L.divIcon({ html: `<span class="hm-cl hm-cl--${s}">${n}</span>`, className: 'hm-clw', iconSize: [SIZE[s], SIZE[s]] });
+        const n = c.getChildCount(), s = n < 10 ? 's' : n < 100 ? 'm' : 'l', d = SIZE[s];
+        return new NamedIcon({ html: `<span class="hm-cl hm-cl--${s}" style="width:${d}px;height:${d}px">${n}</span>`, className: 'hm-clw', iconSize: [d, d], label: clusterName(c) });
       },
     })
     : L.layerGroup();
   cluster.addTo(map);
+  // A cluster drawn smaller than 44px gets a 44px icon around its disc, a full tap target, wherever
+  // nothing else is within reach of it: no other mark, and none of the tools that float over the map.
+  // Where something is, the icon keeps to the disc, so that no target lies over its neighbour.
+  // Measured again whenever the marks on the map change or move, or the toolbar wraps.
+  function fitTargets() {
+    const frame = mapEl.getBoundingClientRect();
+    const tools = [...toolbar.querySelectorAll('.hm-pill:not([hidden])'), ...mapEl.querySelectorAll('.leaflet-control')].map((el) => el.getBoundingClientRect());
+    const marks = [...mapEl.querySelectorAll('.hm-clw, .hm-mkw')].map((el) => {
+      const disc = el.classList.contains('hm-clw') ? parseFloat(el.firstElementChild.style.width) : 0;
+      return { el, disc, at: map.layerPointToContainerPoint(L.DomUtil.getPosition(el)), reach: disc ? Math.max(disc, TAP) : parseFloat(el.style.width) || 0 };
+    });
+    marks.forEach((m) => {
+      if (!m.disc || m.disc >= TAP) return;
+      const x = m.at.x + frame.left, y = m.at.y + frame.top, half = TAP / 2;
+      const crowded = marks.some((o) => o !== m && Math.abs(o.at.x - m.at.x) < (o.reach + TAP) / 2 && Math.abs(o.at.y - m.at.y) < (o.reach + TAP) / 2)
+        || tools.some((b) => x + half > b.left && x - half < b.right && y + half > b.top && y - half < b.bottom);
+      const box = crowded ? m.disc : TAP;
+      Object.assign(m.el.style, { width: `${box}px`, height: `${box}px`, marginLeft: `${-box / 2}px`, marginTop: `${-box / 2}px` });
+    });
+  }
+  let fitQueued = false;
+  const fitSoon = () => { if (fitQueued) return; fitQueued = true; queueMicrotask(() => { fitQueued = false; fitTargets(); }); };
+  map.on('layeradd layerremove moveend zoomend', fitSoon);
+  if (cluster.on) cluster.on('animationend spiderfied unspiderfied', fitSoon);
+  if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(toolbar);
   map.on('click', () => closePanels());
 
   // ---------- panels ----------
@@ -254,14 +331,28 @@ export function createHallyuMap(L, root, opts = {}) {
     Object.entries(panels).forEach(([k, p]) => { const on = k === key && p.hidden; p.hidden = !on; pills[k].setAttribute('aria-expanded', String(on)); });
     if (key === 'find' && !panels.find.hidden) panels.find.querySelector('input').focus();
   }
-  function closePanels() { Object.entries(panels).forEach(([k, p]) => { p.hidden = true; pills[k].setAttribute('aria-expanded', 'false'); }); }
+  // a panel that closes with the focus inside it hands the focus back to its button, so that it is never left on the page
+  function closePanels() {
+    Object.entries(panels).forEach(([k, p]) => {
+      const held = !p.hidden && p.contains(document.activeElement);
+      p.hidden = true; pills[k].setAttribute('aria-expanded', 'false');
+      if (held) pills[k].focus();
+    });
+  }
+  function setList(on) { listOpen = on; list.hidden = !on; pills.list.setAttribute('aria-expanded', String(on)); renderList(); }
   Object.entries(pills).forEach(([k, b]) => b.addEventListener('click', () => {
-    if (k === 'list') { listOpen = !listOpen; list.hidden = !listOpen; b.setAttribute('aria-expanded', String(listOpen)); renderList(); if (listOpen) list.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); return; }
+    if (k === 'list') { setList(!listOpen); if (listOpen) list.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); return; }
     openPanel(k);
   }));
   pills.list.setAttribute('aria-controls', id('p-list'));
   resetPill.addEventListener('click', () => reset());
-  root.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePanels(); } });
+  // Escape closes what is open, nearest first: a panel; otherwise the list, when the key is pressed in it or on its button
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (Object.values(panels).some((p) => !p.hidden)) { closePanels(); return; }
+    const at = document.activeElement;
+    if (listOpen && (at === pills.list || list.contains(at))) { setList(false); pills.list.focus(); }
+  });
 
   // ---------- timeline ----------
   const tl = { bars: [], nums: [] };
@@ -377,7 +468,9 @@ export function createHallyuMap(L, root, opts = {}) {
     feats.forEach((p) => {
       const icon = L.divIcon({ html: `<span class="hm-mk hm-mk--${p.evidence_grade}${p.geo_precision === 'venue' ? ' hm-mk--venue' : ''}"></span>`, className: 'hm-mkw', iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -8] });
       const m = L.marker(p._latlng, { icon, keyboard: false, title: '' });
-      m.bindPopup(() => recordHTML(p), { maxWidth: 360, minWidth: 260, className: 'hm-popup', autoPanPaddingTopLeft: [16, 70], autoPanPaddingBottomRight: [16, 16] });
+      m.bindPopup(() => recordHTML(p), { maxWidth: POP.max, minWidth: POP.min, className: 'hm-popup', autoPanPaddingTopLeft: popPad, autoPanPaddingBottomRight: popRoom });
+      m.getPopup().on('contentupdate', fitPopup);
+      recOf.set(m, p);
       m.on('popupopen', () => { setSelected(p.occurrence_id); });
       m.on('popupclose', () => { if (selectedId === p.occurrence_id) setSelected(''); });
       markers.set(p.occurrence_id, m);
@@ -445,6 +538,7 @@ export function createHallyuMap(L, root, opts = {}) {
     const sel = feats.filter(matches);
     cluster.clearLayers();
     if (cluster.addLayers) cluster.addLayers(sel.map((p) => markers.get(p.occurrence_id))); else sel.forEach((p) => markers.get(p.occurrence_id).addTo(cluster));
+    fitSoon();
     const nU = unmapped.filter(matches).length;
     const years = state.y0 === state.y1 ? String(state.y0) : `${state.y0}–${state.y1}`;
     const extras = [state.pre ? 'with the records before 2012' : '', state.add ? 'with the 2026 addendum' : ''].filter(Boolean).join(', ');
