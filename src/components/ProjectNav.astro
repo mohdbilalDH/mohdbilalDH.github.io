@@ -23,7 +23,8 @@ const { sections } = Astro.props;
   /* On a phone the list scrolls sideways. Its right edge fades out, which says there is more to the right;
      the end padding lets the last link scroll clear of the fade. The mask reads only the token's opacity. */
   @media (max-width: 640px) {
-    .pnav a { padding: 12px 0 10px; font-size: 12.5px; }
+    /* 12 + 17.5 (line) + 12.5 + 2 (rule) = 44px: a full tap target, with the rule still on the link itself */
+    .pnav a { padding: 12px 0 12.5px; font-size: 12.5px; }
     .pnav ul { column-gap: 22px; padding-right: var(--s-6);
       -webkit-mask-image: linear-gradient(to right, var(--navy) calc(100% - var(--s-5)), transparent);
       mask-image: linear-gradient(to right, var(--navy) calc(100% - var(--s-5)), transparent); }

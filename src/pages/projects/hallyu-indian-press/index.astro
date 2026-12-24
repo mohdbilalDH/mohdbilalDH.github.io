@@ -276,4 +276,7 @@ const jsonld = {
   .limits li, .willpublish li, .findlist li { margin-bottom: 12px; }
   /* the table's caption starts on the table's left edge, like every other block on the page */
   .tablewrap caption { text-align: left; padding: 0 0 var(--s-1); }
+  /* The block-means table sits in the text column, under the paragraph it supports: paragraph, table
+     and note share one left edge. Below 1000px the section is a single column and nothing changes. */
+  @media (min-width: 1000px) { .hs-means { grid-column: 2; } }
 </style>

@@ -75,6 +75,9 @@ const crumbs = {
      overhangs its line by 10px each way, so the last line of the finding keeps the paragraph's leading. */
   main .backto { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px;
     margin-block: -10px; font: 500 13.5px/1.4 var(--f-ui); }
+  /* A note ends where the prose above it ends. Prose is capped at 68ch of its own type (base.css), and
+     the 0 of the prose face is 0.6em wide, so this is the same length written for the note's smaller type. */
+  main .section > .ap > :not(b) { max-width: calc(68 * 0.6 * var(--t-intro)); }
   @media (min-width: 1000px) {
     main .section { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); }
     main .section > * { grid-column: 1 / -1; }
@@ -84,10 +87,10 @@ const crumbs = {
     main .finds > li > .prose:has(> b + p) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); max-width: none; }
     main .finds > li > .prose:has(> b + p) > b { grid-column: 1; grid-row: 1 / span 9; font: 700 1.125rem/1.4 var(--f-title); color: var(--heading); }
     main .finds > li > .prose:has(> b + p) > :not(b) { grid-column: 2; }
-    /* a note under a figure keeps the same two columns: its label on the left, its text at reading measure */
+    /* a note under a figure keeps the same two columns: its label on the left, its text in the prose column */
     main .section > .ap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); }
     main .section > .ap > b { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
-    main .section > .ap > :not(b) { grid-column: 2; max-width: 68ch; }
+    main .section > .ap > :not(b) { grid-column: 2; }
     /* a sub-heading and the prose beside it open on one line */
     main .section.section > h3:has(+ .prose) + .prose { margin-top: var(--gap-section); }
     main .section.section > h2 + h3:has(+ .prose) + .prose { margin-top: 0; }
