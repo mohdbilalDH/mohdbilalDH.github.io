@@ -1,79 +1,224 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
-// V7 — The eight documented routes, as route ribbons: one row per journey,
-// stations positioned west→east. Schematic by design: only travels with recorded
-// intermediate stations are drawn; nothing is interpolated onto a map.
+// The documented routes, one row per journey, on the figure kit (read mode). Each recorded stop
+// sits at the longitude its record gives (west at left) and is numbered in the order travelled; a
+// leg that doubles back, or a stop at nearly the same longitude as the one before, drops to a
+// lower lane so that no line is drawn over another. Schematic by design: only travels with
+// recorded intermediate stations are drawn; nothing is interpolated onto a map.
 import story from '../../data/story.json';
+import core from '../../data/core.json';
+import { personHref } from '../../data/bb';
 
-const routed = story.journeys.filter((j) => j.routed);
-// canonical west→east station x-positions
-const stations: [RegExp, string, number, number][] = [
-  [/Persia/i, 'Persia', 80, 26],
-  [/Kashmir/i, 'Kashmir', 200, 44],
-  [/Nalanda|Bodh Gaya|India/i, 'India', 305, 26],
-  [/Tibet/i, 'Tibet', 470, 26],
-  [/Kucha|Serindia|Central/i, 'Central Asia', 580, 44],
-  [/Chang'an|Tang|Yuan|China(?! \(Guangzhou\))|Hangzhou|Jin/i, 'China', 700, 26],
-  [/Guangzhou/i, 'Guangzhou', 800, 44],
-  [/Korea|Seoul|Silla|Paekche/i, 'Korea', 915, 26],
-];
-const sx = (name: string) => {
-  for (const [re, , xpos] of stations) if (re.test(name)) return xpos;
-  return 500;
-};
-const uniqueStations = [...new Map(stations.map(([, lab, xpos, yrow]) => [lab, [xpos, yrow]])).entries()];
-const Y0 = 78, ROW = 46;
-const H = Y0 + routed.length * ROW + 16;
-// each journey implicitly starts from Korea (all travellers are Korean monks except Dhyānabhadra, India→Korea)
+type Stop = { name: string; lat: string; lon: string };
+type Journey = { id: string; person: string; person_name: string; band: string; start: string; end: string; precision: string; purpose: string; routed: boolean; route_description: string; confidence: string; points: Stop[] };
+const journeys = story.journeys as unknown as Journey[];
+const routed = journeys.filter((j) => j.routed);
+if (routed.length !== core.counts.journeys_routed) throw new Error('Corridor: story.json and core.json disagree on the number of routed journeys.');
+if (routed.some((j) => !j.points.length || j.points.some((p) => !Number.isFinite(Number(p.lon))))) throw new Error('Corridor: a routed journey has a stop without a longitude.');
+
+const TITLE = `Only ${routed.length} of ${journeys.length} carried journeys have a route the sources can reconstruct`;
+const COLOR: Record<string, string> = { B1: '--b1', B2: '--b2', B3: '--void', B4: '--b4', B5: '--b5', B6: '--b6' };
+const lons = routed.flatMap((j) => j.points.map((p) => Number(p.lon)));
+const D0 = Math.floor(Math.min(...lons) / 5) * 5, D1 = Math.ceil(Math.max(...lons) / 5) * 5;
+const TICKS = Array.from({ length: 8 }, (_, i) => Math.ceil(D0 / 20) * 20 + i * 20).filter((t) => t > D0 && D1 > t);
+
+// Advance widths of the UI face at weight 600, in em, rounded up by group (measured in the browser).
+const ADV: [string, number][] = [[" ',.:·ijlī", 0.29], ['IJ()-', 0.33], ['frt?', 0.45], ['0123456789–acegksvxyzāEFLSTZ', 0.58], ['bdhnopquŏŭñABCKPRVXY', 0.66], ['DGHNOQU', 0.79], ['mwMW', 0.95], ['→⇄←', 1]];
+const em = (s: string) => [...s].reduce((w, ch) => w + (ADV.find(([set]) => set.includes(ch))?.[1] ?? 0.7), 0);
+const n1 = (v: number) => Math.round(v * 10) / 10;
+
+const facts = routed.map((j) => {
+  const dated = j.start !== '';
+  const dates = dated ? `${j.start}–${j.end || '?'}` : 'undated';
+  return {
+    j, dated, dates, color: COLOR[j.band],
+    key: dated && j.end ? `journeys[id=${j.id}].{start,end}` : null,
+    tip: `${j.person_name} · journey ${j.id}`,
+    read: `${dated ? dates : 'undated (floruit-derived)'} · ${j.purpose.toLowerCase()} · cohort ${j.band}`,
+    note: `Route in the record: ${j.route_description}. Date precision ${j.precision} · confidence ${j.confidence}`,
+  };
+});
+
+// Rows are placed in em (see the style block). R is the radius of a stop ring; a lane is one line
+// of travel; LINE the pitch of the written itinerary under it.
+const R = 0.82, LANE = 1.95, LINE = 1.45, GAP = 0.9, HEAD = 2.1;
+const layouts = [
+  { k: 'w', narrow: false, W: 1000, X0: 210, X1: 978, maxFs: 20 },
+  { k: 'n', narrow: true, W: 360, X0: 16, X1: 344, maxFs: 16.5 },
+].map((L) => {
+  const per = (L.X1 - L.X0) / (D1 - D0);
+  const x = (lon: number) => n1(L.X0 + (lon - D0) * per);
+  const SEP = 2 * R * L.maxFs + 2, limit = (L.W - L.X0 - 4) / L.maxFs;
+  let cur = HEAD;
+  const rows = facts.map((f, i) => {
+    let lane = 0, dir = 0;
+    const stops = f.j.points.map((p, k) => {
+      const px = x(Number(p.lon));
+      if (k) {
+        const prev = x(Number(f.j.points[k - 1].lon)), d = Math.sign(px - prev), near = SEP > Math.abs(px - prev);
+        if (near || (dir && d && d !== dir)) lane++;
+        if (!near && d) dir = d;
+      }
+      return { n: k + 1, name: p.name, lon: p.lon, x: px, lane, key: `journeys[id=${f.j.id}].points[${k}].lon` };
+    });
+    const legs = stops.slice(1).map((s, k) => ({ lane: s.lane, from: stops[k].lane, x1: stops[k].x, x2: s.x }));
+    // the itinerary in words, wrapped to the strip at the largest type step
+    const lines: { n: number; text: string }[][] = [[]];
+    let w = 0;
+    stops.forEach((s, k) => {
+      const text = ` ${s.name}${k === stops.length - 1 ? '' : ' →'}`, tw = em(`${s.n}${text}`) + 0.6;
+      if (tw > limit) throw new Error(`Corridor: "${s.name}" does not fit the strip.`);
+      if (lines[lines.length - 1].length && w + tw > limit) { lines.push([]); w = 0; }
+      lines[lines.length - 1].push({ n: s.n, text }); w += tw;
+    });
+    const top = cur, lanes = stops[stops.length - 1].lane + 1;
+    const left = L.narrow ? [] : [`${f.dates} · ${f.j.band}`, ...(f.dated ? [] : ['(floruit-derived)'])];
+    const nameY = top + 1.15;
+    const datesY = L.narrow ? nameY + 1.4 : nameY + 1.5;
+    const lane0 = L.narrow ? datesY + 1.9 : nameY;
+    const itin0 = lane0 + (lanes - 1) * LANE + 1.9;
+    const bottom = Math.max(itin0 + (lines.length - 1) * LINE + 0.8, L.narrow ? 0 : datesY + (left.length - 1) * 1.4 + 0.8);
+    cur = bottom + GAP;
+    return { f, stops, legs, lines, left, nameY, datesY, lane0, itin0, bandY: top - GAP / 2, h: bottom - top + GAP, sepY: i ? top - GAP / 2 : null };
+  });
+  const EM = n1(cur - GAP / 2);
+  return { ...L, x, rows, EM, H: Math.ceil(EM * L.maxFs) + 2 };
+});
+const alt = `${routed.length} documented journey routes between Korea, China, Central Asia, Tibet, India and Persia, drawn as station-to-station ribbons: ${routed.map((j) => `${j.person_name}, ${j.start ? j.start : 'undated'}`).join('; ')}.`;
 ---
-<FigureFrame number="2 · Routes"
-  title={`Only ${routed.length} of ${story.journeys.length} carried journeys have a route the sources can reconstruct`}
-  id="routes" wide><svg viewBox={`0 0 1000 ${H}`} role="img" aria-label={`${routed.length} documented journey routes between Korea, China, Central Asia, Tibet, India and Persia, drawn as station-to-station ribbons: ${routed.map((j) => `${j.person_name}, ${j.start ? j.start : "undated"}`).join("; ")}.`}>
-    <style>
-      .cor-station { font: 600 11.5px var(--f-body); fill: var(--muted); }
-      .cor-name { font: 600 13px var(--f-body); fill: var(--ink); }
-      .cor-years { font: 11px var(--f-body); fill: var(--muted); }
-      .cor-line { fill: none; stroke-width: 2.5; stroke-linecap: round; }
-      .cor-dot { stroke: var(--paper); stroke-width: 1.5; }
-    </style>
-    {uniqueStations.map(([lab, [xpos, yrow]]) => (
-      <>
-        <text class="cor-station" x={xpos} y={yrow} text-anchor="middle">{lab}</text>
-        <line x1={xpos} y1="52" x2={xpos} y2={H - 8} stroke="var(--hairline)" stroke-dasharray="2 5" />
-      </>
-    ))}
-    {routed.map((j, i) => {
-      const y = Y0 + i * ROW;
-      const pts = j.points.map((p) => sx(p.name));
-      const col = `var(--${j.band.toLowerCase()})`;
-      const dashed = j.precision === 'APPROX' || !j.start;
-      const path = pts.map((xp, k) => (k === 0 ? `M ${xp} ${y}` : `L ${xp} ${y}`)).join(' ');
-      const east = pts[pts.length - 1] > pts[0];
-      return (
-        <>
-          <text class="cor-name" x="18" y={y - 8}>{j.person_name}</text>
-          <text class="cor-years" x="18" y={y + 8}>{j.start ? `${j.start}–${j.end || '?'}` : 'undated (floruit-derived)'} · {j.band}</text>
-          <path class="cor-line" d={path} stroke={col} stroke-dasharray={dashed ? '5 5' : undefined} />
-          {pts.map((xp) => <circle class="cor-dot" cx={xp} cy={y} r="4.5" fill={col} />)}
-          <path d={east ? `M ${pts[pts.length-1]+7} ${y} l -8 -5 v 10 z` : `M ${pts[pts.length-1]-7} ${y} l 8 -5 v 10 z`} fill={col} />
-        </>
-      );
-    })}
-  </svg>
-  <div slot="caption">
+<FigureFrame kicker="Figure 3 · Routes" title={TITLE} id="routes" wide kit="read" json="src/data/story.json"
+  hint="Point at or tap a journey to read its route in the record's own words. On the chart the arrow keys move between journeys; Enter opens the traveller's record.">
+  <ul class="rt-legend" aria-label="How the routes are drawn">
+    <li><svg viewBox="0 0 30 16" aria-hidden="true"><circle class="rt-key-dot" cx="15" cy="8" r="7" /><text class="rt-key-n" x="15" y="8" dy="0.36em" text-anchor="middle">1</text></svg>A recorded stop at its longitude, numbered in the order travelled</li>
+    <li><svg viewBox="0 0 30 16" aria-hidden="true"><line class="rt-key-leg" x1="1" y1="8" x2="29" y2="8" /></svg>A dated journey</li>
+    <li><svg viewBox="0 0 30 16" aria-hidden="true"><line class="rt-key-leg rt-dash" x1="1" y1="8" x2="29" y2="8" /></svg>An undated journey</li>
+  </ul>
+
+  <div class="fk-plot" tabindex="0" role="group" aria-label="Chart. Arrow keys read each journey and Enter opens the traveller's record; the same values are in the data table below.">
+    <div role="img" aria-label={alt}>
+      {layouts.map((L) => (
+        <svg class:list={['rt', L.narrow ? 'fk-narrow' : 'fk-wide']} viewBox={`0 0 ${L.W} ${L.H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+          data-x-domain={`${D0},${D1}`} data-x-range={`${L.X0},${L.X1}`} style={`--w:${L.W}; --em:${L.EM}`}>
+          {!L.narrow && <text class="fk-tick" x="6" y="0" dy="1.2em">Longitude</text>}
+          {TICKS.map((t) => (
+            <>
+              <text class="fk-tick" x={L.x(t)} y="0" dy="1.2em" text-anchor="middle">{t}°E</text>
+              <g class="rt-row" style={`--y:${HEAD - 0.35}`}><line class="fk-grid" x1={L.x(t)} y1="0" x2={L.x(t)} y2={L.H} /></g>
+            </>
+          ))}
+          {L.rows.map((r) => (
+            <g class="rt-co" style={`--fk-mark: var(${r.f.color})`}>
+              {r.sepY !== null && <g class="rt-row" style={`--y:${n1(r.sepY)}`}><line class="fk-grid" x1="0" y1="0" x2={L.W} y2="0" /></g>}
+              <g data-tip={r.f.tip} data-tip-v={r.f.read} data-tip-n={r.f.note} data-href={personHref(r.f.j.person)}
+                data-key={r.f.key ?? undefined} data-v={r.f.key ? r.f.dates : undefined}>
+                <title>{`${r.f.tip}: ${r.f.read}`}</title>
+                <rect class="rt-band" x="0" y="0" width={L.W} height="1" style={`--y:${n1(r.bandY)}; --h:${n1(r.h)}`} />
+                <g class="rt-row" style={`--y:${n1(r.nameY)}`}><text class="fk-label rt-name" x={L.narrow ? 4 : 6} y="0" dy="0.36em">{r.f.j.person_name}</text></g>
+                {L.narrow
+                  ? <g class="rt-row" style={`--y:${n1(r.datesY)}`}><text class="fk-tick" x="4" y="0" dy="0.36em">{r.f.dated ? r.f.dates : 'undated (floruit-derived)'} · {r.f.j.band}</text></g>
+                  : r.left.map((t, i) => <g class="rt-row" style={`--y:${n1(r.datesY + i * 1.4)}`}><text class="fk-tick" x="6" y="0" dy="0.36em">{t}</text></g>)}
+                {r.legs.map((g) => (
+                  <>
+                    {g.lane > g.from && <g class="rt-row" style={`--y:${n1(r.lane0 + g.from * LANE)}`}><line class:list={['rt-leg', 'rt-drop', !r.f.dated && 'rt-dash']} x1={g.x1} y1="0" x2={g.x1} y2="1" style={`--k:${n1((g.lane - g.from) * LANE)}`} /></g>}
+                    <g class="rt-row" style={`--y:${n1(r.lane0 + g.lane * LANE)}`}><line class:list={['rt-leg', !r.f.dated && 'rt-dash']} x1={g.x1} y1="0" x2={g.x2} y2="0" /></g>
+                  </>
+                ))}
+                {r.stops.map((s) => (
+                  <g class="rt-row" style={`--y:${n1(r.lane0 + s.lane * LANE)}`}>
+                    <g transform={`translate(${s.x} 0)`} data-key={s.key} data-v={s.lon}>
+                      <circle class="rt-dot" data-fk-geom="at-x" cx="0" cy="0" r="1" />
+                      <text class="fk-label rt-n" x="0" y="0" dy="0.36em" text-anchor="middle">{s.n}</text>
+                    </g>
+                  </g>
+                ))}
+                {r.lines.map((line, i) => (
+                  <g class="rt-row" style={`--y:${n1(r.itin0 + i * LINE)}`}>
+                    <text class="fk-tick rt-halo" x={L.X0 - (L.narrow ? 12 : 0)} y="0" dy="0.36em">{line.map((t) => <><tspan class="rt-num">{t.n}</tspan>{t.text}{' '}</>)}</text>
+                  </g>
+                ))}
+                <rect class="fk-hit rt-band" x="0" y="0" width={L.W} height="1" style={`--y:${n1(r.bandY)}; --h:${n1(r.h)}`} />
+              </g>
+            </g>
+          ))}
+        </svg>
+      ))}
+    </div>
+  </div>
+
+  <Fragment slot="caption">
     The eight journeys with documented intermediate stations, drawn station-to-station (west at
     left). Dashed ribbons are undated travels whose windows are derived from the person's floruit.
-    The remaining {story.journeys.length - routed.length} carried journeys record endpoints only
+    The remaining {journeys.length - routed.length} carried journeys record endpoints only
     and are deliberately not drawn as routes: an endpoint pair is not an itinerary.
-  </div>
+  </Fragment>
+  <Fragment slot="source">
+    Source: {story._meta.dataset}; story.json (journeys, their stops and coordinates). The register is on
+    <a href="/projects/buddhist-bridges/data/">the project's data page</a>.
+  </Fragment>
+
   <div slot="table">
     <div class="tablewrap"><table>
-      <thead><tr><th>Journey</th><th>Person</th><th>Cohort</th><th>Dates</th><th>Stations</th></tr></thead>
+      <thead><tr><th scope="col">Journey</th><th scope="col">Person</th><th scope="col">Cohort</th><th scope="col">Dates</th><th scope="col">Date precision</th><th scope="col">Stations</th><th scope="col">Route in the record</th><th scope="col">Confidence</th></tr></thead>
       <tbody>
-        {routed.map((j) => (
-          <tr><td>{j.id}</td><td>{j.person_name}</td><td>{j.band}</td><td>{j.start ? `${j.start}–${j.end || '?'}` : 'undated'}</td><td>{j.points.map((p) => p.name).join(' → ')}</td></tr>
+        {facts.map(({ j, dates }) => (
+          <tr>
+            <td>{j.id}</td><td><a href={personHref(j.person)}>{j.person_name}</a></td><td>{j.band}</td><td>{dates}</td><td>{j.precision}</td>
+            <td>{j.points.map((p) => p.name).join(' → ')}</td><td>{j.route_description}</td>
+            <td><span class={`badge ${j.confidence.toLowerCase()}`}>{j.confidence}</span></td>
+          </tr>
         ))}
       </tbody>
     </table></div>
   </div>
 </FigureFrame>
+
+<style is:global>
+  /* The kit steps between marks with focus() and scrollIntoView(), and Tab moves in and out of the
+     figure. Under the site's smooth scrolling the page would still be moving when a readout appears,
+     so on a page with this figure the page scrolls at once while the keyboard holds the focus. */
+  html:has(#routes):has(:focus-visible) { scroll-behavior: auto; }
+  /* The kit's own top margin on the hint computes to 0 on this site, so the chart's focus ring ran
+     through the hint's first line. The margin is set here, on this figure, until the kit holds it. */
+  #routes .fk-hint { margin-top: 10px; }
+  /* Keyed on the figure id (DESIGN rows 35, 42). Type in viewBox units, stepped by the plot's width;
+     rows placed in em; each drawing cropped to its rows. */
+  #routes .fk-wide { --fs: 11; }
+  #routes .fk-narrow { --fs: 8.5; }
+  @container fk (max-width: 1099px) { #routes .fk-wide { --fs: 12.5; } }
+  @container fk (max-width: 959px) { #routes .fk-wide { --fs: 14; } }
+  @container fk (max-width: 839px) { #routes .fk-wide { --fs: 16; } }
+  @container fk (max-width: 739px) { #routes .fk-wide { --fs: 18; } }
+  @container fk (max-width: 649px) { #routes .fk-wide { --fs: 20; } }
+  @container fk (max-width: 519px) { #routes .fk-narrow { --fs: 9.5; } }
+  @container fk (max-width: 459px) { #routes .fk-narrow { --fs: 11; } }
+  @container fk (max-width: 399px) { #routes .fk-narrow { --fs: 12.5; } }
+  @container fk (max-width: 349px) { #routes .fk-narrow { --fs: 14; } }
+  @container fk (max-width: 309px) { #routes .fk-narrow { --fs: 15; } }
+  @container fk (max-width: 279px) { #routes .fk-narrow { --fs: 16; } }
+  @container fk (max-width: 249px) { #routes .fk-narrow { --fs: 16.5; } }
+  #routes .rt { --fk-fs: calc(var(--fs) * 1px); aspect-ratio: var(--w) / calc(var(--fs) * var(--em)); }
+  #routes .rt-row { transform: translateY(calc(var(--y) * var(--fs) * 1px)); }
+  #routes .rt-band { transform: translateY(calc(var(--y) * var(--fs) * 1px)) scaleY(calc(var(--h) * var(--fs))); }
+  #routes rect.rt-band:not(.fk-hit) { fill: none; stroke: none; }
+  #routes .fk-on rect.rt-band:not(.fk-hit) { fill: var(--fk-band); stroke: none; }
+
+  /* a shade darker than the cohort colour keeps every line and ring at 3:1 on white */
+  #routes .rt-co, #routes .rt-legend { --rt-edge: var(--fk-mark); }
+  @supports (color: color-mix(in srgb, red, blue)) { #routes .rt-co, #routes .rt-legend { --rt-edge: color-mix(in srgb, var(--fk-mark) 62%, var(--fk-ink)); } }
+  #routes .rt-leg, #routes .rt-key-leg { fill: none; stroke: var(--rt-edge); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+  #routes .rt-dash { stroke-dasharray: 5 4; }
+  #routes .rt-drop { transform: scaleY(calc(var(--k) * var(--fs))); }
+  #routes .rt-dot { fill: var(--fk-paper); stroke: var(--rt-edge); stroke-width: 2px; vector-effect: non-scaling-stroke; transform: scale(calc(var(--fs) * 0.82)); }
+  #routes .fk-on .rt-dot { stroke: var(--fk-accent); }
+  #routes .rt-n { font-size: calc(var(--fk-fs) * 0.92); font-weight: 700; }
+  #routes .rt-num { font-weight: 700; fill: var(--fk-ink); }
+  #routes .fk-on .rt-name { text-decoration: underline; }
+  #routes .rt-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.4); stroke-linejoin: round; }
+  #routes .fk-on .rt-halo { stroke: var(--fk-band); }
+
+  #routes .rt-legend { --fk-mark: var(--fk-soft); list-style: none; display: flex; flex-wrap: wrap; gap: 6px var(--s-3); margin: 0 0 var(--s-2); padding: 0; font: 400 13px/1.5 var(--f-ui); color: var(--muted); }
+  #routes .rt-legend li { display: flex; align-items: center; gap: 8px; margin: 0; }
+  #routes .rt-legend svg { flex: none; width: 30px; height: 16px; overflow: visible; }
+  #routes .rt-key-dot { fill: var(--fk-paper); stroke: var(--rt-edge); stroke-width: 2px; }
+  #routes .rt-key-n { font: 700 10px var(--f-ui); fill: var(--fk-ink); }
+</style>

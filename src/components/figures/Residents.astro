@@ -1,64 +1,223 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
-// V5 — Four residents in sixteen centuries: the one role that recurs in every era of contact.
+// Four residents in sixteen centuries: the one role that recurs across the eras of contact.
+// Built on the figure kit (rove mode): each resident is a link to that person's record, never
+// inside role="img".
+//
+// What is drawn comes from story.json. The axis and the era strip are `bands`. Marananta and
+// Baedalta stand at the floruit year their records hold. Dhyānabhadra (1328) and Buddhavara (2020)
+// stand where the author placed them: no field in either record holds that year, so the mark stays
+// and its readout says so, with the dates the record does hold.
 import story from '../../data/story.json';
+import { personHref, DIRECTION } from '../../data/bb';
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const marks = [
+const TITLE = 'Long-term residence occurs four times in sixteen centuries, roughly once per era of contact';
+const ALT = 'Four long-term religious residents across sixteen centuries: Marananta in 384, Baedalta around 531, Dhyanabhadra from 1326, and Buddhavara in the 2020s. No resident is documented between the fourteenth and the twenty-first century.';
+
+// The words are the author's. `year` is where each mark has always stood; `words` is the passage of
+// the record that the year rests on where no field holds it.
+const marks: { id: string; year: number; span: string; line: string; words?: string }[] = [
   { id: 'P-0006', year: 384, span: 'arrived 384', line: 'Serindian monk credited with founding Paekche Buddhism, the earliest documented Buddhist arrival in Korea (Samguk sagi; Samguk yusa).' },
   { id: 'P-0012', year: 531, span: 'active c. 526–531', line: 'Indian master with whom the Paekche monk Kyŏmik studied and translated Vinaya texts.' },
-  { id: 'P-0023', year: 1328, span: 'in Korea 1326–1363', line: 'Dhyānabhadra (Jikong), monk from Magadha; founded Hoeamsa and shaped late-Koryŏ Seon through his Korean disciples.' },
+  { id: 'P-0023', year: 1328, span: 'in Korea 1326–1363', line: 'Dhyānabhadra (Jikong), monk from Magadha; founded Hoeamsa and shaped late-Koryŏ Seon through his Korean disciples.', words: 'came to Koryŏ 1326; founded Hoeamsa 1328' },
   { id: 'P-0062', year: 2020, span: 'active 2010s–2026', line: 'Ven. Buddhavara, builder of the Korean Buddhist bridgehead at Bodh Gaya (Bunhwangsa India; Delhi University MOU).' },
 ];
-const people = Object.fromEntries(story.residents.map((r) => [r.id, r]));
-const X0 = 30, X1 = 970, T0 = 300, T1 = 2027;
-const x = (yr: number) => X0 + ((yr - T0) / (T1 - T0)) * (X1 - X0);
+const AXIS_END = 2026; // the axis has always been lettered 300 to 2026
+
+const people = new Map(story.residents.map((r) => [r.id, r]));
+if (story.residents.length !== marks.length) throw new Error(`Residents: the caption says exactly four; story.json residents holds ${story.residents.length}.`);
+const eras = story.bands.map((b) => ({ ...b, hue: b.id === 'B3' ? '--void' : `--${b.id.toLowerCase()}`, void: b.id === 'B3' }));
+const T0 = eras[0].start, T1 = eras[eras.length - 1].end;
+if (AXIS_END > T1) throw new Error('Residents: the axis is lettered past the last era in story.json bands.');
+
+const rows = marks.map((mk) => {
+  const p = people.get(mk.id);
+  if (!p) throw new Error(`Residents: ${mk.id} is not in story.json residents.`);
+  const era = eras.find((e) => e.id === p.band);
+  if (!era) throw new Error(`Residents: ${mk.id} has no era in story.json bands.`);
+  if (mk.words && !p.korea_connection.includes(mk.words)) throw new Error(`Residents: the record of ${mk.id} no longer reads "${mk.words}".`);
+  const keyed = Number(p.floruit[0]) === mk.year;
+  const held = p.birth && p.death ? `Its dates are ${p.birth}–${p.death}.` : p.floruit[0] ? `Its only date is a floruit of ${p.floruit[0]} (precision ${p.floruit_precision}).` : 'It is undated.';
+  const basis = keyed
+    ? `Drawn at ${mk.year}, the floruit year the record holds (precision ${p.floruit_precision}).`
+    : `Drawn at ${mk.year}: no field in the record holds this year.${mk.words ? ` Its Korea note reads “${mk.words}”.` : ''} ${held}`;
+  const grade = `Confidence ${p.confidence}${p.single_source ? ' · rests on a single source' : ''}`;
+  const label = `${p.name.replace(' (Ven.)', '')} · ${mk.year}`;
+  return {
+    mk, p, era, keyed, basis, grade, label,
+    drawn: keyed ? `${mk.year}: the floruit year the record holds (precision ${p.floruit_precision})` : `${mk.year}: no field in the record holds this year`,
+    // The link's name opens with the lettering drawn beside the mark, so a spoken command can name it.
+    say: `${label}, ${mk.span}.${label.startsWith(p.name) ? '' : ` The record's name is ${p.name}.`} ${basis} ${grade}. Open the record.`,
+  };
+});
+
+const n1 = (v: number) => Math.round(v * 10) / 10;
+// Advance widths of the UI face at weight 600, in em, measured in the browser and rounded up by
+// group: a label is only placed on a side where it fits at the largest type step.
+const ADV: [string, number][] = [[" ',.:·ijlī", 0.29], ['IJ()-', 0.33], ['frt?', 0.45], ['0123456789–acegksvxyzāEFLSTZ', 0.58], ['bdhnopquŏŭñABCKPRVXY', 0.66], ['DGHNOQU', 0.79], ['mwMW', 0.95]];
+const em = (s: string) => [...s].reduce((w, ch) => w + (ADV.find(([set]) => set.includes(ch))?.[1] ?? 0.7), 0);
+
+// Rows are placed in em (see the styles): 1.7 for the axis lettering, the strip, 0.5, four rows of
+// 3.3, 0.2. Each drawing is as tall as its rows at the largest type step and cropped below that.
+const EM = 15.6;
+const layouts = [
+  { narrow: false, W: 1000, X0: 2, X1: 988, bh: 14, r: 8, pad: 10, maxFs: 20 },
+  { narrow: true, W: 360, X0: 2, X1: 351, bh: 10, r: 7, pad: 6, maxFs: 16.5 },
+].map((L) => {
+  const x = (yr: number) => L.X0 + ((yr - T0) / (T1 - T0)) * (L.X1 - L.X0);
+  const sides = rows.map((r) => {
+    const w = Math.max(em(r.label), em(r.mk.span)) * L.maxFs, at = x(r.mk.year);
+    if (at + L.r + L.pad + w + 3 < L.W) return { x: at + L.r + L.pad, anchor: 'start' };
+    if (at - L.r - L.pad - w > 3) return { x: at - L.r - L.pad, anchor: 'end' };
+    throw new Error(`Residents: the label of ${r.mk.id} has no room beside its mark.`);
+  });
+  const ticks = [
+    ...eras.map((e, i) => ({ yr: e.start, label: i === 0 || (i < 4 && !(L.narrow && i === 3)) ? `${e.start}` : '', anchor: i === 0 ? 'start' : i === 3 ? 'end' : 'middle' })),
+    { yr: AXIS_END, label: `${AXIS_END}`, anchor: 'end' },
+  ];
+  return { ...L, x, sides, ticks, H: Math.ceil(EM * L.maxFs + L.bh) + 2, uid: `residents-${L.narrow ? 'n' : 'w'}` };
+});
 ---
-<FigureFrame number="4" title="Long-term residence occurs four times in sixteen centuries, roughly once per era of contact" wide>
-  <svg viewBox="0 0 1000 96" role="img" aria-label="Four long-term religious residents across sixteen centuries: Marananta in 384, Baedalta around 531, Dhyanabhadra from 1326, and Buddhavara in the 2020s. No resident is documented between the fourteenth and the twenty-first century.">
-    <style>
-      .res-year { font: 600 13px var(--f-body); fill: var(--ink); }
-      .res-axis { font: 11px var(--f-body); fill: var(--muted); }
-    </style>
-    <line x1={X0} y1="58" x2={X1} y2="58" stroke="var(--hairline)" />
-    <text class="res-axis" x={X0} y="82">300</text>
-    <text class="res-axis" x={X1} y="82" text-anchor="end">2026</text>
-    {marks.map((mk, i) => {
-      const p = people[mk.id];
-      const band = p ? p.band.toLowerCase() : 'b1';
-      const ly = i === 0 ? 16 : 38;
-      return (
-        <>
-          <circle cx={x(mk.year)} cy="58" r="7" fill={`var(--${band})`} stroke="var(--paper)" stroke-width="2" />
-          {i === 0 && <line x1={x(mk.year)} y1="24" x2={x(mk.year)} y2="48" stroke="var(--hairline)" />}
-          <text class="res-year" x={x(mk.year)} y={ly} text-anchor={mk.year > 1900 ? 'end' : mk.year > 1000 ? 'middle' : 'start'}>{p ? p.name.replace(' (Ven.)', '') : ''} · {mk.year}</text>
-        </>
-      );
-    })}
-  </svg>
-  <div slot="caption">
+<FigureFrame kicker="Figure 6 · Residents" title={TITLE} id="residents" wide kit="rove" cols={1} json="src/data/story.json"
+  hint="Point at or tap a resident to read what its year rests on. The arrow keys move between the four; Enter opens the full record.">
+  <div class="fk-plot">
+    {layouts.map((L) => (
+      <svg class:list={['rs', L.narrow ? 'fk-narrow' : 'fk-wide']} viewBox={`0 0 ${L.W} ${L.H}`} preserveAspectRatio="xMinYMin slice" role="group"
+        aria-label={`${ALT} Each of the four is a link to that person's record.`}
+        data-x-domain={`${T0},${T1}`} data-x-range={`${L.X0},${L.X1}`} style={`--rs-bh:${L.bh}`}>
+        <g aria-hidden="true">
+          {L.ticks.map((t) => t.label && <text class="fk-tick" x={n1(L.x(t.yr))} y="0" dy="1.15em" text-anchor={t.anchor}>{t.label}</text>)}
+          <g class="rs-strip">
+            {eras.map((e) => (
+              <g style={`--fk-mark: var(${e.hue})`} data-key={`bands[id=${e.id}].{start,end}`} data-v={`${e.start}–${e.end}`}>
+                {e.void
+                  ? <line class="fk-m-void" x1={n1(L.x(e.start) + 3)} y1={L.bh / 2} x2={n1(L.x(e.end) - 3)} y2={L.bh / 2} />
+                  : <rect class="fk-m-solid rs-bar" data-fk-geom="span-x" x={n1(L.x(e.start))} y="0" width={n1(L.x(e.end) - L.x(e.start))} height={L.bh} />}
+              </g>
+            ))}
+          </g>
+          <g class="rs-rows">
+            {eras.slice(1).map((e) => <line class="fk-grid" x1={n1(L.x(e.start))} y1="0" x2={n1(L.x(e.start))} y2={L.H} />)}
+          </g>
+        </g>
+        {rows.map((r, i) => {
+          const side = L.sides[i]!;
+          return (
+            <g class="rs-row" style={`--r:${i}; --fk-mark: var(${r.era.hue})`}>
+              <a class="rs-a" href={personHref(r.mk.id)} aria-label={r.say} data-tip={r.p.name} data-tip-v={`${r.mk.span} · ${DIRECTION[r.p.direction]}`} data-tip-n={`${r.basis} ${r.grade}.`}
+                data-key={r.keyed ? `residents[id=${r.mk.id}].floruit[0]` : undefined} data-v={r.mk.year}>
+                <title>{`${r.p.name}, ${r.mk.span}`}</title>
+                {r.p.single_source && (
+                  <pattern id={`${L.uid}-hatch-${i}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+                    <rect class="rs-hatch-ground" width="5" height="5" />
+                    <line class="rs-hatch-line" x1="1" y1="0" x2="1" y2="5" />
+                  </pattern>
+                )}
+                <rect class="rs-band" x="0" y="-0.5" width={L.W} height="1" />
+                {i > 0 && <line class="fk-grid rs-rule" x1="0" y1="-0.5" x2={L.W} y2="-0.5" />}
+                <text class="fk-label rs-halo rs-name" x={n1(side.x)} y="0" dy="-0.38em" text-anchor={side.anchor}>{r.label}</text>
+                <text class="fk-tick rs-halo" x={n1(side.x)} y="0" dy="1em" text-anchor={side.anchor}>{r.mk.span}</text>
+                <circle class:list={['rs-shape', 'rs-dash', r.p.single_source ? 'fk-m-hatch' : 'rs-tint']} data-fk-geom="at-x" cx={n1(L.x(r.mk.year))} cy="0" r={L.r} fill={r.p.single_source ? `url(#${L.uid}-hatch-${i})` : undefined} />
+                <rect class="fk-hit rs-hit" x="0" y="-0.5" width={L.W} height="1" />
+              </a>
+            </g>
+          );
+        })}
+      </svg>
+    ))}
+  </div>
+
+  <ul class="rs-legend" aria-label="How the residents are drawn">
+    <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="rs-tint rs-shape rs-dash" cx="8" cy="8" r="6" /></svg>Dashed point: the year is a floruit, or one that no field in the record holds</li>
+    <li><svg viewBox="0 0 16 16" aria-hidden="true"><defs><pattern id="residents-key-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect class="rs-hatch-ground" width="5" height="5" /><line class="rs-hatch-line" x1="1" y1="0" x2="1" y2="5" /></pattern></defs><circle class="fk-m-hatch rs-shape rs-dash" cx="8" cy="8" r="6" fill="url(#residents-key-hatch)" /></svg>Hatched: the record rests on a single source</li>
+    <li>Colour is the era, as on the strip and in Figure 1</li>
+  </ul>
+
+  <Fragment slot="caption">
     A resident is a mediator who lived and worked in the other country for an extended period.
     The carried record contains exactly four, and none between Dhyānabhadra's death in 1363 and
     the present generation.
-  </div>
+  </Fragment>
+  <Fragment slot="source">
+    Source: {story._meta.dataset}; story.json (the residents and the era spans). The inclusion criteria and the grading are on
+    <a href="/projects/buddhist-bridges/data/">the project's data page</a>.
+  </Fragment>
+
   <div slot="table">
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Resident</th><th>When</th><th>What the record shows</th><th>Confidence</th></tr></thead>
+        <thead><tr><th scope="col">Resident</th><th scope="col">When</th><th scope="col">What the record shows</th><th scope="col">Confidence</th><th scope="col">Drawn at</th></tr></thead>
         <tbody>
-          {marks.map((mk) => {
-            const p = people[mk.id];
-            return (
-              <tr>
-                <td><a href={`/projects/buddhist-bridges/people/${mk.id}/`} style="font-weight: 600;">{p ? p.name : mk.id}</a>{p && p.hangul ? ` (${p.hangul})` : ''}</td>
-                <td>{mk.span}</td>
-                <td>{mk.line}</td>
-                <td><span class={`badge ${p ? p.confidence.toLowerCase() : ''}`}>{p ? p.confidence : ''}</span>{p && p.single_source ? ' · single source' : ''}</td>
-              </tr>
-            );
-          })}
+          {rows.map((r) => (
+            <tr>
+              <td><a href={personHref(r.mk.id)} class="rs-who">{r.p.name}</a>{r.p.hangul ? <> (<span lang="ko">{r.p.hangul}</span>)</> : ''}</td>
+              <td>{r.mk.span}</td>
+              <td>{r.mk.line}</td>
+              <td><span class={`badge ${r.p.confidence.toLowerCase()}`}>{r.p.confidence}</span>{r.p.single_source ? ' · single source' : ''}</td>
+              <td>{r.drawn}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
   </div>
 </FigureFrame>
+
+<style is:global>
+  /* The kit steps between marks with focus() and scrollIntoView(), and Tab moves in and out of the
+     figure. Under the site's smooth scrolling the page would still be moving when a readout appears,
+     so on a page with this figure the page scrolls at once while the keyboard holds the focus. */
+  html:has(#residents):has(:focus-visible) { scroll-behavior: auto; }
+  /* Keyed on the figure id: the kit writes its state classes at run time (DESIGN rows 35, 42). Type
+     is sized in viewBox units and stepped by the width of the plot, so it stays near 12px on screen;
+     rows are placed in em and each drawing is cropped to its rows. */
+  :where(#residents .rs) { display: block; width: 100%; height: auto; }
+  #residents .fk-wide { --fs: 11; }
+  #residents .fk-narrow { --fs: 8.5; }
+  #residents .rs { --fk-fs: calc(var(--fs) * 1px); --pitch: calc(var(--fs) * 3.3); }
+  @container fk (max-width: 1099px) { #residents .fk-wide { --fs: 12.5; } }
+  @container fk (max-width: 959px) { #residents .fk-wide { --fs: 14; } }
+  @container fk (max-width: 839px) { #residents .fk-wide { --fs: 16; } }
+  @container fk (max-width: 739px) { #residents .fk-wide { --fs: 18; } }
+  @container fk (max-width: 649px) { #residents .fk-wide { --fs: 20; } }
+  @container fk (max-width: 519px) { #residents .fk-narrow { --fs: 9.5; } }
+  @container fk (max-width: 459px) { #residents .fk-narrow { --fs: 11; } }
+  @container fk (max-width: 399px) { #residents .fk-narrow { --fs: 12.5; } }
+  @container fk (max-width: 349px) { #residents .fk-narrow { --fs: 14; } }
+  @container fk (max-width: 309px) { #residents .fk-narrow { --fs: 15; } }
+  @container fk (max-width: 279px) { #residents .fk-narrow { --fs: 16; } }
+  @container fk (max-width: 249px) { #residents .fk-narrow { --fs: 16.5; } }
+
+  /* An outline a shade darker than its fill keeps every mark at 3:1 on white, the first era's included. */
+  #residents .rs-row, #residents .rs-legend { --rs-edge: var(--fk-mark); }
+  @supports (color: color-mix(in srgb, red, blue)) { #residents .rs-row, #residents .rs-legend { --rs-edge: color-mix(in srgb, var(--fk-mark) 62%, var(--fk-ink)); } }
+
+  #residents .rs.fk-wide { aspect-ratio: 1000 / calc(var(--fs) * 15.6 + var(--rs-bh)); }
+  #residents .rs.fk-narrow { aspect-ratio: 360 / calc(var(--fs) * 15.6 + var(--rs-bh)); }
+  #residents .rs-strip { transform: translateY(calc(var(--fs) * 1.7px)); }
+  #residents .rs-bar { stroke: var(--fk-paper); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  #residents .rs-rows { transform: translateY(calc((var(--fs) * 1.7 + var(--rs-bh)) * 1px)); }
+  #residents .rs-row { transform: translateY(calc((var(--fs) * 2.2 + var(--rs-bh) + (var(--r) + 0.5) * var(--pitch)) * 1px)); }
+  #residents .rs-band, #residents .rs-hit, #residents .rs-rule { transform: scaleY(var(--pitch)); }
+  #residents .rs-rule { vector-effect: non-scaling-stroke; }
+  #residents .rs-band { fill: none; stroke: none; }
+  #residents .fk-on .rs-band { fill: var(--fk-band); stroke: none; }
+  #residents .rs-a:focus-visible { outline: none; }
+  #residents .rs-a:focus-visible .rs-band { fill: var(--fk-band); stroke: var(--fk-accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  #residents .rs-a, #residents .rs-a:hover { text-decoration: none; }
+  #residents .fk-on .rs-name, #residents .rs-a:focus-visible .rs-name { text-decoration: underline; }
+  #residents .rs-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.35); stroke-linejoin: round; }
+  #residents .fk-on .rs-halo, #residents .rs-a:focus-visible .rs-halo { stroke: var(--fk-band); }
+
+  #residents .rs-shape { stroke: var(--rs-edge); stroke-width: 1.5px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+  #residents .rs-tint { fill: var(--fk-mark); fill-opacity: 0.22; }
+  #residents .fk-on .rs-dash { stroke-dasharray: 4 3; }
+  #residents .fk-narrow .rs-dash, #residents .fk-narrow .fk-on .rs-dash { stroke-dasharray: 3 2; }
+  #residents .rs-hatch-ground { fill: var(--fk-paper); }
+  #residents .rs-hatch-line { stroke: var(--rs-edge); stroke-width: 1.6px; }
+
+  #residents .rs-legend { --fk-mark: var(--fk-soft); list-style: none; display: flex; flex-wrap: wrap; gap: 6px var(--s-3); margin: var(--s-2) 0 var(--s-1); padding: 0; font: 400 13px/1.5 var(--f-ui); color: var(--muted); }
+  #residents .rs-legend li { display: flex; align-items: center; gap: 8px; margin: 0; }
+  #residents .rs-legend svg { flex: none; width: 16px; height: 16px; overflow: visible; }
+  #residents .rs-who { font-weight: 600; }
+</style>

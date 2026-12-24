@@ -1,72 +1,238 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
-// V3 — Which way did the bridge point? Diverging bars per cohort:
-// left = movement/influence toward India, right = toward Korea.
+// Which way did the bridge point? Diverging bars per cohort on the figure kit (read mode):
+// left of the axis = toward India, right = toward Korea; a career that ran both ways straddles the
+// axis, and so does the one case whose direction is uncertain. Every bar is a count in story.json
+// (`direction_by_band`); the names in each readout are the people of people.json with that cohort
+// and direction, and the build stops if the two files disagree.
 import story from '../../data/story.json';
+import { carried, personHref } from '../../data/bb';
 
-const d = story.direction_by_band;
-const bandsShown = ['B1', 'B2', 'B4', 'B5', 'B6'];
-const names = { B1: '300–900', B2: '900–1392', B4: '1900–1945', B5: '1945–1990', B6: '1990–2026' };
-const CX = 500, UNIT = 38, ROW = 64, Y0 = 66, BAR = 20;
-const get = (b: string, k: string) => (d[b] && d[b][k]) || 0;
-const H = Y0 + bandsShown.length * ROW + 10;
+const TITLE = 'Movement was balanced only before 900; after Koryŏ the flow runs from India to Korea';
+const d = story.direction_by_band as Record<string, Record<string, number>>;
+const sizes = story.cohort_sizes as Record<string, number>;
+const YEARS: Record<string, string> = { B1: '300–900', B2: '900–1392', B3: '1392–1900', B4: '1900–1945', B5: '1945–1990', B6: '1990–2026' };
+const COLOR: Record<string, string> = { B1: '--b1', B2: '--b2', B3: '--void', B4: '--b4', B5: '--b5', B6: '--b6' };
+const SERIES = [
+  { k: 'KOREA_TO_INDIA', label: 'Toward India', th: '→ India', sw: 'left' },
+  { k: 'INDIA_TO_KOREA', label: 'Toward Korea', th: '→ Korea', sw: 'right' },
+  { k: 'BIDIRECTIONAL', label: 'Bidirectional', th: 'Bidirectional', sw: 'hatch' },
+  { k: 'UNCERTAIN', label: 'Uncertain', th: 'Uncertain', sw: 'dash' },
+];
+const SUB: Record<string, string> = { BIDIRECTIONAL: '⇄ bidirectional', UNCERTAIN: 'uncertain' };
+
+const cohorts = story.bands.map((b) => {
+  const id = b.id, n = sizes[id], held = d[id] ?? {};
+  if (!YEARS[id]?.startsWith(`${b.start}–`)) throw new Error(`DirectionChart: cohort ${id} no longer matches story.json bands.`);
+  if (Object.values(held).reduce((a, v) => a + v, 0) !== n) throw new Error(`DirectionChart: the directions of ${id} do not add up to its ${n} people.`);
+  const cell = (k: string) => {
+    const who = carried.filter((p) => p.band === id && p.direction === k);
+    const v = held[k] ?? 0;
+    if (who.length !== v) throw new Error(`DirectionChart: ${id} ${k} is ${v} in story.json and ${who.length} in people.json.`);
+    const s = SERIES.find((x) => x.k === k)!;
+    return {
+      k, v, who, label: s.label, key: `direction_by_band.${id}.${k}`,
+      tip: `${id}, ${YEARS[id]} · ${s.label.toLowerCase()}`,
+      read: `${v} of ${n} mediators`,
+      names: who.map((p) => p.name).join(', '),
+    };
+  };
+  const cells = SERIES.map((s) => cell(s.k));
+  return { id, n, years: YEARS[id], color: COLOR[id], cells, subs: cells.slice(2).filter((c) => c.v > 0) };
+});
+const shown = cohorts.flatMap((c) => c.cells.filter((x) => x.v > 0).map((x) => ({ c, x })));
+const DMAX = Math.max(...cohorts.flatMap((c) => c.cells.slice(0, 2).map((x) => x.v))) + 1;
+
+// Advance widths of the UI face at weight 600, in em, rounded up by group (measured in the browser).
+const ADV: [string, number][] = [[" ',.:·ijlī", 0.29], ['IJ()-', 0.33], ['frt?', 0.45], ['0123456789–acegksvxyzāEFLSTZ', 0.58], ['bdhnopquŏŭñABCKPRVXY', 0.66], ['DGHNOQU', 0.79], ['mwMW', 0.95], ['→⇄←', 1]];
+const em = (s: string) => [...s].reduce((w, ch) => w + (ADV.find(([set]) => set.includes(ch))?.[1] ?? 0.7), 0);
+const n1 = (v: number) => Math.round(v * 10) / 10;
+
+// Rows are placed in em (see the style block): P is the pitch of one line, G the gap between cohorts.
+const P = 2.4, G = 0.7, HEAD = 2.3;
+const layouts = [
+  { narrow: false, W: 1000, X0: 176, X1: 994, bar: 16, sub: 10, maxFs: 20, lab: 0 },
+  { narrow: true, W: 360, X0: 4, X1: 356, bar: 12, sub: 8, maxFs: 16.5, lab: 1.7 },
+].map((L) => {
+  const CX = (L.X0 + L.X1) / 2, u = (L.X1 - L.X0) / (2 * DMAX);
+  let cur = HEAD;
+  const rows = cohorts.map((c, i) => {
+    const top = cur;
+    const labY = cur + L.lab / 2; cur += L.lab;
+    const mainY = cur + P / 2; cur += P;
+    const subs = c.subs.map((x) => {
+      const y = cur + P / 2; cur += P;
+      if ((L.narrow ? 4 : 6) + em(SUB[x.k]) * L.maxFs + 8 > CX - (x.v * u) / 2) throw new Error(`DirectionChart: the ${x.k} bar of ${c.id} runs under its label.`);
+      return { x, y };
+    });
+    cur += G;
+    return { c, labY, mainY, subs, sepY: i ? top - G / 2 : null };
+  });
+  const EM = n1(cur - G + 0.4);
+  return { ...L, CX, u, rows, EM, H: Math.ceil(EM * L.maxFs) + 2, k: L.narrow ? 'n' : 'w' };
+});
+const alt = 'Direction of influence per cohort. Before 900 movement is balanced, eight people each way. From Koryŏ to 1990 the flow runs almost entirely India to Korea. Only after 1990 does real bidirectionality appear, with three bidirectional mediators.';
 ---
-<FigureFrame number="2" title="Movement was balanced only before 900; after Koryŏ the flow runs from India to Korea" wide>
-  <svg viewBox={`0 0 1000 ${H}`} role="img" aria-label="Direction of influence per cohort. Before 900 movement is balanced, eight people each way. From Koryŏ to 1990 the flow runs almost entirely India to Korea. Only after 1990 does real bidirectionality appear, with three bidirectional mediators.">
-    <style>
-      .dir-head { font: 600 13px var(--f-body); fill: var(--muted); }
-      .dir-band { font: 600 14px var(--f-body); fill: var(--ink); }
-      .dir-years { font: 11.5px var(--f-body); fill: var(--muted); }
-      .dir-n { font: 600 13px var(--f-body); fill: var(--ink); }
-      .dir-bidir { font: 11.5px var(--f-body); fill: var(--muted); }
-    </style>
-    <text class="dir-head" x={CX - 20} y="24" text-anchor="end">← toward India</text>
-    <text class="dir-head" x={CX + 20} y="24">toward Korea →</text>
-    <line x1={CX} y1="34" x2={CX} y2={H - 14} stroke="var(--hairline)" />
-    {bandsShown.map((b, i) => {
-      const y = Y0 + i * ROW;
-      const ki = get(b, 'KOREA_TO_INDIA');
-      const ik = get(b, 'INDIA_TO_KOREA');
-      const bi = get(b, 'BIDIRECTIONAL');
-      const un = get(b, 'UNCERTAIN');
-      return (
-        <>
-          <text class="dir-band" x="20" y={y + 4}>{b}</text>
-          <text class="dir-years" x="20" y={y + 20}>{names[b]}</text>
-          {ki > 0 && (
-            <>
-              <rect x={CX - 8 - ki * UNIT} y={y - BAR / 2} width={ki * UNIT} height={BAR} rx="3" fill={`var(--${b.toLowerCase()})`} />
-              <text class="dir-n" x={CX - 14 - ki * UNIT} y={y + 4} text-anchor="end">{ki}</text>
-            </>
-          )}
-          {ik > 0 && (
-            <>
-              <rect x={CX + 8} y={y - BAR / 2} width={ik * UNIT} height={BAR} rx="3" fill={`var(--${b.toLowerCase()})`} />
-              <text class="dir-n" x={CX + 14 + ik * UNIT} y={y + 4}>{ik}</text>
-            </>
-          )}
-          {(bi > 0 || un > 0) && (
-            <text class="dir-bidir" x={CX} y={y + BAR / 2 + 16} text-anchor="middle">{bi > 0 ? `⇄ ${bi} bidirectional` : ''}{bi > 0 && un > 0 ? ' · ' : ''}{un > 0 ? `${un} uncertain` : ''}</text>
-          )}
-        </>
-      );
-    })}
-  </svg>
-  <div slot="caption">
+<FigureFrame kicker="Figure 2 · Direction" title={TITLE} id="direction" wide interactive kit="read" json="src/data/story.json">
+  <div class="fk-legend" role="group" aria-label="Highlight one direction">
+    {SERIES.map((s) => (
+      <button type="button" class="fk-key" data-series={s.k} aria-pressed="false">
+        <i class={`fk-sw dc-sw dc-sw--${s.sw}`} aria-hidden="true"></i>{s.label}{s.k === 'BIDIRECTIONAL' ? ' ⇄' : ''}
+      </button>
+    ))}
+  </div>
+
+  <div class="fk-plot" tabindex="0" role="group" aria-label="Chart. Arrow keys read each bar; the same values are in the data table below.">
+    <div role="img" aria-label={alt}>
+      {layouts.map((L) => (
+        <svg class:list={['dc', L.narrow ? 'fk-narrow' : 'fk-wide']} viewBox={`0 0 ${L.W} ${L.H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+          data-x-domain={`${-DMAX},${DMAX}`} data-x-range={`${L.X0},${L.X1}`} style={`--w:${L.W}; --em:${L.EM}; --dc-bar:${L.bar}`}>
+          <defs>
+            {L.rows.filter((r) => r.subs.some((s) => s.x.k === 'BIDIRECTIONAL')).map((r) => (
+              <pattern id={`direction-${L.k}-hatch-${r.c.id}`} class="dc-co" style={`--fk-mark: var(${r.c.color})`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+                <rect class="dc-hatch-ground" width="5" height="5" />
+                <line class="dc-hatch-line" x1="1" y1="0" x2="1" y2="5" />
+              </pattern>
+            ))}
+          </defs>
+          <text class="fk-tick dc-head" x={n1(L.CX - 10)} y="0" dy="1.1em" text-anchor="end">← toward India</text>
+          <text class="fk-tick dc-head" x={n1(L.CX + 10)} y="0" dy="1.1em">toward Korea →</text>
+          <g class="dc-row" style={`--y:${HEAD - 0.4}`}><line class="fk-axis" x1={n1(L.CX)} y1="0" x2={n1(L.CX)} y2={L.H} /></g>
+          {L.rows.map((r) => {
+            const [ki, ik] = r.c.cells;
+            const label = <>{r.c.id}<tspan class="fk-tick" dx="0.6em">{r.c.years}</tspan></>;
+            return (
+              <g class="dc-co" style={`--fk-mark: var(${r.c.color})`}>
+                {r.sepY !== null && <g class="dc-row" style={`--y:${n1(r.sepY)}`}><line class="fk-grid" x1="0" y1="0" x2={L.W} y2="0" /></g>}
+                {L.narrow && <g class="dc-row" style={`--y:${n1(r.labY)}`}><text class="fk-label" x="4" y="0" dy="0.5em">{label}</text></g>}
+                <g class="dc-row" style={`--y:${n1(r.mainY)}`}>
+                  {!L.narrow && <text class="fk-label" x="6" y="0" dy="0.36em">{label}</text>}
+                  {r.c.n === 0 ? (
+                    <>
+                      <path class="fk-m-void" d={`M${L.X0 + 4} 0 H${L.X1 - 4}`} />
+                      <text class="fk-tick dc-halo" x={n1(L.CX)} y="0" dy="0.36em" text-anchor="middle" data-key={`cohort_sizes.${r.c.id}`} data-v={r.c.n}>{r.c.n} carried records</text>
+                    </>
+                  ) : (
+                    <>
+                      {ki.v > 0 ? (
+                        <g data-tip={ki.tip} data-tip-v={ki.read} data-tip-n={ki.names} data-series={ki.k} data-key={ki.key} data-v={ki.v}>
+                          <title>{`${ki.tip}: ${ki.v}`}</title>
+                          <rect class="fk-m-solid dc-bar" data-fk-geom="bar-x" x={n1(L.CX - ki.v * L.u)} y={-L.bar / 2} width={n1(ki.v * L.u)} height={L.bar} />
+                          <text class="fk-label" x={n1(L.CX - ki.v * L.u - 6)} y="0" dy="0.36em" text-anchor="end">{ki.v}</text>
+                          <rect class="fk-hit dc-hit" x={L.narrow ? 0 : L.X0} y="-0.5" width={n1(L.CX - (L.narrow ? 0 : L.X0))} height="1" />
+                        </g>
+                      ) : <text class="fk-tick" x={n1(L.CX - 7)} y="0" dy="0.36em" text-anchor="end">0</text>}
+                      {ik.v > 0 ? (
+                        <g data-tip={ik.tip} data-tip-v={ik.read} data-tip-n={ik.names} data-series={ik.k} data-key={ik.key} data-v={ik.v}>
+                          <title>{`${ik.tip}: ${ik.v}`}</title>
+                          <rect class="fk-m-solid dc-bar" data-fk-geom="bar-x" x={n1(L.CX)} y={-L.bar / 2} width={n1(ik.v * L.u)} height={L.bar} />
+                          <text class="fk-label" x={n1(L.CX + ik.v * L.u + 6)} y="0" dy="0.36em">{ik.v}</text>
+                          <rect class="fk-hit dc-hit" x={n1(L.CX)} y="-0.5" width={n1(L.W - L.CX)} height="1" />
+                        </g>
+                      ) : <text class="fk-tick" x={n1(L.CX + 7)} y="0" dy="0.36em">0</text>}
+                    </>
+                  )}
+                </g>
+                {r.subs.map(({ x, y }) => (
+                  <g class="dc-row" style={`--y:${n1(y)}`}>
+                    <g data-tip={x.tip} data-tip-v={x.read} data-tip-n={x.names} data-series={x.k} data-key={x.key} data-v={x.v}>
+                      <title>{`${x.tip}: ${x.v}`}</title>
+                      <text class="fk-tick" x={L.narrow ? 4 : 6} y="0" dy="0.36em">{SUB[x.k]}</text>
+                      <rect class:list={['dc-bar', x.k === 'BIDIRECTIONAL' ? 'fk-m-hatch' : 'dc-dash']} data-fk-geom="bar-x"
+                        x={n1(L.CX - (x.v * L.u) / 2)} y={-L.sub / 2} width={n1(x.v * L.u)} height={L.sub}
+                        fill={x.k === 'BIDIRECTIONAL' ? `url(#direction-${L.k}-hatch-${r.c.id})` : undefined} />
+                      <text class="fk-label" x={n1(L.CX + (x.v * L.u) / 2 + 6)} y="0" dy="0.36em">{x.v}</text>
+                      <rect class="fk-hit dc-hit" x="0" y="-0.5" width={L.W} height="1" />
+                    </g>
+                  </g>
+                ))}
+              </g>
+            );
+          })}
+        </svg>
+      ))}
+    </div>
+  </div>
+
+  <Fragment slot="caption">
     Direction of influence for the 43 carried mediators, by cohort. Eight early mediators
     travelled toward India and eight carried influence toward Korea. From B2 to B5 the bridge
     points one way, India to Korea, in 19 of 25 later cases. Careers marked ⇄ worked in both
     directions and appear only after 1990. One early case is direction-uncertain and shown as
     such.
-  </div>
+  </Fragment>
+  <Fragment slot="source">
+    Source: {story._meta.dataset}; story.json (direction by cohort) and people.json. The register is on
+    <a href="/projects/buddhist-bridges/data/">the project's data page</a>.
+  </Fragment>
+
   <div slot="table">
     <div class="tablewrap"><table>
-      <thead><tr><th>Cohort</th><th class="num">→ India</th><th class="num">→ Korea</th><th class="num">Bidirectional</th><th class="num">Uncertain</th></tr></thead>
+      <thead><tr><th scope="col">Cohort</th>{SERIES.map((s) => <th scope="col" class="num">{s.th}</th>)}</tr></thead>
       <tbody>
-        {bandsShown.map((b) => (
-          <tr><td>{b} ({names[b]})</td><td class="num">{get(b,'KOREA_TO_INDIA')}</td><td class="num">{get(b,'INDIA_TO_KOREA')}</td><td class="num">{get(b,'BIDIRECTIONAL')}</td><td class="num">{get(b,'UNCERTAIN')}</td></tr>
+        {cohorts.filter((c) => c.n > 0).map((c) => (
+          <tr><td>{c.id} ({c.years})</td>{c.cells.map((x) => <td class="num">{x.v}</td>)}</tr>
+        ))}
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <caption class="small muted">Who is counted in each bar</caption>
+      <thead><tr><th scope="col">Cohort</th><th scope="col">Direction</th><th scope="col" class="num">Mediators</th><th scope="col">People</th></tr></thead>
+      <tbody>
+        {shown.map(({ c, x }) => (
+          <tr>
+            <td>{c.id} ({c.years})</td><td>{x.label}</td><td class="num">{x.v}</td>
+            <td>{x.who.map((p, i) => <>{i ? ', ' : ''}<a href={personHref(p.id)}>{p.name}</a></>)}</td>
+          </tr>
         ))}
       </tbody>
     </table></div>
   </div>
 </FigureFrame>
+
+<style is:global>
+  /* The kit steps between marks with focus() and scrollIntoView(), and Tab moves in and out of the
+     figure. Under the site's smooth scrolling the page would still be moving when a readout appears,
+     so on a page with this figure the page scrolls at once while the keyboard holds the focus. */
+  html:has(#direction):has(:focus-visible) { scroll-behavior: auto; }
+  /* The kit's own top margin on the hint computes to 0 on this site, so the chart's focus ring ran
+     through the hint's first line. The margin is set here, on this figure, until the kit holds it. */
+  #direction .fk-hint { margin-top: 10px; }
+  /* Keyed on the figure id (DESIGN rows 35, 42). Type in viewBox units, stepped by the plot's width;
+     rows placed in em; each drawing cropped to its rows. */
+  #direction .fk-wide { --fs: 11; }
+  #direction .fk-narrow { --fs: 8.5; }
+  @container fk (max-width: 1099px) { #direction .fk-wide { --fs: 12.5; } }
+  @container fk (max-width: 959px) { #direction .fk-wide { --fs: 14; } }
+  @container fk (max-width: 839px) { #direction .fk-wide { --fs: 16; } }
+  @container fk (max-width: 739px) { #direction .fk-wide { --fs: 18; } }
+  @container fk (max-width: 649px) { #direction .fk-wide { --fs: 20; } }
+  @container fk (max-width: 519px) { #direction .fk-narrow { --fs: 9.5; } }
+  @container fk (max-width: 459px) { #direction .fk-narrow { --fs: 11; } }
+  @container fk (max-width: 399px) { #direction .fk-narrow { --fs: 12.5; } }
+  @container fk (max-width: 349px) { #direction .fk-narrow { --fs: 14; } }
+  @container fk (max-width: 309px) { #direction .fk-narrow { --fs: 15; } }
+  @container fk (max-width: 279px) { #direction .fk-narrow { --fs: 16; } }
+  @container fk (max-width: 249px) { #direction .fk-narrow { --fs: 16.5; } }
+  #direction .dc { --fk-fs: calc(var(--fs) * 1px); aspect-ratio: var(--w) / calc(var(--fs) * var(--em)); }
+  #direction .dc-row { transform: translateY(calc(var(--y) * var(--fs) * 1px)); }
+  #direction .dc-hit { transform: scaleY(calc(var(--fs) * 2.4)); }
+  #direction .dc-head { font-weight: 600; }
+
+  /* an outline a shade darker than the fill keeps every bar at 3:1 on white, the first cohort's included */
+  #direction .dc-co { --dc-edge: var(--fk-mark); }
+  @supports (color: color-mix(in srgb, red, blue)) { #direction .dc-co { --dc-edge: color-mix(in srgb, var(--fk-mark) 62%, var(--fk-ink)); } }
+  #direction .dc-bar { stroke: var(--dc-edge); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #direction .dc-dash { fill: none; stroke-width: 1.5px; stroke-dasharray: 4 3; }
+  #direction .fk-on .dc-dash { stroke-dasharray: 4 3; }
+  #direction .dc-hatch-ground { fill: var(--fk-paper); }
+  #direction .dc-hatch-line { stroke: var(--dc-edge); stroke-width: 1.6px; }
+  #direction .dc-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.45); stroke-linejoin: round; }
+
+  #direction .dc-sw { border: 1px solid currentColor; }
+  /* The two solid keys are told apart as the bars are: by the side of the axis they stand on. */
+  #direction .dc-sw--left { background: linear-gradient(to right, currentColor 50%, transparent 50%); }
+  #direction .dc-sw--right { background: linear-gradient(to left, currentColor 50%, transparent 50%); }
+  #direction .dc-sw--hatch { background: repeating-linear-gradient(45deg, currentColor 0 1.5px, transparent 1.5px 4.5px); }
+  #direction .dc-sw--dash { border-style: dashed; }
+</style>
