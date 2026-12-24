@@ -5,53 +5,156 @@ import FigureFrame from '../FigureFrame.astro';
 // the number of regions streamed, because those rounds had a region but no place (KNOWN_GAPS G15).
 // Rows are ordered by the year a city first held a round, so the circuit's growth reads top to
 // bottom. Drawn from stats.json through scripts/hallyu-events-views.mjs; nothing is typed in.
+//
+// Built on the figure kit (read mode): one mark per city, and above 640px one per year as well.
+// Columns are placed in viewBox units, rows in em, so a row is always about two lines of the
+// lettering tall, on a phone as on a wide screen.
 import D from '../../data/hallyu-events.json';
 const years = D.contest.years;
 const cities = D.contest.cities;
+type City = (typeof cities)[number];
+type Year = (typeof years)[number];
+const first = years[0], last = years[years.length - 1];
 const online = years.filter((y) => y.online_regions > 0 && y.in_person_cities === 0);
 const peak = years.reduce((a, b) => (b.in_person_cities > a.in_person_cities ? b : a));
-const NE = new Set(['Arunachal Pradesh', 'Assam', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Sikkim', 'Tripura']);
+const held = (y: Year) => cities.filter((c) => c.years.includes(y.year));
+const list = (a: (string | number)[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : String(a[0] ?? ''));
+// The years one city held the contest alone: the start of the circuit.
+const solo = years.filter((y) => y.in_person_cities === 1 && held(y).length === 1);
+if (first.in_person_cities !== 1 || !solo.length || new Set(solo.map((y) => held(y)[0].city)).size !== 1) {
+  throw new Error('HallyuEventsContest: the circuit no longer starts in one city. The title and the description need the owner.');
+}
+if (years.some((y) => y.in_person_cities !== held(y).length)) throw new Error('HallyuEventsContest: a year’s city count differs from the cities listed for it.');
+const ne = cities.filter((c) => c.northeast);
+// Consecutive years read as one run: 2012–2019, 2023–2025.
+const runs = (ys: number[]) => {
+  const out: string[] = [];
+  let a = ys[0], b = ys[0];
+  ys.slice(1).concat([NaN]).forEach((y) => {
+    if (y === b + 1) { b = y; return; }
+    out.push(a === b ? String(a) : `${a}–${b}`);
+    a = b = y;
+  });
+  return out.join(', ');
+};
+const n2 = (v: number) => Math.round(v * 100) / 100;
+const em = (v: number) => `${n2(v)}em`;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const isOnline = (y: Year) => online.includes(y);
 
-const X0 = 190, COL = 48, ROW = 24, Y0 = 56;
-const W = X0 + years.length * COL + 24;
-const H = Y0 + cities.length * ROW + 52;
-const cx = (i: number) => X0 + i * COL + COL / 2;
-const cy = (i: number) => Y0 + i * ROW + ROW / 2;
-const onlineX1 = cx(years.findIndex((y) => y.year === online[0]?.year)) - COL / 2;
-const onlineX2 = cx(years.findIndex((y) => y.year === online[online.length - 1]?.year)) + COL / 2;
-const alt = `Dot matrix of contest rounds by city and year, 2012 to 2025. The circuit grows from New Delhi alone in 2012 and 2013 to ${peak.in_person_cities} cities in ${peak.year}, ` +
-  `moves online for ${online.map((y) => y.year).join(', ')} with ${online.map((y) => y.online_regions).join(', ')} regions, and returns to ${years[years.length - 1].in_person_cities} cities in ${years[years.length - 1].year}. ` +
-  `${cities.filter((c) => NE.has(c.state)).length} of the ${cities.length} cities are in the Northeast.`;
+const alt = `Dot matrix of contest rounds by city and year, ${first.year} to ${last.year}. The circuit grows from ${held(solo[0])[0].city} alone in ${list(solo.map((y) => y.year))} to ${peak.in_person_cities} cities in ${peak.year}, ` +
+  `moves online for ${online.map((y) => y.year).join(', ')} with ${online.map((y) => y.online_regions).join(', ')} regions, and returns to ${last.in_person_cities} cities in ${last.year}. ` +
+  `${ne.length} of the ${cities.length} cities are in the Northeast.`;
+
+const cityV = (c: City) => [`${c.state}${c.northeast ? ', Northeast' : ''}`, `In-person rounds in ${c.n} of ${years.length} years`, runs(c.years)].join('\n');
+const cityTitle = (c: City) => `${c.city} (${c.state}${c.northeast ? ', Northeast' : ''}): in-person rounds in ${c.n} of ${years.length} years, ${runs(c.years)}.`;
+const yearV = (y: Year) => (isOnline(y)
+  ? ['No in-person round', `Streamed in ${y.online_regions} regions`, `${plural(y.occurrences, 'occurrence', 'occurrences')} of the contest in the register`]
+  : [`${plural(y.in_person_cities, 'city', 'cities')} held an in-person round`, `${plural(y.occurrences, 'occurrence', 'occurrences')} of the contest in the register`]).join('\n');
+const yearN = (y: Year) => (isOnline(y) ? 'Live-streamed by region with local fan clubs; these rounds cannot be placed.' : undefined);
+const yearTitle = (y: Year) => `${y.year}: ${yearV(y).split('\n').join('; ')}.`;
+
+// Two build-time drawings of the same matrix.
+function chart(o: { k: 'w' | 'n'; W: number; X0: number; X1: number; HEAD: number; ROW: number; FOOT: number; maxFs: number }) {
+  const col = (o.X1 - o.X0) / years.length;
+  const cx = (i: number) => o.X0 + i * col + col / 2;
+  const rowTop = (r: number) => o.HEAD + r * o.ROW;
+  const body = cities.length * o.ROW;
+  const ems = o.HEAD + body + o.FOOT;
+  const i0 = years.indexOf(online[0]), i1 = years.indexOf(online[online.length - 1]);
+  return { ...o, narrow: o.k === 'n', col, cx, rowTop, body, ems, bandX: o.X0 + i0 * col, bandW: (i1 - i0 + 1) * col, bandMid: o.X0 + ((i0 + i1 + 1) / 2) * col };
+}
+// The label column holds the longest city name at the largest lettering step (0.6em a letter, measured).
+const gutter = (fs: number) => Math.ceil(Math.max(...cities.map((c) => c.city.length)) * 0.6 * fs + 8);
+const charts = [
+  chart({ k: 'w', W: 1000, X0: gutter(22), X1: 946, HEAD: 2.1, ROW: 2.1, FOOT: 2.6, maxFs: 22 }),
+  chart({ k: 'n', W: 360, X0: gutter(17.5), X1: 336, HEAD: 2.1, ROW: 2.1, FOOT: 3.9, maxFs: 17.5 }),
+];
 ---
-<FigureFrame number="2" title={`The contest grew from one city to ${peak.in_person_cities} by ${peak.year}, survived the pandemic online, and settled at ${years[years.length - 1].in_person_cities}`} id="contest" wide>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
-    {/* the online band first, under everything */}
-    {online.length > 0 && (
-      <>
-        <rect x={onlineX1} y={Y0 - 8} width={onlineX2 - onlineX1} height={cities.length * ROW + 16} fill="var(--void)" opacity="0.22" />
-        <text x={(onlineX1 + onlineX2) / 2} y={Y0 + cities.length * ROW + 30} text-anchor="middle" font-family="var(--f-body)" font-size="12.5" fill="var(--heading)">
-          streamed by region: {online.map((y) => y.online_regions).join(' · ')}
-        </text>
-      </>
-    )}
-    {years.map((y, i) => (
-      <text x={cx(i)} y={Y0 - 20} text-anchor="middle" font-family="var(--f-mono)" font-size="12.5" fill="var(--muted)">{String(y.year).slice(2)}</text>
-    ))}
-    <text x={X0 - 8} y={Y0 - 20} text-anchor="end" font-family="var(--f-body)" font-size="12" fill="var(--muted)">’12 to ’25</text>
-    {cities.map((c, r) => (
-      <>
-        <line x1={X0} y1={cy(r)} x2={X0 + years.length * COL} y2={cy(r)} stroke="var(--hairline)" stroke-width="1" />
-        <text x={X0 - 10} y={cy(r) + 4.5} text-anchor="end" font-family="var(--f-body)" font-size="13.5" fill={NE.has(c.state) ? 'var(--navy)' : 'var(--ink)'} font-weight={NE.has(c.state) ? 600 : 400}>{c.city}</text>
-        {years.map((y, i) => c.years.includes(y.year) && (
-          <circle cx={cx(i)} cy={cy(r)} r="6" fill="var(--navy)" />
-        ))}
-      </>
-    ))}
-    {years.map((y, i) => (
-      <text x={cx(i)} y={Y0 + cities.length * ROW + 12} text-anchor="middle" font-family="var(--f-mono)" font-size="12" fill="var(--navy)">{y.in_person_cities || ''}</text>
-    ))}
-    <text x={X0 - 8} y={Y0 + cities.length * ROW + 12} text-anchor="end" font-family="var(--f-body)" font-size="12" fill="var(--muted)">cities</text>
-  </svg>
+<FigureFrame kicker="Figure 2 · The contest circuit"
+  title={`The contest grew from one city to ${peak.in_person_cities} by ${peak.year}, survived the pandemic online, and settled at ${last.in_person_cities}`}
+  id="contest" wide kit="read" json="src/data/hallyu-events.json"
+  hint="Point at, tap or use the arrow keys on the chart to read each city’s years.">
+
+  <div class="fk-plot" tabindex="0" role="group"
+    aria-label="Chart. Arrow keys read each city, then each year; the same values are in the data tables below.">
+    <div role="img" aria-label={alt}>
+      {charts.map((L) => (
+        <svg class={L.narrow ? 'fk-narrow' : 'fk-wide'} viewBox={`0 0 ${L.W} ${Math.ceil(L.ems * L.maxFs)}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+          style={`--hc-em:${n2(L.ems)}`} data-x-domain={`${first.year},${last.year}`} data-x-range={`${n2(L.cx(0))},${n2(L.cx(years.length - 1))}`}>
+
+          {/* the online years first, under everything */}
+          {online.length > 0 && (
+            <rect class="fk-band" x={n2(L.bandX)} y={em(L.HEAD - 0.15)} width={n2(L.bandW)} height={em(L.body + 0.3)} />
+          )}
+          {online.length > 0 && !L.narrow && (
+            <text class="fk-anno hc-online" x={n2(L.bandMid)} y={em(L.HEAD + L.body / 2)} text-anchor="middle">
+              <tspan x={n2(L.bandMid)} dy="-1.2em">streamed</tspan>
+              <tspan x={n2(L.bandMid)} dy="1.3em">by region</tspan>
+            </text>
+          )}
+          {online.length > 0 && L.narrow && (
+            <text class="fk-anno hc-online hc-turn" x="0" y="0" dy="0.35em" text-anchor="middle"
+              style={`--hc-tx:${n2(L.bandMid)}px; --hc-ty:${n2(L.HEAD + L.body / 2)}`}>
+              streamed by region: {online.map((y, j) => (
+                <>{j > 0 && ' · '}<tspan data-key={`contest.years[year=${y.year}].online_regions`} data-v={y.online_regions}>{y.online_regions}</tspan></>
+              ))}
+            </text>
+          )}
+
+          {L.narrow && <text class="fk-tick" x={L.X0 - 8} y={em(1.25)} text-anchor="end">{first.year}–{last.year}</text>}
+          {!L.narrow && <text class="fk-tick" x={L.W} y={em(1.25)} text-anchor="end">Years</text>}
+          {L.narrow && years.map((y, i) => i % 2 === 0 && (
+            <text class="fk-tick" x={n2(L.cx(i))} y={em(1.25)} text-anchor="middle">{String(y.year).slice(2)}</text>
+          ))}
+
+          {cities.map((c, r) => {
+            const mid = L.rowTop(r) + L.ROW / 2;
+            return (
+              <g class="hc-city" id={`contest-${L.k}-c${r}`} data-tip={c.city} data-tip-v={cityV(c)}
+                data-key={`contest.cities[city=${c.city}].n`} data-v={c.n}>
+                <title>{cityTitle(c)}</title>
+                {/* the row's rule stops at the online band, which holds lettering of its own */}
+                {(online.length ? [[L.X0, L.bandX], [L.bandX + L.bandW, L.X1]] : [[L.X0, L.X1]]).map(([a, z]) => (
+                  <line class="fk-grid" x1={n2(a)} y1={em(mid)} x2={n2(z)} y2={em(mid)} />
+                ))}
+                <text class:list={[c.northeast ? 'fk-label hc-ne' : 'fk-anno']} x={L.X0 - 8} y={em(mid)} dy="0.35em" text-anchor="end">{c.city}</text>
+                {c.years.map((yr, j) => (
+                  <circle class="fk-m-solid" cx={n2(L.cx(years.findIndex((y) => y.year === yr)))} cy={em(mid)} r={L.narrow ? 5.4 : '0.48em'}
+                    data-fk-geom="at-x" data-key={`contest.cities[city=${c.city}].years[${j}]`} data-v={yr} />
+                ))}
+                <text class="fk-tick" x={L.W} y={em(mid)} dy="0.35em" text-anchor="end">{c.n}</text>
+                <rect class="fk-hit" x="0" y={em(L.rowTop(r))} width={L.W} height={em(L.ROW)} />
+              </g>
+            );
+          })}
+
+          {/* under the matrix: the number of cities each year */}
+          <text class="fk-tick" x={L.X0 - 8} y={em(L.HEAD + L.body + 1.3)} dy="0.35em" text-anchor="end">Cities</text>
+          {!L.narrow && years.map((y, i) => (
+            <g class="hc-yr" id={`contest-w-y${y.year}`} data-tip={String(y.year)} data-tip-v={yearV(y)} data-tip-n={yearN(y)}
+              data-fk-with={held(y).map((c) => `contest-w-c${cities.indexOf(c)}`).join(' ') || undefined}
+              data-key={`contest.years[year=${y.year}].in_person_cities`} data-v={y.in_person_cities}>
+              <title>{yearTitle(y)}</title>
+              <text class="fk-tick" x={n2(L.cx(i))} y={em(1.25)} text-anchor="middle">{y.year}</text>
+              {isOnline(y) && (
+                <text class="fk-label" x={n2(L.cx(i))} y={em(L.HEAD + L.body / 2 + 1.9)} text-anchor="middle"
+                  data-key={`contest.years[year=${y.year}].online_regions`} data-v={y.online_regions}>{y.online_regions}</text>
+              )}
+              <text class:list={[isOnline(y) ? 'fk-tick' : 'fk-label']} x={n2(L.cx(i))} y={em(L.HEAD + L.body + 1.3)} dy="0.35em" text-anchor="middle">{y.in_person_cities}</text>
+              <rect class="fk-hit" x={n2(L.cx(i) - L.col / 2)} y={em(L.HEAD + L.body + 0.15)} width={n2(L.col)} height={em(L.FOOT - 0.15)} />
+            </g>
+          ))}
+          {/* on a phone the counts are lettering only, set on two lines so neighbours never touch */}
+          {L.narrow && years.map((y, i) => (
+            <text class:list={[isOnline(y) ? 'fk-tick' : 'fk-label']} x={n2(L.cx(i))} y={em(L.HEAD + L.body + 1.3 + (i % 2) * 1.35)} dy="0.35em" text-anchor="middle"
+              data-key={`contest.years[year=${y.year}].in_person_cities`} data-v={y.in_person_cities}>{y.in_person_cities}</text>
+          ))}
+        </svg>
+      ))}
+    </div>
+  </div>
+
   <div slot="caption">
     One row per city, one column per year. A mark is a documented in-person regional round or final of
     the All India K-Pop Contest, and northeastern cities are set in navy. The grey band is the pandemic
@@ -59,9 +162,14 @@ const alt = `Dot matrix of contest rounds by city and year, 2012 to 2025. The ci
     The number under each column is the count of cities that year. The 2025 rounds outside Delhi and
     Chennai are dated to the month only (codebook D-47).
   </div>
+  <Fragment slot="source">
+    Source: this project’s events register, the contest’s documented rounds and finals, {first.year}–{last.year}.
+    Channels, codebook and downloads are on <a href="/projects/hallyu-india-events/data/">the project's data page</a>.
+  </Fragment>
   <div slot="table">
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Contest rounds by year, data table">
       <table>
+        <caption class="small muted">By year</caption>
         <thead><tr><th scope="col">Year</th><th scope="col" class="num">In-person cities</th><th scope="col" class="num">Online regions</th><th scope="col" class="num">Occurrences</th><th scope="col">Cities</th></tr></thead>
         <tbody>
           {years.map((y) => (
@@ -71,5 +179,44 @@ const alt = `Dot matrix of contest rounds by city and year, 2012 to 2025. The ci
         </tbody>
       </table>
     </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Contest rounds by city, data table">
+      <table>
+        <caption class="small muted">By city, in the order of the chart</caption>
+        <thead><tr><th scope="col">City</th><th scope="col">State</th><th scope="col">Northeast</th><th scope="col" class="num">Years with a round</th><th scope="col">Years</th></tr></thead>
+        <tbody>
+          {cities.map((c) => (
+            <tr><td>{c.city}</td><td>{c.state}</td><td>{c.northeast ? 'yes' : 'no'}</td><td class="num">{c.n}</td><td class="mono">{runs(c.years)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </div>
 </FigureFrame>
+
+<style is:global>
+  /* Keyed on the figure id: the kit writes its state classes at run time (DESIGN rows 35, 42). */
+  #contest svg { font-size: var(--fk-fs); --fk-fs: calc(var(--hc-fs) * 1px); }
+  /* Lettering is sized in viewBox units and stepped by the width of the plot, so it stays near
+     12px on screen; rows are placed in em, and the drawing is cropped to the height they need. */
+  #contest .fk-wide { --hc-fs: 11; aspect-ratio: 1000 / calc(var(--hc-em) * var(--hc-fs)); }
+  #contest .fk-narrow { --hc-fs: 8.5; aspect-ratio: 360 / calc(var(--hc-em) * var(--hc-fs)); }
+  @container fk (max-width: 1099px) { #contest .fk-wide { --hc-fs: 12.5; } }
+  @container fk (max-width: 959px) { #contest .fk-wide { --hc-fs: 14; } }
+  @container fk (max-width: 839px) { #contest .fk-wide { --hc-fs: 16; } }
+  @container fk (max-width: 739px) { #contest .fk-wide { --hc-fs: 18; } }
+  @container fk (max-width: 649px) { #contest .fk-wide { --hc-fs: 20; } }
+  @container fk (max-width: 579px) { #contest .fk-wide { --hc-fs: 22; } }
+  @container fk (max-width: 519px) { #contest .fk-narrow { --hc-fs: 9.5; } }
+  @container fk (max-width: 459px) { #contest .fk-narrow { --hc-fs: 11; } }
+  @container fk (max-width: 399px) { #contest .fk-narrow { --hc-fs: 12.5; } }
+  @container fk (max-width: 349px) { #contest .fk-narrow { --hc-fs: 14; } }
+  @container fk (max-width: 309px) { #contest .fk-narrow { --hc-fs: 15; } }
+  @container fk (max-width: 279px) { #contest .fk-narrow { --hc-fs: 16.5; } }
+  @container fk (max-width: 249px) { #contest .fk-narrow { --hc-fs: 17.5; } }
+
+  #contest .hc-ne { fill: var(--fk-accent); font-weight: 700; }
+  #contest .fk-band { fill: var(--void); fill-opacity: 0.22; }
+  #contest .hc-online { fill: var(--heading); }
+  /* The note runs up the band on a phone, where the band is three narrow columns. */
+  #contest .hc-turn { transform: translate(var(--hc-tx), calc(var(--hc-ty) * var(--fk-fs))) rotate(-90deg); }
+</style>

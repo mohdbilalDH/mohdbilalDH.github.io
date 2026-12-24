@@ -267,11 +267,11 @@ export function createHallyuMap(L, root, opts = {}) {
   const tl = { bars: [], nums: [] };
   function buildTimeline() {
     timeline.innerHTML = `<div class="hm-tl-head"><span class="hm-tl-title">Years</span><span class="hm-tl-read" id="${id('read')}"></span><span class="hm-tl-extra"></span></div>
-      <ul class="hm-bars" aria-label="Records per year; select a year to show it alone"></ul>
+      <div class="hm-tl-track"><ul class="hm-bars" aria-label="Records per year; select a year to show it alone"></ul>
       <ul class="hm-labels" aria-hidden="true"></ul>
       <div class="hm-range"><div class="hm-range-track"></div><div class="hm-range-sel"></div>
         <label class="hm-vh" for="${id('r0')}">From year</label><input type="range" id="${id('r0')}" min="${Y0}" max="${Y1}" step="1" value="${state.y0}" autocomplete="off">
-        <label class="hm-vh" for="${id('r1')}">To year</label><input type="range" id="${id('r1')}" min="${Y0}" max="${Y1}" step="1" value="${state.y1}" autocomplete="off"></div>`;
+        <label class="hm-vh" for="${id('r1')}">To year</label><input type="range" id="${id('r1')}" min="${Y0}" max="${Y1}" step="1" value="${state.y1}" autocomplete="off"></div></div>`;
     const bars = timeline.querySelector('.hm-bars'), labels = timeline.querySelector('.hm-labels');
     for (let y = Y0; y <= Y1; y++) {
       const li = h(`<li><button type="button" class="hm-yr" data-year="${y}" aria-label="${y}"><span class="hm-yr-n"></span><span class="hm-yr-bar"></span></button></li>`);

@@ -1,0 +1,250 @@
+---
+// The drawing shared by the record's grouped-bar figures (KcciDomains, KcciPeriodBars; DESIGN row 77):
+// one row per category, three bars a row, period told by pattern as well as tone (hollow, hatched,
+// solid, in time order), the value at each bar end with one decimal. It sits inside a FigureFrame
+// with kit="read" (24dec/ledgers/figkit-contract.md): a row is one mark, its readout gives the three
+// shares with the denominators the data file holds, and the period keys dim the other two periods.
+//
+// One svg[role="img"] a figure (tests/e2e/test_kcci.py), holding two drawings of the same rows, each
+// with its own scale: labels beside the bars from 768px, labels above the bars on a phone, so nothing
+// scrolls sideways. Bar lengths are in viewBox units (value × the declared scale); heights, rows and
+// lettering are in em, so the type steps with the width of the plot and stays near 13px on screen.
+interface Row {
+  label: string;
+  /** Where the row's values sit in src/data/kcci.json: "figure[domain=Heritage]". */
+  key: string;
+  values: Record<string, number>;
+  /** The row's denominator in each period, and what it counts ("heritage editions"), when the file holds them. */
+  n?: Record<string, string | number>;
+  unit?: string;
+  strong?: boolean;
+}
+interface Props { id: string; rows: Row[]; periods: string[]; floor?: number; alt: string; note?: string }
+const { id, rows, periods, floor = 0, alt, note } = Astro.props;
+
+const pc = (v: number) => v.toFixed(1);
+const n2 = (v: number) => Number(v.toFixed(2));
+const em = (v: number) => `${n2(v)}em`;
+const MARK = ['hollow', 'hatch', 'solid'];
+if (periods.length !== MARK.length) throw new Error(`KcciGroupedBars #${id}: three periods have a mark, ${periods.length} were given`);
+
+// The scale ends on the next ten above the largest share (or above `floor`), so the bars of one figure
+// share one honest scale; ticks every 10, or every 20 on a scale longer than 50.
+const DMAX = Math.ceil(Math.max(floor, ...rows.flatMap((r) => periods.map((p) => r.values[p]))) / 10) * 10;
+const STEP = DMAX > 50 ? 20 : 10;
+const ticks = Array.from({ length: Math.floor(DMAX / STEP) + 1 }, (_, i) => i * STEP);
+const tickText = (t: number, i: number) => (i === ticks.length - 1 ? `${t}%` : String(t));
+
+// A label longer than `max` characters breaks once, at the space that leaves the two lines most alike.
+const wrap = (s: string, max: number) => {
+  if (s.length <= max) return [s];
+  let best = -1;
+  for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (best === -1 || Math.abs(i - s.length / 2) < Math.abs(best - s.length / 2))) best = i;
+  return best === -1 ? [s] : [s.slice(0, best), s.slice(best + 1)];
+};
+
+// Labels beside the bars. FS is the largest type step, in viewBox units (see the style block): the
+// gutter and the room for a value are sized for it, so no step cuts lettering off.
+const WD = { W: 860, X0: 208, X1: 800, HEAD: 2, ROW: 4.2, PAD: 0.6, BAR: 0.85, GAP: 0.25, FS: 17 };
+const wLab = rows.map((r) => wrap(r.label, 20));
+const wLong = Math.max(...wLab.flat().map((s) => s.length));
+if (wLong * 0.56 * WD.FS + 14 > WD.X0) throw new Error(`KcciGroupedBars #${id}: a label line of ${wLong} characters does not fit the ${WD.X0}-unit gutter`);
+const wPer = (WD.X1 - WD.X0) / DMAX;
+const wTop = (i: number) => WD.HEAD + i * WD.ROW;
+const wEm = WD.HEAD + rows.length * WD.ROW + 0.2;
+
+// Labels above the bars.
+const NR = { W: 360, X0: 1, X1: 294, HEAD: 2.4, LINE: 1.25, PAD: 0.35, BAR: 0.9, GAP: 0.25, AFTER: 1.1, FS: 19.5 };
+const nLab = rows.map((r) => wrap(r.label, 32));
+const nLong = Math.max(...nLab.flat().map((s) => s.length));
+if (nLong * 0.56 * NR.FS > NR.W) throw new Error(`KcciGroupedBars #${id}: a label line of ${nLong} characters does not fit a phone`);
+const nPer = (NR.X1 - NR.X0) / DMAX;
+const nBlock = periods.length * NR.BAR + (periods.length - 1) * NR.GAP; // the three bars of a row
+const nHigh = (i: number) => nLab[i].length * NR.LINE + NR.PAD + nBlock + NR.AFTER;
+const nTop = rows.map((_, i) => NR.HEAD + rows.slice(0, i).reduce((a, _r, k) => a + nHigh(k), 0));
+const nBars = (i: number) => nTop[i] + nLab[i].length * NR.LINE + NR.PAD;
+const nEm = NR.HEAD + rows.reduce((a, _r, i) => a + nHigh(i), 0) - NR.AFTER + 0.3;
+
+const tipV = (r: Row) => periods.map((p) => `${p}: ${pc(r.values[p])}%` + (r.n ? ` of ${r.n[p]}${r.unit ? ` ${r.unit}` : ''}` : '')).join('\n');
+const titleOf = (r: Row) => `${r.label}: ${periods.map((p) => `${p} ${pc(r.values[p])}%`).join(', ')}`;
+---
+<div class="kb">
+  <div class="fk-legend" role="group" aria-label="Highlight one period">
+    {periods.map((p, j) => (
+      <button type="button" class="fk-key" data-series={p} aria-pressed="false">
+        <i class={`fk-sw kb-sw kb-sw--${MARK[j]}`} aria-hidden="true"></i>{p}
+      </button>
+    ))}
+  </div>
+
+  <div class="fk-plot" tabindex="0" role="group"
+    aria-label="Chart. Arrow keys read each row; the same values are in the data table below.">
+    <svg class="kb-svg" role="img" aria-label={alt} style={`--kb-w-em:${n2(wEm)};--kb-n-em:${n2(nEm)}`}>
+      <svg class="kb-w" width="100%" height="100%" viewBox={`0 0 ${WD.W} ${Math.ceil(wEm * WD.FS)}`} preserveAspectRatio="xMinYMin slice"
+        data-x-domain={`0,${DMAX}`} data-x-range={`${WD.X0},${WD.X1}`}>
+        <defs>
+          <pattern id={`${id}-w-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect class="kb-ground" width="6" height="6" /><rect class="kb-stripe" width="2" height="6" />
+          </pattern>
+        </defs>
+        {ticks.map((t, i) => (
+          <>
+            <line class="fk-grid" x1={n2(WD.X0 + t * wPer)} x2={n2(WD.X0 + t * wPer)} y1={em(WD.HEAD - 0.35)} y2={em(wEm - 0.1)} />
+            <text class="fk-tick" x={n2(WD.X0 + t * wPer)} y="1.15em" text-anchor="middle">{tickText(t, i)}</text>
+          </>
+        ))}
+        {rows.map((r, i) => {
+          const y0 = wTop(i) + WD.PAD, mid = y0 + (periods.length * WD.BAR + (periods.length - 1) * WD.GAP) / 2;
+          return (
+            <g class="kb-row" id={`${id}-w-r${i}`} data-tip={r.label} data-tip-v={tipV(r)} data-tip-n={note}>
+              <title>{titleOf(r)}</title>
+              {wLab[i].map((s, k) => (
+                <text class:list={[r.strong ? 'fk-label kb-strong' : 'fk-anno']} x={WD.X0 - 12} y={em(mid + (k - (wLab[i].length - 1) / 2) * 1.2)} dy="0.35em" text-anchor="end">{s}</text>
+              ))}
+              {periods.map((p, j) => (
+                <>
+                  <rect class={`kb-bar kb-bar--${MARK[j]}`} data-series={p} data-key={`${r.key}.${p}`} data-v={r.values[p]} data-fk-geom="bar-x"
+                    x={WD.X0} y={em(y0 + j * (WD.BAR + WD.GAP))} width={n2(r.values[p] * wPer)} height={em(WD.BAR)}
+                    fill={MARK[j] === 'hatch' ? `url(#${id}-w-hatch)` : undefined} />
+                  <text class="fk-anno" data-series={p} x={n2(WD.X0 + r.values[p] * wPer + 7)} y={em(y0 + j * (WD.BAR + WD.GAP) + WD.BAR / 2)} dy="0.35em">{pc(r.values[p])}</text>
+                </>
+              ))}
+              <rect class="fk-hit" x="0" y={em(wTop(i))} width={WD.W} height={em(WD.ROW)} />
+            </g>
+          );
+        })}
+        <line class="fk-axis" x1={WD.X0} x2={WD.X0} y1={em(WD.HEAD - 0.35)} y2={em(wEm - 0.1)} />
+      </svg>
+
+      <svg class="kb-n" width="100%" height="100%" viewBox={`0 0 ${NR.W} ${Math.ceil(nEm * NR.FS)}`} preserveAspectRatio="xMinYMin slice"
+        data-x-domain={`0,${DMAX}`} data-x-range={`${NR.X0},${NR.X1}`}>
+        <defs>
+          <pattern id={`${id}-n-hatch`} width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect class="kb-ground" width="4.4" height="4.4" /><rect class="kb-stripe" width="1.5" height="4.4" />
+          </pattern>
+        </defs>
+        {ticks.map((t, i) => (
+          <text class="fk-tick" x={n2(NR.X0 + t * nPer)} y="1.15em" text-anchor={i === 0 ? 'start' : 'middle'}>{tickText(t, i)}</text>
+        ))}
+        {/* the scale is ruled behind each row's bars only, so no rule runs through a label */}
+        {rows.map((_, i) => ticks.slice(1).map((t) => (
+          <line class="fk-grid" x1={n2(NR.X0 + t * nPer)} x2={n2(NR.X0 + t * nPer)} y1={em(nBars(i) - 0.25)} y2={em(nBars(i) + nBlock + 0.25)} />
+        )))}
+        {rows.map((r, i) => {
+          const y0 = nBars(i);
+          return (
+            <g class="kb-row" id={`${id}-n-r${i}`} data-tip={r.label} data-tip-v={tipV(r)} data-tip-n={note}>
+              <title>{titleOf(r)}</title>
+              {nLab[i].map((s, k) => (
+                <text class:list={[r.strong ? 'fk-label kb-strong' : 'fk-anno']} x={NR.X0} y={em(nTop[i] + 0.95 + k * NR.LINE)}>{s}</text>
+              ))}
+              {periods.map((p, j) => (
+                <>
+                  <rect class={`kb-bar kb-bar--${MARK[j]}`} data-series={p} data-key={`${r.key}.${p}`} data-v={r.values[p]} data-fk-geom="bar-x"
+                    x={NR.X0} y={em(y0 + j * (NR.BAR + NR.GAP))} width={n2(r.values[p] * nPer)} height={em(NR.BAR)}
+                    fill={MARK[j] === 'hatch' ? `url(#${id}-n-hatch)` : undefined} />
+                  <text class="fk-anno" data-series={p} x={n2(NR.X0 + r.values[p] * nPer + 5)} y={em(y0 + j * (NR.BAR + NR.GAP) + NR.BAR / 2)} dy="0.35em">{pc(r.values[p])}</text>
+                </>
+              ))}
+              <rect class="fk-hit" x="0" y={em(nTop[i] - NR.AFTER / 2)} width={NR.W} height={em(nHigh(i))} />
+            </g>
+          );
+        })}
+        {rows.map((_, i) => <line class="fk-axis" x1={NR.X0} x2={NR.X0} y1={em(nBars(i) - 0.25)} y2={em(nBars(i) + nBlock + 0.25)} />)}
+      </svg>
+    </svg>
+  </div>
+
+  {/* These figures sit in a closed disclosure. tests/e2e/test_figkit.py reads the kit figures of a page
+      as it loads and needs each one on screen, so a figure that is still folded away is handed to the kit
+      when its disclosure opens. Without script nothing changes: the drawing, caption and table are whole. */}
+  <script is:inline>
+    (() => {
+      const fig = document.currentScript.closest('[data-fk]');
+      const box = fig && fig.closest('details');
+      if (!box || box.open) return;
+      const mode = fig.getAttribute('data-fk');
+      fig.removeAttribute('data-fk');
+      box.addEventListener('toggle', function arm() {
+        if (!box.open) return;
+        box.removeEventListener('toggle', arm);
+        fig.setAttribute('data-fk', mode);
+        fig.dispatchEvent(new CustomEvent('fk:refresh', { bubbles: true }));
+      });
+    })();
+  </script>
+</div>
+
+<style is:global>
+  /* Global on purpose: the kit writes its state classes at run time, where scoped styles do not reach
+     (DESIGN rows 35, 42). Every rule is keyed on .kb, which only these figures carry. */
+  .kb .fk-plot { max-width: 860px; } /* drawn at most 860px wide (DESIGN row 77) */
+
+  /* The outer svg is the picture; the two drawings inside it are its viewports. --kb-fs is the type size
+     in viewBox units, stepped by the width of the plot; the drawing is cropped to the height it needs. */
+  .kb-svg { --kb-fs: 13; aspect-ratio: 860 / calc(var(--kb-w-em) * var(--kb-fs)); }
+  .kb-svg svg { font-size: var(--fk-fs); --fk-fs: calc(var(--kb-fs) * 1px); }
+  .kb-svg .kb-n { display: none; }
+  @container fk (max-width: 819px) { .kb-svg { --kb-fs: 14.5; } }
+  @container fk (max-width: 739px) { .kb-svg { --kb-fs: 16; } }
+  @container fk (max-width: 679px) { .kb-svg { --kb-fs: 17; } }
+  @media (max-width: 767px) {
+    .kb-svg .kb-w { display: none; }
+    .kb-svg .kb-n { display: block; }
+    .kb-svg { --kb-fs: 7.5; aspect-ratio: 360 / calc(var(--kb-n-em) * var(--kb-fs)); }
+    @container fk (max-width: 619px) { .kb-svg { --kb-fs: 8.2; } }
+    @container fk (max-width: 559px) { .kb-svg { --kb-fs: 9.2; } }
+    @container fk (max-width: 499px) { .kb-svg { --kb-fs: 10.2; } }
+    @container fk (max-width: 449px) { .kb-svg { --kb-fs: 11.4; } }
+    @container fk (max-width: 399px) { .kb-svg { --kb-fs: 12.8; } }
+    @container fk (max-width: 354px) { .kb-svg { --kb-fs: 14.4; } }
+    @container fk (max-width: 314px) { .kb-svg { --kb-fs: 16; } }
+    @container fk (max-width: 279px) { .kb-svg { --kb-fs: 18; } }
+    @container fk (max-width: 249px) { .kb-svg { --kb-fs: 19.5; } }
+  }
+
+  .kb-bar { stroke: var(--fk-accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .kb-bar--hollow { fill: var(--fk-paper); stroke: var(--fk-soft); }
+  .kb-bar--solid { fill: var(--fk-accent); }
+  .kb-ground { fill: var(--fk-paper); }
+  .kb-stripe { fill: var(--fk-accent); }
+  .kb-strong { font-weight: 700; }
+  /* a value keeps a paper edge where it crosses a rule of the scale */
+  .kb-row text[data-series] { paint-order: stroke; stroke: var(--fk-paper); stroke-width: 3px; stroke-linejoin: round; }
+
+  .kb .fk-key { font-variant-numeric: tabular-nums; }
+  figure.fig:has(.kb) .fk-hint { margin-top: var(--s-2); }
+  .kb-sw { box-sizing: border-box; border: 1px solid var(--fk-accent); box-shadow: 0 0 0 1.5px var(--fk-paper); }
+  .kb-sw--hollow { background: var(--fk-paper); border-color: var(--fk-soft); }
+  .kb-sw--hatch { background: repeating-linear-gradient(-45deg, var(--fk-accent) 0 1.6px, var(--fk-paper) 1.6px 4.6px); }
+  .kb-sw--solid { background: var(--fk-accent); }
+
+  /* The caption's download link is a link in running text: underlined (the caption sits in a div, which the
+     base rule for figcaption links does not reach). */
+  figure.fig:has(.kb) > figcaption a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  /* From 1100px the reading hint and the caption with its source and download sit beside the plot, so
+     the 860px drawing leaves no empty strip to its right. The keys join them from 1380px, where the side
+     column holds the three on one line; below that they stay above the plot. The 1fr row takes up
+     whatever the plot is taller than the words by, so the words stay together at the top. */
+  @media (min-width: 1100px) {
+    figure.fig:has(.kb) { position: relative; display: grid; grid-template-columns: minmax(0, 860px) minmax(240px, 1fr);
+      grid-template-rows: auto auto auto auto 1fr auto auto; column-gap: var(--s-4); }
+    figure.fig:has(.kb) > .fig-head, figure.fig:has(.kb) > .fig-table { grid-column: 1 / -1; }
+    figure.fig:has(.kb) > .fig-table { grid-row: 7; }
+    figure.fig:has(.kb) > .fig-body, .kb { display: contents; }
+    .kb .fk-legend { grid-column: 1; grid-row: 2; }
+    .kb .fk-plot { grid-column: 1; grid-row: 3 / 6; align-self: start; }
+    figure.fig:has(.kb) .fk-hint { grid-column: 2; grid-row: 2 / 4; align-self: start; margin-top: 0; }
+    figure.fig:has(.kb) > figcaption { grid-column: 2; grid-row: 4; }
+  }
+  /* Under a finger the readout is a block below the plot (the kit's rule): it takes the plot's column.
+     Elsewhere it floats and must stay out of the grid, or its grid area would become its frame. */
+  @media (min-width: 1100px) and (pointer: coarse) {
+    .kb .fk-tip { grid-column: 1; grid-row: 6; }
+  }
+  @media (min-width: 1380px) {
+    .kb .fk-legend { grid-column: 2; grid-row: 2; align-self: start; }
+    .kb .fk-plot { grid-row: 2 / 6; }
+    figure.fig:has(.kb) .fk-hint { grid-row: 3; }
+  }
+</style>

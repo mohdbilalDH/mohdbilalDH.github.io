@@ -5,57 +5,149 @@
 //   3 the editions where Hallyu was a bridge to heritage or its umbrella, solid.
 // One relation per edition (the strongest, as in the article), so the squares of a period add up to its
 // heritage editions; kcci-views.mjs asserts 75 / 17 / 69. Fill, not colour alone, carries the category.
+//
+// Built on the figure kit (read mode, outside FigureFrame): one mark for each relation in each period that
+// has editions, in every state, so the pointer, a tap and the arrow keys read how many editions a group of
+// squares holds; the group in hand is outlined, which also tells a bridge from an umbrella and a side-by-side
+// slot from another role, which share a fill. The squares are drawn twice from the same rows: from 480px of
+// plot as three columns of ten that grow from one baseline, and below it as three rows of five that grow
+// from the left, so a square stays a finger wide. Squares are in viewBox units; the lettering is in em.
+import FigKit from '../FigKit.astro';
 import D from '../../data/kcci.json';
 const A = D.alpha as Record<string, Record<string, { a: number; n: number }>>;
 type R = (typeof D.fig3a)[number];
 const order = ['bridged', 'umbrella', 'co-located', 'other role', 'no Hallyu'] as const;
+type K = (typeof order)[number];
+// The names the data table below gives its columns.
+const NAME: Record<K, string> = { bridged: 'Hallyu as bridge', umbrella: 'Under a Hallyu umbrella', 'co-located': 'Side by side', 'other role': 'Other Hallyu role', 'no Hallyu': 'No Hallyu' };
 const hallyu = (r: R) => r.bridged + r.umbrella + r['co-located'] + r['other role'];
 const bu = (r: R) => r.bridged + r.umbrella;
 const tot = (r: R) => hallyu(r) + r['no Hallyu'];
 const pct = (a: number, b: number) => ((100 * a) / b).toFixed(1);
-const S = 14, G = 3, PER = 10, PW = PER * (S + G) + 2, Y0 = 2;
-const rowsMax = Math.max(...D.fig3a.map((r) => Math.ceil(tot(r) / PER)));
-const H = Y0 + rowsMax * (S + G) + 46;
 const alt = 'Unit chart: one square per heritage programme edition. ' + D.fig3a.map((r) =>
   `${r.period}: ${tot(r)} heritage editions, ${hallyu(r)} with any Hallyu content, ${bu(r)} with Hallyu as a bridge or umbrella (${pct(bu(r), tot(r))}%)`).join('; ') + '.';
+
+const n2 = (v: number) => Math.round(v * 100) / 100;
+// A period's squares in drawing order, as runs: the relations that have editions, each with the places of its squares.
+const runs = (r: R) => {
+  let at = 0;
+  return order.filter((k) => r[k] > 0).map((k) => {
+    const a = at;
+    at += r[k];
+    return { k, a, b: at, n: r[k], cells: Array.from({ length: r[k] }, (_, j) => a + j) };
+  });
+};
+const tipN = (r: R) => `In ${r.period}: ${hallyu(r)} of ${tot(r)} with Hallyu content, ${bu(r)} as bridge or umbrella (${pct(bu(r), tot(r))}%).`;
+const most = Math.max(...D.fig3a.map(tot));
+// The lines of a run: the stretch of each row (or column) of the grid that the run fills, for its hit areas.
+const lines = (a: number, b: number, per: number) =>
+  Array.from({ length: Math.floor((b - 1) / per) - Math.floor(a / per) + 1 }, (_, j) => {
+    const line = Math.floor(a / per) + j;
+    return { line, from: Math.max(a, line * per) - line * per, to: Math.min(b, (line + 1) * per) - line * per };
+  });
+
+// Wide: three columns of squares, ten to a row, filled from the baseline up.
+const Wd = { W: 600, PER: 10, S: 15, G: 3, FS: 14.4, FOOT: 3.3 };
+const wP = Wd.S + Wd.G, wPanel = Wd.PER * wP, wGap = (Wd.W - 3 * wPanel) / 2, wRows = Math.ceil(most / Wd.PER), wBase = wRows * wP;
+const wx = (pi: number, i: number) => pi * (wPanel + wGap) + (i % Wd.PER) * wP + Wd.G / 2;
+const wy = (i: number) => wBase - (Math.floor(i / Wd.PER) + 1) * wP + Wd.G / 2;
+// Narrow: three rows of squares, five to a column, filled from the left; headings and gaps are in em.
+const Nr = { W: 360, PER: 5, S: 20, G: 4, FS: 17.5, HEAD: 1.9, GAP: 1.2 };
+const nP = Nr.S + Nr.G, nGrid = Nr.PER * nP;
+const nx = (i: number) => Math.floor(i / Nr.PER) * nP + Nr.G / 2;
+const ny = (i: number) => (i % Nr.PER) * nP + Nr.G / 2;
+const nEm = D.fig3a.length * Nr.HEAD + (D.fig3a.length - 1) * Nr.GAP, nUnits = D.fig3a.length * nGrid;
+if (Math.ceil(most / Nr.PER) * nP > Nr.W) throw new Error('KcciRelation: the longest period does not fit the narrow drawing.');
 ---
-<figure class="ew" id="fig-relation" data-state="3">
-  <div class="ew-grid" role="img" aria-label={alt}>
-    {D.fig3a.map((r, pi) => {
-      const cells = order.flatMap((k) => Array.from({ length: r[k] }, () => k));
-      const yb = Y0 + Math.ceil(tot(r) / PER) * (S + G);
-      return (
-        <svg viewBox={`0 0 ${PW} ${H}`} width={PW} aria-hidden="true">
-          {pi === 0 && (
-            <defs>
-              <pattern id="ew-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="4" height="4" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="4" stroke="var(--navy)" stroke-width="1.6" />
-              </pattern>
-            </defs>
-          )}
-          {cells.map((k, i) => {
-            const x = (i % PER) * (S + G), y = Y0 + Math.floor(i / PER) * (S + G);
-            return (
-              <g style={`--i:${i}`}>
-                <rect x={x + 1} y={y} width={S} height={S} rx="2" fill="var(--white)" stroke="var(--navy)" stroke-width="1.2" />
-                {k !== 'no Hallyu' && <rect class="l-h" x={x + 1} y={y} width={S} height={S} rx="2" fill="url(#ew-hatch)" stroke="var(--navy)" stroke-width="1.2" />}
-                {(k === 'bridged' || k === 'umbrella') && <rect class="l-b" x={x + 1} y={y} width={S} height={S} rx="2" fill="var(--navy)" />}
+<FigKit />
+<figure class="ew fk" id="fig-relation" data-state="3" data-fk="read" data-fk-json="src/data/kcci.json">
+  <div class="fk-plot" tabindex="0" role="group"
+    aria-label="Chart. Arrow keys read each group of squares; the same values are in the data table below.">
+    <div role="img" aria-label={alt}>
+      <svg class="ewr-v ewr-w" viewBox={`0 0 ${Wd.W} ${Math.ceil(wBase + Wd.FOOT * Wd.FS)}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+        style={`--ewr-u:${wBase}`}>
+        <defs>
+          <pattern id="fig-relation-w-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect class="ewr-hg" width="4" height="4" /><rect class="ewr-hs" width="1.6" height="4" />
+          </pattern>
+        </defs>
+        {D.fig3a.map((r, pi) => (
+          <>
+            <line class="fk-axis" x1={n2(pi * (wPanel + wGap))} x2={n2(pi * (wPanel + wGap) + wPanel)} y1={wBase} y2={wBase} />
+            {runs(r).map((u) => (
+              <g class="ewr-run" id={`fig-relation-w-${pi}-${u.k.replace(' ', '-')}`} data-tip={`${r.period} · ${NAME[u.k]}`}
+                data-tip-v={`${u.n} of ${tot(r)} heritage editions`} data-tip-n={tipN(r)}
+                data-key={`fig3a[period=${r.period}].${u.k}`} data-v={u.n}>
+                <title>{r.period}, {NAME[u.k]}: {u.n} of {tot(r)} heritage editions</title>
+                {u.cells.map((i) => (
+                  <g style={`--i:${i}`}>
+                    <rect class="ewr-sq" x={n2(wx(pi, i))} y={n2(wy(i))} width={Wd.S} height={Wd.S} />
+                    {u.k !== 'no Hallyu' && <rect class="l-h" x={n2(wx(pi, i))} y={n2(wy(i))} width={Wd.S} height={Wd.S} fill="url(#fig-relation-w-hatch)" />}
+                    {(u.k === 'bridged' || u.k === 'umbrella') && <rect class="l-b" x={n2(wx(pi, i))} y={n2(wy(i))} width={Wd.S} height={Wd.S} />}
+                  </g>
+                ))}
+                {lines(u.a, u.b, Wd.PER).map((l) => (
+                  <rect class="fk-hit" x={n2(pi * (wPanel + wGap) + l.from * wP)} y={n2(wBase - (l.line + 1) * wP)} width={(l.to - l.from) * wP} height={wP} />
+                ))}
               </g>
-            );
-          })}
-          <text x="1" y={yb + 16} class="t-strong">{r.period}</text>
-          <text x="1" y={yb + 34} class="s s1">{tot(r)} heritage editions</text>
-          <text x="1" y={yb + 34} class="s s2">{hallyu(r)} of {tot(r)} with Hallyu</text>
-          <text x="1" y={yb + 34} class="s s3">{bu(r)} of {tot(r)} · {pct(bu(r), tot(r))}%</text>
-        </svg>
-      );
-    })}
+            ))}
+            <text class="fk-label ewr-period" x={n2(pi * (wPanel + wGap) + Wd.G / 2)} y={wBase} dy="1.5em">{r.period}</text>
+            <text class="fk-tick s s1" x={n2(pi * (wPanel + wGap) + Wd.G / 2)} y={wBase} dy="2.85em">{tot(r)} heritage editions</text>
+            <text class="fk-tick s s2" x={n2(pi * (wPanel + wGap) + Wd.G / 2)} y={wBase} dy="2.85em">{hallyu(r)} of {tot(r)} with Hallyu</text>
+            <text class="fk-tick s s3" x={n2(pi * (wPanel + wGap) + Wd.G / 2)} y={wBase} dy="2.85em">{bu(r)} of {tot(r)} · {pct(bu(r), tot(r))}%</text>
+          </>
+        ))}
+      </svg>
+
+      <svg class="ewr-v ewr-n" viewBox={`0 0 ${Nr.W} ${Math.ceil(nUnits + nEm * Nr.FS)}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+        style={`--ewr-u:${nUnits};--ewr-em:${n2(nEm)}`}>
+        <defs>
+          <pattern id="fig-relation-n-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect class="ewr-hg" width="5" height="5" /><rect class="ewr-hs" width="2" height="5" />
+          </pattern>
+        </defs>
+        {D.fig3a.map((r, pi) => (
+          <>
+            <svg class="ewr-off" y={`${n2(pi * (Nr.HEAD + Nr.GAP))}em`}>
+              <g transform={`translate(0,${pi * nGrid})`}>
+                <text class="fk-label ewr-period" x={Nr.G / 2} y="1.2em">{r.period}</text>
+                <text class="fk-tick s s1" x={Nr.W - Nr.G / 2} y="1.2em" text-anchor="end">{tot(r)} heritage editions</text>
+                <text class="fk-tick s s2" x={Nr.W - Nr.G / 2} y="1.2em" text-anchor="end">{hallyu(r)} of {tot(r)} with Hallyu</text>
+                <text class="fk-tick s s3" x={Nr.W - Nr.G / 2} y="1.2em" text-anchor="end">{bu(r)} of {tot(r)} · {pct(bu(r), tot(r))}%</text>
+              </g>
+            </svg>
+            <svg class="ewr-off" y={`${n2(pi * (Nr.HEAD + Nr.GAP) + Nr.HEAD)}em`}>
+              <g transform={`translate(0,${pi * nGrid})`}>
+                {runs(r).map((u) => (
+                  <g class="ewr-run" id={`fig-relation-n-${pi}-${u.k.replace(' ', '-')}`} data-tip={`${r.period} · ${NAME[u.k]}`}
+                    data-tip-v={`${u.n} of ${tot(r)} heritage editions`} data-tip-n={tipN(r)}
+                    data-key={`fig3a[period=${r.period}].${u.k}`} data-v={u.n}>
+                    <title>{r.period}, {NAME[u.k]}: {u.n} of {tot(r)} heritage editions</title>
+                    {u.cells.map((i) => (
+                      <g style={`--i:${i}`}>
+                        <rect class="ewr-sq" x={nx(i)} y={ny(i)} width={Nr.S} height={Nr.S} />
+                        {u.k !== 'no Hallyu' && <rect class="l-h" x={nx(i)} y={ny(i)} width={Nr.S} height={Nr.S} fill="url(#fig-relation-n-hatch)" />}
+                        {(u.k === 'bridged' || u.k === 'umbrella') && <rect class="l-b" x={nx(i)} y={ny(i)} width={Nr.S} height={Nr.S} />}
+                      </g>
+                    ))}
+                    {lines(u.a, u.b, Nr.PER).map((l) => (
+                      <rect class="fk-hit" x={l.line * nP} y={l.from * nP} width={nP} height={(l.to - l.from) * nP} />
+                    ))}
+                  </g>
+                ))}
+              </g>
+            </svg>
+          </>
+        ))}
+      </svg>
+    </div>
   </div>
   <p class="ek-key" aria-hidden="true">
     <span><i class="sw sw-none"></i>heritage edition</span>
     <span class="k2"><i class="sw sw-h"></i>with Hallyu content</span>
     <span class="k3"><i class="sw sw-b"></i>Hallyu as bridge or umbrella</span>
   </p>
+  <p class="fk-hint small muted" hidden>Point at, tap or use the arrow keys on the chart to read each group of squares.</p>
   <figcaption>
     One square per heritage edition; each edition is counted once, by its strongest relation to Hallyu (bridge, then
     umbrella, then side by side, then another role). The bridge-or-umbrella code agreed with the human coder at
@@ -65,7 +157,7 @@ const alt = 'Unit chart: one square per heritage programme edition. ' + D.fig3a.
   </figcaption>
   <details class="fig-table">
     <summary>Data table for this chart</summary>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Heritage editions and Hallyu, data table">
       <table>
         <thead><tr><th scope="col">Period</th><th scope="col" class="num">Heritage editions</th><th scope="col" class="num">No Hallyu</th>
           <th scope="col" class="num">Other Hallyu role</th><th scope="col" class="num">Side by side</th><th scope="col" class="num">Hallyu as bridge</th>
@@ -78,17 +170,43 @@ const alt = 'Unit chart: one square per heritage programme edition. ' + D.fig3a.
     </div>
   </details>
 </figure>
-<style>
-  .ew-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 34px; }
-  .ew-grid svg { display: block; width: 172px; max-width: 100%; height: auto; }
-  .ew text { font: 400 12px var(--f-mono); fill: var(--heading); }
-  .ew .t-strong { font: 700 13px var(--f-ui); }
-  .sw-none { background: var(--white); }
-  .sw-h { background: repeating-linear-gradient(45deg, var(--white) 0 2px, var(--navy) 2px 3.5px); }
-  .sw-b { background: var(--navy); }
-  .ew .l-h, .ew .l-b { transition: opacity 0.35s ease; transition-delay: calc(var(--i) * 12ms); }
-  .ew .s { transition: opacity 0.4s ease; }
-  .ew[data-state='1'] .l-h, .ew[data-state='1'] .l-b, .ew[data-state='2'] .l-b { opacity: 0; }
-  .ew .s { opacity: 0; }
-  .ew[data-state='1'] .s1, .ew[data-state='2'] .s2, .ew[data-state='3'] .s3 { opacity: 1; }
+<style is:global>
+  /* Keyed on the figure id: the kit writes its state classes and the readout at run time. */
+  #fig-relation { position: relative; }
+  #fig-relation .ewr-v { font-size: var(--fk-fs); --fk-fs: calc(var(--ewr-fs) * 1px); }
+  #fig-relation .ewr-off { overflow: visible; }
+  /* Two drawings of the same squares; the type is stepped by the width of the plot. */
+  #fig-relation .ewr-w { --ewr-fs: 10.4; aspect-ratio: 600 / calc(var(--ewr-u) + 3.3 * var(--ewr-fs)); }
+  #fig-relation .ewr-n { display: none; --ewr-fs: 9.4; aspect-ratio: 360 / calc(var(--ewr-u) + var(--ewr-em) * var(--ewr-fs)); }
+  @container fk (max-width: 699px) { #fig-relation .ewr-w { --ewr-fs: 11.4; } }
+  @container fk (max-width: 619px) { #fig-relation .ewr-w { --ewr-fs: 12.8; } }
+  @container fk (max-width: 539px) { #fig-relation .ewr-w { --ewr-fs: 14.4; } }
+  @container fk (max-width: 479px) {
+    #fig-relation .ewr-w { display: none; }
+    #fig-relation .ewr-n { display: block; }
+  }
+  @container fk (max-width: 429px) { #fig-relation .ewr-n { --ewr-fs: 10.4; } }
+  @container fk (max-width: 384px) { #fig-relation .ewr-n { --ewr-fs: 11.5; } }
+  @container fk (max-width: 344px) { #fig-relation .ewr-n { --ewr-fs: 12.8; } }
+  @container fk (max-width: 309px) { #fig-relation .ewr-n { --ewr-fs: 14.2; } }
+  @container fk (max-width: 279px) { #fig-relation .ewr-n { --ewr-fs: 15.9; } }
+  @container fk (max-width: 249px) { #fig-relation .ewr-n { --ewr-fs: 17.5; } }
+
+  /* :where keeps these under the kit's rule for the mark in hand, which outlines its shapes. */
+  :where(#fig-relation) .ewr-sq { fill: var(--white); stroke: var(--navy); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  :where(#fig-relation) .l-h { stroke: var(--navy); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* fill: the hatch, by attribute */
+  :where(#fig-relation) .l-b { fill: var(--navy); stroke: var(--navy); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #fig-relation .ewr-hg { fill: var(--white); }
+  #fig-relation .ewr-hs { fill: var(--navy); }
+  #fig-relation .ewr-period { font-weight: 700; }
+  #fig-relation .sw-none { background: var(--white); }
+  #fig-relation .sw-h { background: repeating-linear-gradient(45deg, var(--white) 0 2px, var(--navy) 2px 3.5px); }
+  #fig-relation .sw-b { background: var(--navy); }
+  #fig-relation .fk-hint { margin: 6px 0 0; }
+
+  /* The three states. A group of squares keeps its box in every state: a layer is faded in, never moved. */
+  #fig-relation .l-h, #fig-relation .l-b { transition: opacity 0.35s ease; transition-delay: calc(var(--i) * 12ms); }
+  #fig-relation[data-state='1'] .l-h, #fig-relation[data-state='1'] .l-b, #fig-relation[data-state='2'] .l-b { opacity: 0; }
+  #fig-relation .s { display: none; }
+  #fig-relation[data-state='1'] .s1, #fig-relation[data-state='2'] .s2, #fig-relation[data-state='3'] .s3 { display: inline; }
 </style>

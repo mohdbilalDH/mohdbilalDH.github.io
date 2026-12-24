@@ -1,57 +1,36 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
+import KcciGroupedBars from './KcciGroupedBars.astro';
 // Share of KCC India programme editions containing each content domain, by period (the article's
 // fig 1). Domains overlap, so a period's bars do not sum to 100. Period is told by pattern as well
 // as tone: hollow, hatched, solid, in time order (the site's uncertainty grammar, row 61).
+// Drawn by KcciGroupedBars on the figure kit: a row reads out its three shares with the
+// denominators of figure_n, and a period key sets one period apart (DESIGN rows 77, 94).
 import D from '../../data/kcci.json';
 const rows = D.figure as Record<string, string | number>[];
 const periods = Object.keys(rows[0]).filter((k) => k !== 'domain');
 const last = periods[periods.length - 1];
 const top = rows.reduce((a, r) => ((r[last] as number) > (a[last] as number) ? r : a));
-const max = Math.max(...rows.flatMap((r) => periods.map((p) => r[p] as number)));
-const X0 = 214, PLOT = 440, BAR = 10, GAP = 2, GROUP = periods.length * (BAR + GAP) + 14, Y0 = 34;
-const W = X0 + PLOT + 50, H = Y0 + rows.length * GROUP + 6;
-const xOf = (v: number) => (v / max) * PLOT;
 const pc = (v: string | number) => (v as number).toFixed(1);
-const fill = ['var(--white)', 'url(#kd-hatch)', 'var(--navy)'];
-const stroke = ['var(--muted)', 'var(--navy)', 'var(--navy)'];
 const glyph = ['□', '▨', '■'];
 const N = D.figure_n as Record<string, Record<string, number>>;
 const nLine = (k: string) => periods.map((p) => N[k][p]).join(' / ');
+// figure_n holds one set of denominators for heritage, one for Hallyu and one for every other domain
+const nKey = (d: string) => (d === 'Heritage' ? 'heritage' : d === 'Hallyu' ? 'Hallyu' : 'others');
+const bars = rows.map((r) => ({
+  label: String(r.domain),
+  key: `figure[domain=${r.domain}]`,
+  values: Object.fromEntries(periods.map((p) => [p, r[p] as number])),
+  n: N[nKey(String(r.domain))],
+  unit: 'editions',
+  strong: r.domain === top.domain || r.domain === 'Hallyu',
+}));
 const alt = `Grouped bars of the share of programme editions containing each of ${rows.length} content domains in ${periods.join(', ')}. ` +
   rows.map((r) => `${r.domain}: ${periods.map((p) => `${pc(r[p])}%`).join(', ')}`).join('; ') + '.';
 ---
-<FigureFrame number="1" title={`${top.domain} was in more programme editions than any other domain in ${last}`} id="figure" wide>
-  <svg class="kd" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
-    <defs>
-      <pattern id="kd-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="0" y1="0" x2="0" y2="5" stroke="var(--navy)" stroke-width="1.5" />
-      </pattern>
-    </defs>
-    {periods.map((p, j) => (
-      <>
-        <rect x={X0 + j * 120} y="6" width="12" height="12" fill={fill[j]} stroke={stroke[j]} stroke-width="1.2" />
-        <text x={X0 + j * 120 + 18} y="16" font-family="var(--f-mono)" font-size="12.5" fill="var(--heading)">{p}</text>
-      </>
-    ))}
-    {rows.map((r, i) => {
-      const y = Y0 + i * GROUP;
-      const key = r.domain === top.domain || r.domain === 'Hallyu';
-      return (
-        <>
-          <text x={X0 - 12} y={y + (periods.length * (BAR + GAP)) / 2 + 4} text-anchor="end" font-family="var(--f-body)" font-size="13"
-            font-weight={key ? 700 : 400} fill="var(--heading)">{r.domain}</text>
-          {periods.map((p, j) => (
-            <>
-              <rect x={X0} y={y + j * (BAR + GAP)} width={Math.max(xOf(r[p] as number), 1)} height={BAR} fill={fill[j]} stroke={stroke[j]} stroke-width="1" />
-              <text x={X0 + xOf(r[p] as number) + 6} y={y + j * (BAR + GAP) + BAR - 1} font-family="var(--f-mono)" font-size="10.5" fill="var(--muted)">{pc(r[p])}</text>
-            </>
-          ))}
-        </>
-      );
-    })}
-    <line x1={X0} y1={Y0 - 4} x2={X0} y2={H - 6} stroke="var(--hairline)" stroke-width="1" />
-  </svg>
+<FigureFrame number="1" title={`${top.domain} was in more programme editions than any other domain in ${last}`} id="figure" wide interactive
+  kit="read" json="src/data/kcci.json" hint="Point at, tap or use the arrow keys on the chart to read a domain’s three shares. A period key sets that period apart.">
+  <KcciGroupedBars id="figure" rows={bars} periods={periods} alt={alt} />
   <div slot="caption">
     Per cent of programme editions containing each domain, by period ({periods.map((p, j) => `${glyph[j]} ${p}`).join(', ')}).
     Domains overlap, so a period's bars do not add up to 100. Editions whose content cannot be known are
@@ -60,7 +39,7 @@ const alt = `Grouped bars of the share of programme editions containing each of 
     <a href="/data/kcci-heritage/fig1_source.csv" download>Source data (CSV)</a>
   </div>
   <div slot="table">
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Domains by period, data table">
       <table>
         <thead><tr><th scope="col">Domain</th>{periods.map((p) => <th scope="col" class="num">{p} (%)</th>)}</tr></thead>
         <tbody>
@@ -70,7 +49,3 @@ const alt = `Grouped bars of the share of programme editions containing each of 
     </div>
   </div>
 </FigureFrame>
-<style>
-  /* drawn at about its own size: at full page width the labels grew past the body text */
-  .kd { max-width: 860px; }
-</style>

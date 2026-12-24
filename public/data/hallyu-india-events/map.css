@@ -213,7 +213,30 @@
   .hm-labels .hm-lbl-l { display: none; }
   .hm-labels .hm-lbl-s { display: inline; }
   .hm { --hm-bars-h: 48px; }
+  /* each year button is a 24px target (WCAG 2.5.8): the gap moves inside the button, and a track
+     too narrow for fourteen of them scrolls sideways under its heading; the edge with more years
+     beyond it fades */
+  .hm-timeline { padding-left: 0; padding-right: 0; }
+  .hm-tl-head { margin-bottom: 0; }
+  .hm-tl-track { overflow-x: auto; padding-top: 14px; }
+  .hm-bars, .hm-labels, .hm-range { --hm-track: max(100%, 336px); }
+  .hm-bars, .hm-labels { gap: 0; width: var(--hm-track); }
+  .hm-yr { padding: 0 1.5px; }
+  .hm-yr:focus-visible { outline-offset: -2px; }
+  .hm-range { width: calc(var(--hm-track) - 2 * (var(--hm-track) / 28 - 9px)); margin: 2px calc(var(--hm-track) / 28 - 9px) 0; }
+  @supports (animation-timeline: scroll()) {
+    .hm .hm-tl-track { -webkit-mask-image: linear-gradient(to right, transparent, var(--hm-navy) var(--hm-more-l), var(--hm-navy) calc(100% - var(--hm-more-r)), transparent); mask-image: linear-gradient(to right, transparent, var(--hm-navy) var(--hm-more-l), var(--hm-navy) calc(100% - var(--hm-more-r)), transparent);
+      /* it follows the reader's own scrolling, so it stays under reduced motion */
+      animation: hm-more linear both !important; animation-timeline: scroll(self inline) !important; }
+  }
   .hm-list th:nth-child(3), .hm-list td:nth-child(3) { display: none; }
+}
+@property --hm-more-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --hm-more-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes hm-more {
+  0% { --hm-more-l: 0px; --hm-more-r: 36px; }
+  12%, 88% { --hm-more-l: 36px; --hm-more-r: 36px; }
+  100% { --hm-more-l: 36px; --hm-more-r: 0px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hm *, .hm *::before, .hm *::after { transition: none !important; animation: none !important; }

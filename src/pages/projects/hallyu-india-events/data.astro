@@ -69,12 +69,14 @@ const rows = [
             known from one channel only, which is a measure of how much any single record would miss.
           </p>
         </div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th scope="col">Channel</th><th scope="col">What was read</th><th scope="col">Span</th><th scope="col" class="num">Records documented</th></tr></thead>
-            <tbody>
+        {/* The roles are written out because .reflow turns the rows into blocks on a phone, and some browsers
+            then stop reporting a table to assistive technology. */}
+        <div class="tablewrap reflow">
+          <table role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Channel</th><th scope="col" role="columnheader">What was read</th><th scope="col" role="columnheader">Span</th><th scope="col" role="columnheader" class="num">Records documented</th></tr></thead>
+            <tbody role="rowgroup">
               {channels.map((c) => (
-                <tr><td><b>{c.name}</b></td><td>{c.read}</td><td class="mono">{c.span}</td><td class="num">{c.n}</td></tr>
+                <tr role="row"><td role="cell"><b>{c.name}</b></td><td role="cell" data-label="What was read">{c.read}</td><td role="cell" class="mono" data-label="Span">{c.span}</td><td role="cell" class="num" data-label="Records documented">{c.n}</td></tr>
               ))}
             </tbody>
           </table>
@@ -130,12 +132,12 @@ const rows = [
             whether a later release could close it. The list is kept current with every build.
           </p>
         </div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th scope="col">#</th><th scope="col">Gap</th><th scope="col">Cause</th><th scope="col">Closable?</th></tr></thead>
-            <tbody>
+        <div class="tablewrap reflow">
+          <table role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">#</th><th scope="col" role="columnheader">Gap</th><th scope="col" role="columnheader">Cause</th><th scope="col" role="columnheader">Closable?</th></tr></thead>
+            <tbody role="rowgroup">
               {gaps.map((g) => (
-                <tr><td class="mono">{g[0]}</td><td>{g[1]}</td><td>{g[2]}</td><td>{g[3]}</td></tr>
+                <tr role="row"><td role="cell" class="mono">{g[0]}</td><td role="cell">{g[1]}</td><td role="cell" data-label="Cause">{g[2]}</td><td role="cell" data-label="Closable?">{g[3]}</td></tr>
               ))}
             </tbody>
           </table>

@@ -296,7 +296,8 @@ const jsonld = {
 </Project>
 <style>
   .flush { margin-top: 0; }
-  .explore-link { margin: -24px 0 28px; }
+  /* the link to the full-screen map belongs to the figure above it */
+  .section > .explore-link { margin: var(--s-2) 0 0; }
   .explore-link a { margin-right: 10px; font-weight: 500; }
   .limits, .findlist { max-width: var(--w-measure); }
   .limits li, .findlist li { margin-bottom: 12px; }
