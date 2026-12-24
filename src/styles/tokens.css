@@ -22,12 +22,6 @@
   --link: #2a6ebb;
   --ink-print: #111111;
 
-  /* card overlays */
-  --card-overlay-1: rgba(179, 87, 67, 0.78);
-  --card-overlay-2: rgba(48, 40, 34, 0.78);
-  --card-overlay-3: rgba(0, 51, 102, 0.78);
-  --card-overlay-4: rgba(160, 151, 141, 0.85);
-  --scrim: rgba(10, 42, 77, 0.55);
 
   /* uncertainty grammar (evidence displays only) */
   --negative: #8a1c1c;

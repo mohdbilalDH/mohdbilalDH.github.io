@@ -16,6 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { person: p } = Astro.props;
+const alt = [p.hangul, p.hanja].filter(Boolean).join(', '); // empty for a record with neither
 const sameBand = carried.filter((x) => x.band === p.band && x.id !== p.id);
 const sameType = carried.filter((x) => x.typology === p.typology && x.id !== p.id);
 const url = `https://mohdbilaldh.github.io${personHref(p.id)}`;
@@ -30,7 +31,7 @@ const jsonld = {
 };
 ---
 <Project title={`${p.name} · Buddhist Bridges`}
-  description={`${p.name} (${p.hangul}${p.hanja ? ', ' + p.hanja : ''}), ${life(p)}: the full cited record from the frozen Buddhist Bridges dataset v3.0.`}
+  description={`${p.name}${alt ? ` (${alt})` : ''}, ${life(p)}: the full cited record from the frozen Buddhist Bridges dataset v3.0.`}
   jsonld={jsonld}>
   <div class="wrap">
     <div class="page-head person-head">
@@ -98,7 +99,7 @@ const jsonld = {
     <section class="section">
       <h2 id="cite">Cite this record</h2>
       <CiteBlock
-        citation={`Bilal, Mohd. “${p.name} (${p.hangul}).” Buddhist Bridges: Documented Mediators of India–Korea Buddhist Exchange, 300–2026, dataset v3.0.0, no. ${p.id}.`}
+        citation={`Bilal, Mohd. “${p.name}${p.hangul ? ` (${p.hangul})` : ''}.” Buddhist Bridges: Documented Mediators of India–Korea Buddhist Exchange, 300–2026, dataset v3.0.0, no. ${p.id}.`}
         licence="Dataset CC BY 4.0 · code MIT"
         doi={bb.doi}
         url={url}

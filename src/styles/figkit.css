@@ -86,7 +86,10 @@
 }
 
 /* ---------- words around the plot ---------- */
-:where(.fk-hint) { margin: 10px 0 0; }
+.fk .fk-hint { margin: 10px 0 0; } /* two classes: base.css `p` must not put the hint flush under the plot */
+/* The arrow keys move focus from mark to mark; with the site's smooth scrolling the page is still
+   travelling when the next readout is placed. Jump instead while the keyboard is in use. */
+html:has(.fk):has(:focus-visible) { scroll-behavior: auto; }
 :where(.fk-swipe) { margin: 8px 0 0; font: 500 12px/1.4 var(--fk-font); color: var(--fk-soft); }
 :where(.fig-source) { display: block; margin-top: 0.5em; }
 /* base.css underlines a link that is a direct child of running text; the source line sits one level deeper */
