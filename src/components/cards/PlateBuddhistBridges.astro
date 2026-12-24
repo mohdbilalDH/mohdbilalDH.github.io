@@ -54,7 +54,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
     ))}
     {bands.map((b) => sizes[b.id] === 0
       ? <line class="cohort cohort--void" data-band={b.id} x1={r2(x(b.start) + 4)} x2={r2(x(b.end) - 4)} y1={SY + SH / 2} y2={SY + SH / 2}
-          stroke="var(--void)" stroke-width="2.4" stroke-dasharray="0.1 5.4" stroke-linecap="round" />
+          stroke="var(--muted)" stroke-width="2.4" stroke-dasharray="0.1 5.4" stroke-linecap="round" />
       : <rect class="cohort" data-band={b.id} data-n={sizes[b.id]} x={r2(x(b.start) + 0.4)} y={SY} width={r2(x(b.end) - x(b.start) - 0.8)} height={SH} rx="1.5"
           fill={`var(--${b.id.toLowerCase()})`} stroke="var(--navy)" stroke-width="0.6" />)}
   </svg>
@@ -66,7 +66,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
     <PlateKey label="documented lifespan,"><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0" y="2" width="14" height="6" rx="3" fill="var(--navy)" /></svg></PlateKey>
     <PlateKey label="active years or birth year only."><svg viewBox="0 0 14 10" aria-hidden="true"><rect x="0.6" y="2.6" width="12.8" height="4.8" rx="2.4" fill="none" stroke="var(--navy)" stroke-width="1.2" /></svg></PlateKey>
     {empty.map((b) => (
-      <PlateKey label={`Chosŏn, ${b.start}–${b.end}: no carried records.`}><svg viewBox="0 0 14 10" aria-hidden="true"><line x1="1.5" x2="12.5" y1="5" y2="5" stroke="var(--void)" stroke-width="2.4" stroke-dasharray="0.1 5.4" stroke-linecap="round" /></svg></PlateKey>
+      <PlateKey label={`Chosŏn, ${b.start}–${b.end}: no carried records.`}><svg viewBox="0 0 14 10" aria-hidden="true"><line x1="1.5" x2="12.5" y1="5" y2="5" stroke="var(--muted)" stroke-width="2.4" stroke-dasharray="0.1 5.4" stroke-linecap="round" /></svg></PlateKey>
     ))}
   </Fragment>
 </PlateFrame>
