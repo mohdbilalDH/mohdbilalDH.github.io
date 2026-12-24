@@ -16,13 +16,15 @@ const year = new Date().getFullYear();
       states so. Source texts remain with their rights holders.
     </p>
   </div>
-  <div class="wrap copy">
-    <span>Copyright © {year} {site.name}</span>
-    <span>{site.affiliation}</span>
-  </div>
-  <div class="wrap stamp">
-    <span>Static build, no server dependencies. Built <time datetime={buildISO}>{buildDate}</time>.</span>
-    <span>Dataset versions are stated on each project's data page.</span>
+  <div class="wrap">
+    <div class="copy">
+      <span>Copyright © {year} {site.name}</span>
+      <span>{site.affiliation}</span>
+    </div>
+    <div class="stamp">
+      <span>Static build, no server dependencies. Built <time datetime={buildISO}>{buildDate}</time>.</span>
+      <span>Dataset versions are stated on each project's data page.</span>
+    </div>
   </div>
   <div class="bar">
     <div class="wrap bar-inner">
@@ -37,12 +39,15 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 <style>
-  .site-footer { margin-top: 24px; padding-top: 48px; border-top: 1px solid var(--hairline); }
-  .contact { text-align: center; margin: 0 auto 24px; }
-  .note { font-style: italic; font-size: var(--t-small); color: var(--muted); text-align: center; max-width: 900px; margin: 0 auto 40px; }
-  .copy { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; font-size: var(--t-small); color: var(--muted); padding-top: 24px; padding-bottom: 12px; border-top: 1px solid var(--hairline); }
+  /* The footer opens on a hairline directly under the last band: the band's bottom padding is the
+     only space above it. Inside, the three blocks sit one --s-3 step apart, and both rules run
+     exactly the content width. */
+  .site-footer { padding-top: var(--band-y); border-top: 1px solid var(--hairline); }
+  .contact { text-align: center; margin: 0 auto var(--s-3); }
+  .note { font-style: italic; font-size: var(--t-small); color: var(--muted); text-align: center; max-width: 900px; margin: 0 auto var(--s-3); }
+  .copy { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; font-size: var(--t-small); color: var(--muted); padding: var(--s-3) 0 var(--s-1); border-top: 1px solid var(--hairline); }
   /* Endings Principles: a build date on every page, so a reader can tell how current it is. */
-  .stamp { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; font-size: 12px; color: var(--muted); padding-bottom: 24px; }
+  .stamp { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; font-size: 12px; color: var(--muted); padding-bottom: var(--s-3); }
   .bar { background: var(--navy); color: var(--white); }
   .bar-inner { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
   .bar-mark { font: 600 20px/1 var(--f-title); color: var(--white); }

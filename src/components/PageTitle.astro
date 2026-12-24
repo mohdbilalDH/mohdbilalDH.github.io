@@ -11,6 +11,7 @@ const { title, eyebrow, lede } = Astro.props;
   </div>
 </section>
 <style>
-  .eyebrow { margin: 0 0 8px; }
+  /* Geometry (space above and below the block) is .band--title in base.css. */
+  .eyebrow { margin: 0 0 var(--s-1); }
   .lede { margin: 12px 0 0; }
 </style>

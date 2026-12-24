@@ -1,21 +1,35 @@
 ---
-interface Props { items: { title: string; venue: string; meta?: string }[] }
+// A list of citations laid out like the CV's entries: the year in a narrow left column, the
+// citation beside it, a hairline between rows. An item without `when` leaves the year column
+// empty, so a run of entries from one year carries the year once.
+interface Props { items: { title: string; venue: string; meta?: string; when?: string }[] }
 const { items } = Astro.props;
 ---
 <ul class="pub-list">
   {items.map((i) => (
     <li>
-      <span class="title">“{i.title}.”</span> <span class="venue" set:html={i.venue} />
-      {i.meta && <span class="meta label">{i.meta}</span>}
+      <span class="when mono muted">{i.when}</span>
+      <span class="what">
+        <span class="title">“{i.title}.”</span> <span class="venue" set:html={i.venue} />
+        {i.meta && <span class="meta label">{i.meta}</span>}
+      </span>
     </li>
   ))}
 </ul>
 <style>
-  .pub-list { list-style: none; margin: 0 0 var(--s-4); padding: 0; }
-  .pub-list li { border-bottom: 1px solid var(--hairline); padding: var(--s-2) 0; margin: 0; max-width: var(--w-wide); }
-  .pub-list li:first-child { border-top: var(--rule-w) solid var(--rule); }
+  .pub-list { list-style: none; margin: 0; padding: 0; }
+  .pub-list li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 var(--s-2); margin: 0; padding: var(--s-2) 0; border-top: 1px solid var(--hairline); }
+  .pub-list li:first-child { border-top: 0; padding-top: 0; }
+  .pub-list li:last-child { padding-bottom: 0; }
+  .when { padding-top: 0.15rem; }
+  .what { overflow-wrap: anywhere; }
   .title { font-weight: 600; }
   .meta { display: block; margin-top: 0.35rem; }
   /* A link inside the citation (the DOI) is underlined like a link in running text. */
   .venue :global(a) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  @media (max-width: 640px) {
+    .pub-list li { grid-template-columns: minmax(0, 1fr); }
+    .when:empty { display: none; }
+    .when { padding-top: 0; margin-bottom: 0.2rem; }
+  }
 </style>

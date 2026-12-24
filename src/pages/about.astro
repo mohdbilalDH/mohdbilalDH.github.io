@@ -12,12 +12,17 @@ const facts = [
   { term: 'ORCID', html: `<a href="${site.orcid}">${site.orcidId}</a>` },
   { term: 'Code & data', html: `<a href="${site.github}">${site.githubLabel}</a>` },
 ];
+// The sentence above the list states how many projects it holds: counted from the data, never typed.
+const numberWords = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const projectCount = numberWords[projects.length] ?? String(projects.length);
 ---
 <Base title="About" current="about" description="About Mohd Bilal, M.A. student at The Academy of Korean Studies: research on gender and print culture in colonial Korea, Hallyu in India, and computational methods.">
-  <PageTitle title="About" lede={site.lede} />
+  <PageTitle title="About" />
   <section class="band band--flush">
     <div class="wrap">
-      <div class="about-cols">
+      <div class="split about-cols">
+        <p class="intro about-lede">{site.lede}</p>
+
         <div class="about-bio">
           {site.bio.map((p) => <p class="intro" set:html={p} />)}
         </div>
@@ -39,12 +44,14 @@ const facts = [
         </aside>
       </div>
 
-      <section class="about-projects" aria-labelledby="work-h">
-        <h2 class="section-heading" id="work-h">The work itself</h2>
-        <p class="intro">
-          Four Digital Humanities projects, each with its own question, corpus and method. Each
-          publishes its evidence, its limits and a citation.
-        </p>
+      <section class="split about-projects" aria-labelledby="work-h">
+        <div class="work-head">
+          <h2 class="section-heading" id="work-h">The work itself</h2>
+          <p class="intro">
+            {projectCount} Digital Humanities projects, each with its own question, corpus and method. Each
+            publishes its evidence, its limits and a citation.
+          </p>
+        </div>
         <ul class="worklist">
           {projects.map((p) => (
             <li>
@@ -63,12 +70,21 @@ const facts = [
   </section>
 </Base>
 <style>
-  .about-cols { display: grid; gap: 40px; align-items: start; }
-  @media (min-width: 1000px) { .about-cols { grid-template-columns: minmax(0, 1fr) 360px; gap: 72px; } }
+  /* Phone and tablet read straight down: summary, biography, facts. From 900px (.split) the summary
+     and the facts panel take the left column and the biography the right, so the page uses its
+     width and the biography keeps its 68ch measure. */
+  .about-cols > * { margin: 0 0 var(--gap-block); }
+  .about-cols > :last-child { margin-bottom: 0; }
   .about-bio .intro { max-width: 68ch; }
+  .about-bio .intro:last-child { margin-bottom: 0; }
+  @media screen and (min-width: 900px) {
+    .about-cols { grid-template-rows: auto 1fr; }
+    .about-lede { grid-column: 1; grid-row: 1; }
+    .about-bio { grid-column: 2; grid-row: 1 / span 2; margin-bottom: 0; }
+    .about-side { grid-column: 1; grid-row: 2; position: sticky; top: var(--s-3); }
+  }
 
   .about-side { background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 26px 28px; }
-  @media (min-width: 1000px) { .about-side { position: sticky; top: 24px; } }
   .side-h { font: 700 18px/1.3 var(--f-title); color: var(--heading); margin: 0 0 4px; }
   .side-facts { margin: 0 0 22px; }
   .side-facts > div { padding: 14px 0; border-bottom: 1px solid var(--hairline); }
@@ -77,13 +93,19 @@ const facts = [
   .side-facts dd { margin: 0; font: 400 13.5px/1.65 var(--f-ui); color: var(--text); }
   .side-btns { display: flex; flex-wrap: wrap; gap: 10px; }
 
-  .about-projects { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--hairline); }
-  .about-projects .section-heading { margin-top: 0; }
-  .about-projects .intro { margin-bottom: 8px; }
-  .worklist { list-style: none; margin: 0; padding: 0; max-width: var(--w-measure); }
-  .worklist li { padding: 24px 0; border-bottom: 1px solid var(--hairline); }
-  .worklist { border-top: 1px solid var(--hairline); margin-top: 20px; }
-  @media (min-width: 900px) { .worklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; } }
+  /* The list of projects: a ruled section, its heading and one-line summary left, the list right. */
+  .about-projects { margin-top: var(--gap-block); padding-top: var(--gap-block); border-top: 1px solid var(--hairline); }
+  .work-head .section-heading { margin-top: 0; }
+  .work-head .intro { margin: 0 0 var(--gap-head); }
+  @media screen and (min-width: 900px) {
+    .work-head { position: sticky; top: var(--s-3); }
+    .work-head .intro { margin-bottom: 0; }
+  }
+  .worklist { list-style: none; margin: 0; padding: 0; }
+  .worklist li { margin: 0; padding: var(--s-3) 0; border-top: 1px solid var(--hairline); }
+  .worklist li:first-child { border-top: 0; padding-top: 0; }
+  .worklist li:last-child { padding-bottom: 0; }
+  @media (max-width: 899px) { .worklist li:first-child { border-top: 1px solid var(--hairline); padding-top: var(--s-3); } }
   .work-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 8px; }
   .work-kind { font: 500 11px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); }
   .work-dates { font-size: 12px; color: var(--muted); }
@@ -91,5 +113,5 @@ const facts = [
   .worklist h3 { font: 700 21px/1.3 var(--f-title); margin: 0 0 8px; }
   .worklist h3 a { color: var(--heading); text-decoration: none; }
   .worklist h3 a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
-  .work-blurb { font: 400 14.5px/1.7 var(--f-ui); color: var(--text); margin: 0; max-width: 72ch; }
+  .work-blurb { font: 400 14.5px/1.7 var(--f-ui); color: var(--text); margin: 0; max-width: 68ch; }
 </style>
