@@ -678,7 +678,7 @@ const personLink = (s: Slice, id: string) => {
   /* A list of 57 records is taller than a phone: the readout rides the bottom of the screen
      instead of waiting under the plot, out of sight. */
   @media (max-width: 640px), (pointer: coarse) {
-    #networks .fk-tip { position: sticky; bottom: 8px; z-index: 6; }
+    #networks .fk-tip { z-index: 6; } /* sticky at the foot of the screen comes from the kit */
   }
   @media (prefers-reduced-motion: reduce) { #networks .nw-mode, #networks .nw-edge { transition: none; } }
 </style>

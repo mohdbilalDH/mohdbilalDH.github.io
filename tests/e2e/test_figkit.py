@@ -433,6 +433,23 @@ def phone(route, pg, r):
     check(not s["hidden"] and ms[0]["tip"] in s["text"] and s["open"], f"{tag}: a tap pins the readout ({s['text'][:60]!r})")
     check(s["fixed"] != "absolute", f"{tag}: the readout is a block under the plot, not a floating box ({s['fixed']})")
     check(s["wide"] <= 0, f"{tag}: the readout does not widen the page ({s['wide']}px)")
+    # thin marks are small targets: the pinned readout carries full-size Previous and Next buttons
+    held = pg.evaluate("""(id) => {
+      const r = document.getElementById(id), on = r.querySelector('[data-tip].fk-on'), plot = on && on.closest('.fk-plot');
+      const n = plot ? Array.from(plot.querySelectorAll('[data-tip]')).filter((m) => m.closest('[data-fk]') === r && m.getClientRects().length).length : 0;
+      const bar = r.querySelector('.fk-steps');
+      const bs = bar && !bar.hidden ? Array.from(bar.querySelectorAll('.fk-step')).map((b) => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height), b.getAttribute('aria-disabled')]; }) : [];
+      return { n, bs };
+    }""", rid)
+    if held["n"] >= 2:
+        check(len(held["bs"]) == 2 and all(w >= 44 and h >= 44 for w, h, _ in held["bs"]),
+              f"{tag}: the pinned readout offers Previous and Next, 44px or more ({held['bs']})")
+        if len(held["bs"]) == 2 and held["bs"][1][2] != "true":
+            pg.locator(f"[id='{rid}'] .fk-step[data-fk-step='1']").tap()
+            settle(pg, 250)
+            s2 = state(pg, rid)
+            check(not s2["hidden"] and s2["open"] and s2["text"] != s["text"] and pg.url == before,
+                  f"{tag}: Next reads the neighbouring mark ({s2['text'][:50]!r})")
     title = pg.locator(f"[id='{rid}'] .fig-title").first
     if title.count():
         title.tap()

@@ -13,6 +13,7 @@ const MARK = '[data-tip]';
 const KEY = '.fk-key[data-series], label[data-series]';
 const LINK = 'Open the record';
 const SWIPE = 'Swipe sideways to see the whole chart';
+const STEPS: [number, string][] = [[-1, 'Previous'], [1, 'Next']];
 
 type State = { shown: Element | null; pinned: Element | null; last: Element | null; lock: string | null };
 type How = 'hover' | 'key' | 'pin';
@@ -112,6 +113,37 @@ function place(root: Element, tip: HTMLElement, mark: Element) {
   tip.style.top = `${Math.round(top)}px`;
 }
 
+// Under a finger a thin column is a small target. A pinned readout that sits under the plot carries a
+// Previous and a Next button, so every mark can be read without hitting it (WCAG 2.5.8, an equivalent
+// control of full size). The bar is a sibling of the readout, not part of its live region.
+function steps(root: Element, tip: HTMLElement, mark: Element, open: boolean) {
+  let bar = root.querySelector<HTMLElement>('.fk-steps');
+  const list = open && getComputedStyle(tip).position !== 'absolute' ? marksOf(root, mark.closest('.fk-plot')) : [];
+  const i = list.indexOf(mark);
+  if (i < 0 || list.length < 2) {
+    if (bar) bar.hidden = true;
+    return;
+  }
+  if (!bar) {
+    bar = d.createElement('div');
+    bar.className = 'fk-steps';
+    for (const [by, text] of STEPS) {
+      const b = d.createElement('button');
+      b.type = 'button';
+      b.className = 'fk-step';
+      b.setAttribute('data-fk-step', String(by));
+      b.textContent = text;
+      bar.appendChild(b);
+    }
+  }
+  if (tip.nextElementSibling !== bar) tip.after(bar);
+  bar.querySelectorAll('.fk-step').forEach((b) => {
+    const j = i + Number(b.getAttribute('data-fk-step'));
+    b.setAttribute('aria-disabled', String(j < 0 || j >= list.length));
+  });
+  bar.hidden = false;
+}
+
 function line(tip: HTMLElement, cls: string, text: string | null) {
   if (!text) return;
   const n = d.createElement('div');
@@ -156,6 +188,7 @@ function show(root: Element, mark: Element, how: How = 'hover') {
   tip.classList.toggle('fk-open', open);
   tip.hidden = false;
   place(root, tip, mark);
+  steps(root, tip, mark, open);
   live.add(root);
   root.dispatchEvent(new CustomEvent('fk:show', { detail: mark, bubbles: true }));
 }
@@ -171,6 +204,8 @@ function clear(root: Element) {
     tip.hidden = true;
     tip.classList.remove('fk-open');
   }
+  const bar = root.querySelector<HTMLElement>('.fk-steps');
+  if (bar) bar.hidden = true;
   if (!s.lock) live.delete(root);
   root.dispatchEvent(new CustomEvent('fk:clear', { bubbles: true }));
 }
@@ -294,6 +329,23 @@ d.addEventListener('click', (e) => {
     const name = key.getAttribute('data-series');
     return lock(kr, st(kr).lock === name ? null : name);
   }
+  const by = t.closest('.fk-step');
+  const br = rootOf(by);
+  if (by && br) {
+    // Previous or Next: the neighbouring mark takes the pinned readout; a plot that scrolls sideways follows it.
+    const cur = st(br).pinned || st(br).shown;
+    if (!cur || by.getAttribute('aria-disabled') === 'true') return;
+    const plot = cur.closest('.fk-plot');
+    const list = marksOf(br, plot);
+    const next = list[list.indexOf(cur) + Number(by.getAttribute('data-fk-step'))];
+    if (!next) return;
+    if (plot && plot.scrollWidth > plot.clientWidth + 1) {
+      const p = plot.getBoundingClientRect(), b = boxOf(next);
+      if (b.left < p.left) plot.scrollLeft -= p.left - b.left + 16;
+      else if (b.right > p.right) plot.scrollLeft += b.right - p.right + 16;
+    }
+    return show(br, next, 'pin');
+  }
   if (t.closest('.fk-tip')) return; // the readout's own link
   const m = markOf(t);
   const root = rootOf(m);
@@ -327,6 +379,8 @@ d.addEventListener('click', (e) => {
   if (s.pinned === m) {
     s.pinned = null;
     root.querySelector('.fk-tip')?.classList.remove('fk-open');
+    const bar = root.querySelector<HTMLElement>('.fk-steps');
+    if (bar) bar.hidden = true;
   } else show(root, m, 'pin');
 });
 

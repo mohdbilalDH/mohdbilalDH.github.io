@@ -422,5 +422,5 @@ const columns = [
   #timeline #tl-rows th[scope='row'] a { display: inline-block; min-height: 24px; line-height: 24px; margin: -2px 0 -1px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   /* On a phone the kit sets the readout under the plot, which can be far below a tall chart: keep it
      in view at the foot of the screen while the chart is on screen (kit extension proposal, ledger). */
-  @media (max-width: 640px), (pointer: coarse) { #timeline .fk-tip { position: sticky; bottom: 8px; z-index: 6; } }
+  @media (max-width: 640px), (pointer: coarse) { #timeline .fk-tip { z-index: 6; } } /* sticky comes from the kit */
 </style>
