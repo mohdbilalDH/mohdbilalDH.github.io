@@ -100,7 +100,7 @@ main > div.wrap:last-of-type { padding-bottom: var(--band-y); }
 .linklike { display: inline; border: 0; background: none; color: var(--link); font: inherit; cursor: pointer; padding: 0; transition: color var(--ease); }
 .linklike:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.skip-link { position: absolute; left: -999px; top: 0; z-index: 100; background: var(--navy); color: var(--white); padding: 8px 16px; font-family: var(--f-body); }
+.skip-link { position: absolute; left: -999px; top: 0; z-index: 100; display: inline-flex; align-items: center; min-height: 44px; background: var(--navy); color: var(--white); padding: 8px 16px; font-family: var(--f-body); }
 .skip-link:focus { left: 16px; }
 
 /* ---- page scaffolding used by content pages ---- */
@@ -123,17 +123,35 @@ main > div.wrap:last-of-type { padding-bottom: var(--band-y); }
 
 /* ---- record sections (CV, Publications): a ruled section, title left, entries right ----
    Keyed on the section element (through :where, so the weight of each rule is unchanged): project
-   pages use the class name rec for a <dl> and for <details>. */
-:where(section).rec { border-top: var(--rule-w) solid var(--rule); padding-top: var(--s-2); margin-top: var(--gap-block); }
-:where(section).rec > h2 { font-size: 1.375rem; line-height: 1.3; margin: 0 0 var(--gap-head); }
+   pages use the class name rec for a <dl> and for <details>.
+   .rec-head is the title block: the h2 and, where the entries are dated, one line derived from
+   the record (how many entries, which years). The entries lie on two tracks, the date and then
+   the text: --rec-date wide and --rec-gap apart. The CV pages read those two. --rec-date is
+   registered so that the 68ch in it is measured once, in the section's own type, however small
+   the text of the block that uses it. */
+@property --rec-date { syntax: "<length-percentage>"; inherits: true; initial-value: 144px; }
+:where(section).rec { --rec-date: 9rem; --rec-gap: var(--s-3); border-top: var(--rule-w) solid var(--rule); padding-top: var(--s-2); margin-top: var(--gap-block); }
+:where(section).rec .rec-head { margin: 0 0 var(--gap-head); }
+:where(section).rec .rec-head h2 { font-size: 1.375rem; line-height: 1.3; margin: 0; }
+:where(section).rec .rec-note { display: none; }
 :where(section).rec > :last-child { margin-bottom: 0; }
 :where(section).rec:first-of-type { margin-top: 0; }
 @media screen and (min-width: 900px) {
   /* The entries take a readable 46rem; the title column takes what is left, never under 220px. */
   :where(section).rec { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 46rem); column-gap: var(--gap-col); }
   :where(section).rec > * { grid-column: 2; }
-  /* The title stays in view while a long section scrolls past it. */
-  :where(section).rec > h2 { grid-column: 1; grid-row: 1 / span 60; align-self: start; position: sticky; top: var(--s-3); margin-bottom: 0; }
+  /* The title block stays in view while a long section scrolls past it. */
+  :where(section).rec > .rec-head { grid-column: 1; grid-row: 1 / span 60; align-self: start; position: sticky; top: var(--s-3); margin-bottom: 0; }
+  :where(section).rec .rec-note { display: block; margin: var(--s-1) 0 0; }
+}
+@media screen and (min-width: 1200px) {
+  /* Wide screens: the title column stops at 21.25rem (340px, a quarter of the page) and the
+     entries column takes the width. In it the text keeps the 68ch measure and ends at the page
+     edge; the date track takes the rest, never under 9rem (the title column gives way first).
+     Running text starts on the text track, so prose and entries share both edges. (The percentage
+     in --rec-date is of the entries column.) */
+  :where(section).rec { --rec-date: max(9rem, calc(100% - var(--rec-gap) - 68ch)); grid-template-columns: min(21.25rem, calc(100% - var(--gap-col) - 9rem - var(--rec-gap) - 68ch)) minmax(0, 1fr); }
+  :where(section).rec > .prose { margin-left: calc(var(--rec-date) + var(--rec-gap)); }
 }
 
 /* ---- tables ---- */

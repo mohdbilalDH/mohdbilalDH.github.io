@@ -6,7 +6,8 @@ import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
 import { site } from '../../data/site';
-import { cv } from '../../data/cv';
+import { cv, entriesOf } from '../../data/cv';
+import type { CvSection } from '../../data/cv';
 import { cvKo, mirrors } from '../../data/cv-ko';
 
 // If the English record gains an entry, the Korean one has to gain it too; failing the build
@@ -14,6 +15,19 @@ import { cvKo, mirrors } from '../../data/cv-ko';
 if (!mirrors(cv.sections, cvKo.sections)) {
   throw new Error('cv-ko.ts is out of step with cv.ts: the two records must list the same sections and entries.');
 }
+
+// The line under a section title: how many entries, and the years they span. Both are read from
+// the record: the count from entriesOf, the years from each entry's date column, and an open end
+// in the record's own word ("현재"). A section whose entries carry no year gets no line.
+const noteOf = (s: CvSection): string | null => {
+  const whens = entriesOf(s).map((e) => e.when ?? '');
+  const years = whens.flatMap((w) => w.match(/\b(?:19|20)\d{2}/g) ?? []).map(Number);
+  if (!years.length) return null;
+  const open = whens.map((w) => w.match(/–\s*([^\d\s–]+)$/)?.[1]).find(Boolean);
+  const from = Math.min(...years);
+  const to = open ?? Math.max(...years);
+  return `${entriesOf(s).length}건 · ${from === to ? from : `${from}–${to}`}`;
+};
 ---
 <Base title="이력서" current="cv"
   description="모드 빌랄(Mohd Bilal) 이력서: 한국학중앙연구원 한국학대학원. 학력, 논문, 디지털인문학 프로젝트, 학술대회 발표, 학술 경력.">
@@ -32,14 +46,17 @@ if (!mirrors(cv.sections, cvKo.sections)) {
       </div>
     </div>
 
-    {cvKo.sections.map((s) => (
-      <section class="cv-section rec" id={s.id}>
-        <h2>{s.title}</h2>
-        {s.intro?.map((h) => <p class="prose" set:html={h} />)}
-        {(s.groups ?? (s.items ? [{ label: '', items: s.items }] : [])).map((g) => (
-          <Fragment>
-            {g.label && <h3 class="cv-sub">{g.label}</h3>}
-            {s.style === 'list' ? (
+    {cvKo.sections.map((s) => {
+      const note = noteOf(s);
+      return (
+        <section class="cv-section rec" id={s.id}>
+          <div class="rec-head">
+            <h2>{s.title}</h2>
+            {note && <p class="rec-note mono muted">{note}</p>}
+          </div>
+          {s.intro?.map((h) => <p class="prose" set:html={h} />)}
+          {(s.groups ?? (s.items ? [{ label: '', items: s.items }] : [])).map((g) => {
+            const entries = s.style === 'list' ? (
               <ul class="cv-list">
                 {g.items.map((e) => <li set:html={e.html} />)}
               </ul>
@@ -53,12 +70,15 @@ if (!mirrors(cv.sections, cvKo.sections)) {
                   </div>
                 </div>
               ))
-            )}
-          </Fragment>
-        ))}
-        {s.outro && <p class="prose outro small muted" set:html={s.outro} />}
-      </section>
-    ))}
+            );
+            // A labelled group is one block, so that on a wide screen its label can sit on the
+            // date track beside its entries.
+            return g.label ? <div class="cv-group"><h3 class="cv-sub">{g.label}</h3>{entries}</div> : entries;
+          })}
+          {s.outro && <p class="prose outro small muted" set:html={s.outro} />}
+        </section>
+      );
+    })}
 
     <p class="small muted pdf-note no-print">{cvKo.pdfNote} <a href="/files/mohd-bilal-cv.pdf" download lang="en">mohd-bilal-cv.pdf</a></p>
   </div>
@@ -70,15 +90,16 @@ if (!mirrors(cv.sections, cvKo.sections)) {
   .contact .nat { font-family: var(--f-ui); letter-spacing: 0; }
   .contact a { color: var(--muted); }
   .contact a:hover { color: var(--accent); }
-  /* The ruled section, its title column and the sticky title are .rec in base.css. Running text
-     in a section keeps the 68ch measure; entries run the width of the entries column. */
+  /* The ruled section, its title column, the sticky title block and the two tracks of the
+     entries column (--rec-date, --rec-gap) are .rec in base.css. Running text in a section keeps
+     the 68ch measure; entries run to the edge of the entries column. */
   .cv-section > p { max-width: 68ch; }
   /* Korean text breaks between words, never inside one (as on the Korean summaries elsewhere
      on the site); a token longer than the line may still break. */
   .cv-head, .cv-section { word-break: keep-all; overflow-wrap: anywhere; }
   .cv-section .cv-sub { margin: 0 0 var(--s-2); font-size: 1rem; font-weight: 600; }
-  .cv-section .cv-sub ~ .cv-sub { margin-top: var(--s-3); }
-  .cv-item { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--s-3); margin-bottom: var(--s-3); max-width: var(--w-wide); }
+  .cv-group ~ .cv-group .cv-sub { margin-top: var(--s-3); }
+  .cv-item { display: grid; grid-template-columns: var(--rec-date) minmax(0, 1fr); gap: 0 var(--rec-gap); margin-bottom: var(--s-3); max-width: var(--w-wide); }
   .cv-item.no-when { grid-template-columns: minmax(0, 1fr); }
   /* Korean dates break between words, never inside one ("8월" stays whole). */
   .cv-when { padding-top: 0.2rem; word-break: keep-all; }
@@ -97,13 +118,25 @@ if (!mirrors(cv.sections, cvKo.sections)) {
     .cv-head .contact { grid-column: 2; grid-row: 2; margin: 0 0 12px; text-align: right; }
     .cv-head :global(.btn-row) { grid-column: 2; grid-row: 3; margin: 0; justify-content: flex-end; }
   }
+  @media screen and (min-width: 1200px) {
+    /* Wide screens: whatever is text starts on the text track. The label of a group sits on the
+       date track beside its entries, and a list hangs its bullets in the gutter. */
+    .cv-group { display: grid; grid-template-columns: var(--rec-date) minmax(0, 1fr); column-gap: var(--rec-gap); }
+    .cv-group > * { grid-column: 2; }
+    .cv-group > .cv-sub { grid-column: 1; grid-row: 1 / span 40; margin: 0; }
+    .cv-group ~ .cv-group .cv-sub { margin-top: 0; }
+    .cv-group ~ .cv-group { margin-top: var(--s-1); }
+    /* Inside a group the label holds the date track, so a dated entry there stacks. */
+    .cv-group > .cv-item { grid-template-columns: minmax(0, 1fr); }
+    .cv-list { padding-left: 0; }
+    .cv-section > .cv-list { margin-left: calc(var(--rec-date) + var(--rec-gap)); }
+  }
   @media (max-width: 640px) {
     .cv-item { grid-template-columns: minmax(0, 1fr); }
     .cv-when { margin-bottom: 0.2rem; }
   }
   @media print {
     .cv-section { break-inside: avoid-page; margin-top: 1.2rem; }
-    .cv-section > h2 { position: static; }
     .cv-section > p { max-width: none; }
     .cv-item, .cv-list li { break-inside: avoid; }
   }

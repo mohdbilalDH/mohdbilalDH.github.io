@@ -18,6 +18,15 @@ const talks = years.flatMap((y) => presentations.filter((p) => p.year === y).map
   title: p.title,
   venue: `${p.venue}${p.place ? `, ${p.place}` : ''}, ${p.when}.`,
 })));
+// The line under a section title: how many entries, and the years they span, both counted from
+// the list the section prints. A list that carries no year gets no line.
+const noteOf = (list: { year?: number }[]): string | null => {
+  const ys = list.flatMap((e) => (typeof e.year === 'number' ? [e.year] : []));
+  if (!ys.length) return null;
+  const from = Math.min(...ys);
+  const to = Math.max(...ys);
+  return `${list.length} ${list.length === 1 ? 'entry' : 'entries'} · ${from === to ? from : `${from}–${to}`}`;
+};
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
@@ -55,28 +64,39 @@ const jsonld = {
     <div class="wrap">
       {inPrint.length > 0 && (
         <section class="rec">
-          <h2>Journal articles</h2>
+          <div class="rec-head">
+            <h2>Journal articles</h2>
+            {noteOf(inPrint) && <p class="rec-note mono muted">{noteOf(inPrint)}</p>}
+          </div>
           <PubList items={inPrint.map((a) => ({ when: String(a.year), title: a.title, venue: venueLine(a) }))} />
         </section>
       )}
 
       {forthcoming.length > 0 && (
         <section class="rec">
-          <h2>Forthcoming</h2>
+          <div class="rec-head">
+            <h2>Forthcoming</h2>
+            {noteOf(forthcoming) && <p class="rec-note mono muted">{noteOf(forthcoming)}</p>}
+          </div>
           <PubList items={forthcoming.map((a) => ({ when: String(a.year), title: a.title, venue: venueLine(a), meta: a.note }))} />
         </section>
       )}
 
       {underReview.length > 0 && (
         <section class="rec">
-          <h2>Under review</h2>
+          <div class="rec-head">
+            <h2>Under review</h2>
+          </div>
           <PubList items={underReview.map((a) => ({ title: a.title, venue: `<em>${a.venue}</em>, ${a.note}.` }))} />
         </section>
       )}
 
       {talks.length > 0 && (
         <section class="rec">
-          <h2>Conference presentations</h2>
+          <div class="rec-head">
+            <h2>Conference presentations</h2>
+            {noteOf(presentations) && <p class="rec-note mono muted">{noteOf(presentations)}</p>}
+          </div>
           <PubList items={talks} />
         </section>
       )}
