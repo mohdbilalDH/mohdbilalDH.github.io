@@ -38,10 +38,31 @@ const nav = [
       // On a phone the section menu scrolls sideways; bring the current section into view.
       const n = document.querySelector<HTMLElement>('.jh-bar nav');
       const a = n?.querySelector<HTMLElement>('[aria-current]');
-      if (n && a) requestAnimationFrame(() => {
-        if (n.scrollWidth > n.clientWidth)
-          n.scrollLeft += a.getBoundingClientRect().left - n.getBoundingClientRect().left - (n.clientWidth - a.offsetWidth) / 2;
-      });
+      if (n) {
+        // How much of the link row is hidden beyond each edge. The stylesheet fades an edge by that much, 40px
+        // at most, so an edge with nothing beyond it is not faded and the current link never sits under a fade.
+        const edges = () => {
+          const hidden = n.scrollWidth - n.clientWidth;
+          n.style.setProperty('--jh-more-start', `${Math.round(n.scrollLeft)}px`);
+          n.style.setProperty('--jh-more-end', `${Math.max(0, Math.round(hidden - n.scrollLeft))}px`);
+        };
+        // Until the reader moves the row, it follows the current link: the row grows when the web font
+        // arrives and when the phone is turned, and the link is brought back to the middle each time.
+        let follow = true;
+        const place = () => {
+          if (follow && a && n.scrollWidth > n.clientWidth)
+            n.scrollLeft += a.getBoundingClientRect().left - n.getBoundingClientRect().left - (n.clientWidth - a.offsetWidth) / 2;
+          edges();
+        };
+        for (const type of ['pointerdown', 'touchstart', 'wheel', 'focusin'])
+          n.addEventListener(type, () => { follow = false; }, { passive: true, once: true });
+        n.dataset.edges = '';
+        n.addEventListener('scroll', edges, { passive: true });
+        const ro = new ResizeObserver(place);
+        ro.observe(n);
+        if (n.firstElementChild) ro.observe(n.firstElementChild);
+        requestAnimationFrame(place);
+      }
     </script>
     <slot />
     <footer class="jh-foot">

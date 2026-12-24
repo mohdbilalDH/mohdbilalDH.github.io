@@ -1,5 +1,6 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
+import FigKit from '../../../components/FigKit.astro';
 import { items, items2, versions, SHOW_ISSUE2_TEXT, slug, plain, pagesOf, kindLabel } from '../../../lib/jh';
 import en from '../../../data/jh/titles-en.json';
 
@@ -10,16 +11,22 @@ const rows2 = SHOW_ISSUE2_TEXT ? items2.filter((i) => i.kind === 'item') : [];
 const texts = items.filter((i) => i.kind === 'item');
 const chars = items.reduce((n, i) => n + i.chars, 0);
 // One cell per scanned page, coloured by what the page mostly carries.
-const cellOf = new Map<number, { cls: string; id: string; label: string }>();
+const cellOf = new Map<number, { cls: string; id: string; label: string; en: string; printed: string | null; span: string }>();
 for (const i of items) for (const b of i.blocks) if (!cellOf.has(b.scan))
-  cellOf.set(b.scan, { cls: i.kind === 'item' ? (i.captions.length && b.scan === i.start ? 'portrait' : 'text') : i.kind === 'supplement' || i.subkind === 'ad' ? 'ad' : 'front', id: i.id, label: plain(i.title || kindLabel(i)) });
+  cellOf.set(b.scan, { cls: i.kind === 'item' ? (i.captions.length && b.scan === i.start ? 'portrait' : 'text') : i.kind === 'supplement' || i.subkind === 'ad' ? 'ad' : 'front', id: i.id, label: plain(i.title || kindLabel(i)),
+    en: E[i.id]?.en ?? kindLabel(i), printed: b.printed, span: `${i.start}–${i.end}` });
 const cells = [...cellOf].sort((a, b) => a[0] - b[0]);
+// The other squares of the same text: they light together, so a reader sees how far a text runs. They are lit on
+// their list items (the square in hand is lit on its link), so the two can be drawn apart.
+const mates = (scan: number, id: string) => cells.filter(([n, v]) => v.id === id && n !== scan).map(([n]) => `pgl-${n}`).join(' ') || undefined;
 const tally = (c: string) => cells.filter(([, v]) => v.cls === c).length;
+// The kind of a page in words, as the key under the strip gives it: the readout of a square says it too.
+const KIND_WORDS: Record<string, string> = { text: 'text', portrait: 'text opening with a captioned portrait', ad: 'advertising', front: 'cover, contents, notices, colophon' };
 const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
 ---
 <Janghan
   title="Read 長恨, issue 1 (January 1927)"
-  description="The first issue of the kisaeng magazine 長恨, newly transcribed from the 1927 pages: 54 texts and every advertisement and notice, each with its printed byline and reading doubts."
+  description="The first issue of the kisaeng magazine 長恨, transcribed from the 1927 pages: 54 texts and every advertisement and notice, with printed bylines and reading doubts."
   section="read"
 >
   <header class="jh-head">
@@ -47,11 +54,18 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
 
   <section class="jh-band" aria-labelledby="strip-h">
     <div class="wrap">
-      <figure class="strip">
+      <FigKit />
+      <figure class="strip fk" id="strip" data-fk="rove" data-fk-cols="auto" data-fk-json="src/data/jh/items.json">
         <h2 id="strip-h">The issue, page by page</h2>
-        <ol class="strip__cells">
-          {cells.map(([scan, c]) => <li><a class={`strip__c strip__c--${c.cls}`} href={`/janghan/read/${slug(c.id)}/`} title={`Scan ${scan}: ${c.label}`}><span class="sr-only">Scan {scan}: {c.label}</span></a></li>)}
+        <ol class="strip__cells fk-plot" aria-labelledby="strip-h">
+          {cells.map(([scan, c]) => (
+            <li id={`pgl-${scan}`}><a class={`strip__c strip__c--${c.cls}`} href={`/janghan/read/${slug(c.id)}/`} id={`pg-${scan}`} data-fk-with={mates(scan, c.id)}
+              data-tip={c.label} data-tip-v={c.en === c.label ? undefined : c.en} data-tip-at="below"
+              data-tip-n={`Scan ${scan}${c.printed ? `, p. ${c.printed}` : ''} · ${KIND_WORDS[c.cls]}`}
+              data-key={`jh01[id=${c.id}].{start,end}`} data-v={c.span}><span class="sr-only">Scan {scan}: {c.label}</span></a></li>
+          ))}
         </ol>
+        <p class="fk-hint jh-note" hidden>Point at a square or tap it to read what is on that page; the other pages of the same text are outlined with it. The arrow keys move from page to page; Enter, or a second tap, opens the text.</p>
         <figcaption class="jh-note">
           {cells.length} scanned pages in printed order, left to right. Each square opens the text that starts or runs on that page.
           <span class="strip__k strip__c--text"></span> text ({tally('text')})
@@ -76,7 +90,7 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
         </div>
         <p class="jh-note" id="count" aria-live="polite">{items.length} records</p>
       </div>
-      <ol class="jh-ledger" id="ledger">
+      <ol class="jh-ledger jh-ledger--wide" id="ledger" style="--jh-row-meta: 9rem">
         {items.map((i) => (
           <li data-id={i.id} data-kind={i.kind === 'item' ? 'item' : 'para'} data-text={`${plain(i.title)} ${plain(i.byline ?? '')} ${E[i.id]?.en ?? ''} ${kindLabel(i)}`.toLowerCase()}>
             <a class="jh-row" href={`/janghan/read/${slug(i.id)}/`}>
@@ -86,7 +100,7 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
                 <small>{E[i.id]?.en ?? kindLabel(i)}</small>
               </span>
               <span class="jh-row__m">
-                {i.byline ? <span lang="ko">{plain(i.byline)}</span> : i.kind === 'item' ? 'unsigned' : kindLabel(i)}
+                {i.byline ? <span lang="ko">{plain(i.byline)}</span> : i.kind === 'item' ? 'unsigned' : E[i.id]?.en ? kindLabel(i) : ''}
               </span>
             </a>
             <p class="hit jh-note" lang="ko" hidden></p>
@@ -127,21 +141,72 @@ const doubt = items.reduce((n, i) => n + i.uncertain + i.illegible, 0);
 
 <style>
   .strip { margin: 0; }
-  .strip h2 { margin-bottom: 20px; }
   .strip__cells { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: 4px; }
   .strip__cells li { margin: 0; }
   .strip__c { display: block; aspect-ratio: 2 / 3; min-height: 24px; border: 1px solid var(--jh-ink); }
   .strip__k { display: inline-block; width: 12px; height: 16px; border: 1px solid var(--jh-ink); vertical-align: -3px; margin-left: 10px; }
+  /* A kind is told by its mark as well as by its colour: text is the plain square, a page that opens with a portrait
+     carries an oval, an advertising page a diagonal, and the cover, contents, notices and colophon a band at the
+     head. The swatches of the key are the same four classes, so they carry the same marks. */
   .strip__c--text { background: var(--jh-leaf); }
-  .strip__c--portrait { background: var(--jh-indigo); }
-  .strip__c--ad { background: var(--jh-vermilion); }
-  .strip__c--front { background: var(--jh-rule); }
-  .strip__c:hover, .strip__c:focus-visible { outline: 3px solid var(--jh-vermilion-ink); outline-offset: 1px; }
-  .jh-tools { display: grid; gap: 10px; margin-bottom: 28px; }
+  .strip__c--portrait { background: radial-gradient(ellipse 30% 26% at 50% 50%, var(--jh-leaf) 0 calc(100% - 1px), transparent 100%) var(--jh-indigo); }
+  .strip__c--ad { background: linear-gradient(to bottom right, transparent calc(50% - 1.75px), var(--jh-leaf) calc(50% - 1.25px) calc(50% + 1.25px), transparent calc(50% + 1.75px)) var(--jh-vermilion); }
+  .strip__c--front { background: linear-gradient(var(--jh-ink) 0 22%, transparent 22%) var(--jh-rule); }
+  /* the kit's plot is a scroller by default; this grid wraps, and a scroller would clip the outline of a square */
+  .strip__cells.fk-plot { overflow: visible; }
+  .strip__c:hover, .strip__c:focus-visible { outline: 4px solid var(--jh-vermilion-ink); outline-offset: 1px; position: relative; z-index: 2; }
+  .jh-tools { display: grid; gap: 10px; margin-bottom: var(--jh-stack); }
+  .jh-tools > * { margin: 0; }
+  /* wide: the box, the three filters and the count share one line under the label */
+  @media (min-width: 1000px) {
+    .jh-tools { grid-template-columns: minmax(0, 420px) auto minmax(0, 1fr); column-gap: 24px; align-items: center; }
+    .jh-tools label { grid-column: 1 / -1; }
+    .jh-tools #count { justify-self: end; }
+  }
   .jh-tools .jh-note { margin: 0; }
   .jh-ledger li[hidden] { display: none; }
   .hit mark { background: var(--jh-paper-deep); color: inherit; font-weight: 700; text-decoration: underline 2px var(--jh-vermilion); text-underline-offset: 3px; }
   .hit { margin: -6px 0 12px; padding-left: 12px; border-left: 3px solid var(--jh-vermilion); font-family: var(--f-jh-han); font-size: 15px; }
+</style>
+<style is:global>
+  /* States the figure kit writes at run time. The strip is read by colour, so the squares not in hand keep
+     theirs: the square in hand and the other pages of the same text are outlined instead. The square in hand
+     has the heavy frame; the other pages of its text have a light one, so the eye, and a reader who moves with
+     the keys, can tell which of them is in hand. */
+  #strip.fk-active [data-tip]:not(.fk-on) { opacity: 1; }
+  #strip li.fk-on { outline: none; }
+  #strip li.fk-on > .strip__c { outline: 2px solid var(--jh-vermilion-ink); outline-offset: 1px; position: relative; z-index: 1; }
+  #strip li > .strip__c.fk-on { outline: 4px solid var(--jh-vermilion-ink); outline-offset: 1px; position: relative; z-index: 2; }
+  /* From 641px the readout stands in the page flow, in a cell of its own beside the hint, so it never lies over the
+     squares it is about (under that width the kit already sets it as a block under the strip). */
+  /* a readout pinned by a finger gains a line, "Open the record": where a finger can reach, the row is held open for it too */
+  @media (any-pointer: coarse) { #strip { --pin: 1.75rem; } }
+  @media (min-width: 641px) {
+    #strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 32px; }
+    #strip > * { grid-column: 1 / -1; }
+    #strip > h2 { grid-row: 1; }
+    #strip > .strip__cells { grid-row: 2; }
+    /* the hint holds the row open to the height of the tallest readout, so nothing below moves when one appears */
+    #strip > .fk-hint { grid-column: 1; grid-row: 3; min-height: calc(8.25rem + var(--pin, 0rem)); }
+    #strip > .fk-tip { position: static; grid-column: 2; grid-row: 3; align-self: start; justify-self: start; margin: 0 0 16px; max-width: min(32rem, calc(100% - 4px)); }
+    #strip > figcaption { grid-row: 4; }
+    /* Previous and Next, which the kit sets by a readout pinned with a finger, take the hint's place while they
+       show, so nothing below moves. */
+    @supports selector(:has(*)) {
+      #strip > .fk-steps { position: static; grid-column: 1; grid-row: 3; align-self: start; margin: 0; }
+      #strip:has(> .fk-steps:not([hidden])) > .fk-hint { visibility: hidden; }
+    }
+  }
+  @media (min-width: 768px) { #strip > .fk-hint { min-height: calc(7rem + var(--pin, 0rem)); } }
+  @media (min-width: 900px) {
+    #strip > .fk-hint { min-height: calc(6.375rem + var(--pin, 0rem)); }
+    #strip > .fk-tip { display: grid; grid-template-columns: fit-content(72%) minmax(0, 1fr); column-gap: 16px; max-width: calc(100% - 4px); }
+    #strip > .fk-tip[hidden] { display: none; }
+    #strip > .fk-tip > * { grid-column: 1; }
+    #strip > .fk-tip > .fk-tip-n { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 0 0 0 16px; border-top: 0; border-left: 1px solid var(--jh-rule); }
+  }
+  @media (min-width: 1000px) { #strip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--jh-gutter); } }
+  @media (min-width: 1280px) { #strip > .fk-hint { min-height: calc(5.125rem + var(--pin, 0rem)); } }
 </style>
 
 <script>

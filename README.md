@@ -74,7 +74,6 @@ errors on every route.
 
 ```bash
 npm run romanise       # apply the McCune-Reischauer display layer to the JSON copies in src/data and public/data
-npm run art            # public/art/*.png card backgrounds, rendered from the site's own figures
 npm run og          # public/og.png
 npm run build && npm run cv:pdf && npm run build    # public/files/mohd-bilal-cv.pdf
 ```
@@ -94,7 +93,11 @@ mappings are listed explicitly in `scripts/romanise.mjs` so every change is revi
   `python3 scripts/build_edition.py --site ../website` in the 장한 repository. Never edit by hand.
 - `src/data/presentations.json` — conference presentations.
 - `src/data/{site,projects,publications,cv}.ts` — typed site content (identity and nav, project
-  cards with category, year label, art and overlay, articles with status, CV entries).
+  cards with category, kind, dates, status, scope line and three counts, articles with status, CV
+  entries). The plate at the head of each project card is not an image file: it is drawn at build
+  time from the project's own data by a component in `src/components/cards/` (the print series, the
+  event register, the programme editions, the 43 mediators; for 長恨 the two museum cover
+  photographs, whole). A changed data file changes the plate at the next build.
 - `src/pages/janghan/` — the 長恨 1927 edition (layout `Janghan.astro`, styles `janghan.css`, data
   access `src/lib/jh.ts`). `public/janghan/` now holds only the two museum cover photographs, the
   data downloads, and redirect stubs for the 170 URLs of the retired edition

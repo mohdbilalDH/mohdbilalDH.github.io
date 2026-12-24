@@ -1,5 +1,6 @@
 ---
 import Janghan from '../../../layouts/Janghan.astro';
+import FigKit from '../../../components/FigKit.astro';
 import { people, personName, personById, GRADE } from '../../../lib/jh';
 
 const order = ['DOCUMENTED', 'PROBABLE', 'POSSIBLE', 'UNIDENTIFIED'];
@@ -9,24 +10,73 @@ const seen = new Set<string>();
 const ties = people.flatMap((p) => p.relations.map((r) => ({ a: p, b: personById.get(r.to), ...r })))
   .filter((t) => t.b && !seen.has([t.a.id, t.b!.id].sort().join()) && seen.add([t.a.id, t.b!.id].sort().join()));
 
-// Diagram of the same ties: each connected group on its own ring, groups side by side. Laid out at build time.
+// Diagram of the same ties: each connected group on its own ring. Laid out at build time, twice: the groups side
+// by side for a wide page, and stacked for a phone, which then shows every group without a sideways scroll.
 const parent = new Map<string, string>();
 const find = (a: string): string => (parent.get(a) === a || !parent.has(a) ? (parent.set(a, a), a) : (parent.set(a, find(parent.get(a)!)), parent.get(a)!));
 ties.forEach((t) => parent.set(find(t.a.id), find(t.b!.id)));
 const groupsOf = new Map<string, string[]>();
 [...parent.keys()].forEach((id) => groupsOf.set(find(id), [...(groupsOf.get(find(id)) ?? []), id]));
 const comps = [...groupsOf.values()].sort((a, b) => b.length - a.length);
-const pos = new Map<string, [number, number]>();
-let cursor = 0;
-const NW = 1200;
-const radii = comps.map((c) => (c.length <= 2 ? 70 : 60 + c.length * 16));
-const total = radii.reduce((n, r) => n + 2 * r + 150, 0);
-const NH = Math.max(...radii) * 2 + 150;
-comps.forEach((c, ci) => {
-  const r = radii[ci], cxm = ((cursor + r + 75) / total) * NW * (total / NW);
-  c.forEach((id, i) => { const a = (i / c.length) * 2 * Math.PI - Math.PI / 2; pos.set(id, [cxm + r * Math.cos(a), NH / 2 + (c.length === 2 ? 0 : r * Math.sin(a)) + (c.length === 2 ? (i ? 50 : -50) : 0)]); });
-  cursor += 2 * r + 150;
+const radiusOf = (c: string[]) => (c.length === 2 ? 70 : 60 + c.length * 16);
+const labelOf = (id: string) => personName(personById.get(id)!).split(' (')[0];
+// Names are set at 17 units: a hanja or hangul character is 17 wide, a space or a stroke about 7.
+const widthOf = (s: string) => [...s].reduce((n, ch) => n + (ch.charCodeAt(0) > 0x2e7f ? 17 : 7), 0);
+interface NodeAt { id: string; x: number; y: number; lx: number; ly: number; anchor: string; hit: number[] }
+function layout(rows: string[][][], fixedW: number, gap: number) {
+  const nodes: NodeAt[] = [];
+  let top = 0, width = 0;
+  for (const row of rows) {
+    const slots = row.map((c) => (fixedW ? fixedW / row.length : 2 * radiusOf(c) + 150));
+    const mine: NodeAt[] = [];
+    let left = 0;
+    row.forEach((c, ci) => {
+      const r = radiusOf(c), cx = left + slots[ci] / 2, pair = c.length === 2;
+      c.forEach((id, i) => {
+        const a = (i / c.length) * 2 * Math.PI - Math.PI / 2;
+        const x = pair ? cx : cx + r * Math.cos(a), y = pair ? (i ? 50 : -50) : r * Math.sin(a);
+        // The name stands outside its ring, clear of the lines: above or below the circle, or beside it.
+        const side = pair ? 0 : Math.cos(a), up = pair ? i === 0 : Math.sin(a) < 0;
+        const anchor = Math.abs(side) > 0.5 ? (side > 0 ? 'start' : 'end') : 'middle';
+        const lx = anchor === 'middle' ? x : anchor === 'start' ? x + 18 : x - 18;
+        const ly = anchor === 'middle' ? (up ? y - 18 : y + 33) : y + 6;
+        const w = widthOf(labelOf(id));
+        const x0 = Math.min(x - 13, anchor === 'middle' ? lx - w / 2 : anchor === 'start' ? lx : lx - w);
+        const x1 = Math.max(x + 13, anchor === 'middle' ? lx + w / 2 : anchor === 'start' ? lx + w : lx);
+        const y0 = Math.min(y - 13, ly - 17), y1 = Math.max(y + 13, ly + 5);
+        mine.push({ id, x, y, lx, ly, anchor, hit: [x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4] });
+      });
+      left += slots[ci];
+    });
+    // The row is as tall as what is drawn in it, and the rings of one row share a centre line.
+    const lo = Math.min(...mine.map((n) => n.hit[1])), hi = Math.max(...mine.map((n) => n.hit[1] + n.hit[3]));
+    const dy = top + gap / 2 - lo;
+    mine.forEach((n) => { n.y += dy; n.ly += dy; n.hit[1] += dy; });
+    nodes.push(...mine);
+    width = Math.max(width, left);
+    top += hi - lo + gap;
+  }
+  return { nodes, at: new Map(nodes.map((n) => [n.id, n])), W: fixedW || width, H: top };
+}
+const rings = comps.filter((c) => c.length > 2), pairs = comps.filter((c) => c.length === 2);
+const wide = layout([comps], 0, 70);
+const narrow = layout(
+  [...rings.map((c) => [c]), ...Array.from({ length: Math.ceil(pairs.length / 2) }, (_, n) => pairs.slice(n * 2, n * 2 + 2))],
+  2 * (Math.max(...comps.map(radiusOf)) + 82), 44,
+);
+const drawings = [{ k: 'w', cls: 'fk-wide', L: wide }, { k: 'n', cls: 'fk-narrow', L: narrow }];
+// The area that takes a pointer or a finger is the name and its circle, widened about its centre to 72 drawing units
+// each way: 44px or more at the smallest scale either drawing is shown at (a 320px phone, a 901px page).
+const TAP = 72;
+const tapOf = (h: number[]) => { const dx = Math.max(0, TAP - h[2]) / 2, dy = Math.max(0, TAP - h[3]) / 2; return [h[0] - dx, h[1] - dy, h[2] + 2 * dx, h[3] + 2 * dy]; };
+
+// What the readout of a name says: who, how firmly identified, and each tie in the words of the record.
+const tiesOf = (id: string) => ties.map((t, n) => ({ t, n })).filter(({ t }) => t.a.id === id || t.b!.id === id).map(({ t, n }) => {
+  const other = t.a.id === id ? t.b! : t.a;
+  const own = personById.get(id)!.relations.find((r) => r.to === other.id) ?? t;
+  return { n, other: other.id, line: `${labelOf(other.id)}: ${own.type} · ${t.basis}` };
 });
+const withOf = (k: string, id: string) => tiesOf(id).flatMap((x) => [`${k}-tie-${x.n}`, `${k}-p-${x.other}`]).join(' ');
 ---
 <Janghan
   title="People of 長恨: names, and what can be shown about them"
@@ -61,7 +111,7 @@ comps.forEach((c, ci) => {
           <h2><span class="jh-ev" data-g={g.toLowerCase()}>{g.toLowerCase()}</span></h2>
           <p class="jh-note">{GRADE[g]}.</p>
         </div>
-        <ul class="jh-ledger">
+        <ul class="jh-ledger ppl">
           {list.map((p) => (
             <li>
               <a class="jh-row" href={`/janghan/people/${p.id}/`}>
@@ -78,7 +128,7 @@ comps.forEach((c, ci) => {
 
   <section class="jh-band jh-band--deep" id="ties">
     <div class="wrap">
-      <div class="ties-head">
+      <div class="jh-split ties-head">
         <h2>Ties between them</h2>
         <p class="jh-note">
           {ties.length} ties have any evidence. A filled mark is a tie a source states; a half mark is
@@ -86,24 +136,39 @@ comps.forEach((c, ci) => {
           network from who shares a page.
         </p>
       </div>
-      <figure class="net">
+      <FigKit />
+      <figure class="net fk" id="ties-fig" data-fk="rove" data-fk-json="src/data/jh/people.json">
         <p class="jh-note net__hint" aria-hidden="true">Swipe sideways to see every group →</p>
-        <div class="net__scroll" tabindex="0" role="group" aria-label="Diagram, scrollable">
-        <svg viewBox={`0 0 ${total} ${NH}`} style={`--net-min: ${Math.round(total * 0.85)}px`} role="group" aria-labelledby="net-t">
-          <title id="net-t">Diagram of the {ties.length} ties listed in the table below</title>
-          {ties.map((t) => { const [x1, y1] = pos.get(t.a.id)!, [x2, y2] = pos.get(t.b!.id)!; return (
-            <line x1={x1} y1={y1} x2={x2} y2={y2} class={t.basis === 'documented' ? 'net__e' : 'net__e net__e--inf'}><title>{t.type} ({t.basis})</title></line>
-          ); })}
-          {[...pos].map(([id, [px, py]]) => { const q = personById.get(id)!; return (
-            <a href={`/janghan/people/${id}/`}>
-              <circle cx={px} cy={py} r="9" class={`net__n net__n--${q.identification_grade.toLowerCase()}`} />
-              <text x={px} y={py - 16} text-anchor="middle" lang="ko">{personName(q).split(' (')[0]}</text>
-            </a>
-          ); })}
-        </svg>
+        <div class="net__scroll fk-plot">
+        {drawings.map(({ k, cls, L }) => (
+          <svg class={cls} viewBox={`0 0 ${L.W} ${L.H}`} style={`--net-min: ${Math.round(L.W * 0.85)}px; --net-max: ${L.W}px`} role="group" aria-labelledby={`net-t-${k}`}>
+            <title id={`net-t-${k}`}>Diagram of the {ties.length} ties listed in the table below</title>
+            {ties.map((t, n) => { const p1 = L.at.get(t.a.id)!, p2 = L.at.get(t.b!.id)!; return (
+              <line id={`${k}-tie-${n}`} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} class={t.basis === 'documented' ? 'net__e' : 'net__e net__e--inf'}
+                data-key={`[id=${t.a.id}].relations[to=${t.b!.id}].basis`} data-v={t.basis}><title>{t.type} ({t.basis})</title></line>
+            ); })}
+            {L.nodes.map((nd) => { const q = personById.get(nd.id)!, mine = tiesOf(nd.id), tap = tapOf(nd.hit); return (
+              <g id={`${k}-p-${nd.id}`}>
+                <a href={`/janghan/people/${nd.id}/`} data-tip={personName(q)} data-tip-v={`${q.name_mr}\n${GRADE[q.identification_grade]}`}
+                  data-tip-n={mine.map((x) => x.line).join('\n')} data-fk-with={withOf(k, nd.id)}
+                  data-key={`[id=${nd.id}].identification_grade`} data-v={q.identification_grade}>
+                  <title>{personName(q)}, {q.name_mr}. {GRADE[q.identification_grade]}. {mine.map((x) => x.line).join('; ')}</title>
+                  <circle cx={nd.x} cy={nd.y} r="9" class={`net__n net__n--${q.identification_grade.toLowerCase()}`} />
+                  <text x={nd.lx} y={nd.ly} text-anchor={nd.anchor} lang="ko">{labelOf(nd.id)}</text>
+                  <rect class="fk-hit" x={tap[0]} y={tap[1]} width={tap[2]} height={tap[3]} />
+                </a>
+              </g>
+            ); })}
+          </svg>
+        ))}
         </div>
+        <p class="fk-hint jh-note" hidden>Point at a name or tap it to read who it is and what ties it to the others; its ties stay drawn and the rest step back. The arrow keys move from name to name; Enter, or a second tap, opens the record.</p>
         <figcaption class="jh-note">
-          Solid line: a source states the tie. Broken line: inferred from two names in one list.
+          <svg class="net__k" viewBox="0 0 30 12" aria-hidden="true"><line x1="1" y1="6" x2="29" y2="6" class="net__e" /></svg>
+          Solid line: a source states the tie.
+          <svg class="net__k" viewBox="0 0 30 12" aria-hidden="true"><line x1="1" y1="6" x2="29" y2="6" class="net__e net__e--inf" /></svg>
+          Broken line: inferred from two names in one list.
+          <svg class="net__k net__k--dot" viewBox="0 0 14 12" aria-hidden="true"><circle cx="7" cy="6" r="4.5" class="net__n net__n--documented" /></svg>
           Filled circle: a person identified with documentation. Every name is a link. The table below gives the same ties in words.
         </figcaption>
       </figure>
@@ -124,21 +189,77 @@ comps.forEach((c, ci) => {
 </Janghan>
 
 <style>
-  .ties-head { max-width: 68ch; margin-bottom: 28px; }
-  .net { margin: 0 0 32px; }
+  /* From 641px a person's part in the magazine stands in a column of its own beside the name and is set
+     left, so a row is read across: set right, it stood a long way from a short name. */
+  @media (min-width: 641px) {
+    .jh-ledger.ppl a.jh-row { grid-template-columns: 5.5rem minmax(0, 2fr) minmax(0, 3fr); }
+    .ppl .jh-row__m { text-align: left; }
+  }
+  .ties-head { margin-bottom: var(--jh-stack); }
+  .ties-head .jh-note { margin: 0; max-width: 68ch; }
+  .net { margin: 0 0 var(--jh-stack); }
   .net__scroll { overflow-x: auto; }
-  .net svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .net__scroll .fk-wide { min-width: 760px; }
+  /* the stacked drawing of a phone is not blown up past its own size on a small tablet held upright */
+  .net__scroll .fk-narrow { max-width: var(--net-max); margin-inline: auto; }
   .net__hint { display: none; }
-  /* phone: width from the layout (--net-min, set inline) keeps labels about 15px; the reader swipes */
-  @media (max-width: 900px) { .net svg { min-width: var(--net-min); } .net__hint { display: block; margin: 0 0 8px; } }
+  /* between a phone and a wide page the side-by-side drawing keeps its names near 15px by taking a width from
+     its own layout (--net-min, set inline), and the reader swipes; the kit's own swipe line would say it twice */
+  @media (max-width: 900px) { .net__scroll .fk-wide { min-width: var(--net-min); } }
+  @media (min-width: 641px) and (max-width: 900px) { .net__hint { display: block; margin: 0 0 8px; } }
+  .net :global(.fk-swipe) { display: none; }
   .net__e { stroke: var(--jh-ink); stroke-width: 2; }
   .net__e--inf { stroke: var(--jh-doubt); stroke-dasharray: 6 6; }
   .net__n { fill: var(--jh-leaf); stroke: var(--jh-indigo); stroke-width: 2.5; }
   .net__n--documented { fill: var(--jh-indigo); }
-  .net text { font: 700 17px var(--f-jh-han); fill: var(--jh-ink); }
-  .net a:hover .net__n, .net a:focus .net__n { stroke: var(--jh-vermilion); stroke-width: 5; }
+  /* a halo in the band's own paper, so a tie drawn near a name does not strike it out */
+  .net text { font: 700 17px var(--f-jh-han); fill: var(--jh-ink); paint-order: stroke; stroke: var(--jh-paper-deep); stroke-width: 6px; stroke-linejoin: round; }
+  .net a:hover .net__n, .net a:focus .net__n { stroke: var(--jh-vermilion-ink); stroke-width: 5; }
+  .net__k { display: inline-block; width: 30px; height: 12px; vertical-align: -1px; margin: 0 4px 0 10px; }
+  .net__k--dot { width: 14px; }
+  .net figcaption .net__k:first-child { margin-left: 0; }
   .ties { width: 100%; border-collapse: collapse; font-size: 15px; }
   .ties th { text-align: left; font: 500 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jh-muted); padding: 0 12px 10px 0; border-bottom: 2px solid var(--jh-ink); }
   .ties td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--jh-rule); vertical-align: top; }
   @media (max-width: 640px) { .ties, .ties tbody, .ties tr, .ties td { display: block; } .ties thead { display: none; } .ties td { border: 0; padding: 2px 0; } .ties tr { padding: 12px 0; border-bottom: 1px solid var(--jh-rule); } }
+</style>
+<style is:global>
+  /* States the figure kit writes at run time: the name in hand, the names tied to it and those ties stay as
+     drawn; every other name and line steps back. A line keeps its own stroke, since the stroke says what the tie rests on. */
+  #ties-fig.fk-active g.fk-on > a[data-tip] { opacity: 1; }
+  #ties-fig.fk-active .fk-plot .net__e { opacity: 0.25; }
+  #ties-fig.fk-active .fk-plot .net__e.fk-on { opacity: 1; stroke: var(--jh-ink); stroke-width: 3.5px; vector-effect: none; }
+  #ties-fig.fk-active .fk-plot .net__e--inf.fk-on { stroke: var(--jh-doubt); }
+  #ties-fig g.fk-on .net__n { stroke: var(--jh-indigo); stroke-width: 2.5px; vector-effect: none; }
+  #ties-fig a.fk-on .net__n { stroke: var(--jh-vermilion-ink); stroke-width: 5px; vector-effect: none; }
+  #ties-fig .fk-tip-n { color: var(--jh-ink); }
+  /* From 641px the readout stands in the page flow, in a cell of its own beside the hint, so it never lies over the
+     names and ties it is about (under that width the kit already sets it as a block under the drawing). */
+  /* a readout pinned by a finger gains a line, "Open the record": where a finger can reach, the row is held open for it too */
+  @media (any-pointer: coarse) { #ties-fig { --pin: 1.75rem; } }
+  @media (min-width: 641px) {
+    #ties-fig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 32px; }
+    #ties-fig > * { grid-column: 1 / -1; }
+    #ties-fig > .net__hint { grid-row: 1; }
+    #ties-fig > .net__scroll { grid-row: 2; }
+    /* the hint holds the row open to the height of the tallest readout, so nothing below moves when one appears */
+    #ties-fig > .fk-hint { grid-column: 1; grid-row: 3; min-height: calc(11.625rem + var(--pin, 0rem)); }
+    #ties-fig > .fk-tip { position: static; grid-column: 2; grid-row: 3; align-self: start; justify-self: start; margin: 0 0 16px; max-width: min(32rem, calc(100% - 4px)); }
+    #ties-fig > figcaption { grid-row: 4; }
+    /* Previous and Next, which the kit sets by a readout pinned with a finger, take the hint's place while they
+       show, so nothing below moves. */
+    @supports selector(:has(*)) {
+      #ties-fig > .fk-steps { position: static; grid-column: 1; grid-row: 3; align-self: start; margin: 0; }
+      #ties-fig:has(> .fk-steps:not([hidden])) > .fk-hint { visibility: hidden; }
+    }
+  }
+  @media (min-width: 768px) { #ties-fig > .fk-hint { min-height: calc(9.25rem + var(--pin, 0rem)); } }
+  @media (min-width: 900px) {
+    #ties-fig > .fk-hint { min-height: calc(6.25rem + var(--pin, 0rem)); }
+    #ties-fig > .fk-tip { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); column-gap: 16px; max-width: calc(100% - 4px); }
+    #ties-fig > .fk-tip[hidden] { display: none; }
+    #ties-fig > .fk-tip > * { grid-column: 1; }
+    #ties-fig > .fk-tip > .fk-tip-n { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 0 0 0 16px; border-top: 0; border-left: 1px solid var(--jh-rule); }
+  }
+  @media (min-width: 1000px) { #ties-fig { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--jh-gutter); } }
 </style>

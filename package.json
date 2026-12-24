@@ -9,7 +9,6 @@
     "preview": "astro preview",
     "cv:pdf": "node scripts/make-cv-pdf.mjs",
     "og": "node scripts/make-og.mjs",
-    "art": "node scripts/make-card-art.mjs",
     "romanise": "node scripts/romanise.mjs",
     "hallyu-events:views": "node scripts/hallyu-events-views.mjs",
     "kcci:views": "node scripts/kcci-views.mjs"

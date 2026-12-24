@@ -32,25 +32,67 @@ const crumbs = {
 <style is:global>
   /* Project pages are long and are browsed rather than read straight through, so each major
      section opens on a rule. Scoped to this layout: other pages keep their plain spacing. */
-  main .section { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--hairline); }
-  main .section.flush { margin-top: 32px; padding-top: 0; border-top: 0; }
-  main .section > h2 { margin-top: 0; }
-  main .section h3 { margin-top: 44px; }
-  main .section h3:first-of-type { margin-top: 24px; }
-  /* "See the evidence" links tie a finding back to the figure that carries it. */
+  /* The rhythm, on the roles in tokens.css (they step down on phones by themselves):
+       section to section   --gap-section above the rule, --s-3 under it
+       heading to content   --gap-head (h2), --s-1 (h3)
+       block to block       --gap-block: prose, figure, table, note
+       sub-heading row      --gap-section below the block before it
+     Space is set above a block only, never below it, and the section is a grid at every width, so
+     the gaps add up the same way on a phone as beside the 5fr/7fr split and never stack into a
+     blank band. The class is doubled to outrank a component's own scoped margin. */
+  main .section { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: var(--gap-section); padding-top: var(--s-3); border-top: 1px solid var(--hairline); }
+  main .section.flush { margin-top: 0; padding-top: 0; border-top: 0; }
+  /* The closing facts block brings its own navy rule: the section does not draw a second one. */
+  main .section:has(> .facts) { padding-top: 0; border-top: 0; }
+  main .section.section > * { margin-top: var(--gap-block); margin-bottom: 0; }
+  main .section.section > h2 { margin-top: 0; margin-bottom: var(--gap-head); }
+  main .section.section > h3 { margin-top: var(--gap-section); margin-bottom: var(--s-1); }
+  main .section.section > :is(h2, h3) + *,
+  main .section.section > :is(h2, h3) + :is(script, link, style) + *,
+  main .section.section > :first-child { margin-top: 0; }
+  /* a note about a figure stays with its figure */
+  main .section.section > .fig + .ap { margin-top: var(--s-3); }
+  main .section.section > :is(.prose, .ap) > :first-child { margin-top: 0; }
+  main .section.section > :is(.prose, .ap, .measure) > :last-child,
+  main .section.section > .prose > :is(ul, ol):last-child > li:last-child { margin-bottom: 0; }
+  /* a fact sheet that ends its section, or sits on a note, does not rule off twice: the next rule closes it */
+  main .section > .measure:is(:last-child, :has(+ .ap)) > .factsheet > div:last-child { border-bottom: 0; padding-bottom: 0; }
+  /* A table of long text cells cannot keep its columns on a phone. With .reflow on its .tablewrap each row
+     becomes a block and each cell sits under its column's name (data-label), so nothing scrolls sideways. */
+  @media (max-width: 640px) {
+    main .tablewrap.reflow { overflow-x: visible; }
+    main .reflow :is(table, tbody, tr, th, td) { display: block; }
+    main .reflow thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    main .reflow tbody { border-top: var(--rule-w) solid var(--rule); }
+    main .reflow tbody tr { padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+    main .reflow tbody :is(th, td) { border: 0; padding: 0; }
+    main .reflow tbody [data-label] { margin-top: var(--s-1); }
+    main .reflow tbody [data-label]::before { content: attr(data-label); display: block;
+      font: 700 12px/1.4 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    main .reflow tbody :is(.mono, .num)[data-label] { display: flex; align-items: baseline; gap: var(--s-2); }
+  }
+  /* "See the evidence" links tie a finding back to the figure that carries it. The 44px target
+     overhangs its line by 10px each way, so the last line of the finding keeps the paragraph's leading. */
   main .backto { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px;
-    margin-top: 2px; font: 500 13.5px/1.4 var(--f-ui); }
+    margin-block: -10px; font: 500 13.5px/1.4 var(--f-ui); }
+  /* A note ends where the prose above it ends. Prose is capped at 68ch of its own type (base.css), and
+     the 0 of the prose face is 0.6em wide, so this is the same length written for the note's smaller type. */
+  main .section > .ap > :not(b) { max-width: calc(68 * 0.6 * var(--t-intro)); }
   @media (min-width: 1000px) {
-    main .section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 56px; }
+    main .section { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); }
     main .section > * { grid-column: 1 / -1; }
     main .section > :is(h2, h3):has(+ .prose) { grid-column: 1; }
     main .section > .prose { grid-column: 2; }
     /* numbered findings keep the same two columns: the claim on the left, its support beside it */
-    main .finds > li > .prose:has(> b + p) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 56px; max-width: none; }
+    main .finds > li > .prose:has(> b + p) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); max-width: none; }
     main .finds > li > .prose:has(> b + p) > b { grid-column: 1; grid-row: 1 / span 9; font: 700 1.125rem/1.4 var(--f-title); color: var(--heading); }
     main .finds > li > .prose:has(> b + p) > :not(b) { grid-column: 2; }
-    main .section > h3:has(+ .prose), main .section > h3:has(+ .prose) + .prose { margin-top: 44px; }
-    main .section > h3:first-of-type:has(+ .prose), main .section > h3:first-of-type:has(+ .prose) + .prose { margin-top: 24px; }
+    /* a note under a figure keeps the same two columns: its label on the left, its text in the prose column */
+    main .section > .ap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); }
+    main .section > .ap > b { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
+    main .section > .ap > :not(b) { grid-column: 2; }
+    /* a sub-heading and the prose beside it open on one line */
+    main .section.section > h3:has(+ .prose) + .prose { margin-top: var(--gap-section); }
+    main .section.section > h2 + h3:has(+ .prose) + .prose { margin-top: 0; }
   }
-  @media (max-width: 640px) { main .section { margin-top: 44px; padding-top: 22px; } }
 </style>

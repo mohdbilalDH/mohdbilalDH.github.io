@@ -12,14 +12,23 @@ const { sections } = Astro.props;
   </ul>
 </nav>
 <style>
-  .pnav { position: sticky; top: 0; z-index: 20; background: var(--ground); border-bottom: 1px solid var(--hairline); margin: 0 0 40px; }
+  /* Sits directly under the header's rule; the first block of the page follows --gap-block below. */
+  .pnav { position: sticky; top: 0; z-index: 20; background: var(--ground); border-bottom: 1px solid var(--hairline); margin: 0 0 var(--gap-block); }
   .pnav ul { display: flex; list-style: none; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
   .pnav ul::-webkit-scrollbar { display: none; }
   .pnav a { display: block; white-space: nowrap; padding: 14px 0 12px; font: 500 13px/1.4 var(--f-ui); color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; transition: color var(--ease), border-color var(--ease); }
   .pnav ul { column-gap: 28px; }
   .pnav a:hover { color: var(--navy); text-decoration: none; }
   .pnav a[aria-current='true'] { color: var(--navy); border-bottom-color: var(--yellow); }
-  @media (max-width: 640px) { .pnav a { padding: 12px 0 10px; font-size: 12.5px; } .pnav ul { column-gap: 22px; } }
+  /* On a phone the list scrolls sideways. Its right edge fades out, which says there is more to the right;
+     the end padding lets the last link scroll clear of the fade. The mask reads only the token's opacity. */
+  @media (max-width: 640px) {
+    /* 12 + 17.5 (line) + 12.5 + 2 (rule) = 44px: a full tap target, with the rule still on the link itself */
+    .pnav a { padding: 12px 0 12.5px; font-size: 12.5px; }
+    .pnav ul { column-gap: 22px; padding-right: var(--s-6);
+      -webkit-mask-image: linear-gradient(to right, var(--navy) calc(100% - var(--s-5)), transparent);
+      mask-image: linear-gradient(to right, var(--navy) calc(100% - var(--s-5)), transparent); }
+  }
   @media print { .pnav { display: none; } }
 </style>
 <script>
@@ -29,10 +38,24 @@ const { sections } = Astro.props;
   if (links.length && 'IntersectionObserver' in window) {
     const byId = new Map(links.map((a) => [a.dataset.target!, a]));
     const seen = new Set<string>();
+    const list = links[0].closest('ul');
+    let current: HTMLAnchorElement | undefined;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => (e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)));
       const first = links.find((a) => seen.has(a.dataset.target!));
       links.forEach((a) => (a === first ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      // Where the list scrolls sideways (phones), keep the current section's link in view. Only the list
+      // moves, and only when the current section changes, so it never fights the reader's own scrolling.
+      // Back above the first section, with the bar no longer stuck, the list returns to its start.
+      if (first !== current && list && list.scrollWidth > list.clientWidth) {
+        const box = list.getBoundingClientRect();
+        if (!first) { if (box.top > 0) list.scrollLeft = 0; }
+        else {
+          const at = first.getBoundingClientRect();
+          if (at.left < box.left + 20 || at.right > box.right - 48) list.scrollLeft += at.left - box.left - 20;
+        }
+      }
+      current = first;
     }, { rootMargin: '-15% 0px -70% 0px' });
     byId.forEach((_a, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
   }

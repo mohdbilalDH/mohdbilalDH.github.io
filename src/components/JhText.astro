@@ -58,7 +58,7 @@ const BOXED = ['ad', 'notice', 'colophon', 'toc', 'caption', 'folio-note', 'cove
     display: flex; gap: 12px; align-items: center; margin: 2.2em 0 1.2em; scroll-margin-top: 80px; }
   .jt-page::after { content: ''; flex: 1; border-top: 1px solid var(--jh-rule); order: 2; }
   .jt-page span { order: 3; color: var(--jh-muted); }
-  .jt-image, .jt-none { text-indent: 0 !important; font: italic 400 15px/1.6 var(--f-title); color: var(--jh-muted); }
+  .jt-image, .jt-none { text-indent: 0 !important; font: italic 400 15px/1.6 var(--f-title); color: var(--jh-muted); word-break: normal; overflow-wrap: break-word; }
   .jt :global(.jh-gloss) { font-size: 0.62em; color: var(--jh-muted); vertical-align: 0.5em; margin: 0 1px; }
 
   /* version picker: 40px pills, the site's toggle spec */

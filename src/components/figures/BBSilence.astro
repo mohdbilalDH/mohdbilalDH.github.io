@@ -2,95 +2,176 @@
 import FigureFrame from '../FigureFrame.astro';
 // The Chosŏn interruption, drawn with its denominator. An empty stretch of axis says only that
 // nobody looked; this figure shows what was looked at. Every mark is a record the project
-// examined and excluded under its stated criteria, placed at the date the record itself carries,
+// examined and excluded under its stated criteria, placed at the dates the record itself carries,
 // so a reader can see the bar being applied rather than take the zero on trust.
+//
+// On the figure kit (read mode). The window, the two carried events either side of it and the six
+// candidates are all read from timeline.json: the window is `meta.gaps[0]`, the candidates are the
+// EXCLUDE marks dated inside it, and the two ends are the carried events `meta.gaps[1]` names.
+// One drawing serves every width (a pinned test counts the svg): its lettering is sized in viewBox
+// units by the width of the plot, and below 460px each label drops under its own mark.
 import timeline from '../../data/timeline.json';
+import story from '../../data/story.json';
 
-type Mark = { id: string; label: string; start: number; end: number; scope: string; kind: string; lane: string; confidence: string };
-const marks = timeline.marks as Mark[];
+type Mark = { id: string; label: string; start: number; end: number; scope: string; kind: string; band: string; card: Record<string, string> };
+type Gap = { label: string; start: number; end: number; note: string };
+const marks = timeline.marks as unknown as Mark[];
+const [win, lull] = timeline.meta.gaps as Gap[];
+const TITLE = 'Five centuries in which every candidate examined failed the evidence bar';
 
 // Documented negatives whose dates fall wholly inside the window. Candidates without a safe date
 // are never placed on an axis, here or anywhere else on this site; they are listed in the register.
-const A = 1392, B = 1900;
+const A = win.start, B = win.end;
+const era = story.bands.find((b) => b.start === A && b.end === B);
+if (!era) throw new Error(`BBSilence: no era in story.json runs ${A}–${B}.`);
 const excluded = marks
   .filter((m) => m.scope === 'EXCLUDE' && m.start >= A && (m.end ?? m.start) <= B)
   .sort((a, b) => a.start - b.start);
+const carriedInside = marks.filter((m) => m.scope === 'CARRIED' && m.band === era.id).length;
 
-const LAST_BEFORE = { year: 1370, label: "Dhyānabhadra's relics enshrined at Hoeamsa" };
-const FIRST_AFTER = { year: 1981, label: 'A Korean Buddhist delegation to India' };
+// The carried events either side of the window. The two labels are the figure's own wording; the
+// years, the era colours and the record ids are the dataset's, and the build stops if they part.
+const events = marks.filter((m) => m.scope === 'CARRIED' && m.kind === 'event');
+const last = events.filter((m) => A > m.start).sort((a, b) => b.start - a.start)[0];
+const next = events.filter((m) => m.start > B).sort((a, b) => a.start - b.start)[0];
+if (last?.id !== 'EV-0017' || next?.id !== 'EV-0015' || last.start !== lull.start || next.start !== lull.end)
+  throw new Error('BBSilence: the carried events either side of the window have changed; check the two labels.');
+const LAST_BEFORE = { year: last.start, label: "Dhyānabhadra's relics enshrined at Hoeamsa" };
+const FIRST_AFTER = { year: next.start, label: 'A Korean Buddhist delegation to India' };
 const GAP = FIRST_AFTER.year - LAST_BEFORE.year;
-
-const Y0 = 1300, Y1 = 1990, X0 = 76, X1 = 926, AX = 150;
-const x = (y: number) => X0 + ((y - Y0) / (Y1 - Y0)) * (X1 - X0);
-const ticks = [1300, 1400, 1500, 1600, 1700, 1800, 1900];
 const KIND = { lifeline: 'person', text: 'text', travel: 'journey', institution: 'institution', event: 'event' } as Record<string, string>;
+const span = (m: Mark) => `${m.start}${m.end !== m.start ? `–${m.end}` : ''}`;
+const hue = (m: Mark) => `--${m.band.toLowerCase()}`;
+
+// Advance widths of the UI face at weight 600, in em, rounded up by group (measured in the browser).
+const ADV: [string, number][] = [[" ',.:·ijlī", 0.29], ['IJ()-', 0.33], ['frt?', 0.45], ['0123456789–acegksvxyzāEFLSTZ', 0.58], ['bdhnopquŏŭñABCKPRVXY', 0.66], ['DGHNOQU', 0.79], ['mwMW', 0.95], ['→⇄←', 1]];
+const em = (s: string) => [...s].reduce((w, ch) => w + (ADV.find(([set]) => set.includes(ch))?.[1] ?? 0.7), 0);
+const n1 = (v: number) => Math.round(v * 10) / 10;
+
+const W = 1000, X0 = 64, X1 = 962, Y0 = 1300, Y1 = 1990;
+const x = (y: number) => n1(X0 + ((y - Y0) / (Y1 - Y0)) * (X1 - X0));
+const ticks = [1300, 1400, 1500, 1600, 1700, 1800, 1900];
+// Rows are placed in em (see the style block). `a` is the drawing from 460px up, one line a record;
+// `b` is the phone's, where the label sits under its mark on two lines.
+const BAND = 2.6, MAX_A = 25, MAX_B = 50;
+const a = { strip: 1.6, kick: 4.3, title: 6.1, row0: 8.5, pitch: 2.2 }, b = { strip: 1.6, kick: 4.2, title: 5.8, row0: 8.0, pitch: 4.6 };
+const tail = (o: typeof a, under: number) => {
+  const axis = n1(o.row0 + (excluded.length - 1) * o.pitch + under);
+  return { ...o, axis, ticks: n1(axis + 1), gap: n1(axis + 2.7), em: n1(axis + 3.6) };
+};
+const LA = tail(a, 1.7), LB = tail(b, 4.2);
+const H = Math.ceil(Math.max(LA.em * MAX_A, LB.em * MAX_B)) + 2;
+
+const rows = excluded.map((m, i) => {
+  const person = m.kind === 'lifeline';
+  const xs = x(m.start), xe = x(m.end ?? m.start);
+  const right = W - xe >= xs; // the label goes to the side of the mark with more room
+  const kind = KIND[m.kind] ?? m.kind, meta = `${span(m)} · ${kind}`;
+  // the phone's two lines start (or end) at the mark: they must fit beside it at the largest type
+  const room = (right ? W - xs : xe) / MAX_B - 0.5;
+  if (Math.max(em(m.label), em(meta)) > room) throw new Error(`BBSilence: the label of ${m.id} does not fit the phone drawing.`);
+  if (em(m.label) + 0.7 + em(meta) + 1.2 > (right ? W - xe : xs) / MAX_A) throw new Error(`BBSilence: the label of ${m.id} does not fit beside its mark.`);
+  return {
+    m, person, xs, xe, right, meta, ya: n1(LA.row0 + i * LA.pitch), yb: n1(LB.row0 + i * LB.pitch),
+    key: person ? `marks[id=${m.id}].{start,end}` : `marks[id=${m.id}].start`, v: person ? `${m.start}–${m.end}` : m.start,
+    read: `${meta} · examined, excluded`,
+    note: `Reason recorded for ${m.id}: ${m.card.rationale}.${m.card.author ? ` Author: ${m.card.author}.` : ''}`,
+  };
+});
+const ends = [
+  { m: last, t: LAST_BEFORE, head: `${LAST_BEFORE.year} · last carried record` },
+  { m: next, t: FIRST_AFTER, head: `${FIRST_AFTER.year} · the next one` },
+].map((e) => ({ ...e, x: x(e.m.start), read: `${e.m.start} · ${KIND[e.m.kind]} · carried`, note: `Record ${e.m.id}: ${e.m.label}${e.m.end !== e.m.start ? ` (${span(e.m)})` : ''}.` }));
+const xa = x(A), xb = x(B), mid = n1((xa + xb) / 2);
+const pct = (v: number) => `${n1(v / 10)}%`;
+// 45° strokes in em, clipped to the window: the hatch keeps one spacing at every size
+const HP = 0.62, HH = BAND / 2;
+const hatch = Array.from({ length: Math.ceil((xb - xa) / 11 / HP) + 6 }, (_, i) => `M${n1((i - 5) * HP)} ${HH}l${BAND} ${-BAND}`).join('');
 ---
-<FigureFrame number="3 · The silence"
-  title={`Five centuries in which every candidate examined failed the evidence bar`} id="silence" wide>
+<FigureFrame kicker="Figure 4 · The silence" title={TITLE} id="silence" wide kit="read" json="src/data/timeline.json">
+  <ul class="sl-legend" aria-label="How the records are drawn">
+    <li><i class="sl-k sl-k--dot" aria-hidden="true"></i>carried</li>
+    <li><i class="sl-k sl-k--x" aria-hidden="true"></i>examined, excluded</li>
+    <li><i class="sl-k sl-k--life" aria-hidden="true"></i>a person's lifespan, drawn from the cross at the year of birth</li>
+  </ul>
 
-  <svg viewBox="0 0 1000 360" role="img"
-    aria-label={`Timeline from 1300 to 1990. A hatched band covers 1392 to 1900, labelled zero carried records. ${excluded.length} excluded candidates are marked inside it: ${excluded.map((m) => `${m.label}, ${m.start}`).join('; ')}. The last carried record before the band is ${LAST_BEFORE.year} and the first after it is ${FIRST_AFTER.year}.`}>
+  <div class="fk-plot" tabindex="0" role="group" aria-label="Chart. Arrow keys read each record; the same values are in the data table below.">
+    <div class="sl-ends">
+      <p class="sl-end" style={`margin-left: calc(${pct(ends[0].x)} - 7px)`}><b>{ends[0].head}</b><span>{ends[0].t.label}</span></p>
+      <p class="sl-end sl-end--r" style={`margin-right: calc(${pct(W - ends[1].x)} - 7px)`}><b>{ends[1].head}</b><span>{ends[1].t.label}</span></p>
+    </div>
+    <div role="img" aria-label={`Timeline from 1300 to 1990. A hatched band covers 1392 to 1900, labelled zero carried records. ${excluded.length} excluded candidates are marked inside it: ${excluded.map((m) => `${m.label}, ${m.start}`).join('; ')}. The last carried record before the band is ${LAST_BEFORE.year} and the first after it is ${FIRST_AFTER.year}.`}>
+      <svg class="sl" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+        data-x-domain={`${Y0},${Y1}`} data-x-range={`${X0},${X1}`} style={`--ema:${LA.em}; --emb:${LB.em}`}>
+        <defs><clipPath id="silence-clip"><rect x={xa} y="-2000" width={n1(xb - xa)} height="4000" /></clipPath></defs>
 
-    <defs>
-      <pattern id="voidhatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="8" height="8" fill="var(--ground)" />
-        <rect width="1.5" height="8" fill="var(--void)" />
-      </pattern>
-    </defs>
+        <g class="sl-row sl-fall" style={`--ya:${n1(LA.row0 - 1.1)}; --yb:${n1(LB.row0 - 1.1)}; --ha:${n1(LA.axis - LA.row0 + 1.1)}; --hb:${n1(LB.axis - LB.row0 + 1.1)}`}>
+          {ticks.filter((t) => Math.min(Math.abs(x(t) - xa), Math.abs(x(t) - xb)) > 16).map((t) => <line class="fk-grid sl-rule" x1={x(t)} y1="0" x2={x(t)} y2="1" />)}
+        </g>
+        <g class="sl-row sl-fall" style={`--ya:${LA.strip + BAND / 2}; --yb:${LB.strip + BAND / 2}; --ha:${n1(LA.axis - LA.strip - BAND / 2)}; --hb:${n1(LB.axis - LB.strip - BAND / 2)}`}>
+          <line class="sl-edge sl-rule" x1={xa} y1="0" x2={xa} y2="1" /><line class="sl-edge sl-rule" x1={xb} y1="0" x2={xb} y2="1" />
+        </g>
 
-    <rect x={x(A)} y={AX - 34} width={x(B) - x(A)} height="68" fill="url(#voidhatch)" stroke="var(--void)" stroke-width="1" />
-    <line x1={X0} y1={AX} x2={x(A)} y2={AX} stroke="var(--heading)" stroke-width="2" />
-    <line x1={x(B)} y1={AX} x2={X1} y2={AX} stroke="var(--heading)" stroke-width="2" />
-    <line x1={x(A)} y1={AX} x2={x(B)} y2={AX} stroke="var(--void)" stroke-width="2" stroke-dasharray="2 6" />
-
-    <text x={(x(A) + x(B)) / 2} y={AX - 48} text-anchor="middle" font-family="var(--f-title)" font-size="19" font-weight="700" fill="var(--heading)">
-      0 carried records, 1392–1900
-    </text>
-    <text x={(x(A) + x(B)) / 2} y={AX - 70} text-anchor="middle" font-family="var(--f-ui)" font-size="12.5" fill="var(--muted)">
-      CHOSŎN
-    </text>
-
-    <circle cx={x(LAST_BEFORE.year)} cy={AX} r="6" fill="var(--b2)" />
-    <text x={X0} y={AX - 58} font-family="var(--f-ui)" font-size="12" fill="var(--ink)">{LAST_BEFORE.year} · last carried record</text>
-    <text x={X0} y={AX - 44} font-family="var(--f-ui)" font-size="11" fill="var(--muted)">{LAST_BEFORE.label}</text>
-
-    <circle cx={x(FIRST_AFTER.year)} cy={AX} r="6" fill="var(--b6)" />
-    <text x={X1} y={AX - 58} text-anchor="end" font-family="var(--f-ui)" font-size="12" fill="var(--ink)">{FIRST_AFTER.year} · the next one</text>
-    <text x={X1} y={AX - 44} text-anchor="end" font-family="var(--f-ui)" font-size="11" fill="var(--muted)">{FIRST_AFTER.label}</text>
-
-    {excluded.map((m, i) => {
-      const cx = x(m.start);
-      // Labels sit in evenly spaced slots joined by leaders, so six marks clustered in one
-      // century cannot collide however the dates fall.
-      const sx = X0 + (i + 0.5) * ((X1 - X0) / excluded.length);
-      const ty = AX + 92;
-      return (
-        <>
-          <path d={`M ${cx} ${AX + 14} L ${cx} ${AX + 46} L ${sx} ${ty - 34} L ${sx} ${ty - 22}`}
-            fill="none" stroke="var(--muted)" stroke-width="0.9" />
-          <g stroke="var(--negative)" stroke-width="2">
-            <line x1={cx - 5} y1={AX - 5} x2={cx + 5} y2={AX + 5} />
-            <line x1={cx - 5} y1={AX + 5} x2={cx + 5} y2={AX - 5} />
+        <g class="sl-row" style={`--ya:${LA.strip}; --yb:${LB.strip}`}>
+          <line class="sl-ax" x1={X0} y1="0" x2={xa} y2="0" /><line class="sl-ax" x1={xb} y1="0" x2={X1} y2="0" />
+          <g data-tip={ends[0].t.label} data-tip-v={ends[0].read} data-tip-n={ends[0].note} data-key={`marks[id=${last.id}].start`} data-v={last.start}
+            transform={`translate(${ends[0].x} 0)`} style={`--fk-mark: var(${hue(last)})`}>
+            <title>{`${ends[0].t.label}: ${last.start}`}</title>
+            <circle class="sl-dot" data-fk-geom="at-x" r="1" />
+            <rect class="fk-hit sl-pt" x="-1" y="-1" width="2" height="2" />
           </g>
-          <text x={sx} y={ty - 8} text-anchor="middle" font-family="var(--f-body)" font-size="12.5" fill="var(--ink)">{m.label}</text>
-          <text x={sx} y={ty + 8} text-anchor="middle" font-family="var(--f-mono)" font-size="10.5" fill="var(--muted)">
-            {m.start} · {KIND[m.kind] ?? m.kind}
-          </text>
-          <text x={sx} y={ty + 22} text-anchor="middle" font-family="var(--f-ui)" font-size="10.5" fill="var(--negative)">
-            examined, excluded
-          </text>
-        </>
-      );
-    })}
+          <g data-tip={`Chosŏn, ${A}–${B}`} data-tip-v={`${carriedInside} carried records`} data-tip-n={win.note} data-key="meta.gaps[0].{start,end}" data-v={`${A}–${B}`}>
+            <title>{`Chosŏn, ${A}–${B}: ${carriedInside} carried records`}</title>
+            <rect class="sl-ground sl-s26" x={xa} y="-0.5" width={n1(xb - xa)} height="1" />
+            <g clip-path="url(#silence-clip)"><g class="sl-ems" style={`--tx:${xa}`}><path class="sl-hatch" d={hatch} /></g></g>
+            <path class="fk-m-void" d={`M${xa + 8} 0H${xb - 8}`} />
+            <rect class="sl-win sl-s26" data-fk-geom="span-x" x={xa} y="-0.5" width={n1(xb - xa)} height="1" />
+            <rect class="fk-hit sl-s26" x={xa} y="-0.5" width={n1(xb - xa)} height="1" />
+          </g>
+        </g>
+        <g class="sl-row" style={`--ya:${LA.kick}; --yb:${LB.kick}`}><text class="fk-tick sl-kick" x={mid} y="0" dy="0.36em" text-anchor="middle">CHOSŎN</text></g>
+        <g class="sl-row" style={`--ya:${LA.title}; --yb:${LB.title}`}><text class="sl-title" x={mid} y="0" dy="0.36em" text-anchor="middle">{carriedInside} carried records, {A}–{B}</text></g>
 
-    <line x1={X0} y1="300" x2={X1} y2="300" stroke="var(--hairline)" />
-    {ticks.map((t) => (
-      <text x={x(t)} y="318" text-anchor="middle" font-family="var(--f-mono)" font-size="11" fill="var(--muted)">{t}</text>
-    ))}
-    <text x={X0} y="344" font-family="var(--f-ui)" font-size="12.5" fill="var(--muted)">
-      {GAP} years between the last carried record and the next one
-    </text>
-  </svg>
+        {rows.map((r) => (
+          <g class="sl-row" style={`--ya:${r.ya}; --yb:${r.yb}`}>
+            <g data-tip={r.m.label} data-tip-v={r.read} data-tip-n={r.note} data-key={r.key} data-v={r.v}>
+              <title>{`${r.m.label}: ${r.meta}, examined, excluded`}</title>
+              <rect class="sl-band sl-hit" x="0" y="-0.5" width={W} height="1" />
+              {r.person && <rect class="sl-life" data-fk-geom="span-x" x={r.xs} y="-0.5" width={n1(r.xe - r.xs)} height="1" />}
+              <g transform={`translate(${r.xs} 0)`}><path class="sl-x" data-fk-geom={r.person ? undefined : 'at-x'} d="M-1 -1L1 1M-1 1L1 -1" /></g>
+              <text class="fk-label sl-halo sl-l1" x={r.right ? r.xe : r.xs} y="0" dy="0.36em" dx={r.right ? (r.person ? '0.7em' : '1em') : '-1em'} text-anchor={r.right ? undefined : 'end'}>{r.m.label}<tspan class="fk-tick" dx="0.7em">{r.meta}</tspan></text>
+              <text class="fk-label sl-halo sl-l2" x={r.right ? r.xs : r.xe} y="0" dy="1.86em" dx={r.right ? '-0.45em' : '0.45em'} text-anchor={r.right ? undefined : 'end'}>{r.m.label}</text>
+              <text class="fk-tick sl-halo sl-l2" x={r.right ? r.xs : r.xe} y="0" dy="3.16em" dx={r.right ? '-0.45em' : '0.45em'} text-anchor={r.right ? undefined : 'end'}>{r.meta}</text>
+              <rect class="fk-hit sl-hit" x="0" y="-0.5" width={W} height="1" />
+            </g>
+          </g>
+        ))}
+
+        <g class="sl-row" style={`--ya:${LA.strip}; --yb:${LB.strip}`}>
+          <g data-tip={ends[1].t.label} data-tip-v={ends[1].read} data-tip-n={ends[1].note} data-key={`marks[id=${next.id}].start`} data-v={next.start}
+            transform={`translate(${ends[1].x} 0)`} style={`--fk-mark: var(${hue(next)})`}>
+            <title>{`${ends[1].t.label}: ${next.start}`}</title>
+            <circle class="sl-dot" data-fk-geom="at-x" r="1" />
+            <rect class="fk-hit sl-pt" x="-1" y="-1" width="2" height="2" />
+          </g>
+        </g>
+
+        <g class="sl-row" style={`--ya:${LA.axis}; --yb:${LB.axis}`}><line class="fk-grid" x1="0" y1="0" x2={W} y2="0" /></g>
+        <g class="sl-row" style={`--ya:${LA.ticks}; --yb:${LB.ticks}`}>
+          {ticks.map((t) => <text class="fk-tick" x={x(t)} y="0" dy="0.36em" text-anchor="middle">{t}</text>)}
+        </g>
+        <g class="sl-row" style={`--ya:${LA.gap}; --yb:${LB.gap}`}>
+          <g data-tip={`${last.start} to ${next.start}`} data-tip-v={`${GAP} years`} data-tip-n={`${lull.label}. ${lull.note}`} data-key="meta.gaps[1].{start,end}" data-v={`${last.start}–${next.start}`}>
+            <title>{`${GAP} years between the last carried record and the next one`}</title>
+            <rect class="sl-span" data-fk-geom="span-x" x={ends[0].x} y="-0.5" width={n1(ends[1].x - ends[0].x)} height="1" />
+            <line class="sl-cap" x1={ends[0].x} y1="-0.5" x2={ends[0].x} y2="0.5" /><line class="sl-cap" x1={ends[1].x} y1="-0.5" x2={ends[1].x} y2="0.5" />
+            <rect class="fk-hit sl-s18" x={ends[0].x} y="-0.5" width={n1(ends[1].x - ends[0].x)} height="1" />
+          </g>
+        </g>
+      </svg>
+    </div>
+    <p class="sl-gap" style={`margin-left:${pct(ends[0].x)}; margin-right:${pct(W - ends[1].x)}`}><b>{GAP} years</b> between the last carried record and the next one</p>
+  </div>
 
   <div slot="caption">
     The most important number in this dataset is zero, and a zero is only worth anything if the
@@ -102,19 +183,118 @@ const KIND = { lifeline: 'person', text: 'text', travel: 'journey', institution:
     date are not placed on this axis at all; they are listed in the register as undated. The zero is
     a finding under stated criteria, not a claim that no contact ever occurred.
   </div>
+  <Fragment slot="source">
+    Source: {story._meta.dataset}; timeline.json (records, their scope, and the gaps it records). The register is on
+    <a href="/projects/buddhist-bridges/data/">the project's data page</a>.
+  </Fragment>
 
   <div slot="table">
     <div class="tablewrap">
       <table>
-        <thead><tr><th scope="col">Record</th><th scope="col">Type</th><th scope="col" class="num">Date</th><th scope="col">Outcome</th></tr></thead>
+        <thead><tr><th scope="col">Record</th><th scope="col">ID</th><th scope="col">Type</th><th scope="col" class="num">Date</th><th scope="col">Outcome</th><th scope="col">Note in the record</th></tr></thead>
         <tbody>
-          <tr><td>{LAST_BEFORE.label}</td><td>event</td><td class="num">{LAST_BEFORE.year}</td><td>carried</td></tr>
+          <tr><td>{LAST_BEFORE.label}</td><td>{last.id}</td><td>event</td><td class="num">{LAST_BEFORE.year}</td><td>carried</td><td>{last.card.rationale}</td></tr>
           {excluded.map((m) => (
-            <tr><td>{m.label}</td><td>{KIND[m.kind] ?? m.kind}</td><td class="num">{m.start}{m.end !== m.start ? `–${m.end}` : ''}</td><td>examined, excluded</td></tr>
+            <tr><td>{m.label}</td><td>{m.id}</td><td>{KIND[m.kind] ?? m.kind}</td><td class="num">{span(m)}</td><td>examined, excluded</td><td>{m.card.rationale}</td></tr>
           ))}
-          <tr><td>{FIRST_AFTER.label}</td><td>event</td><td class="num">{FIRST_AFTER.year}</td><td>carried</td></tr>
+          <tr><td>{FIRST_AFTER.label}</td><td>{next.id}</td><td>event</td><td class="num">{FIRST_AFTER.year}</td><td>carried</td><td>{next.card.rationale}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <caption class="small muted">The two gaps as the dataset records them</caption>
+        <thead><tr><th scope="col">Gap</th><th scope="col" class="num">From</th><th scope="col" class="num">To</th><th scope="col">Note in the record</th></tr></thead>
+        <tbody>
+          {[win, lull].map((g) => <tr><td>{g.label}</td><td class="num">{g.start}</td><td class="num">{g.end}</td><td>{g.note}</td></tr>)}
         </tbody>
       </table>
     </div>
   </div>
 </FigureFrame>
+
+<style is:global>
+  /* The kit steps between marks with focus() and scrollIntoView(), and Tab moves in and out of the
+     figure. Under the site's smooth scrolling the page would still be moving when a readout appears,
+     so on a page with this figure the page scrolls at once while the keyboard holds the focus. */
+  html:has(#silence):has(:focus-visible) { scroll-behavior: auto; }
+  /* The kit's own top margin on the hint computes to 0 on this site, so the chart's focus ring ran
+     through the hint's first line. The margin is set here, on this figure, until the kit holds it. */
+  #silence .fk-hint { margin-top: 10px; }
+  /* Keyed on the figure id (DESIGN rows 35, 42). One drawing for every width: type in viewBox units,
+     stepped by the plot's width; rows placed in em; the drawing cropped to its rows. */
+  #silence .sl { --fs: 11; --em: var(--ema); --tk: 1.5; --fk-fs: calc(var(--fs) * 1px); aspect-ratio: 1000 / calc(var(--fs) * var(--em)); }
+  @container fk (max-width: 1099px) { #silence .sl { --fs: 12.5; } }
+  @container fk (max-width: 959px) { #silence .sl { --fs: 14; } }
+  @container fk (max-width: 839px) { #silence .sl { --fs: 16; } }
+  @container fk (max-width: 739px) { #silence .sl { --fs: 18; } }
+  @container fk (max-width: 649px) { #silence .sl { --fs: 20; } }
+  @container fk (max-width: 579px) { #silence .sl { --fs: 22.5; } }
+  @container fk (max-width: 519px) { #silence .sl { --fs: 25; } }
+  @container fk (max-width: 459px) { #silence .sl { --fs: 28.5; --em: var(--emb); --tk: 1.15; } }
+  @container fk (max-width: 399px) { #silence .sl { --fs: 33; } }
+  @container fk (max-width: 349px) { #silence .sl { --fs: 37.5; } }
+  @container fk (max-width: 309px) { #silence .sl { --fs: 42; } }
+  @container fk (max-width: 279px) { #silence .sl { --fs: 46; } }
+  @container fk (max-width: 249px) { #silence .sl { --fs: 50; } }
+
+  #silence .sl-row { --y: var(--ya); transform: translateY(calc(var(--y) * var(--fs) * 1px)); }
+  #silence .sl-fall { --h: var(--ha); }
+  #silence .sl-rule { transform: scaleY(calc(var(--h) * var(--fs))); }
+  #silence .sl-hit { transform: scaleY(calc(var(--fs) * 2.2)); }
+  #silence .sl-l2 { display: none; }
+  @container fk (max-width: 459px) {
+    #silence .sl-row { --y: var(--yb); }
+    #silence .sl-fall { --h: var(--hb); }
+    #silence .sl-hit { transform: translateY(calc(var(--fs) * 1.4px)) scaleY(calc(var(--fs) * 4.6)); }
+    #silence .sl-l1 { display: none; }
+    #silence .sl-l2 { display: inline; }
+  }
+  #silence .sl-s26 { transform: scaleY(calc(var(--fs) * 2.6)); }
+  #silence .sl-s18 { transform: scaleY(calc(var(--fs) * 1.8)); }
+  #silence .sl-pt { transform: scale(calc(var(--fs) * 1.3)); }
+  #silence .sl-ems { transform: translateX(calc(var(--tx) * 1px)) scale(var(--fs)); }
+
+  #silence .sl-ax { stroke: var(--fk-ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  #silence .sl-edge { stroke: var(--fk-soft); stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  #silence .sl-ground { fill: var(--fk-band); stroke: none; }
+  /* The hatch is the figure's statement, so it is a mark and needs 3:1: --void is 2.2:1 on the ground;
+     the soft ink is the kit's own colour for an absence (figkit.css, .fk-m-void). */
+  #silence .sl-hatch { fill: none; stroke: var(--fk-soft); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+  #silence .sl-win { fill: none; stroke: var(--fk-soft); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #silence .fk-on .sl-win { stroke: var(--fk-accent); stroke-width: 2px; }
+  #silence .sl-dot { fill: var(--fk-mark); stroke: var(--fk-paper); stroke-width: 2px; vector-effect: non-scaling-stroke; transform: scale(calc(var(--fs) * 0.5)); }
+  #silence .fk-on .sl-dot { stroke: var(--fk-accent); }
+  #silence .sl-x { fill: none; stroke: var(--negative); stroke-width: 2px; stroke-linecap: round; vector-effect: non-scaling-stroke; transform: scale(calc(var(--fs) * 0.4)); }
+  #silence .sl-life { fill: var(--negative); transform: scaleY(calc(var(--fs) * 0.14)); }
+  #silence .fk-on .sl-life { stroke: none; }
+  #silence .sl-band { fill: none; stroke: none; }
+  #silence .fk-on .sl-band { fill: var(--fk-band); stroke: none; }
+  #silence .sl-span { fill: var(--fk-soft); transform: scaleY(calc(var(--fs) * 0.1)); }
+  #silence .sl-cap { stroke: var(--fk-soft); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transform: scaleY(calc(var(--fs) * 0.9)); }
+
+  #silence .sl-kick { font-weight: 600; letter-spacing: 0.1em; }
+  #silence .sl-title { font-family: var(--f-title); font-weight: 700; font-variant-numeric: lining-nums; font-size: calc(var(--fk-fs) * var(--tk)); fill: var(--heading); }
+  /* On the narrowest phones the line is as wide as the window: the paper edge keeps the window's two
+     dashed sides from running through its first and last figures. */
+  #silence .sl-title { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.6); stroke-linejoin: round; }
+  #silence .sl-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.4); stroke-linejoin: round; }
+  #silence .fk-on .sl-halo { stroke: var(--fk-band); }
+
+  #silence .sl-ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--s-3); margin: 0 0 6px; }
+  #silence .sl-end { margin: 0; font: 500 12.5px/1.4 var(--fk-font); color: var(--fk-soft); }
+  #silence .sl-end b { display: block; font-weight: 600; font-size: 13px; color: var(--fk-ink); }
+  #silence .sl-end span { display: block; }
+  #silence .sl-end--r { margin-left: auto; text-align: right; }
+  #silence .sl-gap { margin-top: 2px; margin-bottom: 2px; font: 500 12.5px/1.4 var(--fk-font); color: var(--fk-soft); text-align: center; }
+  #silence .sl-gap b { font-weight: 600; color: var(--fk-ink); }
+
+  #silence .sl-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px var(--s-3); margin: 0 0 var(--s-2); padding: 0; font: 400 13px/1.5 var(--f-ui); color: var(--muted); }
+  #silence .sl-legend li { display: flex; align-items: center; gap: 8px; margin: 0; }
+  #silence .sl-k { display: block; flex: none; width: 12px; height: 12px; }
+  #silence .sl-k--dot { border-radius: var(--r-pill); background: linear-gradient(90deg, var(--b2) 50%, var(--b5) 50%); }
+  #silence .sl-k--x { background:
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--negative) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(-45deg, transparent calc(50% - 1px), var(--negative) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+  #silence .sl-k--life { width: 26px; height: 2px; background: var(--negative); }
+</style>

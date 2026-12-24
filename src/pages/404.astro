@@ -2,17 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Eyebrow from '../components/Eyebrow.astro';
 ---
-<Base title="Page not found">
-  <meta slot="head" name="robots" content="noindex" />
+<Base title="Page not found" description="This address does not lead to a page on this site. Start again from the home page, the projects or the publications." indexable={false}>
   <div class="wrap">
-    <div class="page-head">
+    <div class="page-head page-head--plain">
       <Eyebrow>404</Eyebrow>
       <h1>Page not found</h1>
-      <p class="lede prose">This page doesn't exist. Or, like much of the archive, it once did and left no record.</p>
+      <p class="lede">This page doesn't exist. Or, like much of the archive, it once did and left no record.</p>
+      <p class="lede">
+        Try the <a href="/">home page</a>, <a href="/projects/">projects</a>, or
+        <a href="/publications/">publications</a>.
+      </p>
     </div>
-    <p class="prose">
-      Try the <a href="/">home page</a>, <a href="/projects/">projects</a>, or
-      <a href="/publications/">publications</a>.
-    </p>
   </div>
 </Base>

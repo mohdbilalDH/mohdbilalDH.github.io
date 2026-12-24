@@ -1,78 +1,202 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
-// V4 — What carried the connection? Small multiples per cohort; identity is carried
-// by row position and label, magnitude by bar length in the cohort's own color.
+// What carried the connection? Small multiples per cohort on the figure kit (read mode): identity is
+// carried by row position and label, magnitude by bar length on one scale shared by all six cohorts,
+// in the cohort's own colour. Every bar is a count in story.json (`mechanism_by_band`); a mechanism
+// the file does not list for a cohort is drawn as 0, and the cohort with no records at all is drawn
+// as absence.
 import story from '../../data/story.json';
 
-const m = story.mechanism_by_band;
-const mechs = [
+const TITLE = 'Each rebuilt bridge used a different material: bodies, then texts, then institutions';
+const m = story.mechanism_by_band as Record<string, Record<string, number>>;
+const sizes = story.cohort_sizes as Record<string, number>;
+const mechs: [string, string][] = [
   ['PHYSICAL_MOVEMENT', 'Movement'],
   ['TEXTUAL_TRANSMISSION', 'Texts'],
   ['INSTITUTIONAL', 'Institutions'],
   ['INDIRECT_INFLUENCE', 'Indirect'],
   ['PERSON_ENCOUNTER', 'Encounter'],
 ];
-const cols = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'];
-const years = { B1: '300–900', B2: '900–1392', B3: '1392–1900', B4: '1900–45', B5: '1945–90', B6: '1990–2026' };
-const get = (b: string, k: string) => (m[b] && m[b][k]) || 0;
-const maxv = Math.max(...cols.flatMap((b) => mechs.map(([k]) => get(b, k))));
-const COLW = 148, X0 = 118, ROWH = 30, Y0 = 66, BARH = 14;
-const W = X0 + cols.length * COLW;
-const H = Y0 + mechs.length * ROWH + 14;
-const bw = (v: number) => (v / maxv) * (COLW - 44);
+const years: Record<string, string> = { B1: '300–900', B2: '900–1392', B3: '1392–1900', B4: '1900–45', B5: '1945–90', B6: '1990–2026' };
+const COLOR: Record<string, string> = { B1: '--b1', B2: '--b2', B3: '--void', B4: '--b4', B5: '--b5', B6: '--b6' };
+
+const cols = story.bands.map((b) => {
+  const held = m[b.id];
+  if (!years[b.id]?.startsWith(`${b.start}–`)) throw new Error(`MechanismChart: cohort ${b.id} no longer matches story.json bands.`);
+  if (held && Object.keys(held).some((k) => !mechs.some(([code]) => code === k))) throw new Error(`MechanismChart: ${b.id} holds a mechanism this figure does not draw.`);
+  if (!held && sizes[b.id] !== 0) throw new Error(`MechanismChart: ${b.id} has people but no mechanism counts.`);
+  return {
+    id: b.id, years: years[b.id], color: COLOR[b.id], empty: !held,
+    cells: mechs.map(([k, label]) => ({
+      k, label, v: held?.[k] ?? 0, key: `mechanism_by_band.${b.id}.${k}`,
+      tip: `${label} · ${b.id}, ${years[b.id]}`,
+    })),
+  };
+});
+const get = (id: string, k: string) => cols.find((c) => c.id === id)!.cells.find((x) => x.k === k)!.v;
+const maxv = Math.max(...cols.flatMap((c) => c.cells.map((x) => x.v)));
+const DMAX = Math.ceil(maxv / 10) * 10;
+const n1 = (v: number) => Math.round(v * 10) / 10;
+const rec = (v: number) => `${v} carried connection ${v === 1 ? 'record' : 'records'}`;
+
+// Rows are placed in em (see the style block). Wide: six columns side by side. Narrow: the cohorts
+// one under another, each with its own five rows.
+const P = 2.4;
+const WIDE = (() => {
+  const W = 1000, LBL = 132, COLW = (W - LBL) / cols.length, u = (COLW - 46) / DMAX, HEAD = 3.4;
+  return { W, LBL, COLW, u, HEAD, bar: 13, EM: n1(HEAD + mechs.length * P + 0.3), maxFs: 20 };
+})();
+const NARROW = (() => {
+  const W = 360, LBL = 108, u = (W - LBL - 34) / DMAX, HEADL = 1.9, G = 0.9;
+  let cur = 0.2;
+  const blocks = cols.map((c, i) => {
+    const top = cur, headY = cur + HEADL / 2; cur += HEADL;
+    const lines = c.empty ? 1 : mechs.length;
+    const rowY = Array.from({ length: lines }, () => { const y = cur + P / 2; cur += P; return y; });
+    cur += G;
+    return { c, headY, rowY, sepY: i ? top - G / 2 : null };
+  });
+  return { W, LBL, u, blocks, bar: 10, EM: n1(cur - G + 0.3), maxFs: 16.5 };
+})();
+const alt = 'Carried connection records by mechanism and cohort. Movement dominates before 900, texts carry the middle eras, institutions dominate after 1990, and the Chosŏn column is empty.';
 ---
-<FigureFrame number="3" title="Each rebuilt bridge used a different material: bodies, then texts, then institutions" wide>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Carried connection records by mechanism and cohort. Movement dominates before 900, texts carry the middle eras, institutions dominate after 1990, and the Chosŏn column is empty.">
-    <style>
-      .mech-col { font: 600 14px var(--f-body); fill: var(--ink); }
-      .mech-years { font: 11px var(--f-body); fill: var(--muted); }
-      .mech-row { font: 12.5px var(--f-body); fill: var(--muted); }
-      .mech-n { font: 600 11.5px var(--f-body); fill: var(--ink); }
-      .mech-void { font: italic 12.5px var(--f-display); fill: var(--muted); }
-    </style>
-    {mechs.map(([k, lab], ri) => (
-      <text class="mech-row" x={X0 - 10} y={Y0 + ri * ROWH + BARH - 2} text-anchor="end">{lab}</text>
-    ))}
-    {cols.map((b, ci) => {
-      const cx = X0 + ci * COLW;
-      return (
-        <>
-          <text class="mech-col" x={cx} y="26">{b}</text>
-          <text class="mech-years" x={cx} y="42">{years[b]}</text>
-          <line x1={cx - 4} y1={Y0 - 10} x2={cx - 4} y2={Y0 + mechs.length * ROWH} stroke="var(--hairline)" />
-          {b === 'B3' ? (
-            <text class="mech-void" x={cx + 4} y={Y0 + 2.4 * ROWH} >0 carried records</text>
-          ) : (
-            mechs.map(([k], ri) => {
-              const v = get(b, k);
-              const y = Y0 + ri * ROWH;
-              return v > 0 ? (
-                <>
-                  <rect x={cx} y={y} width={bw(v)} height={BARH} rx="2.5" fill={`var(--${b.toLowerCase()})`} />
-                  <text class="mech-n" x={cx + bw(v) + 6} y={y + BARH - 3}>{v}</text>
-                </>
-              ) : (
-                <text class="mech-n" x={cx} y={y + BARH - 3} fill="var(--muted)" font-weight="400">·</text>
-              );
-            })
-          )}
-        </>
-      );
-    })}
-  </svg>
-  <div slot="caption">
+<FigureFrame kicker="Figure 5 · Mechanisms" title={TITLE} id="mechanisms" wide interactive kit="read" json="src/data/story.json">
+  <div class="fk-legend" role="group" aria-label="Highlight one mechanism">
+    {mechs.map(([k, label]) => <button type="button" class="fk-key" data-series={k} aria-pressed="false">{label}</button>)}
+  </div>
+
+  <div class="fk-plot" tabindex="0" role="group" aria-label="Chart. Arrow keys read each bar; the same values are in the data table below.">
+    <div role="img" aria-label={alt}>
+      <svg class="mc fk-wide" viewBox={`0 0 ${WIDE.W} ${Math.ceil(WIDE.EM * WIDE.maxFs) + 2}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+        data-x-domain={`0,${DMAX}`} data-x-range={`0,${n1(DMAX * WIDE.u)}`} style={`--w:${WIDE.W}; --em:${WIDE.EM}`}>
+        {mechs.map(([, label], ri) => (
+          <g class="mc-row" style={`--y:${n1(WIDE.HEAD + ri * P + P / 2)}`}>
+            <text class="fk-label" x={WIDE.LBL - 14} y="0" dy="0.36em" text-anchor="end">{label}</text>
+          </g>
+        ))}
+        {cols.map((c, ci) => {
+          const cx = n1(WIDE.LBL + ci * WIDE.COLW);
+          return (
+            <g class="mc-co" style={`--fk-mark: var(${c.color})`}>
+              <text class="fk-label" x={cx} y="0" dy="1.1em">{c.id}</text>
+              <text class="fk-tick" x={cx} y="0" dy="2.4em">{c.years}</text>
+              <g class="mc-row" style={`--y:${WIDE.HEAD - 0.2}`}><line class="fk-axis" x1={cx} y1="0" x2={cx} y2="400" /></g>
+              {c.empty ? (
+                <g class="mc-row" style={`--y:${n1(WIDE.HEAD + 2 * P + P / 2)}`}>
+                  <path class="fk-m-void" d={`M${cx} 0 H${n1(cx + WIDE.COLW - 14)}`} />
+                  <text class="fk-tick mc-halo" x={n1(cx + 8)} y="0" dy="-0.75em" data-key={`cohort_sizes.${c.id}`} data-v={sizes[c.id]}>{sizes[c.id]} carried</text>
+                  <text class="fk-tick mc-halo" x={n1(cx + 8)} y="0" dy="1.45em">records</text>
+                </g>
+              ) : c.cells.map((x, ri) => (
+                <g class="mc-row" style={`--y:${n1(WIDE.HEAD + ri * P + P / 2)}`}>
+                  {x.v > 0 ? (
+                    <g data-tip={x.tip} data-tip-v={rec(x.v)} data-tip-n={`Dataset code ${x.k}`} data-series={x.k} data-key={x.key} data-v={x.v}>
+                      <title>{`${x.tip}: ${x.v}`}</title>
+                      <rect class="fk-m-solid mc-bar" data-fk-geom="bar-x" x={cx} y={-WIDE.bar / 2} width={n1(x.v * WIDE.u)} height={WIDE.bar} />
+                      <text class="fk-label" x={n1(cx + x.v * WIDE.u + 6)} y="0" dy="0.36em">{x.v}</text>
+                      <rect class="fk-hit mc-hit" x={cx} y="-0.5" width={n1(WIDE.COLW)} height="1" />
+                    </g>
+                  ) : <text class="fk-tick" x={n1(cx + 6)} y="0" dy="0.36em">0</text>}
+                </g>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+
+      <svg class="mc fk-narrow" viewBox={`0 0 ${NARROW.W} ${Math.ceil(NARROW.EM * NARROW.maxFs) + 2}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+        data-x-domain={`0,${DMAX}`} data-x-range={`0,${n1(DMAX * NARROW.u)}`} style={`--w:${NARROW.W}; --em:${NARROW.EM}`}>
+        {NARROW.blocks.map(({ c, headY, rowY, sepY }) => (
+          <g class="mc-co" style={`--fk-mark: var(${c.color})`}>
+            {sepY !== null && <g class="mc-row" style={`--y:${n1(sepY)}`}><line class="fk-grid" x1="0" y1="0" x2={NARROW.W} y2="0" /></g>}
+            <g class="mc-row" style={`--y:${n1(headY)}`}>
+              <text class="fk-label" x="4" y="0" dy="0.36em">{c.id}<tspan class="fk-tick" dx="0.6em">{c.years}</tspan></text>
+            </g>
+            {c.empty ? (
+              <g class="mc-row" style={`--y:${n1(rowY[0])}`}>
+                <path class="fk-m-void" d={`M4 0 H${NARROW.W - 4}`} />
+                <text class="fk-tick mc-halo" x={NARROW.W / 2} y="0" dy="0.36em" text-anchor="middle" data-key={`cohort_sizes.${c.id}`} data-v={sizes[c.id]}>{sizes[c.id]} carried records</text>
+              </g>
+            ) : c.cells.map((x, ri) => (
+              <g class="mc-row" style={`--y:${n1(rowY[ri])}`}>
+                {x.v > 0 ? (
+                  <g data-tip={x.tip} data-tip-v={rec(x.v)} data-tip-n={`Dataset code ${x.k}`} data-series={x.k} data-key={x.key} data-v={x.v}>
+                    <title>{`${x.tip}: ${x.v}`}</title>
+                    <text class="fk-tick mc-name" x={NARROW.LBL - 8} y="0" dy="0.36em" text-anchor="end">{x.label}</text>
+                    <rect class="fk-m-solid mc-bar" data-fk-geom="bar-x" x={NARROW.LBL} y={-NARROW.bar / 2} width={n1(x.v * NARROW.u)} height={NARROW.bar} />
+                    <text class="fk-label" x={n1(NARROW.LBL + x.v * NARROW.u + 5)} y="0" dy="0.36em">{x.v}</text>
+                    <rect class="fk-hit mc-hit" x="0" y="-0.5" width={NARROW.W} height="1" />
+                  </g>
+                ) : (
+                  <>
+                    <text class="fk-tick mc-name" x={NARROW.LBL - 8} y="0" dy="0.36em" text-anchor="end">{x.label}</text>
+                    <text class="fk-tick" x={NARROW.LBL + 5} y="0" dy="0.36em">0</text>
+                  </>
+                )}
+              </g>
+            ))}
+            {!c.empty && <g class="mc-row" style={`--y:${n1(rowY[0] - P / 2 + 0.2)}`}><line class="fk-axis mc-zero" x1={NARROW.LBL} y1="0" x2={NARROW.LBL} y2="1" style={`--k:${mechs.length * P - 0.4}`} /></g>}
+          </g>
+        ))}
+      </svg>
+    </div>
+  </div>
+
+  <Fragment slot="caption">
     Carried connection records (people, travels, texts, institutions, links, events) by mediation
     mechanism and cohort. Counts are records rather than people, since one person can hold
     several connections. The empty Chosŏn column is part of the finding and is shown as such.
-  </div>
+  </Fragment>
+  <Fragment slot="source">
+    Source: {story._meta.dataset}; story.json (mechanism by cohort). The coding scheme is on
+    <a href="/projects/buddhist-bridges/data/">the project's data page</a>.
+  </Fragment>
+
   <div slot="table">
     <div class="tablewrap"><table>
-      <thead><tr><th>Mechanism</th>{cols.map((b) => <th class="num">{b}</th>)}</tr></thead>
+      <thead><tr><th scope="col">Mechanism</th>{cols.map((c) => <th scope="col" class="num">{c.id}</th>)}</tr></thead>
       <tbody>
         {mechs.map(([k, lab]) => (
-          <tr><td>{lab}</td>{cols.map((b) => <td class="num">{get(b, k)}</td>)}</tr>
+          <tr><td>{lab}</td>{cols.map((c) => <td class="num">{get(c.id, k)}</td>)}</tr>
         ))}
       </tbody>
     </table></div>
   </div>
 </FigureFrame>
+
+<style is:global>
+  /* The kit steps between marks with focus() and scrollIntoView(), and Tab moves in and out of the
+     figure. Under the site's smooth scrolling the page would still be moving when a readout appears,
+     so on a page with this figure the page scrolls at once while the keyboard holds the focus. */
+  html:has(#mechanisms):has(:focus-visible) { scroll-behavior: auto; }
+  /* The kit's own top margin on the hint computes to 0 on this site, so the chart's focus ring ran
+     through the hint's first line. The margin is set here, on this figure, until the kit holds it. */
+  #mechanisms .fk-hint { margin-top: 10px; }
+  /* Keyed on the figure id (DESIGN rows 35, 42). Type in viewBox units, stepped by the plot's width;
+     rows placed in em; each drawing cropped to its rows. */
+  #mechanisms .fk-wide { --fs: 11; }
+  #mechanisms .fk-narrow { --fs: 8.5; }
+  @container fk (max-width: 1099px) { #mechanisms .fk-wide { --fs: 12.5; } }
+  @container fk (max-width: 959px) { #mechanisms .fk-wide { --fs: 14; } }
+  @container fk (max-width: 839px) { #mechanisms .fk-wide { --fs: 16; } }
+  @container fk (max-width: 739px) { #mechanisms .fk-wide { --fs: 18; } }
+  @container fk (max-width: 649px) { #mechanisms .fk-wide { --fs: 20; } }
+  @container fk (max-width: 519px) { #mechanisms .fk-narrow { --fs: 9.5; } }
+  @container fk (max-width: 459px) { #mechanisms .fk-narrow { --fs: 11; } }
+  @container fk (max-width: 399px) { #mechanisms .fk-narrow { --fs: 12.5; } }
+  @container fk (max-width: 349px) { #mechanisms .fk-narrow { --fs: 14; } }
+  @container fk (max-width: 309px) { #mechanisms .fk-narrow { --fs: 15; } }
+  @container fk (max-width: 279px) { #mechanisms .fk-narrow { --fs: 16; } }
+  @container fk (max-width: 249px) { #mechanisms .fk-narrow { --fs: 16.5; } }
+  #mechanisms .mc { --fk-fs: calc(var(--fs) * 1px); aspect-ratio: var(--w) / calc(var(--fs) * var(--em)); }
+  #mechanisms .mc-row { transform: translateY(calc(var(--y) * var(--fs) * 1px)); }
+  #mechanisms .mc-hit { transform: scaleY(calc(var(--fs) * 2.4)); }
+  #mechanisms .mc-zero { transform: scaleY(calc(var(--k) * var(--fs))); }
+  #mechanisms .mc-name { font-weight: 600; }
+
+  /* an outline a shade darker than the fill keeps every bar at 3:1 on white, the first cohort's included */
+  #mechanisms .mc-co { --mc-edge: var(--fk-mark); }
+  @supports (color: color-mix(in srgb, red, blue)) { #mechanisms .mc-co { --mc-edge: color-mix(in srgb, var(--fk-mark) 62%, var(--fk-ink)); } }
+  #mechanisms .mc-bar { stroke: var(--mc-edge); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #mechanisms .mc-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.45); stroke-linejoin: round; }
+</style>

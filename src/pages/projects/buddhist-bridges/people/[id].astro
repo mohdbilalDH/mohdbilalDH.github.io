@@ -16,6 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { person: p } = Astro.props;
+const alt = [p.hangul, p.hanja].filter(Boolean).join(', '); // empty for a record with neither
 const sameBand = carried.filter((x) => x.band === p.band && x.id !== p.id);
 const sameType = carried.filter((x) => x.typology === p.typology && x.id !== p.id);
 const url = `https://mohdbilaldh.github.io${personHref(p.id)}`;
@@ -30,7 +31,7 @@ const jsonld = {
 };
 ---
 <Project title={`${p.name} · Buddhist Bridges`}
-  description={`${p.name} (${p.hangul}${p.hanja ? ', ' + p.hanja : ''}), ${life(p)}: the full cited record from the frozen Buddhist Bridges dataset v3.0.`}
+  description={`${p.name}${alt ? ` (${alt})` : ''}, ${life(p)}: the full cited record from the frozen Buddhist Bridges dataset v3.0.`}
   jsonld={jsonld}>
   <div class="wrap">
     <div class="page-head person-head">
@@ -48,6 +49,7 @@ const jsonld = {
       </p>
     </div>
 
+    <div class="person-cols">
     <div class="record">
       <dl class="rec">
         <div><dt>Dates</dt><dd class="mono">{life(p)}{p.floruit?.[0] && !p.birth ? ', a floruit window rather than a lifespan' : ''}</dd></div>
@@ -92,16 +94,17 @@ const jsonld = {
         </div>
       </div>
     </section>
+    </div>
 
     <section class="section">
       <h2 id="cite">Cite this record</h2>
       <CiteBlock
-        citation={`Bilal, Mohd. “${p.name} (${p.hangul}).” Buddhist Bridges: Documented Mediators of India–Korea Buddhist Exchange, 300–2026, dataset v3.0.0, no. ${p.id}.`}
+        citation={`Bilal, Mohd. “${p.name}${p.hangul ? ` (${p.hangul})` : ''}.” Buddhist Bridges: Documented Mediators of India–Korea Buddhist Exchange, 300–2026, dataset v3.0.0, no. ${p.id}.`}
         licence="Dataset CC BY 4.0 · code MIT"
         doi={bb.doi}
         url={url}
         buildDate={buildDate} />
-      <p class="small muted">
+      <p class="small muted citemore">
         The full dataset, its inclusion criteria and its limits are on the
         <a href="/projects/buddhist-bridges/data/"> data page</a>.
       </p>
@@ -109,25 +112,39 @@ const jsonld = {
   </div>
 </Project>
 <style>
-  .person-head { padding-bottom: 24px; }
   .back { margin: 0 0 16px; }
   .ident { color: var(--muted); margin: 0 0 10px; font-size: 12px; letter-spacing: 0.04em; }
   .person-head h1 { line-height: 1.25; }
   .hangul, .hanja { font-weight: 400; color: var(--muted); font-size: 0.6em; margin-left: 0.4em; }
   .grades { margin: 16px 0 0; }
   .record { max-width: var(--w-measure); }
-  .rec { margin: 0 0 24px; }
-  .rec > div { display: grid; grid-template-columns: 180px 1fr; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+  /* The record, the note on its grades, its sources and its neighbours are four blocks, each opening on a hairline.
+     From 1000px they flow into two columns of equal height, so a record with one source leaves no empty column.
+     The head therefore draws no rule of its own: the first block of each column does. */
+  .person-head { border-bottom: 0; margin-bottom: 0; }
+  .rec { margin: 0 0 var(--s-3); border-top: 1px solid var(--hairline); }
+  .rec > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+  .rec > div:last-child { border-bottom: 0; }
   .rec dt { font: 500 12px/1.5 var(--f-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .rec dd { margin: 0; font: 400 15px/1.7 var(--f-ui); color: var(--text); }
   .rec .variants { font-family: var(--f-mono); font-size: 13px; }
   .srclist { max-width: var(--w-measure); padding-left: 20px; }
   .srclist li { margin-bottom: 12px; font-size: 15px; line-height: 1.6; }
   .srcmeta { display: block; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; }
-  .sideways { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: var(--w-measure); }
+  .srclist li:last-child { margin-bottom: 0; }
+  .sideways { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3) var(--s-4); max-width: var(--w-measure); }
   .links { font: 400 14px/1.9 var(--f-ui); margin: 6px 0 0; }
+  /* the pointer to the data page belongs to the citation above it */
+  .section.section > .citemore { margin-top: var(--s-2); }
   @media (max-width: 700px) {
-    .rec > div { grid-template-columns: 1fr; gap: 3px; }
-    .sideways { grid-template-columns: 1fr; gap: 20px; }
+    .rec > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+    .sideways { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 1000px) {
+    .person-cols { columns: 2; column-gap: var(--gap-col); }
+    .person-cols .rec, .person-cols :global(.ap), .person-cols > .section { break-inside: avoid; }
+    /* in the narrower column the label track gives room back to the values */
+    .rec > div { grid-template-columns: clamp(140px, 13vw, 180px) minmax(0, 1fr); }
+    .sideways { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

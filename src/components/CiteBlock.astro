@@ -12,9 +12,12 @@ const { citation, licence, doi, url, buildDate } = Astro.props;
   <p class="small muted licence">{licence}{doi ? '' : ' · No DOI has been minted for this release yet; cite the version string above.'}</p>
 </div>
 <style>
-  .citeblock { max-width: var(--w-measure); margin: 0 0 24px; }
-  .citeblock .label { margin-bottom: 8px; }
-  .licence { margin: 10px 0 0; }
+  .citeblock { max-width: var(--w-measure); margin: 0; }
+  .citeblock .label { margin: 0 0 8px; }
+  /* The citation wraps (base.css breaks long addresses anywhere), so the box never has to scroll
+     sideways: a scrolling box that the keyboard cannot reach fails WCAG 2.1.1. */
+  .citeblock .cite { margin: 0 0 12px; overflow-x: visible; }
+  .licence { margin: 0; }
 </style>
 <script>
   // The accessed date is a property of the reader's visit, not of the build.

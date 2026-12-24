@@ -9,7 +9,7 @@ const first = (i: (typeof items)[number]) => plain(i.blocks.filter((b) => b.kind
 ---
 <Janghan
   title="The magazine as an object: covers, portraits, advertisements"
-  description="The two 1927 covers of 長恨 read closely, the portraits printed beside bylines, and every advertisement and notice of issue 1, most of them absent from the 2009 reprint."
+  description="The two 1927 covers of 長恨 read closely, the portraits printed beside bylines, and every advertisement and notice of issue 1, most absent from the 2009 reprint."
   section="material"
 >
   <header class="jh-head">
@@ -64,7 +64,7 @@ const first = (i: (typeof items)[number]) => plain(i.blocks.filter((b) => b.kind
   </section>
 
   <section class="jh-band">
-    <div class="wrap jh-split">
+    <div class="wrap jh-split between">
       <div>
         <h2>Between the first cover and the second</h2>
       </div>
@@ -86,12 +86,12 @@ const first = (i: (typeof items)[number]) => plain(i.blocks.filter((b) => b.kind
           <span lang="ko">堅志洞</span> 32, which also sold the magazine. Its building survives in a
           photograph published ten years later.
         </p>
-        <figure class="printer">
-          <img src="/janghan/assets/press/printer.jpg" width="1200" height="1113" loading="lazy"
-            alt="Halftone photograph of a two-storey commercial building with shop fronts and a signboard, the premises of the Hansŏng Tosŏ company, as published in 1937." />
-          <figcaption>漢城圖書株式會社, 堅志町 32, as in 1937 (『大京城都市大觀』). Not a 1927 view. Image: 서울역사박물관, 서울역사아카이브 H-TRNS-98033, 공공누리 제1유형 (KOGL Type 1).</figcaption>
-        </figure>
       </div>
+      <figure class="printer">
+        <img src="/janghan/assets/press/printer.jpg" width="1200" height="1113" loading="lazy"
+          alt="Halftone photograph of a two-storey commercial building with shop fronts and a signboard, the premises of the Hansŏng Tosŏ company, as published in 1937." />
+        <figcaption>漢城圖書株式會社, 堅志町 32, as in 1937 (『大京城都市大觀』). Not a 1927 view. Image: 서울역사박물관, 서울역사아카이브 H-TRNS-98033, 공공누리 제1유형 (KOGL Type 1).</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -147,14 +147,29 @@ const first = (i: (typeof items)[number]) => plain(i.blocks.filter((b) => b.kind
 </Janghan>
 
 <style>
-  .printer { margin: 28px 0 0; }
+  /* The printer's photograph follows the text that introduces it. Below 1000px it stands under that text, 28px
+     down (10px and the split's own gap) and at the text's measure (66ch of the text's 17px). */
+  .printer { margin: 10px 0 0; max-width: var(--jh-measure); font-size: 17px; }
   .printer img { display: block; width: 100%; height: auto; }
   .printer figcaption { font: 400 13px/1.5 var(--f-ui); color: var(--jh-muted); margin-top: 8px; }
-  .covers { padding-bottom: 40px; }
-  .covers__in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 5vw, 80px); }
+  /* From 1000px it stands under the heading, in the heading's column, its caption beside it at the foot where
+     the column has room and under it where not. The two columns then end near each other: on its own under
+     the text it left the heading's column empty beside it for the picture's whole height. */
+  @media (min-width: 1000px) {
+    .between { grid-template-rows: auto minmax(0, 1fr); }
+    .between > .jh-prose { grid-column: 2; grid-row: 1 / span 2; }
+    .printer { grid-column: 1; grid-row: 2; align-self: start; margin: 0; max-width: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 20px; }
+    .printer img { flex: 0 1 18rem; width: 18rem; min-width: 0; max-width: 100%; }
+    .printer figcaption { flex: 1 1 9rem; margin: 0; }
+  }
+  .covers__in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jh-stack) var(--jh-gutter); }
   .covers figure { margin: 0; }
   .covers img { display: block; width: 100%; height: auto; }
-  .covers figcaption { margin-top: 16px; font-size: 15px; line-height: 1.65; max-width: 46ch; }
-  .covers__credit { color: var(--jh-on-night); margin: 32px 0 0; max-width: 90ch; opacity: 0.85; }
-  @media (max-width: 640px) { .covers__in { grid-template-columns: minmax(0, 1fr); } }
+  /* each caption runs the width of its cover, and the credit sits in the same two columns under them */
+  .covers figcaption { margin-top: 16px; font-size: 15px; line-height: 1.65; }
+  .covers__credit { color: var(--jh-on-night); margin: 28px 0 0; opacity: 0.85; columns: 2; column-gap: var(--jh-gutter); }
+  @media (max-width: 640px) {
+    .covers__in { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+    .covers__credit { columns: auto; }
+  }
 </style>

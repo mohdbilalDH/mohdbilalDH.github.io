@@ -1,0 +1,120 @@
+/* Figure kit: the shared reading layer of the build-time SVG figures.
+   Spec: 24dec/FIGURE_INVENTORY.md section 2. How to use it: 24dec/ledgers/figkit-contract.md.
+
+   Global on purpose. The readout and the state classes (.fk-on, .fk-dim, .fk-active) are written at
+   run time, and Astro's scoped styles never reach elements a script creates (DESIGN rows 35, 42).
+   Tokens only: the --fk-* names are aliases, so the 長恨 theme re-points them and nothing else moves.
+   Drawing rules sit inside :where() and carry no specificity: a figure's own stylesheet always wins. */
+
+:where(.fk) {
+  --fk-ink: var(--text);
+  --fk-soft: var(--muted);
+  --fk-paper: var(--white);
+  --fk-line: var(--hairline);
+  --fk-accent: var(--navy);
+  --fk-band: var(--ground);
+  --fk-font: var(--f-ui);
+  --fk-fs: 12px; /* size of text inside the SVG, in viewBox units: step it per figure, see the contract */
+}
+.jh :where(.fk) {
+  --fk-ink: var(--jh-ink);
+  --fk-soft: var(--jh-muted);
+  --fk-paper: var(--jh-leaf);
+  --fk-line: var(--jh-rule);
+  --fk-accent: var(--jh-indigo);
+  --fk-band: var(--jh-paper-deep);
+}
+
+/* ---------- the plot: one tab stop, the scroller on phones, a size container for type steps ---------- */
+:where(.fk) :where(.fig-body) { position: relative; }
+:where(.fk-plot) { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; container: fk / inline-size; }
+:where(.fk-plot):focus-visible { outline: 2px solid var(--fk-accent); outline-offset: 3px; }
+:where(.fk-plot) svg { display: block; width: 100%; height: auto; min-width: var(--fk-min, 0); }
+
+/* A narrow variant is a second build-time SVG; the one not in use leaves the layout altogether. */
+@media (min-width: 641px) { :where(.fk) .fk-narrow { display: none; } }
+@media (max-width: 640px) { :where(.fk) .fk-wide { display: none; } }
+
+/* ---------- drawing grammar (2.5) ---------- */
+:where(.fk) :where(.fk-tick, .fk-label, .fk-anno) { font-family: var(--fk-font); font-size: var(--fk-fs); font-variant-numeric: tabular-nums; }
+:where(.fk) :where(.fk-tick) { font-weight: 500; fill: var(--fk-soft); }
+:where(.fk) :where(.fk-label) { font-weight: 600; fill: var(--fk-ink); }
+:where(.fk) :where(.fk-anno) { font-weight: 500; fill: var(--fk-ink); }
+:where(.fk) :where(.fk-axis) { fill: none; stroke: var(--fk-soft); stroke-width: 1px; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+:where(.fk) :where(.fk-grid) { fill: none; stroke: var(--fk-line); stroke-width: 1px; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+:where(.fk) :where(.fk-anno-line) { fill: none; stroke: var(--fk-soft); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+:where(.fk) :where(.fk-anno-dot) { fill: var(--fk-soft); stroke: none; }
+:where(.fk) :where(.fk-band) { fill: var(--fk-band); stroke: none; }
+
+/* The four evidential marks of FigureGrammar. A figure colours them through --fk-mark. */
+:where(.fk) :where(.fk-m-solid) { fill: var(--fk-mark, var(--fk-accent)); }
+:where(.fk) :where(.fk-m-dashed) { fill: none; stroke: var(--fk-mark, var(--fk-accent)); stroke-width: 2px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+:where(.fk) :where(.fk-m-hatch) { stroke: var(--fk-mark, var(--fk-accent)); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* fill="url(#{figure id}-…)" on the shape */
+/* Dotted is the absence mark. It is drawn in the soft ink: --void itself is 2.2:1 on white, under the 3:1 a mark needs. */
+:where(.fk) :where(.fk-m-void) { fill: none; stroke: var(--fk-soft); stroke-width: 2px; stroke-dasharray: 2 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* pointer-events: all also counts the stroke zone, so the width is zeroed: a scaled hit shape would otherwise reach past its box. */
+:where(.fk) :where(.fk-hit) { fill: transparent; stroke: none; stroke-width: 0; pointer-events: all; }
+
+/* ---------- states (2.3): never colour alone. The mark in hand is outlined, the rest step back. ---------- */
+:where(.fk) [data-tip], :where(.fk) [data-series] { transition: opacity 150ms ease-out, stroke 150ms ease-out; }
+:where(.fk-ready) :where([data-href], a[data-tip]) { cursor: pointer; }
+:where(.fk).fk-active :where(svg) [data-tip]:not(.fk-on) { opacity: 0.5; } /* drawn marks only: a mark that is a line of text keeps its 4.5:1 */
+:where(.fk) .fk-on:where(rect, circle, ellipse, path, polygon, line, polyline):not(.fk-hit),
+:where(.fk) .fk-on :where(rect, circle, ellipse, path, polygon):not(.fk-hit) { stroke: var(--fk-accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+:where(.fk) :where(a, button, li, span, div).fk-on { outline: 2px solid var(--fk-accent); outline-offset: 2px; }
+:where(.fk) :where(svg) .fk-on { outline: none; }
+:where(.fk) .fk-dim { opacity: 0.3; }
+
+/* ---------- legend keys (DESIGN row 70) ---------- */
+:where(.fk-legend) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--s-2); }
+:where(.fk-key) { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1.2 var(--fk-font); min-height: 40px; padding: 0 16px; border: 1px solid var(--fk-line); background: var(--fk-paper); color: var(--fk-accent); cursor: pointer; border-radius: var(--r-pill); transition: background var(--ease), border-color var(--ease), color var(--ease); }
+:where(.fk-key):hover { border-color: var(--fk-accent); }
+:where(.fk-key)[aria-pressed='true'] { background: var(--fk-accent); border-color: var(--fk-accent); color: var(--fk-paper); }
+:where(.fk-sw) { display: block; flex: none; width: 14px; height: 14px; }
+
+/* ---------- the readout: one per figure, hidden with the attribute, never with opacity ---------- */
+.fk-tip { position: absolute; z-index: 5; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(21rem, 100%); margin: 0; padding: 9px 12px 10px 14px; background: var(--fk-paper); color: var(--fk-ink); border: 1px solid var(--fk-accent); font: 400 13px/1.45 var(--fk-font); font-variant-numeric: tabular-nums; text-align: left; pointer-events: none; }
+.fk-tip[hidden] { display: none; }
+.fk-tip.fk-open { pointer-events: auto; box-shadow: inset 3px 0 0 var(--fk-accent); }
+.fk-tip-h { font-weight: 700; }
+.fk-tip-v { white-space: pre-line; }
+.fk-tip-n { white-space: pre-line; margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--fk-line); color: var(--fk-soft); }
+.fk-tip-a { display: inline-flex; align-items: center; min-height: 24px; margin-top: 4px; font-weight: 600; color: var(--fk-accent); text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; }
+/* On a phone or under a finger the readout is a block directly below the plot, so a hand never covers it. */
+/* It keeps to the foot of the screen while its figure is in view, so a plot taller than the screen
+   never leaves it out of sight. */
+@media (max-width: 640px), (pointer: coarse) {
+  .fk-tip { position: sticky; bottom: 8px; width: auto; max-width: none; margin-top: 10px; }
+  .fk-tip:has(+ .fk-steps:not([hidden])) { bottom: 60px; }
+}
+/* Previous and Next under a pinned readout: full-size targets that stand in for thin marks (2.5.8). */
+.fk-steps { position: sticky; bottom: 8px; z-index: 5; display: flex; gap: 8px; max-width: 22rem; margin-top: 8px; }
+.fk-steps[hidden] { display: none; }
+/* Under a readout that keeps to the foot of the screen (the script sets .fk-dock) the bar is a strip in the
+   ground colour, ruled off above, 60px high, and the readout stands on it: nothing of the figure shows
+   between or around the two buttons. In a figure that gives the bar a place of its own it stays as above. */
+.fk-steps.fk-dock { bottom: 0; max-width: none; margin-top: 0; padding: 7px 8px 8px; background: var(--fk-band); border-top: 1px solid var(--fk-line); }
+.fk-steps.fk-dock .fk-step { max-width: 11rem; }
+.fk-step { flex: 1 1 0; min-height: 44px; padding: 0 16px; border: 1px solid var(--fk-accent); border-radius: var(--r-pill); background: var(--fk-paper); color: var(--fk-accent); font: 500 13px/1.2 var(--fk-font); cursor: pointer; }
+.fk-step[aria-disabled='true'] { border-color: var(--fk-line); color: var(--fk-soft); cursor: default; }
+
+/* ---------- words around the plot ---------- */
+.fk .fk-hint { margin: 10px 0 0; } /* two classes: base.css `p` must not put the hint flush under the plot */
+/* The arrow keys move focus from mark to mark; with the site's smooth scrolling the page is still
+   travelling when the next readout is placed. Jump instead while the keyboard is in use. */
+html:has(.fk):has(:focus-visible) { scroll-behavior: auto; }
+/* Under a finger every control the kit draws is 44px high (40px otherwise, DESIGN row 70). The link in the
+   readout keeps its line: the target hangs 6px over the line above and takes the readout's 10px foot. */
+@media (pointer: coarse) {
+  :where(.fk-key) { min-height: 44px; }
+  .fk-tip-a { min-height: 44px; margin: -6px 0 -10px; }
+}
+:where(.fk-swipe) { margin: 8px 0 0; font: 500 12px/1.4 var(--fk-font); color: var(--fk-soft); }
+:where(.fig-source) { display: block; margin-top: 0.5em; }
+/* base.css underlines a link that is a direct child of running text; the source line sits one level deeper */
+.fig-source a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ---------- motion (2.7): highlight only, and none on request ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :where(.fk) [data-tip], :where(.fk) [data-series], :where(.fk-key) { transition: none; }
+}

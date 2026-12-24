@@ -1,16 +1,16 @@
-# Graph Report - site-ri  (2026-12-22)
+# Graph Report - website  (2026-12-25)
 
 ## Corpus Check
-- 170 files · ~722,253 words
+- 193 files · ~822,023 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1970 nodes · 2302 edges · 207 communities (197 shown, 10 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.8)
+- 2519 nodes · 3145 edges · 273 communities (262 shown, 11 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ebda43be`
+- Built from commit: `70560763`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -172,6 +172,7 @@
 - [[_COMMUNITY_Community 155|Community 155]]
 - [[_COMMUNITY_Community 156|Community 156]]
 - [[_COMMUNITY_Community 157|Community 157]]
+- [[_COMMUNITY_Community 176|Community 176]]
 - [[_COMMUNITY_Community 182|Community 182]]
 - [[_COMMUNITY_Community 183|Community 183]]
 - [[_COMMUNITY_Community 184|Community 184]]
@@ -181,30 +182,96 @@
 - [[_COMMUNITY_Community 190|Community 190]]
 - [[_COMMUNITY_Community 191|Community 191]]
 - [[_COMMUNITY_Community 192|Community 192]]
+- [[_COMMUNITY_Community 193|Community 193]]
+- [[_COMMUNITY_Community 199|Community 199]]
 - [[_COMMUNITY_Community 202|Community 202]]
+- [[_COMMUNITY_Community 205|Community 205]]
+- [[_COMMUNITY_Community 207|Community 207]]
+- [[_COMMUNITY_Community 208|Community 208]]
+- [[_COMMUNITY_Community 209|Community 209]]
+- [[_COMMUNITY_Community 210|Community 210]]
+- [[_COMMUNITY_Community 211|Community 211]]
+- [[_COMMUNITY_Community 212|Community 212]]
+- [[_COMMUNITY_Community 213|Community 213]]
+- [[_COMMUNITY_Community 214|Community 214]]
+- [[_COMMUNITY_Community 215|Community 215]]
+- [[_COMMUNITY_Community 216|Community 216]]
+- [[_COMMUNITY_Community 217|Community 217]]
+- [[_COMMUNITY_Community 218|Community 218]]
+- [[_COMMUNITY_Community 219|Community 219]]
+- [[_COMMUNITY_Community 220|Community 220]]
+- [[_COMMUNITY_Community 221|Community 221]]
+- [[_COMMUNITY_Community 222|Community 222]]
+- [[_COMMUNITY_Community 223|Community 223]]
+- [[_COMMUNITY_Community 224|Community 224]]
+- [[_COMMUNITY_Community 225|Community 225]]
+- [[_COMMUNITY_Community 226|Community 226]]
+- [[_COMMUNITY_Community 227|Community 227]]
+- [[_COMMUNITY_Community 228|Community 228]]
+- [[_COMMUNITY_Community 229|Community 229]]
+- [[_COMMUNITY_Community 230|Community 230]]
+- [[_COMMUNITY_Community 231|Community 231]]
+- [[_COMMUNITY_Community 232|Community 232]]
+- [[_COMMUNITY_Community 233|Community 233]]
+- [[_COMMUNITY_Community 234|Community 234]]
+- [[_COMMUNITY_Community 235|Community 235]]
+- [[_COMMUNITY_Community 236|Community 236]]
+- [[_COMMUNITY_Community 237|Community 237]]
+- [[_COMMUNITY_Community 238|Community 238]]
+- [[_COMMUNITY_Community 239|Community 239]]
+- [[_COMMUNITY_Community 240|Community 240]]
+- [[_COMMUNITY_Community 241|Community 241]]
+- [[_COMMUNITY_Community 242|Community 242]]
+- [[_COMMUNITY_Community 243|Community 243]]
+- [[_COMMUNITY_Community 244|Community 244]]
+- [[_COMMUNITY_Community 246|Community 246]]
+- [[_COMMUNITY_Community 253|Community 253]]
+- [[_COMMUNITY_Community 254|Community 254]]
+- [[_COMMUNITY_Community 255|Community 255]]
+- [[_COMMUNITY_Community 256|Community 256]]
+- [[_COMMUNITY_Community 257|Community 257]]
+- [[_COMMUNITY_Community 258|Community 258]]
+- [[_COMMUNITY_Community 259|Community 259]]
+- [[_COMMUNITY_Community 260|Community 260]]
+- [[_COMMUNITY_Community 261|Community 261]]
+- [[_COMMUNITY_Community 262|Community 262]]
+- [[_COMMUNITY_Community 263|Community 263]]
+- [[_COMMUNITY_Community 265|Community 265]]
+- [[_COMMUNITY_Community 267|Community 267]]
+- [[_COMMUNITY_Community 268|Community 268]]
+- [[_COMMUNITY_Community 269|Community 269]]
+- [[_COMMUNITY_Community 270|Community 270]]
+- [[_COMMUNITY_Community 271|Community 271]]
+- [[_COMMUNITY_Community 272|Community 272]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `sources` - 188 edges
 2. `sources` - 188 edges
 3. `_()` - 81 edges
-4. `../../../data/jh/titles-en.json` - 57 edges
+4. `files` - 47 edges
 5. `record_density` - 35 edges
 6. `record_density` - 35 edges
 7. `blocks` - 33 edges
-8. `blocks` - 22 edges
-9. `source_density` - 20 edges
-10. `../../../data/hallyu-events.json` - 20 edges
+8. `../../../data/kcci.json` - 25 edges
+9. `../layouts/Base.astro` - 24 edges
+10. `blocks` - 22 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `renderTimeline()` --calls--> `x()`  [INFERRED]
+  src/lib/bbTimeline.ts → public/vendor/leaflet/leaflet.js
+- `wrap()` --calls--> `em()`  [INFERRED]
+  src/components/figures/BBNetwork.astro → src/components/figures/HallyuEventsContest.astro
 - `plain()` --calls--> `mark()`  [EXTRACTED]
   src/pages/janghan/read/issue-2.astro → src/lib/jh.ts
+- `labelOf()` --calls--> `personName()`  [EXTRACTED]
+  src/pages/janghan/people/index.astro → src/lib/jh.ts
 - `ko()` --calls--> `koRuns()`  [EXTRACTED]
   src/pages/janghan/method/index.astro → src/lib/jh.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (207 total, 10 thin omitted)
+## Communities (273 total, 11 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.01
@@ -215,12 +282,12 @@ Cohesion: 0.01
 Nodes (188): sources, S-0001, S-0002, S-0003, S-0004, S-0005, S-0006, S-0007 (+180 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.18
-Nodes (11): HT, IE, TOI, print_series, paper_names, papers, partial_note, partial_year (+3 more)
+Cohesion: 0.05
+Nodes (38): note, paper, value, year, coverage, coverage_note, generated_from, hallyu_term_uses_2000_2010 (+30 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.07
-Nodes (32): classes, cv, CvItem, CvSection, entriesOf(), cvKo, mirrors(), Article (+24 more)
+Cohesion: 0.06
+Nodes (43): ../components/Button.astro, classes, ../../components/CardRow.astro, ../../components/Eyebrow.astro, ../components/PubList.astro, ../../components/SectionHeading.astro, ../components/SiteHeader.astro, ../components/Tile.astro (+35 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.05
@@ -239,32 +306,32 @@ Cohesion: 0.07
 Nodes (10): _(), a(), Ae(), bi(), O(), Pi(), Re(), Ti() (+2 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.16
-Nodes (13): p, rows, channels, gaps, p, rows, p, rows (+5 more)
+Cohesion: 0.10
+Nodes (32): p, rows, ../../../components/Apparatus.astro, ../../../components/CiteBlock.astro, ../../../components/Factsheet.astro, ../../../components/FigureGrammar.astro, ../../../components/ProjectFacts.astro, ../../../components/ProjectHeader.astro (+24 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.07
-Nodes (26): dependencies, astro, @astrojs/sitemap, @fontsource/ibm-plex-mono, @fontsource/noto-sans-kr, @fontsource/noto-serif-kr, @fontsource-variable/mulish, @fontsource-variable/open-sans (+18 more)
+Cohesion: 0.06
+Nodes (32): alpha(), alphas, cache, counts, csv(), fig2, fig3, fig3a (+24 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.13
-Nodes (14): doors, jsonld, p, scale, sections, jsonld, p, scale (+6 more)
+Cohesion: 0.06
+Nodes (36): columns, NUM, number, string, tl, tlDensity, tlLanes, tlPages (+28 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.20
-Nodes (8): versions, apply(), cells, chars, doubt, squash(), start, texts
+Cohesion: 0.13
+Nodes (13): apply(), cells, chars, count, doubt, load(), none, rows (+5 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.07
-Nodes (29): files, footerShown, updatedAt, files, footerShown, updatedAt, /Users/mohdbilal/Documents/Website Projects/website-janghan-1927/src/components/JhPending.astro, /Users/mohdbilal/Documents/Website Projects/website-janghan-1927/src/lib/jh.ts (+21 more)
+Cohesion: 0.06
+Nodes (32): files, footerShown, updatedAt, files, footerShown, updatedAt, footerShown, updatedAt (+24 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.10
 Nodes (15): CHANNEL, COUNTRY_SHORT, createHallyuMap(), DEFAULT_DOMAINS, DEFAULTS(), DOMAINS, FRAME, GRADES (+7 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.10
-Nodes (14): after, commercialNE, delhi, jsonld, mumbai, ne, NE_CITIES, online (+6 more)
+Cohesion: 0.09
+Nodes (16): wrap(), ../../../components/figures/HallyuEventsContest.astro, em(), n2(), after, commercialNE, delhi, jsonld (+8 more)
 
 ### Community 15 - "Community 15"
 Cohesion: 0.10
@@ -279,8 +346,8 @@ Cohesion: 0.14
 Nodes (13): jh01.005, title_en, title_ko, jh01.008, blocks, title_en, title_ko, jh01.011 (+5 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.17
-Nodes (14): bandLabel(), bandSpan(), DIRECTION, GRADE, life(), Person, personHref(), TYPO (+6 more)
+Cohesion: 0.13
+Nodes (18): ../../../../data/bb, bandLabel(), bandSpan(), DIRECTION, GRADE, life(), Person, personHref() (+10 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.12
@@ -299,12 +366,12 @@ Cohesion: 0.12
 Nodes (15): 10. Delivery, 11. Out of scope, 1. Goal, 2.1 Colour, 2.2 Type, 2.3 Space, rules, shape, motion, 2. Design system, 3. Pages (+7 more)
 
 ### Community 23 - "Community 23"
-Cohesion: 0.12
-Nodes (16): bands, counts, events, institutions, journeys_routed, people_carried, people_total, sources (+8 more)
+Cohesion: 0.14
+Nodes (11): ../../data/network.json, clearY(), f1(), path6(), bands, _meta, dataset, generated (+3 more)
 
 ### Community 24 - "Community 24"
-Cohesion: 0.20
-Nodes (10): koRuns(), places, both, chars, files, gap, ko(), limits (+2 more)
+Cohesion: 0.18
+Nodes (10): ../../../data/jh/limits.json, byId, koRuns(), both, chars, files, gap, ko() (+2 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.13
@@ -315,8 +382,8 @@ Cohesion: 0.19
 Nodes (15): ai(), at(), c(), Ci(), d(), e(), hi(), i() (+7 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.12
-Nodes (14): byId, GRADE, Person, personById, personName(), g, name, src (+6 more)
+Cohesion: 0.22
+Nodes (7): ../../../data/jh/titles-en.json, GRADE, Person, personById, g, name, src
 
 ### Community 28 - "Community 28"
 Cohesion: 0.14
@@ -343,16 +410,16 @@ Cohesion: 0.11
 Nodes (18): BIDIRECTIONAL, INDIA_TO_KOREA, KOREA_TO_INDIA, UNCERTAIN, INDIA_TO_KOREA, INDIA_TO_KOREA, KOREA_TO_INDIA, INDIA_TO_KOREA (+10 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.20
-Nodes (10): coverage, coverage_note, generated_from, hallyu_term_uses_2000_2010, korea_baseline_2000_2010, periodisation, blocks, note (+2 more)
+Cohesion: 0.09
+Nodes (40): blank(), Box, boxOf(), byKeyboard(), calm(), clear(), dismiss(), el() (+32 more)
 
 ### Community 35 - "Community 35"
 Cohesion: 0.17
 Nodes (11): other, 2013, 2014, 2019, 2022, 2024, social, 2013 (+3 more)
 
 ### Community 36 - "Community 36"
-Cohesion: 0.12
-Nodes (17): Block, esc(), Item, KIND, KO_RUN, mark(), Notice, Pending (+9 more)
+Cohesion: 0.13
+Nodes (14): Block, Item, KIND, KO_RUN, Notice, Pending, pendingByKey, Place (+6 more)
 
 ### Community 37 - "Community 37"
 Cohesion: 0.17
@@ -367,12 +434,12 @@ Cohesion: 0.17
 Nodes (12): end, start, meta, axis, basis, dataset, frozen_baseline, gaps (+4 more)
 
 ### Community 40 - "Community 40"
-Cohesion: 0.09
-Nodes (21): excluded, FIRST_AFTER, LAST_BEFORE, ticks, end, start, bands, lane_order (+13 more)
+Cohesion: 0.17
+Nodes (12): end, start, meta, axis, basis, dataset, frozen_baseline, gaps (+4 more)
 
 ### Community 41 - "Community 41"
 Cohesion: 0.18
-Nodes (11): built_from, by_year, channel_split, cities, contest, cities, years, northeast (+3 more)
+Nodes (11): ../../../data/hallyu-events.json, built_from, by_year, channel_split, cities, contest, cities, years (+3 more)
 
 ### Community 42 - "Community 42"
 Cohesion: 0.18
@@ -383,12 +450,12 @@ Cohesion: 0.18
 Nodes (11): kofice, 2009, 2011, 2012, 2013, 2016, 2017, 2018 (+3 more)
 
 ### Community 44 - "Community 44"
-Cohesion: 0.20
-Nodes (7): claims, essays, nav, reception, ../../../data/jh/claims.json, ../../../layouts/Janghan.astro, ../styles/janghan.css
+Cohesion: 0.11
+Nodes (40): arrive(), ask(), by_keyboard(), check_geometry(), desktop(), flawed(), geometry(), in_view() (+32 more)
 
 ### Community 45 - "Community 45"
-Cohesion: 0.24
-Nodes (9): blocks, eras, openEra(), panel, renderEra(), renderVoid(), slim, tabs (+1 more)
+Cohesion: 0.12
+Nodes (13): personName(), comps, drawings, groups, labelOf(), narrow, order, pairs (+5 more)
 
 ### Community 46 - "Community 46"
 Cohesion: 0.20
@@ -396,7 +463,7 @@ Nodes (9): countries, features, type, frame, note, source, states, features (+1 
 
 ### Community 47 - "Community 47"
 Cohesion: 0.20
-Nodes (10): jh01.005, check, en, jh01.034, check, en, jh01.042, check (+2 more)
+Nodes (9): jh01.005, check, en, jh01.034, check, en, jh01.042, check (+1 more)
 
 ### Community 48 - "Community 48"
 Cohesion: 0.20
@@ -419,8 +486,8 @@ Cohesion: 0.22
 Nodes (9): channel_totals, kcci, kofice, mofa, other, press, setlist, social (+1 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.20
-Nodes (6): portrait, rows, signed, texts, personOfItem, ../../../layouts/JanghanEssay.astro
+Cohesion: 0.17
+Nodes (8): portrait, rows, signed, texts, ../../../layouts/JanghanEssay.astro, parts, personOfItem, ../../../lib/jh
 
 ### Community 54 - "Community 54"
 Cohesion: 0.22
@@ -431,16 +498,16 @@ Cohesion: 0.25
 Nodes (7): b3_note, bands, events, journeys, planned_pilgrims, residents, source_mix_by_band
 
 ### Community 57 - "Community 57"
-Cohesion: 0.25
-Nodes (5): chrome, MIME, pages, server, tokens
+Cohesion: 0.22
+Nodes (9): counts, events, institutions, journeys_routed, people_carried, people_total, sources, texts (+1 more)
 
 ### Community 58 - "Community 58"
 Cohesion: 0.29
 Nodes (7): FILES, fixString(), NAME_MAP, NAME_RE, SKIP_KEYS, TERMS, walk()
 
 ### Community 59 - "Community 59"
-Cohesion: 0.20
-Nodes (11): b3_note, bands, events, journeys, planned_pilgrims, residents, source_mix_by_band, ../FigureFrame.astro (+3 more)
+Cohesion: 0.09
+Nodes (25): doors, jsonld, p, scale, sections, panel(), b3_note, bands (+17 more)
 
 ### Community 60 - "Community 60"
 Cohesion: 0.29
@@ -459,12 +526,12 @@ Cohesion: 0.29
 Nodes (6): bands, lane_order, marks, ribbons, basis, unplaced
 
 ### Community 64 - "Community 64"
-Cohesion: 0.50
-Nodes (8): [], bx(), gridlines, idx(), peak, string, y(), ../../../components/figures/HallyuSeries.astro
+Cohesion: 0.29
+Nodes (7): files, /Users/mohdbilal/Documents/Website Projects/website/src/lib/bbTimeline.ts, /Users/mohdbilal/Documents/Website Projects/website/src/scripts/figkit.ts, editCount, findings, editCount, findings
 
 ### Community 65 - "Community 65"
-Cohesion: 0.17
-Nodes (10): _meta, dataset, generated, manifest_check, note, people, ../../../components/ChartFrame.astro, ../../../components/DataTable.astro (+2 more)
+Cohesion: 0.29
+Nodes (6): _meta, dataset, generated, manifest_check, note, people
 
 ### Community 66 - "Community 66"
 Cohesion: 0.29
@@ -474,17 +541,21 @@ Nodes (6): _meta, dataset, generated, manifest_check, note, sources
 Cohesion: 0.29
 Nodes (7): cohort_sizes, B1, B2, B3, B4, B5, B6
 
+### Community 68 - "Community 68"
+Cohesion: 0.25
+Nodes (7): bands, lane_order, marks, ribbons, basis, unplaced, ../../../components/figures/BBSilence.astro
+
 ### Community 69 - "Community 69"
 Cohesion: 0.33
 Nodes (6): commercial, by_city, in_kcci, in_mission, in_mofa, total
 
 ### Community 70 - "Community 70"
-Cohesion: 0.33
-Nodes (4): max, ticks, tot, ../../../components/figures/HallyuEventsChannels.astro
+Cohesion: 0.40
+Nodes (3): claims, essays, ../../../data/jh/claims.json
 
 ### Community 71 - "Community 71"
-Cohesion: 0.33
-Nodes (4): NE, online, peak, ../../../components/figures/HallyuEventsContest.astro
+Cohesion: 0.40
+Nodes (4): ../../../components/JhText.astro, blocks, BOXED, string
 
 ### Community 72 - "Community 72"
 Cohesion: 0.33
@@ -499,12 +570,12 @@ Cohesion: 0.33
 Nodes (6): INDIRECT_INFLUENCE, INSTITUTIONAL, PERSON_ENCOUNTER, PHYSICAL_MOVEMENT, TEXTUAL_TRANSMISSION, B2
 
 ### Community 75 - "Community 75"
-Cohesion: 0.38
-Nodes (6): year, buildDate, buildISO, ../../../components/ProjectFacts.astro, ../components/SiteFooter.astro, ../../../data/build
-
-### Community 76 - "Community 76"
 Cohesion: 0.29
 Nodes (6): Data, Develop, Maintenance scripts, mohdbilalDH.github.io, Project pages, Test
+
+### Community 76 - "Community 76"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/FigureFrame.astro, cleanAcked, editCount, findings
 
 ### Community 77 - "Community 77"
 Cohesion: 0.40
@@ -519,8 +590,8 @@ Cohesion: 0.40
 Nodes (5): BIDIRECTIONAL, INDIA_TO_KOREA, KOREA_TO_INDIA, UNCERTAIN, B1
 
 ### Community 80 - "Community 80"
-Cohesion: 0.20
-Nodes (11): canonical, person, website, rows, ../../../components/Factsheet.astro, ../components/SiteHeader.astro, ../data/site, ../../layouts/Base.astro (+3 more)
+Cohesion: 0.50
+Nodes (4): heritage, 2012–19, 2020–21, 2022–26
 
 ### Community 81 - "Community 81"
 Cohesion: 0.40
@@ -538,21 +609,17 @@ Nodes (31): en, ko, en, ko, en, ko, en, ko (+23 more)
 Cohesion: 0.40
 Nodes (4): chrome, MIME, server, tokens
 
-### Community 85 - "Community 85"
-Cohesion: 0.40
-Nodes (5): note, paper, value, year, anomaly
-
 ### Community 86 - "Community 86"
 Cohesion: 0.40
 Nodes (5): INDIRECT_INFLUENCE, PERSON_ENCOUNTER, PHYSICAL_MOVEMENT, TEXTUAL_TRANSMISSION, B4
 
 ### Community 87 - "Community 87"
 Cohesion: 0.50
-Nodes (4): online_edition_marker, label, note, year
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/SiteFooter.astro, cleanAcked, editCount, findings
 
 ### Community 88 - "Community 88"
-Cohesion: 0.40
-Nodes (5): _meta, dataset, generated, manifest_check, note
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/ChartFrame.astro, cleanAcked, editCount, findings
 
 ### Community 89 - "Community 89"
 Cohesion: 0.50
@@ -684,7 +751,7 @@ Nodes (3): jh01.032, check, en
 
 ### Community 124 - "Community 124"
 Cohesion: 0.50
-Nodes (4): pilot, corpus_docs, hindu_headline_matches, hindu_years
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/FigKit.astro, cleanAcked, editCount, findings
 
 ### Community 125 - "Community 125"
 Cohesion: 0.67
@@ -784,19 +851,23 @@ Nodes (3): ei(), ii(), ri()
 
 ### Community 153 - "Community 153"
 Cohesion: 0.50
-Nodes (4): unvalidated_window, from, note, to
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/BBNetwork.astro, cleanAcked, editCount, findings
 
 ### Community 154 - "Community 154"
 Cohesion: 0.50
-Nodes (3): markerX, ticks, ../../../components/figures/HallyuCoverage.astro
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/BBSilence.astro, cleanAcked, editCount, findings
 
 ### Community 155 - "Community 155"
-Cohesion: 0.40
-Nodes (4): base, marks, people, ../../../components/figures/Residents.astro
+Cohesion: 0.07
+Nodes (26): dependencies, astro, @astrojs/sitemap, @fontsource/ibm-plex-mono, @fontsource/noto-sans-kr, @fontsource/noto-serif-kr, @fontsource-variable/mulish, @fontsource-variable/open-sans (+18 more)
 
 ### Community 157 - "Community 157"
-Cohesion: 0.67
-Nodes (3): jh01.033, check, en
+Cohesion: 0.13
+Nodes (14): ../../../components/ReliabilityMark.astro, ../../../data/kcci.json, draft, fig2, fig3a, fig3b, figure, hypotheses (+6 more)
+
+### Community 176 - "Community 176"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/SiteHeader.astro, cleanAcked, editCount, findings
 
 ### Community 182 - "Community 182"
 Cohesion: 0.08
@@ -816,43 +887,279 @@ Nodes (27): en, ko, en, ko, en, ko, en, ko (+19 more)
 
 ### Community 186 - "Community 186"
 Cohesion: 0.15
-Nodes (18): blocks, BOXED, string, issueOf(), kindLabel(), pagesOf(), pendingOf(), plain() (+10 more)
+Nodes (18): ../../../components/JhPending.astro, esc(), issueOf(), kindLabel(), mark(), pagesOf(), pendingOf(), plain() (+10 more)
 
 ### Community 188 - "Community 188"
-Cohesion: 0.08
-Nodes (17): control, cx, cy, h, m_per_px, n_points, rms_m, src (+9 more)
+Cohesion: 0.15
+Nodes (10): ../../../components/FigKit.astro, ../../../data/jh/basemap.json, ../../../layouts/Janghan.astro, nav, people, places, reception, ../../../lib/jh (+2 more)
 
 ### Community 190 - "Community 190"
 Cohesion: 0.67
 Nodes (3): jh01.016, check, en
 
 ### Community 191 - "Community 191"
-Cohesion: 0.15
-Nodes (15): categories, Category, Kind, kindLabel, Project, projects, State, p (+7 more)
+Cohesion: 0.19
+Nodes (11): ../components/PageTitle.astro, categories, Category, Kind, kindLabel, Project, projects, State (+3 more)
 
 ### Community 192 - "Community 192"
+Cohesion: 0.15
+Nodes (12): _comment, draft, findings, links, dataset_concept_doi, dataset_doi, propositions, references (+4 more)
+
+### Community 193 - "Community 193"
+Cohesion: 0.15
+Nodes (9): ./PlateFrame.astro, d1, d2, number, ../../components/ProjectCard.astro, any, titleHtml, ../../../data/people.json (+1 more)
+
+### Community 199 - "Community 199"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/Chronology.astro, cleanAcked, editCount, findings
+
+### Community 205 - "Community 205"
 Cohesion: 0.18
-Nodes (7): events, months, parts, T0, T1, texts, people
+Nodes (10): control, cx, cy, h, m_per_px, n_points, rms_m, src (+2 more)
+
+### Community 207 - "Community 207"
+Cohesion: 0.53
+Nodes (10): a, hi, lo, n, n_pos_ai, n_pos_human, heritage_element, heritage_element (+2 more)
+
+### Community 208 - "Community 208"
+Cohesion: 0.22
+Nodes (9): counts, archived_missing, archived_recovered, collected, editions, posts, versions, versions_en (+1 more)
+
+### Community 209 - "Community 209"
+Cohesion: 0.22
+Nodes (9): figure_n, Hallyu, others, 2012–19, 2020–21, 2022–26, 2012–19, 2020–21 (+1 more)
+
+### Community 210 - "Community 210"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, bridge_or_umbrella, bridge_or_umbrella
+
+### Community 211 - "Community 211"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, designation, designation
+
+### Community 212 - "Community 212"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, hallyu_any, hallyu_any
+
+### Community 213 - "Community 213"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, hallyu_element, hallyu_element
+
+### Community 214 - "Community 214"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, hallyu_role, hallyu_role
+
+### Community 215 - "Community 215"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, heritage_any, heritage_any
+
+### Community 216 - "Community 216"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, heritage_class, heritage_class
+
+### Community 217 - "Community 217"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, heritage_programmed, heritage_programmed
+
+### Community 218 - "Community 218"
+Cohesion: 0.43
+Nodes (8): a, hi, lo, n, n_pos_ai, n_pos_human, localisation_device, localisation_device
+
+### Community 219 - "Community 219"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/Corridor.astro, cleanAcked, editCount, findings
+
+### Community 220 - "Community 220"
+Cohesion: 0.29
+Nodes (7): 2012–19, 2020–21, 2022–26, timeline, missing_posts, partial_year, years
+
+### Community 221 - "Community 221"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/CardRow.astro, cleanAcked, editCount, findings
+
+### Community 222 - "Community 222"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/DirectionChart.astro, cleanAcked, editCount, findings
+
+### Community 223 - "Community 223"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/HallyuCoverage.astro, cleanAcked, editCount, findings
+
+### Community 224 - "Community 224"
+Cohesion: 0.40
+Nodes (5): alpha, V3A, V3A_aliased, V3B, V3B_aliased
+
+### Community 225 - "Community 225"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/HallyuEventsChannels.astro, cleanAcked, editCount, findings
+
+### Community 226 - "Community 226"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/HallyuEventsContest.astro, cleanAcked, editCount, findings
+
+### Community 227 - "Community 227"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/HallyuSeries.astro, cleanAcked, editCount, findings
+
+### Community 229 - "Community 229"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/KcciGroupedBars.astro, cleanAcked, editCount, findings
+
+### Community 230 - "Community 230"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/cards/PlateBuddhistBridges.astro, cleanAcked, editCount, findings
+
+### Community 231 - "Community 231"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/cards/PlateFrame.astro, cleanAcked, editCount, findings
+
+### Community 232 - "Community 232"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/cards/PlateHallyuEvents.astro, cleanAcked, editCount, findings
+
+### Community 233 - "Community 233"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/cards/PlateHallyuPress.astro, cleanAcked, editCount, findings
+
+### Community 234 - "Community 234"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/cards/PlateJanghan.astro, cleanAcked, editCount, findings
+
+### Community 235 - "Community 235"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/cards/PlateKcci.astro, cleanAcked, editCount, findings
+
+### Community 236 - "Community 236"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/ProjectCard.astro, cleanAcked, editCount, findings
+
+### Community 237 - "Community 237"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/index.astro, cleanAcked, editCount, findings
+
+### Community 238 - "Community 238"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/projects/index.astro, cleanAcked, editCount, findings
+
+### Community 239 - "Community 239"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/styles/janghan.css, cleanAcked, editCount, findings
+
+### Community 240 - "Community 240"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/styles/tokens.css, cleanAcked, editCount, findings
+
+### Community 241 - "Community 241"
+Cohesion: 0.67
+Nodes (3): links, dataset_concept_doi, dataset_doi
+
+### Community 242 - "Community 242"
+Cohesion: 0.67
+Nodes (3): summary, en, ko
+
+### Community 243 - "Community 243"
+Cohesion: 0.67
+Nodes (3): thresholds, reliable, tentative
+
+### Community 244 - "Community 244"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/KcciRelation.astro, cleanAcked, editCount, findings
+
+### Community 246 - "Community 246"
+Cohesion: 0.31
+Nodes (8): assert_page(), han(), issued(), load(), True when each column's segments are stacked from the baseline with heights k *, Anatomy and layout of the card rows on one page at one width. Returns the snapsh, spread(), stacked()
+
+### Community 253 - "Community 253"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/KcciTimeline.astro, cleanAcked, editCount, findings
+
+### Community 254 - "Community 254"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/MechanismChart.astro, cleanAcked, editCount, findings
+
+### Community 255 - "Community 255"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/figures/Residents.astro, cleanAcked, editCount, findings
+
+### Community 256 - "Community 256"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/layouts/Project.astro, cleanAcked, editCount, findings
+
+### Community 257 - "Community 257"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/janghan/places/index.astro, cleanAcked, editCount, findings
+
+### Community 258 - "Community 258"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/janghan/read/index.astro, cleanAcked, editCount, findings
+
+### Community 259 - "Community 259"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/projects/buddhist-bridges/explore.astro, cleanAcked, editCount, findings
+
+### Community 260 - "Community 260"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/projects/kcci-heritage/index.astro, cleanAcked, editCount, findings
+
+### Community 261 - "Community 261"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/styles/figkit.css, cleanAcked, editCount, findings
+
+### Community 262 - "Community 262"
+Cohesion: 0.14
+Nodes (10): ../../../components/FigureFrame.astro, HINT, ../../../components/figures/HallyuCoverage.astro, ../../../components/figures/HallyuEventsChannels.astro, ../../../components/figures/HallyuEventsMap.astro, ../../../components/figures/HallyuSeries.astro, ../../../components/figures/KcciDomains.astro, ./KcciGroupedBars.astro (+2 more)
+
+### Community 263 - "Community 263"
+Cohesion: 0.67
+Nodes (3): jh01.033, check, en
+
+### Community 265 - "Community 265"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/components/Tile.astro, cleanAcked, editCount, findings
+
+### Community 267 - "Community 267"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/layouts/Janghan.astro, cleanAcked, editCount, findings
+
+### Community 268 - "Community 268"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/janghan/index.astro, cleanAcked, editCount, findings
+
+### Community 269 - "Community 269"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/janghan/material/index.astro, cleanAcked, editCount, findings
+
+### Community 270 - "Community 270"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/janghan/people/index.astro, cleanAcked, editCount, findings
+
+### Community 271 - "Community 271"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/pages/janghan/reception/index.astro, cleanAcked, editCount, findings
+
+### Community 272 - "Community 272"
+Cohesion: 0.50
+Nodes (4): /Users/mohdbilal/Documents/Website Projects/website/src/styles/base.css, cleanAcked, editCount, findings
 
 ## Knowledge Gaps
-- **1369 isolated node(s):** `version`, `configurations`, `version`, `updatedAt`, `editCount` (+1364 more)
+- **1592 isolated node(s):** `version`, `configurations`, `version`, `updatedAt`, `editCount` (+1587 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `../../layouts/Base.astro` connect `Community 80` to `Community 3`, `Community 8`, `Community 75`, `Community 44`, `Community 191`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
-- **Why does `../../../layouts/Janghan.astro` connect `Community 44` to `Community 192`, `Community 36`, `Community 11`, `Community 80`, `Community 53`, `Community 24`, `Community 186`, `Community 27`, `Community 188`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
-- **Why does `../../../components/figures/BBSilence.astro` connect `Community 40` to `Community 10`, `Community 59`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **Why does `../../../layouts/Project.astro` connect `Community 8` to `Community 3`, `Community 10`, `Community 14`, `Community 18`, `Community 59`, `Community 191`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Why does `../../../components/figures/BBSilence.astro` connect `Community 68` to `Community 59`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **Why does `sources` connect `Community 1` to `Community 68`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **What connects `version`, `configurations`, `version` to the rest of the system?**
-  _1372 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1612 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.010638297872340425 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.010638297872340425 - nodes in this community are weakly interconnected._
-- **Should `Community 3` be split into smaller, more focused modules?**
-  _Cohesion score 0.06553911205073996 - nodes in this community are weakly interconnected._
+- **Should `Community 2` be split into smaller, more focused modules?**
+  _Cohesion score 0.05263157894736842 - nodes in this community are weakly interconnected._

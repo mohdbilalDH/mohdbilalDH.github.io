@@ -5,9 +5,20 @@
 //           only to the left, Korean only to the right. data-state 1 = all 1,540 paired posts, 2 = the 761 pairs
 //           the centre wrote itself; the bars resize between the two (without JavaScript state 2 shows).
 // Every number is a claim's evidence item in kcci.json, each checked against its deposit line by kcci-views.mjs.
+//
+// Each part is drawn twice from the same rows, for a plot of 480px and wider and for a narrower one, so the
+// lettering stays near 12px on screen at every width: bar lengths and x positions are in viewBox units, the
+// lettering and every vertical measure are in em, and the type steps with the width of the plot.
 import D from '../../data/kcci.json';
-interface Props { part: 'shares' | 'pairs' }
-const { part } = Astro.props;
+// `chart`: the chart's number on the page (the kicker "Chart 3"). Slot `controls` (pairs only): the step
+// buttons, which the page writes and its scrolly script drives; they sit under the title, above the plot.
+interface Props { part: 'shares' | 'pairs'; chart: string }
+const { part, chart } = Astro.props;
+// Each title says what is plotted and in what unit, nothing else: the findings stand in the text beside the
+// charts, each with its reliability mark.
+const title = part === 'shares'
+  ? 'The English and Korean websites compared: per cent of each language’s documents'
+  : 'Posts published in both languages: number of pairs with a feature in only one version';
 const claim = (id: string) => D.findings.flatMap((f) => f.claims).find((c) => c.id === id)!;
 const ev = (id: string, label: string) => (claim(id).evidence as { label: string; n?: string; d?: string; pct?: string }[]).find((e) => e.label === label)!;
 const num = (s?: string) => Number(s);
@@ -19,8 +30,14 @@ const shareRows = [
   { label: 'No India–Korea device in the document', en: { ...ev('C12', 'English, no device'), d: ev('C12', 'English documents').d }, ko: { ...ev('C12', 'Korean, no device'), d: ev('C12', 'Korean documents').d } },
 ];
 const fmt = (e: { n?: string; d?: string; pct?: string }) => `${e.pct}%` + (e.n ? ` (${e.n} of ${e.d})` : ` of ${Number(e.d).toLocaleString('en-US')}`);
-const BW = 200, SX = 70, RH = 92;
-const SW = SX + BW + 150, SH = shareRows.length * RH;
+const n2 = (v: number) => Math.round(v * 100) / 100;
+const variants = ['w', 'n'] as const;
+// G: gutter for the language names; V: room for the value after the track (both sized for the largest type step).
+const SG = { w: { W: 600, G: 66, V: 112, FS: 14.4 }, n: { W: 360, G: 66, V: 122, FS: 15.9 } };
+const S = { head: 1.7, row: 2.1, bar: 1.3, gap: 1.1 }; // em
+const sBlock = S.head + 2 * S.row;
+const sTop = (i: number) => i * (sBlock + S.gap);
+const sEm = n2(shareRows.length * sBlock + (shareRows.length - 1) * S.gap - (S.row - S.bar) + 0.2);
 
 // pairs
 const feats = [{ k: 'glosses', label: 'Heritage element glossed' }, { k: 'nation-branding', label: 'Nation-branding language' }];
@@ -29,7 +46,10 @@ const pr = feats.map((f) => ({ ...f,
   a: { en: num(ev('C15', `${f.k}, English only`).n), ko: num(ev('C15', `${f.k}, Korean only`).n) },
   b: { en: num(ev('C16', `${f.k}, English only`).n), ko: num(ev('C16', `${f.k}, Korean only`).n) } }));
 const pmax = Math.max(...pr.flatMap((r) => [r.a.en, r.a.ko, r.b.en, r.b.ko]));
-const HALF = 120, MID = 180, PW = MID * 2, PRH = 58, PH = 34 + pr.length * PRH;
+// MID: the centre line; HALF: the length of the longest bar; HEAD: em above the first row (two lines when narrow).
+const PG = { w: { W: 600, MID: 300, HALF: 250, HEAD: 2.2, FS: 14.4 }, n: { W: 360, MID: 180, HALF: 140, HEAD: 3.6, FS: 15.9 } };
+const P = { row: 4.3, bar: 1.3 }; // em
+const pEm = (k: 'w' | 'n') => n2(PG[k].HEAD + (pr.length - 1) * P.row + 3.4);
 const sc = (v: number) => v / pmax;
 const altShares = 'Bar chart comparing the English and Korean websites. ' + shareRows.map((r) => `${r.label}: English ${fmt(r.en)}, Korean ${fmt(r.ko)}`).join('; ') + '.';
 const altPairs = `Mirrored bar chart of posts published in both languages, counting pairs where a feature appears in only one version. All ${Number(all).toLocaleString('en-US')} paired posts: ` +
@@ -37,70 +57,96 @@ const altPairs = `Mirrored bar chart of posts published in both languages, count
   pr.map((r) => `${r.label.toLowerCase()} English only ${r.b.en}, Korean only ${r.b.ko}`).join('; ') + '.';
 ---
 {part === 'shares' ? (
-  <figure class="el" id="fig-lang-shares">
-    <svg viewBox={`0 0 ${SW} ${SH}`} role="img" aria-label={altShares}>
-      {shareRows.map((r, i) => {
-        const y = i * RH;
+  <figure class="el" id="fig-lang-shares" aria-labelledby="fig-lang-shares-t">
+    <div class="ek-head">
+      <span class="label">Chart {chart}</span>
+      <p class="fig-title" id="fig-lang-shares-t">{title}</p>
+    </div>
+    <div class="elg" role="img" aria-label={altShares}>
+      {variants.map((k) => {
+        const g = SG[k], track = g.W - g.G - g.V;
         return (
-          <g>
-            <text x="0" y={y + 14} class="t-strong">{r.label}</text>
-            {(['en', 'ko'] as const).map((l, j) => (
-              <>
-                <text x="0" y={y + 40 + j * 26} class="t-ui">{l === 'en' ? 'English' : 'Korean'}</text>
-                <rect x={SX} y={y + 28 + j * 26} width={BW} height="16" fill="var(--ground)" />
-                <rect x={SX} y={y + 28 + j * 26} width={(BW * Number(r[l].pct)) / 100} height="16" rx="2"
-                  fill={l === 'en' ? 'var(--navy)' : 'url(#el-hatch)'} stroke="var(--navy)" stroke-width="1.2" />
-                <text x={SX + BW + 8} y={y + 40 + j * 26}>{fmt(r[l])}</text>
-              </>
+          <svg class={`elg-v elg-${k}`} viewBox={`0 0 ${g.W} ${Math.ceil(sEm * g.FS)}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true" style={`--elg-em:${sEm}`}>
+            <defs>
+              <pattern id={`fig-lang-shares-${k}-hatch`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect class="elg-hg" width="5" height="5" /><rect class="elg-hs" width="1.5" height="5" />
+              </pattern>
+            </defs>
+            {shareRows.map((r, i) => (
+              <g>
+                <text x="0" y={`${n2(sTop(i) + 1)}em`} class="t-strong">{r.label}</text>
+                {(['en', 'ko'] as const).map((l, j) => (
+                  <>
+                    <text x="0" y={`${n2(sTop(i) + S.head + j * S.row + 0.95)}em`} class="t-ui">{l === 'en' ? 'English' : 'Korean'}</text>
+                    <rect class="elg-track" x={g.G} y={`${n2(sTop(i) + S.head + j * S.row)}em`} width={track} height={`${S.bar}em`} rx="2" />
+                    <rect class={l === 'en' ? 'elg-bar elg-en' : 'elg-bar'} x={g.G} y={`${n2(sTop(i) + S.head + j * S.row)}em`}
+                      width={n2((track * Number(r[l].pct)) / 100)} height={`${S.bar}em`} rx="2" fill={l === 'ko' ? `url(#fig-lang-shares-${k}-hatch)` : undefined} />
+                    <text x={g.G + track + 8} y={`${n2(sTop(i) + S.head + j * S.row + 0.95)}em`} class="t-val">{fmt(r[l])}</text>
+                  </>
+                ))}
+              </g>
             ))}
-          </g>
+          </svg>
         );
       })}
-      <defs>
-        <pattern id="el-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="4" height="4" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="4" stroke="var(--navy)" stroke-width="1.6" />
-        </pattern>
-      </defs>
-    </svg>
+    </div>
     <figcaption>
       Shares of each language’s documents; the bars run from 0 to 100 per cent. The first row counts documents that
       presented an element on UNESCO’s list; the second, all documents. Source: the dataset’s {files('C8', 'C12').map((f, i) => <>{i > 0 && ', '}<code>{f}</code></>)}.
     </figcaption>
     <details class="fig-table">
       <summary>Data table for this chart</summary>
-      <div class="tablewrap"><table>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Shares by language, data table"><table>
+        <caption>{title}</caption>
         <thead><tr><th scope="col">Feature</th><th scope="col">English</th><th scope="col">Korean</th></tr></thead>
         <tbody>{shareRows.map((r) => <tr><th scope="row">{r.label}</th><td>{fmt(r.en)}</td><td>{fmt(r.ko)}</td></tr>)}</tbody>
       </table></div>
     </details>
   </figure>
 ) : (
-  <figure class="el" id="fig-lang-pairs" data-state="2">
-    <svg viewBox={`0 0 ${PW} ${PH}`} role="img" aria-label={altPairs}>
-      <defs>
-        <pattern id="el-hatch2" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="4" height="4" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="4" stroke="var(--navy)" stroke-width="1.6" />
-        </pattern>
-      </defs>
-      <text x={MID - 8} y="14" text-anchor="end" class="t-strong">← English version only</text>
-      <text x={MID + 8} y="14" class="t-strong">Korean version only →</text>
-      {pr.map((r, i) => {
-        const y = 34 + i * PRH;
+  <figure class="el" id="fig-lang-pairs" data-state="2" aria-labelledby="fig-lang-pairs-t">
+    <div class="ek-head">
+      <span class="label">Chart {chart}</span>
+      <p class="fig-title" id="fig-lang-pairs-t">{title}</p>
+    </div>
+    <slot name="controls" />
+    <div class="elg" role="img" aria-label={altPairs}>
+      {variants.map((k) => {
+        const g = PG[k];
         return (
-          <g>
-            <text x={MID} y={y + 4} text-anchor="middle" class="t-ui">{r.label}</text>
-            <rect class="bar bar-en" x={MID - 6 - HALF} y={y + 14} width={HALF} height="18" rx="2" fill="var(--navy)"
-              style={`--a:${sc(r.a.en)};--b:${sc(r.b.en)}`} />
-            <rect class="bar bar-ko" x={MID + 6} y={y + 14} width={HALF} height="18" rx="2" fill="url(#el-hatch2)" stroke="var(--navy)" stroke-width="1.2"
-              style={`--a:${sc(r.a.ko)};--b:${sc(r.b.ko)}`} />
-            <text class="v1" x={MID - 12 - HALF - 4} y={y + 28} text-anchor="end">{r.a.en}</text>
-            <text class="v2" x={MID - 12 - HALF - 4} y={y + 28} text-anchor="end">{r.b.en}</text>
-            <text class="v1" x={MID + 12 + HALF + 4} y={y + 28}>{r.a.ko}</text>
-            <text class="v2" x={MID + 12 + HALF + 4} y={y + 28}>{r.b.ko}</text>
-          </g>
+          <svg class={`elg-v elg-${k}`} viewBox={`0 0 ${g.W} ${Math.ceil(pEm(k) * g.FS)}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true" style={`--elg-em:${pEm(k)}`}>
+            <defs>
+              <pattern id={`fig-lang-pairs-${k}-hatch`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect class="elg-hg" width="5" height="5" /><rect class="elg-hs" width="1.5" height="5" />
+              </pattern>
+            </defs>
+            {k === 'w'
+              ? <><text x={g.MID - 8} y="1em" text-anchor="end" class="t-strong">← English version only</text>
+                  <text x={g.MID + 8} y="1em" class="t-strong">Korean version only →</text></>
+              : <><text x="2" y="1em" class="t-strong">← English version only</text>
+                  <text x={g.W - 2} y="2.4em" text-anchor="end" class="t-strong">Korean version only →</text></>}
+            {pr.map((r, i) => {
+              const top = g.HEAD + i * P.row, y = `${n2(top + 1.5)}em`, ty = `${n2(top + 2.45)}em`;
+              return (
+                <g>
+                  <text x={g.MID} y={`${n2(top + 1)}em`} text-anchor="middle" class="t-ui">{r.label}</text>
+                  <rect class="bar bar-en" x={g.MID - 6 - g.HALF} y={y} width={g.HALF} height={`${P.bar}em`} rx="2"
+                    style={`--a:${sc(r.a.en)};--b:${sc(r.b.en)}`} />
+                  <rect class="bar-kf" x={g.MID + 6} y={y} width={g.HALF} height={`${P.bar}em`} fill={`url(#fig-lang-pairs-${k}-hatch)`}
+                    style={`--a:${sc(r.a.ko)};--b:${sc(r.b.ko)}`} />
+                  <rect class="bar bar-ko" x={g.MID + 6} y={y} width={g.HALF} height={`${P.bar}em`} rx="2"
+                    style={`--a:${sc(r.a.ko)};--b:${sc(r.b.ko)}`} />
+                  <text class="t-val v1" x={g.MID - 14 - g.HALF} y={ty} text-anchor="end">{r.a.en}</text>
+                  <text class="t-val v2" x={g.MID - 14 - g.HALF} y={ty} text-anchor="end">{r.b.en}</text>
+                  <text class="t-val v1" x={g.MID + 14 + g.HALF} y={ty}>{r.a.ko}</text>
+                  <text class="t-val v2" x={g.MID + 14 + g.HALF} y={ty}>{r.b.ko}</text>
+                </g>
+              );
+            })}
+          </svg>
         );
       })}
-    </svg>
+    </div>
     <p class="ek-key"><span class="v1">All {Number(all).toLocaleString('en-US')} posts published in both languages, 2016–26</span><span class="v2">The {own} pairs the centre wrote itself</span></p>
     <figcaption>
       Pairs in which a feature appeared in only one of the two versions (pairs with the feature in both, or in neither,
@@ -108,7 +154,8 @@ const altPairs = `Mirrored bar chart of posts published in both languages, count
     </figcaption>
     <details class="fig-table">
       <summary>Data table for this chart</summary>
-      <div class="tablewrap"><table>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Paired posts, data table"><table>
+        <caption>{title}</caption>
         <thead><tr><th scope="col">Feature</th><th scope="col" class="num">All pairs: English only</th><th scope="col" class="num">All pairs: Korean only</th>
           <th scope="col" class="num">Centre-written pairs: English only</th><th scope="col" class="num">Centre-written pairs: Korean only</th></tr></thead>
         <tbody>{pr.map((r) => <tr><th scope="row">{r.label}</th><td class="num">{r.a.en}</td><td class="num">{r.a.ko}</td><td class="num">{r.b.en}</td><td class="num">{r.b.ko}</td></tr>)}</tbody>
@@ -118,14 +165,43 @@ const altPairs = `Mirrored bar chart of posts published in both languages, count
   </figure>
 )}
 <style>
-  .el text { font: 400 12px var(--f-mono); fill: var(--heading); }
-  .el .t-strong { font: 700 13px var(--f-ui); }
-  .el .t-ui { font: 500 12.5px var(--f-ui); }
+  /* The plot is the container the type steps by. */
+  .elg { container: elg / inline-size; }
+  .elg-v { display: block; width: 100%; height: auto; font-size: calc(var(--elg-fs) * 1px); }
+  .elg-w { --elg-fs: 10.4; aspect-ratio: 600 / calc(var(--elg-em) * var(--elg-fs)); }
+  .elg-n { display: none; --elg-fs: 9.4; aspect-ratio: 360 / calc(var(--elg-em) * var(--elg-fs)); }
+  @container elg (max-width: 699px) { .elg-w { --elg-fs: 11.4; } }
+  @container elg (max-width: 619px) { .elg-w { --elg-fs: 12.8; } }
+  @container elg (max-width: 539px) { .elg-w { --elg-fs: 14.4; } }
+  @container elg (max-width: 479px) {
+    .elg-w { display: none; }
+    .elg-n { display: block; }
+  }
+  @container elg (max-width: 429px) { .elg-n { --elg-fs: 10.4; } }
+  @container elg (max-width: 384px) { .elg-n { --elg-fs: 11.5; } }
+  @container elg (max-width: 344px) { .elg-n { --elg-fs: 12.8; } }
+  @container elg (max-width: 309px) { .elg-n { --elg-fs: 14.2; } }
+  @container elg (max-width: 279px) { .elg-n { --elg-fs: 15.9; } } /* the longest heading fills the width here: no larger step */
+
+  .el text { font: 500 1em var(--f-ui); fill: var(--heading); }
+  .el .t-strong { font-weight: 700; }
+  .el .t-val { font-variant-numeric: tabular-nums; }
+  .el .elg-hg { fill: var(--white); }
+  .el .elg-hs { fill: var(--navy); }
+  /* shares: the track is the 0 to 100 per cent the caption names */
+  .el .elg-track { fill: var(--white); }
+  .el .elg-bar { stroke: var(--navy); stroke-width: 1.2px; vector-effect: non-scaling-stroke; } /* Korean: the hatch, by attribute */
+  .el .elg-en { fill: var(--navy); }
+  /* pairs: the solid bar and the outline of the hatched one are scaled; the hatch itself is uncovered, never
+     stretched, so it keeps one texture at every length. */
   .el .bar { transform-box: fill-box; transition: transform 0.7s cubic-bezier(.2,.7,.2,1); }
-  .el .bar-en { transform-origin: 100% 50%; }
-  .el .bar-ko { transform-origin: 0% 50%; }
+  .el .bar-en { transform-origin: 100% 50%; fill: var(--navy); }
+  .el .bar-ko { transform-origin: 0% 50%; fill: none; stroke: var(--navy); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+  .el .bar-kf { transition: clip-path 0.7s cubic-bezier(.2,.7,.2,1); }
   .el[data-state='1'] .bar { transform: scaleX(var(--a)); }
   .el[data-state='2'] .bar { transform: scaleX(var(--b)); }
+  .el[data-state='1'] .bar-kf { clip-path: inset(0 calc((1 - var(--a)) * 100%) 0 0); }
+  .el[data-state='2'] .bar-kf { clip-path: inset(0 calc((1 - var(--b)) * 100%) 0 0); }
   .el text.v1, .el text.v2 { transition: opacity 0.4s ease; }
   .el[data-state='1'] text.v2, .el[data-state='2'] text.v1 { opacity: 0; }
   .el[data-state='1'] .ek-key .v2, .el[data-state='2'] .ek-key .v1 { display: none; }

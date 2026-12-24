@@ -1,6 +1,7 @@
 # The Hallyu events register's map instrument: it loads its data, clusters, filters by year and by
 # organiser, searches by place, lists every record for the keyboard, keeps its state in the address,
 # and renders on the explore page at full height. Runtime-injected markup is styled globally.
+import re
 from _lib import Browser, BASE, check
 
 with Browser() as b:
@@ -81,5 +82,52 @@ with Browser() as b:
     sw_, iw = m.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
     check(sw_ <= iw, f"no horizontal overflow at 375px ({sw_} <= {iw})")
     check(m.evaluate("document.querySelector('.hm-map').getBoundingClientRect().height") >= 400, "the map keeps its height on a phone")
+
+    # the status line counts against the data file the map draws: "of N" is every mapped occurrence in it,
+    # whichever of the two switches beside the years is on, and a switch adds at most its own records
+    q = b.page()
+    q.goto(BASE + "/projects/hallyu-india-events/")
+    q.wait_for_load_state("networkidle")
+    q.wait_for_function("document.querySelector('.hm-status') && /mapped occurrences/.test(document.querySelector('.hm-status').textContent)", timeout=20000)
+    data = q.evaluate("fetch('/data/hallyu-india-events/events.geojson').then((r) => r.json()).then((g) => ({ n: g.features.length, pre: g.features.filter((f) => f.properties.pre_register).length, add: g.features.filter((f) => f.properties.addendum).length }))")
+
+    def counts(pg):
+        found = re.search(r"(\d+) of (\d+) mapped occurrences", pg.locator(".hm-status").inner_text())
+        return (int(found.group(1)), int(found.group(2))) if found else (None, None)
+
+    shown, of = counts(q)
+    check(of == data["n"] and 0 < shown < of, f"the status line counts against every mapped occurrence in the data file ({shown} of {of}; the file has {data['n']})")
+    for key, label in (("pre", "before 2012"), ("add", "addendum")):
+        chip = q.locator(".hm-tl-extra .hm-chip", has_text=label)
+        chip.click()
+        more, of_on = counts(q)
+        check(of_on == data["n"] and shown <= more <= shown + data[key] and f"{key}=1" in q.url, f"with the '{label}' switch on: {more} of {of_on}, at most {data[key]} more than {shown}")
+        chip.click()
+    check(counts(q) == (shown, of), "with both switches off again the default numbers are back")
+
+    # a record opened on a phone fits inside the map, with its close button in reach
+    for w, hgt in ((320, 800), (390, 844)):
+        ph = b.page(w, hgt)
+        ph.goto(BASE + "/projects/hallyu-india-events/")
+        ph.wait_for_load_state("networkidle")
+        ph.wait_for_function("document.querySelector('.hm-status') && /mapped/.test(document.querySelector('.hm-status').textContent)", timeout=20000)
+        ph.evaluate("document.querySelector('.hm-stage').scrollIntoView({ block: 'start', behavior: 'instant' })")
+        ph.evaluate("document.querySelector('[data-hallyu-map]').hallyuMap.select('HI-2019-0066')")
+        ph.wait_for_function("document.querySelector('.leaflet-popup .hm-rec')", timeout=20000)
+        ph.wait_for_timeout(1200)
+        fit = ph.evaluate("""() => {
+            const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+            const map = box('.hm-map'), pop = box('.leaflet-popup-content-wrapper'), x = box('.leaflet-popup-close-button');
+            const inside = (a) => a[0] >= map[0] - 0.5 && a[1] >= map[1] - 0.5 && a[2] <= map[2] + 0.5 && a[3] <= map[3] + 0.5;
+            const at = document.elementFromPoint((x[0] + x[2]) / 2, (x[1] + x[3]) / 2);
+            return { pop: inside(pop), close: inside(x), reach: !!at && !!at.closest('.leaflet-popup-close-button'), w: Math.round(pop[2] - pop[0]), map: Math.round(map[2] - map[0]) };
+        }""")
+        check(fit["pop"], f"at {w}px an open record fits inside the map ({fit['w']}px in a {fit['map']}px map)")
+        check(fit["close"] and fit["reach"], f"at {w}px the record's close button is inside the map and nothing covers it")
+        ph.locator(".leaflet-popup-close-button").click()
+        ph.wait_for_timeout(500)      # the popup fades out before it is removed
+        check(ph.locator(".leaflet-popup").count() == 0, f"at {w}px the close button closes the record")
+        sw_, iw = ph.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+        check(sw_ <= iw, f"no horizontal overflow at {w}px after a record was opened ({sw_} <= {iw})")
     check(b.errors == [], f"no console errors: {b.errors}")
     check(b.bad_requests() == [], f"no failed resource loads: {b.bad_requests()[:5]}")

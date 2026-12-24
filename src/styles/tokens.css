@@ -20,13 +20,8 @@
   --muted: #6b7075;
   --hairline: #e3e1db;
   --link: #2a6ebb;
+  --ink-print: #111111;
 
-  /* card overlays */
-  --card-overlay-1: rgba(179, 87, 67, 0.78);
-  --card-overlay-2: rgba(48, 40, 34, 0.78);
-  --card-overlay-3: rgba(0, 51, 102, 0.78);
-  --card-overlay-4: rgba(160, 151, 141, 0.85);
-  --scrim: rgba(10, 42, 77, 0.55);
 
   /* uncertainty grammar (evidence displays only) */
   --negative: #8a1c1c;
@@ -58,8 +53,11 @@
   /* layout */
   --header-h: 96px;
   --strip-h: 8px;
-  --w-page: 1359px;
-  --pad: 20px;
+  /* Container: content never runs wider than 1319px. The gutter is fluid: 20px up to a 640px
+     viewport, growing to 40px at 1280px, so laptop widths do not run edge to edge. --w-page is
+     the outer width of .wrap: 1319px of content plus the two 40px gutters. */
+  --w-page: 1399px;
+  --pad: clamp(20px, 3.125vw, 40px);
   --w-measure: var(--w-page);
   --card-pad: 230px 30px 30px;
   --card-h: 650px;
@@ -89,13 +87,23 @@
   --w-prose: var(--w-measure);
   --w-wide: var(--w-page);
   --s-1: 0.5rem; --s-2: 1rem; --s-3: 1.5rem; --s-4: 2rem; --s-5: 3rem; --s-6: 4rem; --s-7: 6rem; --s-8: 8rem;
+
+  /* Spacing rhythm: the roles every page uses. How they apply is written at the top of base.css.
+     Each value is a step of the --s-* scale or a multiple of 4px; phones override four of them below. */
+  --band-y: 48px;       /* top and bottom of a band; header to page title; last content to footer */
+  --gap-section: 48px;  /* one section to the next inside a band */
+  --gap-block: 32px;    /* one block to the next: title block to content, list to button row */
+  --gap-head: 20px;     /* a heading to the content it introduces */
+  --gap-grid: 20px;     /* gutter of tile and card grids */
+  --gap-col: 56px;      /* gutter between the two columns of a split layout */
 }
 
 @media (max-width: 768px) {
   :root { --t-page: 45px; --t-section: 25px; --t-card: 25px; --card-h: 685px; }
 }
 @media (max-width: 640px) {
-  :root { --t-section: 20px; --t-card: 20px; --card-pad: 190px 20px 20px; --card-h: 420px; --header-h: 73px; }
+  :root { --t-section: 20px; --t-card: 20px; --card-pad: 190px 20px 20px; --card-h: 420px; --header-h: 73px;
+    --band-y: 40px; --gap-section: 40px; --gap-block: 24px; --gap-head: 16px; }
 }
 
 /* Old-Hangul consonant clusters (ᄯᅢ, ᄭᅡ) exist only as conjoining jamo, which the Noto Serif KR web subsets
@@ -134,4 +142,9 @@
   --jh-doubt: #8a5a00;          /* uncertain readings and inferred links */
   --f-jh-han: 'JH Old Hangul', 'Noto Serif KR', 'Playfair Display Variable', Georgia, serif;
   --jh-measure: 66ch;
+  /* the edition's own rhythm (24 Dec 2026), so its bands do not move when the site scale does */
+  --jh-band: clamp(40px, 4.4vw, 64px);    /* band padding, top and bottom */
+  --jh-gutter: clamp(24px, 4.4vw, 64px);  /* heading column to text column */
+  --jh-stack: clamp(18px, 1.8vw, 24px);   /* a heading, toolbar or figure to the block under it */
+  --jh-bar-h: 56px;                       /* the sticky section bar; anything that sticks sits under it */
 }

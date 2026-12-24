@@ -75,6 +75,7 @@ contestYears.forEach((r) => r.cities.split(';').map((s) => s.trim()).filter(Bool
   cityYears.get(c).add(+r.year);
 }));
 const contestCities = [...cityYears.entries()].map(([city, ys]) => ({ city, years: [...ys].sort(), first: Math.min(...ys), n: ys.size, state: (series.find((p) => p.city === city) || {}).state || '' }))
+  .map((c) => ({ ...c, northeast: NORTHEAST.has(c.state) })) // the same set of states the Northeast share below counts
   .sort((a, b) => a.first - b.first || b.n - a.n || a.city.localeCompare(b.city));
 const contest = {
   cities: contestCities,

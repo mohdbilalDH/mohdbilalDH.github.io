@@ -13,23 +13,21 @@ const rows = [
 ---
 <Base title="Contact" current="contact"
   description="Contact Mohd Bilal, Korean Studies and Digital Humanities, The Academy of Korean Studies.">
-  <div class="wrap contact-cols">
-    <div class="page-head">
+  <div class="wrap split">
+    <div class="page-head page-head--plain">
       <Eyebrow>Get in touch</Eyebrow>
       <h1>Contact</h1>
-      <p class="lede prose">{site.contactLede}</p>
+      <p class="lede">{site.contactLede}</p>
     </div>
-    <div class="prose">
+    <div class="facts">
       <Factsheet rows={rows} />
       <p class="muted small note">{site.contactNote}</p>
     </div>
   </div>
 </Base>
 <style>
-  .note { margin-top: var(--s-4); }
-  @media (min-width: 900px) {
-    .contact-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 56px; align-items: start; padding-bottom: 40px; }
-    .contact-cols .page-head { border-bottom: 0; margin-bottom: 0; }
-    .contact-cols > .prose { padding-top: 64px; max-width: none; }
-  }
+  /* The factsheet runs the full width of its column; only the sentence under it keeps the measure. */
+  .note { margin: 0; max-width: 68ch; }
+  /* Beside the title block from 900px (.split), the factsheet starts level with it. */
+  @media screen and (min-width: 900px) { .facts { padding-top: var(--band-y); } }
 </style>

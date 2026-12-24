@@ -1,0 +1,12 @@
+---
+// Loads the figure kit: its stylesheet and its one delegated script, once per page however many
+// figures ask for it. FigureFrame renders this when `kit` is set; a figure that sits outside
+// FigureFrame renders <FigKit /> itself. The script reaches only the pages that render this
+// component. The stylesheet follows the import, so it also reaches a page whose figures use
+// FigureFrame without `kit`; a page with no figure gets neither.
+// Contract: 24dec/ledgers/figkit-contract.md.
+import '../styles/figkit.css';
+---
+<script>
+  import '../scripts/figkit.ts';
+</script>

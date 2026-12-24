@@ -18,11 +18,23 @@ with Browser() as b:
     check(p.locator(".pcard").count() == 5, "five project entries")
     check(p.locator(".pcard-counts > div").count() == 15, "every entry carries its counts")
     check(p.locator(".pcard-blurb").count() == 5, "every entry states its scope")
+    check(p.evaluate("[...document.querySelectorAll('.card-row')].map(r => r.querySelectorAll(':scope > .pcard').length)") == [2, 3],
+          "the entries sit in a row of two and a row of three, as on the projects page")
+    check(p.locator(".pcard figure.pfig > figcaption.pcap").count() == 5 and p.locator(".pcard a").count() == 5,
+          "every entry has a captioned plate and one link")
+    check(p.locator("img[src^='/art/']").count() == 0, "no card image files: the plates are drawn from the data")
     check(p.locator("a.btn[href='/projects/']").inner_text().strip() == "View all projects »", "view all projects button")
     check(p.locator(".tile").count() >= 6, "news and talk tiles")
     check(p.locator("header nav a[aria-current='page']").text_content().strip() == "Home", "Home is current")
     check(p.evaluate("getComputedStyle(document.querySelector('h1.page-title')).fontFamily").startswith('"Playfair Display Variable"'), "Playfair title")
     check(p.evaluate("getComputedStyle(document.body).fontFamily").startswith('"Mulish Variable"'), "Mulish body")
+    # The three Latin text faces are preloaded so that the first paint is already set in them (no reflow when
+    # they arrive). Two entries for one address would mean the preload and the stylesheet each fetched the file.
+    pre = p.evaluate("[...document.querySelectorAll('link[rel=preload][as=font]')].map(l => l.href)")
+    got = p.evaluate("performance.getEntriesByType('resource').map(e => e.name)")
+    check(len(pre) == 3 and all(got.count(h) == 1 for h in pre), f"three Latin text faces preloaded, each fetched once: {pre}")
+    check(p.evaluate("['Playfair Display Variable', 'Mulish Variable', 'Open Sans Variable'].every(f => [...document.fonts].some(x => x.family.replace(/[\"']/g, '') === f && x.status === 'loaded'))"),
+          "each preloaded face is one the page uses")
     # hero stacks on tablet
     t = b.page(768, 1024)
     t.goto(BASE + "/")

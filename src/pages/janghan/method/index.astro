@@ -4,6 +4,8 @@ import { items, items2, people, places, reception, PENDING, byId, slug, koRuns }
 const ko = (s: string) => koRuns(s).map(([t, k]) => (k ? `<span lang="ko">${t}</span>` : t.replace(/&/g, '&amp;').replace(/</g, '&lt;'))).join('');
 import limitsRaw from '../../../data/jh/limits.json';
 const limits = limitsRaw as { id: string; limit: string; consequence: string; status: string }[];
+// The limits are kept as plain text with two Markdown marks: `code` and *title*. Show neither mark raw.
+const lim = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replaceAll('`', '').replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
 const both = [...items, ...items2];
 const chars = both.reduce((n, i) => n + i.chars, 0);
@@ -21,7 +23,7 @@ const files = [
 ---
 <Janghan
   title="Method and data: how the 長恨 edition was made"
-  description="Sources, transcription rules, the marks of doubt, the rights position, what was done by machine, the limits of a two-issue corpus, and downloads of the 長恨 1927 edition."
+  description="Sources, transcription rules, marks of doubt, the rights position, what was done by machine, the limits of a two-issue corpus, and downloads of the 長恨 1927 edition."
   section="method"
 >
   <header class="jh-head">
@@ -201,14 +203,14 @@ const files = [
   </section>
 
   <section class="jh-band jh-band--deep" id="limits">
-    <div class="wrap jh-split">
+    <div class="wrap jh-split jh-split--ledger">
       <div>
         <h2>Limits</h2>
         <p class="jh-note">What the corpus and the method cannot support, and what follows for any claim made from them.</p>
       </div>
       <ol class="lim">
         {limits.map((l) => (
-          <li><p><strong>{l.limit}</strong></p><p>{l.consequence.replaceAll('`', '')}</p><p class="jh-note">{l.status}</p></li>
+          <li><p><strong set:html={lim(l.limit)} /></p><p>{l.consequence.replaceAll('`', '')}</p><p class="jh-note">{l.status}</p></li>
         ))}
       </ol>
     </div>
@@ -252,6 +254,14 @@ const files = [
 
 <style>
   .lim { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); counter-reset: l; }
-  .lim li { padding: 16px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); max-width: 46em; }
+  .lim li { padding: 16px 0; margin: 0; border-bottom: 1px solid var(--jh-rule); }  /* the rules run the column's width, like the ledger's */
   .lim p { margin: 0 0 4px; font-size: 16px; line-height: 1.6; }
+  /* From 1000px the list has the page's width less its label (.jh-split--ledger), and a limit is read across:
+     what cannot be supported on the left, what follows from it and how long it holds on the right. */
+  @media (min-width: 1000px) {
+    .lim li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto minmax(0, 1fr); column-gap: var(--jh-gutter); }
+    .lim li > p:first-child { grid-row: 1 / span 2; margin-bottom: 0; }
+    .lim li > p:nth-child(n + 2) { grid-column: 2; }
+    .lim li > p:last-child { margin-bottom: 0; }
+  }
 </style>

@@ -15,11 +15,17 @@ const rows = all.filter((i) => i.uncertain + i.illegible > 0).map((i) => ({
 const unc = all.reduce((n, i) => n + i.uncertain, 0), gap = all.reduce((n, i) => n + i.illegible, 0);
 // Cut a window round the first mark; drop any apparatus the cut left half-open.
 const clip = (l: string) => { const k = l.search(/\[\?|□/); const a = Math.max(0, k - 40); const w = l.slice(a, k + 80).replace(/^[^{]*?\}/, '').replace(/\{[^}]*$/, '').replace(/^[^\[]*?\]/, (m) => (m.includes('[?') ? m : m.slice(0, -1))); return (a > 0 ? '…' : '') + w + (l.length > k + 80 ? '…' : ''); };
-const pct = Math.round((done / proof.length) * 100);
+// The key under the strip names a state only when the strip has cells in it, and gives counts, not shares.
+// A cell has one colour: flagged before second-read before first-read. So each entry counts the cells of its own
+// colour, and the three counts add up to the cells of the strip (a flagged page has been read twice as well).
+const plainSecond = proof.filter((p) => p.second && p.proof !== 'high').length;
+const firstOnly = proof.filter((p) => !p.second && p.proof !== 'high').length;
+const pages = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`;
+const made = (n: number) => `${n} ${n === 1 ? 'correction' : 'corrections'} made`;
 ---
 <Janghan
   title="Register of doubt: uncertain readings in 長恨 1927"
-  description="The proofreading worklist for the 長恨 edition: pages a second reading flagged for a human first, and every uncertain or unreadable character in context, issue by issue."
+  description="The proofreading worklist for the 長恨 edition: pages a second reading flagged for a human first, and every uncertain or unreadable character in context, by issue."
   section="read"
 >
   <header class="jh-head">
@@ -52,7 +58,11 @@ const pct = Math.round((done / proof.length) * 100);
       <div class="meter" role="img" aria-label={`Second reading: ${done} of ${proof.length} pages, ${first.length} flagged for a human first`}>
         {proof.map((p) => <span class:list={['meter__c', { 'is-2': p.second, 'is-hi': p.proof === 'high' }]} title={label(p)} />)}
       </div>
-      <p class="jh-note meter__key"><span class="k k--2" /> second reading done ({pct}%) <span class="k k--hi" /> flagged for a human first ({first.length}) <span class="k" /> first reading only</p>
+      <p class="jh-note meter__key">
+        {plainSecond > 0 && <span class="kk"><span class="k k--2" /> second reading done ({pages(plainSecond)}{first.length > 0 && ', not flagged'})</span>}
+        {first.length > 0 && <span class="kk"><span class="k k--hi" /> flagged for a human first ({pages(first.length)})</span>}
+        {firstOnly > 0 && <span class="kk"><span class="k" /> first reading only ({pages(firstOnly)})</span>}
+      </p>
     </div>
   </header>
 
@@ -62,12 +72,16 @@ const pct = Math.round((done / proof.length) * 100);
       <p class="jh-note">What the second reader could not settle, in their words, page by page.</p>
       <div class="pf">
         {first.map((p) => { const it = itemAt(p.issue, p.scan); return (
-          <article class="pf__c">
-            <h3>{it ? <a href={`/janghan/read/${slug(it.id)}/#s${p.scan}`}>{label(p)}</a> : label(p)}</h3>
-            {it && <p class="jh-note" lang="ko">{plain(it.title)}</p>}
-            <p class="jh-note">{p.changes ?? 0} corrections made · confidence {p.confidence}</p>
-            {p.checks.length > 0 && <ul lang="ko">{p.checks.slice(0, 6).map((c) => <li>{c}</li>)}</ul>}
-            {p.checks.length > 6 && <p class="jh-note">and {p.checks.length - 6} more</p>}
+          <article class="pf__c jh-split">
+            <div class="pf__h">
+              <h3><span class="k k--hi" aria-hidden="true" />{it ? <a href={`/janghan/read/${slug(it.id)}/#s${p.scan}`}>{label(p)}</a> : label(p)}</h3>
+              {it && <p class="jh-note" lang="ko">{plain(it.title)}</p>}
+              <p class="jh-note">{made(p.changes ?? 0)} · confidence {p.confidence}</p>
+            </div>
+            {p.checks.length > 0 && <div class="pf__b">
+              <ul lang="ko">{p.checks.slice(0, 6).map((c) => <li>{c}</li>)}</ul>
+              {p.checks.length > 6 && <p class="jh-note">and {p.checks.length - 6} more</p>}
+            </div>}
           </article>
         ); })}
       </div>
@@ -79,9 +93,11 @@ const pct = Math.round((done / proof.length) * 100);
       <h2 id="lines-h">Every marked reading, in context</h2>
       <p class="jh-note">{rows.length} records, the most doubtful first.</p>
       {rows.map(({ i, lines }) => (
-        <section class="dr">
-          <h3 lang="ko"><a href={`/janghan/read/${slug(i.id)}/`}>{plain(i.title) || i.kind}</a></h3>
-          <p class="jh-note">{i.id} · {i.uncertain} uncertain, {i.illegible} unreadable in {i.chars.toLocaleString('en')} characters</p>
+        <section class="dr jh-split">
+          <div class="dr__h">
+            <h3 lang="ko"><a href={`/janghan/read/${slug(i.id)}/`}>{plain(i.title) || i.kind}</a></h3>
+            <p class="jh-note">{i.id} · {i.uncertain} uncertain, {i.illegible} unreadable in {i.chars.toLocaleString('en')} characters</p>
+          </div>
           <ul lang="ko">{lines.map(({ scan, l }) => <li><a class="dr__s" lang="en" href={`/janghan/read/${slug(i.id)}/#s${scan}`}>{i.id.startsWith('jh02') ? `2009 ed. p. ${scan + 22}` : `scan ${scan}`}</a> <span set:html={mark(clip(l))} /></li>)}</ul>
         </section>
       ))}
@@ -94,18 +110,42 @@ const pct = Math.round((done / proof.length) * 100);
   .meter__c { width: 10px; height: 22px; background: var(--jh-paper-deep); border: 1px solid var(--jh-rule); }
   .meter__c.is-2 { background: var(--jh-indigo); border-color: var(--jh-indigo); }
   .meter__c.is-hi { background: var(--jh-vermilion); border-color: var(--jh-vermilion); }
-  .meter__key { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; }
+  .meter__key { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0 0; }
+  .kk { white-space: nowrap; }  /* a swatch never parts from its label */
   .k { display: inline-block; width: 10px; height: 14px; background: var(--jh-paper-deep); border: 1px solid var(--jh-rule); vertical-align: -2px; margin-right: 4px; }
   .k--2 { background: var(--jh-indigo); border-color: var(--jh-indigo); }
   .k--hi { background: var(--jh-vermilion); border-color: var(--jh-vermilion); }
-  .pf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; margin-top: 24px; }
-  .pf__c { background: var(--jh-leaf); border: 1px solid var(--jh-rule); border-top: 4px solid var(--jh-vermilion); padding: 18px 20px; }
-  .pf__c h3 { font: 600 17px/1.35 var(--f-title); margin: 0 0 4px; }
-  .pf__c a { display: inline-flex; align-items: center; min-height: 44px; }
-  .pf__c ul { margin: 10px 0 0; padding-left: 18px; font: 400 14px/1.7 var(--f-jh-han); }
-  .dr { padding: 28px 0; border-bottom: 1px solid var(--jh-rule); }
+  /* The worklist is a ruled ledger, like the records under it: the page on the left, what the second reader
+     left open on the right. A row is as tall as its own notes, so no entry sits in a half-empty box. The
+     vermilion mark is the meter's "flagged" swatch. */
+  .pf { margin-top: var(--jh-stack); border-top: 2px solid var(--jh-ink); }
+  .pf__c { padding: 14px 0 18px; border-bottom: 1px solid var(--jh-rule); row-gap: 4px; }
+  .pf__c h3 { display: flex; align-items: center; gap: 10px; font: 600 17px/1.35 var(--f-title); margin: 0; }
+  .pf__c h3 .k { flex: none; margin-right: 0; }
+  .pf__c a { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; }
+  .pf__h .jh-note { margin: 0; }
+  .pf__b ul { margin: 0; padding-left: 18px; font: 400 14px/1.7 var(--f-jh-han); }
+  .pf__b li + li { margin-top: 2px; }
+  .pf__b .jh-note { margin: 6px 0 0; padding-left: 18px; }
+  @media (min-width: 768px) { .pf__b { padding-top: 11px; } }  /* the first note sits on the page label's line */
+  /* tablet: the label already stands beside its notes, in a column of its own width */
+  @media (min-width: 768px) and (max-width: 999px) { .pf__c { grid-template-columns: 17rem minmax(0, 1fr); column-gap: 28px; } }
+  /* Each record is a row of the edition's split: its title and tally on the left, its marked lines on the
+     right, so the lines run to the page's right edge instead of stopping at a measure with nothing beside. */
+  .dr { padding: 28px 0; border-bottom: 1px solid var(--jh-rule); row-gap: 12px; }
+  .dr:last-child { padding-bottom: 0; border-bottom: 0; }
   .dr h3 { font: 700 22px/1.4 var(--f-jh-han); margin: 0 0 2px; }
-  .dr ul { list-style: none; margin: 12px 0 0; padding: 0; font: 400 16px/1.9 var(--f-jh-han); max-width: 60em; }
+  .dr .jh-note { margin: 0; }
+  .dr ul { list-style: none; margin: 0; padding: 0; font: 400 16px/1.9 var(--f-jh-han); }
   .dr li { margin: 0 0 6px; word-break: break-all; }
+  .dr li:last-child { margin-bottom: 0; }
   .dr__s { display: inline-block; padding: 4px 0; line-height: 16px; font: 500 12px/16px var(--f-mono); color: var(--jh-muted); margin-right: 10px; white-space: nowrap; }
+  @media (min-width: 641px) {
+    /* the page reference hangs in its own column, so a wrapped line does not run back under it */
+    .dr li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 12px; align-items: baseline; }
+    .dr__s { margin-right: 0; justify-self: start; }
+  }
+  @media (min-width: 1000px) {
+    .dr__h { position: sticky; top: calc(var(--jh-bar-h) + 24px); }
+  }
 </style>

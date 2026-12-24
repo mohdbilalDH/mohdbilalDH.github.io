@@ -5,48 +5,133 @@ import FigureFrame from '../FigureFrame.astro';
 // (press, setlist.fm, KOFICE correspondents). The stack is the register's denominator: a column
 // that grows because the mission-only share grows is growing documentation, not activity.
 // Pattern, not just colour, separates the three (the site's uncertainty grammar).
+//
+// Built on the figure kit (read mode): one mark per year, drawn at build time from
+// src/data/hallyu-events.json. Above 640px the years are columns; on a phone they are rows, so
+// every year is a full-width target and carries its total beside the bar.
 import D from '../../data/hallyu-events.json';
 const rows = D.channel_split;
+type Row = (typeof rows)[number];
+// Bottom to top of a column, left to right of a row, and the order of the legend.
+const SERIES = [
+  { k: 'independent_only', mark: 'solid', label: 'Known only from outside the mission' },
+  { k: 'both', mark: 'hatch', label: 'Mission and an outside channel' },
+  { k: 'mission_only', mark: 'hollow', label: 'The mission’s posts alone' },
+] as const;
 const max = Math.max(...rows.map((r) => r.total));
-const X0 = 54, COL = 58, Y0 = 24, PLOT = 230, W = X0 + rows.length * COL + 16, H = Y0 + PLOT + 64;
-const yOf = (v: number) => Y0 + PLOT - (v / max) * PLOT;
-const ticks = [0, 20, 40, 60, 80].filter((t) => t <= max);
+const YMAX = (Math.floor(max / 10) + 1) * 10; // the next ten above the tallest year, so its total has room
+const ticks = [20, 40, 60, 80, 100, 120].filter((t) => !(t > max));
 const tot = rows.reduce((a, r) => ({ m: a.m + r.mission_only, b: a.b + r.both, i: a.i + r.independent_only }), { m: 0, b: 0, i: 0 });
 const all = tot.m + tot.b + tot.i;
 const pct = (n: number) => Math.round((n / all) * 100);
+const share = (v: number, r: Row) => Math.round((v / r.total) * 100);
+const n2 = (v: number) => Math.round(v * 100) / 100;
+if (rows.some((r) => r.mission_only + r.both + r.independent_only !== r.total)) throw new Error('HallyuEventsChannels: a year’s three channels do not add up to its total.');
 const alt = `Stacked bars, 2012 to 2025, of documented occurrences by who recorded them. Over the whole period ${tot.m} of ${all} records (${pct(tot.m)}%) rest on the Korean mission's own posts alone, ` +
   `${tot.b} (${pct(tot.b)}%) are carried by the mission and an outside channel, and ${tot.i} (${pct(tot.i)}%) are known only from outside the mission. The tallest years are 2021 and 2022, when most records are mission-only online events.`;
+const tipV = (r: Row) => [`${r.total} documented occurrences`, ...SERIES.map((s) => `${s.label}: ${r[s.k]} (${share(r[s.k], r)}%)`)].join('\n');
+const titleOf = (r: Row) => `${r.year}: ${r.total} documented occurrences. ${SERIES.map((s) => `${s.label} ${r[s.k]}`).join(', ')}.`;
+const cls = (m: string) => (m === 'solid' ? 'fk-m-solid hec-seg' : m === 'hatch' ? 'fk-m-hatch hec-seg' : 'hec-hollow hec-seg');
+
+// Wide: columns. The plot is in viewBox units; the lettering under and over it is placed in em.
+const Wd = { W: 1000, X0: 40, X1: 996, Y0: 44, Y1: 344 };
+const slot = (Wd.X1 - Wd.X0) / rows.length, barW = slot - 22;
+const wy = (v: number) => Wd.Y1 - (v / YMAX) * (Wd.Y1 - Wd.Y0);
+const wx = (i: number) => Wd.X0 + i * slot;
+// Narrow: rows. Bar lengths are in viewBox units, the rows are placed in em.
+const Nr = { W: 360, X0: 50, X1: 326, HEAD: 2, ROW: 2.3 };
+const nx = (v: number) => (v / max) * (Nr.X1 - Nr.X0);
+const rowAt = (i: number) => Nr.HEAD + i * Nr.ROW;
+const NEM = Nr.HEAD + rows.length * Nr.ROW + 0.2;
+const em = (v: number) => `${n2(v)}em`;
 ---
-<FigureFrame number="3" title={`${pct(tot.m)}% of the register rests on the mission's own word; ${pct(tot.i)}% exists only outside it`} id="channels" wide>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
-    <defs>
-      <pattern id="hec-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--navy)" stroke-width="1.6" />
-      </pattern>
-    </defs>
-    {ticks.map((t) => (
-      <>
-        <line x1={X0} y1={yOf(t)} x2={X0 + rows.length * COL} y2={yOf(t)} stroke="var(--hairline)" stroke-width="1" />
-        <text x={X0 - 8} y={yOf(t) + 4} text-anchor="end" font-family="var(--f-mono)" font-size="12" fill="var(--muted)">{t}</text>
-      </>
+<FigureFrame kicker="Figure 3 · The record’s channels"
+  title={`${pct(tot.m)}% of the register rests on the mission's own word; ${pct(tot.i)}% exists only outside it`}
+  id="channels" wide interactive kit="read" json="src/data/hallyu-events.json">
+
+  <div class="fk-legend" role="group" aria-label="Highlight one kind of record">
+    {SERIES.map((s) => (
+      <button type="button" class="fk-key" data-series={s.k} aria-pressed="false">
+        <i class={`fk-sw hec-sw hec-sw--${s.mark}`} aria-hidden="true"></i>{s.label}
+      </button>
     ))}
-    {rows.map((r, i) => {
-      const x = X0 + i * COL + 9, w = COL - 18;
-      const y1 = yOf(r.independent_only), y2 = yOf(r.independent_only + r.both), y3 = yOf(r.total);
-      return (
-        <>
-          <rect x={x} y={y1} width={w} height={Y0 + PLOT - y1} fill="var(--navy)" />
-          <rect x={x} y={y2} width={w} height={y1 - y2 - (r.independent_only ? 2 : 0)} fill="url(#hec-hatch)" stroke="var(--navy)" stroke-width="1" />
-          <rect x={x} y={y3} width={w} height={y2 - y3 - (r.both ? 2 : 0)} fill="var(--white)" stroke="var(--muted)" stroke-width="1.2" />
-          <text x={x + w / 2} y={Y0 + PLOT + 20} text-anchor="middle" font-family="var(--f-mono)" font-size="12.5" fill="var(--muted)">{String(r.year).slice(2)}</text>
-          <text x={x + w / 2} y={y3 - 6} text-anchor="middle" font-family="var(--f-mono)" font-size="11.5" fill="var(--heading)">{r.total}</text>
-        </>
-      );
-    })}
-    <text x={X0} y={H - 14} font-family="var(--f-body)" font-size="12.5" fill="var(--muted)">
-      ■ known only from outside the mission · ▨ mission and an outside channel · □ the mission's posts alone
-    </text>
-  </svg>
+  </div>
+
+  <div class="fk-plot" tabindex="0" role="group"
+    aria-label="Chart. Arrow keys read each year; the same values are in the data table below.">
+    <div role="img" aria-label={alt}>
+      <svg class="fk-wide" viewBox={`0 0 ${Wd.W} ${Wd.Y1 + 44}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+        data-y-domain={`0,${YMAX}`} data-y-range={`${Wd.Y1},${Wd.Y0}`}>
+        <defs>
+          <pattern id="channels-w-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect class="hec-ground" width="7" height="7" />
+            <rect class="hec-stripe" width="2.4" height="7" />
+          </pattern>
+        </defs>
+        <text class="fk-tick" x="0" y="1.25em">Documented occurrences a year</text>
+        {ticks.map((t) => (
+          <>
+            <line class="fk-grid" x1={Wd.X0} y1={n2(wy(t))} x2={Wd.X1} y2={n2(wy(t))} />
+            <text class="fk-tick" x={Wd.X0 - 8} y={n2(wy(t))} dy="0.35em" text-anchor="end">{t}</text>
+          </>
+        ))}
+        <line class="fk-axis" x1={Wd.X0} y1={Wd.Y1} x2={Wd.X1} y2={Wd.Y1} />
+        {rows.map((r, i) => {
+          let acc = 0;
+          return (
+            <g class="hec-year" id={`channels-w-${r.year}`} data-tip={String(r.year)} data-tip-v={tipV(r)}
+              data-key={`channel_split[year=${r.year}].total`} data-v={r.total}>
+              <title>{titleOf(r)}</title>
+              {SERIES.map((s) => {
+                const v = r[s.k], top = wy(acc + v), h = wy(acc) - top;
+                acc += v;
+                return (
+                  <rect class={cls(s.mark)} data-series={s.k} data-key={`channel_split[year=${r.year}].${s.k}`} data-v={v} data-fk-geom="bar-y"
+                    x={n2(wx(i) + 11)} y={n2(top)} width={n2(barW)} height={n2(h)} fill={s.mark === 'hatch' ? 'url(#channels-w-hatch)' : undefined} />
+                );
+              })}
+              <text class="fk-label" x={n2(wx(i) + slot / 2)} y={n2(wy(r.total))} dy="-0.5em" text-anchor="middle">{r.total}</text>
+              <text class="fk-tick" x={n2(wx(i) + slot / 2)} y={Wd.Y1} dy="1.4em" text-anchor="middle">{r.year}</text>
+              <rect class="fk-hit" x={n2(wx(i))} y="0" width={n2(slot)} height={Wd.Y1 + 44} />
+            </g>
+          );
+        })}
+      </svg>
+
+      <svg class="fk-narrow" viewBox={`0 0 ${Nr.W} ${Math.ceil(NEM * 17.5)}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true" style={`--hec-em:${n2(NEM)}`}
+        data-x-domain={`0,${max}`} data-x-range={`${Nr.X0},${Nr.X1}`}>
+        <defs>
+          <pattern id="channels-n-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect class="hec-ground" width="5" height="5" />
+            <rect class="hec-stripe" width="1.8" height="5" />
+          </pattern>
+        </defs>
+        <text class="fk-tick" x="0" y="1.25em">Documented occurrences a year</text>
+        {rows.map((r, i) => {
+          let acc = 0;
+          const mid = rowAt(i) + Nr.ROW / 2;
+          return (
+            <g class="hec-year" id={`channels-n-${r.year}`} data-tip={String(r.year)} data-tip-v={tipV(r)}
+              data-key={`channel_split[year=${r.year}].total`} data-v={r.total}>
+              <title>{titleOf(r)}</title>
+              <text class="fk-tick" x="0" y={em(mid)} dy="0.35em">{r.year}</text>
+              {SERIES.map((s) => {
+                const v = r[s.k], x0 = Nr.X0 + nx(acc);
+                acc += v;
+                return (
+                  <rect class={cls(s.mark)} data-series={s.k} data-key={`channel_split[year=${r.year}].${s.k}`} data-v={v} data-fk-geom="bar-x"
+                    x={n2(x0)} y={em(mid - 0.65)} width={n2(nx(v))} height="1.3em" fill={s.mark === 'hatch' ? 'url(#channels-n-hatch)' : undefined} />
+                );
+              })}
+              <text class="fk-label" x={n2(Nr.X0 + nx(r.total) + 6)} y={em(mid)} dy="0.35em">{r.total}</text>
+              <rect class="fk-hit" x="0" y={em(rowAt(i))} width={Nr.W} height={em(Nr.ROW)} />
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  </div>
+
   <div slot="caption">
     Solid: records known only from the press, setlist.fm or a KOFICE correspondent. Hatched: records
     that the Korean Cultural Centre or the Embassy posted and an outside channel also reported.
@@ -54,9 +139,13 @@ const alt = `Stacked bars, 2012 to 2025, of documented occurrences by who record
     the programme was online and the press did not follow it. The solid share is where ticketed K-pop
     lives. The press channel was searched in English only.
   </div>
+  <Fragment slot="source">
+    Source: this project’s events register, {all} occurrences, 2012–2025, counted by the channels that
+    documented each one. Channels, codebook and downloads are on <a href="/projects/hallyu-india-events/data/">the project's data page</a>.
+  </Fragment>
   <div slot="table">
-    <div class="tablewrap">
-      <table>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Organising channels by year, data table">
+      <table aria-labelledby="channels-t">
         <thead><tr><th scope="col">Year</th><th scope="col" class="num">Outside only</th><th scope="col" class="num">Mission and outside</th><th scope="col" class="num">Mission only</th><th scope="col" class="num">All</th></tr></thead>
         <tbody>
           {rows.map((r) => (
@@ -68,3 +157,36 @@ const alt = `Stacked bars, 2012 to 2025, of documented occurrences by who record
     </div>
   </div>
 </FigureFrame>
+
+<style is:global>
+  /* Keyed on the figure id: the kit writes its state classes at run time (DESIGN rows 35, 42). */
+  #channels svg { font-size: var(--fk-fs); --fk-fs: calc(var(--hec-fs) * 1px); }
+  /* Lettering is sized in viewBox units and stepped by the width of the plot, so it stays near
+     12px on screen from a phone to a wide desktop; the drawing is cropped to the height it needs. */
+  #channels .fk-wide { --hec-fs: 11; aspect-ratio: 1000 / calc(344 + 2 * var(--hec-fs)); }
+  #channels .fk-narrow { --hec-fs: 8.5; aspect-ratio: 360 / calc(var(--hec-em) * var(--hec-fs)); }
+  @container fk (max-width: 1099px) { #channels .fk-wide { --hec-fs: 12.5; } }
+  @container fk (max-width: 959px) { #channels .fk-wide { --hec-fs: 14; } }
+  @container fk (max-width: 839px) { #channels .fk-wide { --hec-fs: 16; } }
+  @container fk (max-width: 739px) { #channels .fk-wide { --hec-fs: 18; } }
+  @container fk (max-width: 649px) { #channels .fk-wide { --hec-fs: 20; } }
+  @container fk (max-width: 579px) { #channels .fk-wide { --hec-fs: 22; } }
+  @container fk (max-width: 519px) { #channels .fk-narrow { --hec-fs: 9.5; } }
+  @container fk (max-width: 459px) { #channels .fk-narrow { --hec-fs: 11; } }
+  @container fk (max-width: 399px) { #channels .fk-narrow { --hec-fs: 12.5; } }
+  @container fk (max-width: 349px) { #channels .fk-narrow { --hec-fs: 14; } }
+  @container fk (max-width: 309px) { #channels .fk-narrow { --hec-fs: 15; } }
+  @container fk (max-width: 279px) { #channels .fk-narrow { --hec-fs: 16.5; } }
+  @container fk (max-width: 249px) { #channels .fk-narrow { --hec-fs: 17.5; } }
+
+  #channels .hec-seg { stroke: var(--fk-accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #channels .hec-hollow { fill: var(--fk-paper); }
+  #channels .hec-ground { fill: var(--fk-paper); }
+  #channels .hec-stripe { fill: var(--fk-accent); }
+
+  #channels .fk-key { text-align: left; padding-block: 6px; }
+  #channels .hec-sw { box-sizing: border-box; border: 1px solid var(--fk-accent); box-shadow: 0 0 0 1.5px var(--fk-paper); }
+  #channels .hec-sw--solid { background: var(--fk-accent); }
+  #channels .hec-sw--hatch { background: repeating-linear-gradient(-45deg, var(--fk-accent) 0 1.6px, var(--fk-paper) 1.6px 4.6px); }
+  #channels .hec-sw--hollow { background: var(--fk-paper); }
+</style>

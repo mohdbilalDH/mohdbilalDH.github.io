@@ -94,6 +94,10 @@ const authors = [
   { '@type': 'Person', name: 'Mohd Bilal', affiliation: { '@type': 'CollegeOrUniversity', name: 'The Academy of Korean Studies' } },
   { '@type': 'Person', name: 'Santosh Kumar Ranjan', affiliation: { '@type': 'CollegeOrUniversity', name: 'Jawaharlal Nehru University' } },
 ];
+// The meta description, under 165 characters: the page's own question, method and dates. The structured data
+// below keeps the full description.
+const metaDescription =
+  'What place did Korean heritage hold in the Korean Cultural Centre India’s programme, and how was it presented alongside Hallyu? A content analysis, 2012–2026.';
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
@@ -114,7 +118,7 @@ const jsonld = {
 };
 ---
 <!-- Scholar citation_* tags only once the article has a DOI, so no phantom record is indexed (final review, Minor 4) -->
-<Project title={p.title} description={p.description} citationTitle={L.article_doi && p.title}
+<Project title={p.title} description={metaDescription} citationTitle={L.article_doi && p.title}
   citationAuthors={['Bilal, Mohd', 'Ranjan, Santosh Kumar']} jsonld={jsonld}
   citationDoi={L.article_doi} citationJournal={L.article_journal} citationVolume={L.article_volume}>
 
@@ -142,7 +146,7 @@ const jsonld = {
   <ProjectNav sections={sections} />
 
   <div class="wrap">
-    <ResearchQuestion>
+    <ResearchQuestion split="note">
       <p>What place did Korean heritage hold in the Korean Cultural Centre India’s public programme, and how was it presented alongside Hallyu?</p>
       <p slot="prior">
         Studies of Korean cultural centres abroad have examined single programme types or short periods: K-pop and
@@ -172,10 +176,11 @@ const jsonld = {
       <h2 id="years-h"><span class="mark">1</span>Fourteen years of programmes</h2>
       <div class="scrolly">
         <div class="scrolly-fig">
-          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
-            <button type="button" data-go="1">The record</button><button type="button" data-go="2">Heritage</button><button type="button" data-go="3">By period</button>
-          </div>
-          <KcciTimeline />
+          <KcciTimeline chart="1">
+            <div slot="controls" class="stepper" role="group" aria-label="Steps of the chart" hidden>
+              <button type="button" data-go="1">The record</button><button type="button" data-go="2">Heritage</button><button type="button" data-go="3">By period</button>
+            </div>
+          </KcciTimeline>
           <p class="visually-hidden" aria-live="polite" data-live></p>
         </div>
         <div class="steps">
@@ -212,10 +217,11 @@ const jsonld = {
       </div>
       <div class="scrolly">
         <div class="scrolly-fig">
-          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
-            <button type="button" data-go="1">Heritage editions</button><button type="button" data-go="2">With Hallyu</button><button type="button" data-go="3">Bridge or umbrella</button>
-          </div>
-          <KcciRelation />
+          <KcciRelation chart="2">
+            <div slot="controls" class="stepper" role="group" aria-label="Steps of the chart" hidden>
+              <button type="button" data-go="1">Heritage editions</button><button type="button" data-go="2">With Hallyu</button><button type="button" data-go="3">Bridge or umbrella</button>
+            </div>
+          </KcciRelation>
           <p class="visually-hidden" aria-live="polite" data-live></p>
         </div>
         <div class="steps">
@@ -234,14 +240,15 @@ const jsonld = {
           <p>The centre publishes in English and in Korean. {claim('C8').text}</p><ReliabilityMark claim={claim('C8')} />
           <p>{claim('C12').text}</p><ReliabilityMark claim={claim('C12')} />
         </div>
-        <KcciLanguages part="shares" />
+        <KcciLanguages part="shares" chart="3" />
       </div>
       <div class="scrolly">
         <div class="scrolly-fig">
-          <div class="stepper" role="group" aria-label="Steps of the chart" hidden>
-            <button type="button" data-go="1">All paired posts</button><button type="button" data-go="2">Written by the centre</button>
-          </div>
-          <KcciLanguages part="pairs" />
+          <KcciLanguages part="pairs" chart="4">
+            <div slot="controls" class="stepper" role="group" aria-label="Steps of the chart" hidden>
+              <button type="button" data-go="1">All paired posts</button><button type="button" data-go="2">Written by the centre</button>
+            </div>
+          </KcciLanguages>
           <p class="visually-hidden" aria-live="polite" data-live></p>
         </div>
         <div class="steps">
@@ -346,17 +353,19 @@ const jsonld = {
           <span data-k="hypotheses.refuted">{refuted}</span> refuted. H3 was formed after the site’s titles had been scanned, so it is
           partly post hoc. The wording below is the article’s (table 2); the robustness checks are in its supplementary file.</p>
       </div>
-      <div class="tablewrap proptable">
-        <table>
+      {/* The roles are written out because .reflow turns the rows into blocks on a phone, and some browsers
+          then stop reporting a table to assistive technology. */}
+      <div class="tablewrap proptable reflow">
+        <table role="table">
           <caption class="visually-hidden">The five pre-specified propositions, their decision rules, main results and verdicts</caption>
-          <thead><tr><th scope="col">Proposition</th><th scope="col">Decision rule (shortened)</th><th scope="col">Main result</th><th scope="col">Verdict</th></tr></thead>
-          <tbody>
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Proposition</th><th scope="col" role="columnheader">Decision rule (shortened)</th><th scope="col" role="columnheader">Main result</th><th scope="col" role="columnheader">Verdict</th></tr></thead>
+          <tbody role="rowgroup">
             {D.propositions.map((h) => (
-              <tr>
-                <th scope="row"><b>{h.id}</b> {h.statement}</th>
-                <td>{h.rule}</td>
-                <td>{h.result}</td>
-                <td class:list={['verdict', { 'verdict--yes': h.verdict.startsWith('Supported') }]}>{h.verdict}</td>
+              <tr role="row">
+                <th scope="row" role="rowheader"><b>{h.id}</b> {h.statement}</th>
+                <td role="cell" data-label="Decision rule (shortened)">{h.rule}</td>
+                <td role="cell" data-label="Main result">{h.result}</td>
+                <td role="cell" data-label="Verdict" class:list={['verdict', { 'verdict--yes': h.verdict.startsWith('Supported') }]}>{h.verdict}</td>
               </tr>
             ))}
           </tbody>
@@ -375,17 +384,17 @@ const jsonld = {
       <KcciDomains />
       <div>
       </div>
-      <KcciPeriodBars number="2a" id="fig-mode" rows={panel('a')} unit="heritage editions presented in each mode" nByPeriod={nOf('a')}
+      <KcciPeriodBars number="2a" id="fig-mode" rows={panel('a')} unit="heritage editions presented in each mode"
         rowHead="Mode" csv="/data/kcci-heritage/fig2_source.csv"
         title="Participatory experience was the most frequent mode in every period, and food and fusion grew fastest">
         <Fragment slot="caption">Heritage editions n = {Object.values(nOf('a')).join(' / ')}. The presentation-mode code was not part of the human check.</Fragment>
       </KcciPeriodBars>
-      <KcciPeriodBars number="2b" id="fig-context" rows={panel('b')} unit="heritage editions with each kind of explanation" nByPeriod={nOf('b')}
+      <KcciPeriodBars number="2b" id="fig-context" rows={panel('b')} unit="heritage editions with each kind of explanation"
         rowHead="Explanation" csv="/data/kcci-heritage/fig2_source.csv"
         title="Fewer heritage editions went unexplained after 2020, but later posts are also longer (see 2c)">
         <Fragment slot="caption">Heritage editions n = {Object.values(nOf('b')).join(' / ')}. Designation agreed with the human coder at α {A.V3A.designation.a.toFixed(2)} in the random sample; the other explanation codes were not part of the human check.</Fragment>
       </KcciPeriodBars>
-      <KcciPeriodBars number="2c" id="fig-length" rows={panel('c')} unit="English heritage documents with no element explained, by length of text" nByPeriod={nOf('c')}
+      <KcciPeriodBars number="2c" id="fig-length" rows={panel('c')} unit="English heritage documents with no element explained, by length of text"
         rowHead="Length of text" csv="/data/kcci-heritage/fig2_source.csv"
         title="Within bands of similar length, the share of unexplained heritage documents does not fall consistently">
         <Fragment slot="caption">English heritage documents in each band; n by period in the data table (2012–19 / 2020–21 / 2022–26). Added after the results were seen (post hoc). Some cells rest on two or three documents.</Fragment>
@@ -526,9 +535,13 @@ const jsonld = {
     show('en');
   }
 
-  // 2. Stepped charts. Each chart's figure carries data-state; the step paragraphs set it as they reach the middle
-  // of the screen, and the step buttons set it by click, tap or keyboard. Without JavaScript the markup's last
-  // state shows and the buttons stay hidden. Reduced motion is handled in CSS (no transitions); states still change.
+  // 2. Stepped charts. Each chart's figure carries data-state, and the step buttons set it by click, tap or keyboard
+  // at every width. From 960px the steps sit beside a chart that stays in view, and each step also sets the state as
+  // it reaches the upper part of the screen. Under 960px the chart comes first and has left the screen by the time
+  // its steps are read, so nothing there is bound to scrolling: the chart rests in its last state, the one the markup
+  // shows without JavaScript, the steps read as ordinary text, and the buttons reach the earlier states. Without
+  // JavaScript the buttons stay hidden. Reduced motion is handled in CSS (no transitions); states still change.
+  const beside = matchMedia('(min-width: 960px)');
   document.querySelectorAll<HTMLElement>('.scrolly').forEach((sc) => {
     const fig = sc.querySelector<HTMLElement>('[data-state]')!;
     const btns = Array.from(sc.querySelectorAll<HTMLButtonElement>('.stepper button'));
@@ -543,14 +556,22 @@ const jsonld = {
       live.textContent = `Chart step ${n} of ${btns.length}: ${b?.textContent ?? ''}`;
     };
     sc.querySelector<HTMLElement>('.stepper')!.hidden = false;
-    fig.dataset.state = '';
-    set('1');
     btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.go!)));
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set((e.target as HTMLElement).dataset.step!)),
-        { rootMargin: '-50% 0px -40% 0px' });
-      steps.forEach((st) => io.observe(st));
-    }
+    let io: IntersectionObserver | undefined;
+    // Run at load and again when the window crosses 960px (a turned tablet, a resized window).
+    const bind = () => {
+      io?.disconnect();
+      io = undefined;
+      fig.dataset.state = '';
+      if (!beside.matches) return set(btns[btns.length - 1].dataset.go!);
+      set('1');
+      if (!('IntersectionObserver' in window)) return;
+      io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set((e.target as HTMLElement).dataset.step!)),
+        { rootMargin: '-33% 0px -55% 0px' });
+      steps.forEach((st) => io!.observe(st));
+    };
+    bind();
+    beside.addEventListener('change', bind);
   });
 
   // 3. A link to a part of the full record opens it (and a link to anything inside one opens its parent).
@@ -566,10 +587,16 @@ const jsonld = {
 </script>
 <style>
   /* hero: title and finding beside the lead photograph */
-  .hero { display: grid; gap: 28px 48px; padding-block: 56px 40px; align-items: end; }
+  .hero { display: grid; gap: var(--s-3) var(--gap-col); padding-block: var(--band-y) var(--gap-block); align-items: center; }
+  /* two columns from 768px: the 700px photograph cannot fill a wider single column, and would leave a hole beside it */
+  @media (min-width: 768px) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
   .kicker { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 14px; }
   .hero h1 { font: 600 var(--t-page)/1.15 var(--f-title); color: var(--title); margin: 0 0 14px; max-width: 18ch; text-wrap: balance; }
+  /* 1000 to 1279px: the title is sized from the viewport so its 18ch stays inside the narrower column and
+     it keeps the three lines it has from 1280px, not five beside a small photograph. 42px at 1000px,
+     rising to --t-page at 1280px. */
+  @media (min-width: 1000px) and (max-width: 1279px) { .hero h1 { font-size: min(calc(4.6vw - 4px), var(--t-page)); } }
   .full-title { font: 400 17px/1.5 var(--f-ui); color: var(--heading); margin: 0 0 6px; max-width: 46ch; }
   .ko-title { font: 500 15px/1.6 var(--f-body); color: var(--heading); margin: 0 0 22px; word-break: keep-all; }
   .lede { font: 400 clamp(20px, 2.2vw, 25px)/1.4 var(--f-title); color: var(--heading); margin: 0 0 22px; max-width: 30ch; }
@@ -577,62 +604,78 @@ const jsonld = {
   .status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 400 13.5px/1.6 var(--f-ui); color: var(--heading); margin: 0; max-width: 60ch; }
   .status b { font-weight: 600; }
   .status .sep::before { content: "·"; margin: 0 8px 0 2px; color: var(--muted); }
+  /* links inside a line of text are told apart by more than colour */
+  .status a, .photo figcaption a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--grade-medium); flex: none; }
 
   /* photographs: never wider than their files, so nothing is upscaled */
   .photo { margin: 0; }
   .photo img { display: block; width: 100%; height: auto; border-radius: var(--r-tile); background: var(--hairline); }
   .photo figcaption { font: 400 13px/1.55 var(--f-ui); color: var(--heading); margin-top: 8px; }
-  .hero-photo { max-width: 700px; justify-self: end; }
-  .opening { display: grid; gap: 20px 40px; margin: 8px 0 72px; align-items: center; }
-  @media (min-width: 860px) { .opening { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); } }
+  .hero-photo { max-width: 700px; }
+  @media (min-width: 768px) { .hero-photo { justify-self: end; } }
+  .opening { display: grid; gap: var(--s-3) var(--s-4); margin: 0; align-items: start; }
+  .opening .photo { max-width: 500px; }
+  @media (min-width: 640px) { .opening { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+  @media (min-width: 860px) { .opening { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); column-gap: var(--gap-col); align-items: center; } }
   .opening-text p { font: 400 19px/1.65 var(--f-body); color: var(--text); margin: 0 0 12px; max-width: 46ch; }
   .opening-text .hint { font: 400 14px/1.6 var(--f-ui); color: var(--heading); }
-  .photo-pair { display: grid; gap: 20px; margin: 24px 0 80px; }
-  @media (min-width: 760px) { .photo-pair { grid-template-columns: 1fr 1fr; } }
+  .photo-pair { display: grid; gap: var(--gap-grid); margin: var(--gap-section) 0 0; }
+  @media (min-width: 760px) { .photo-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   .poster { max-width: 420px; }
 
-  /* chapters */
-  .chapter { margin: 0 0 88px; }
-  .chapter > h2 { font: 600 var(--t-section)/1.2 var(--f-title); color: var(--title); margin: 0 0 28px; }
+  /* chapters: one section gap above each, the same as between the sections of the other project pages */
+  .chapter { margin: var(--gap-section) 0 0; }
+  .chapter > h2 { font: 600 var(--t-section)/1.2 var(--f-title); color: var(--title); margin: 0 0 var(--gap-head); }
   .chapter > h2 .mark { display: block; font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin-bottom: 8px; }
-  .chapter-intro { display: grid; gap: 24px 48px; margin: 0 0 40px; align-items: start; }
-  @media (min-width: 900px) { .chapter-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); } .chapter-intro--chart { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); } }
+  .chapter-intro { display: grid; gap: var(--s-3) var(--gap-col); margin: 0 0 var(--gap-block); align-items: start; }
+  @media (min-width: 760px) { .chapter-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); } .chapter-intro--chart { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 900px) { .chapter-intro--chart { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); } }
   .chapter-intro p { font: 400 17px/1.7 var(--f-body); margin: 12px 0 8px; max-width: 52ch; }
   .chapter-intro .big { font: 400 clamp(20px, 2vw, 24px)/1.45 var(--f-title); color: var(--heading); margin-top: 0; }
 
-  /* scrollytelling: steps scroll past a sticky chart */
-  .scrolly { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 48px; }
+  /* stepped charts: the steps are read beside the chart on wide screens, under it on narrow ones */
+  .scrolly { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--gap-col); }
   .scrolly-fig { min-width: 0; background: var(--ground); padding: 8px 0 12px; align-self: start; }
   .steps { position: relative; z-index: 5; }
-  .step { margin: 0 0 12px; padding: 18px 20px; background: var(--white); border-radius: var(--r-tile); border-left: 3px solid var(--hairline); max-width: 52ch; transition: border-color 0.3s ease; }
+  .step { margin: 0 0 12px; padding: 18px 20px; background: var(--white); border-radius: var(--r-tile); border-left: 3px solid var(--hairline); transition: border-color 0.3s ease; }
+  .step:last-child { margin-bottom: 0; }
   .step.is-active { border-left-color: var(--yellow); }
-  .step p { font: 400 16.5px/1.7 var(--f-body); margin: 0 0 8px; }
+  .step p { font: 400 16.5px/1.7 var(--f-body); margin: 0 0 8px; max-width: 68ch; }
   .step .small-note { font: 400 14px/1.6 var(--f-ui); color: var(--heading); margin-top: 10px; }
   @media (min-width: 960px) {
     .scrolly { grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr); }
     .steps { grid-row: 1; grid-column: 1; }
+    /* the chart stays in view while a longer column of steps is read; the steps stack with no empty screen between them */
     .scrolly-fig { grid-row: 1; grid-column: 2; position: sticky; top: 72px; z-index: 4; }
-    /* only wide screens scroll the steps past a sticky chart; phones read chart then steps, and use the buttons */
-    .step { margin: 0 0 42vh; }
-    .step:first-child { margin-top: 30vh; }
-    .step:last-child { margin-bottom: 20vh; }
   }
   .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  /* the rule above would draw the buttons in spite of the attribute: without JavaScript they do nothing and stay out */
+  .stepper[hidden] { display: none; }
   .stepper button { min-height: 40px; padding: 0 14px; font: 500 13px/1 var(--f-ui); color: var(--navy); background: var(--white);
     border: 1px solid var(--hairline); border-radius: var(--r-pill); cursor: pointer; }
   .stepper button[aria-pressed='true'] { background: var(--navy); color: var(--white); border-color: var(--navy); }
-  /* without JavaScript (no stepper) the steps read as plain paragraphs */
-  .scrolly:has(.stepper[hidden]) .step { margin: 0 0 12px; }
+  /* 40px is the toolbar toggle; under a finger the step buttons are full tap targets */
+  @media (pointer: coarse) { .stepper button { min-height: 44px; } }
 
   /* the essay charts (components in figures/) share these */
   :global(.ek, .ew, .el) { margin: 0; }
+  /* each chart opens with its number and a title that says what is plotted; its step buttons follow, then the plot */
+  :global(.ek-head) { display: grid; gap: 4px; margin: 0 0 12px; }
+  :global(.ek-head .fig-title) { font: 700 var(--t-h3)/1.35 var(--f-title); color: var(--heading); margin: 0; text-wrap: balance; max-width: var(--w-prose); }
+  /* the hint's sentence about Previous and Next shows where the kit shows those buttons */
+  :global(.ek-touch) { display: none; }
+  @media (max-width: 640px), (pointer: coarse) { :global(.ek-touch) { display: inline; } }
+  :global(.ek caption, .ew caption, .el caption) { text-align: left; font: 400 var(--t-small)/1.5 var(--f-ui); color: var(--heading); padding: 0 0 var(--s-1); }
+  :global(.el figcaption code) { font-size: var(--t-label); }
   :global(.ek > svg, .el > svg) { display: block; width: 100%; height: auto; }
   :global(.ek-key) { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 13px/1.5 var(--f-ui); color: var(--heading); margin: 10px 0 0; }
   :global(.ek-key span) { display: inline-flex; align-items: center; gap: 6px; }
   :global(.sw) { display: inline-block; width: 13px; height: 13px; border: 1.2px solid var(--navy); border-radius: 2px; }
   :global(.ek figcaption, .ew figcaption, .el figcaption) { font: 400 13px/1.6 var(--f-ui); color: var(--heading); margin-top: 10px; max-width: 70ch; }
-  :global(.ek .fig-table summary, .ew .fig-table summary, .el .fig-table summary) { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 36px; display: flex; align-items: center; }
+  /* a 44px target on a 36px row: the caption above runs straight into this row and carries links, so the
+     extra 8px hangs below the row, in the space under the figure, and the label stays where it was */
+  :global(.ek .fig-table summary, .ew .fig-table summary, .el .fig-table summary) { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 44px; padding-bottom: 8px; margin-bottom: -8px; display: flex; align-items: center; }
   @media (max-width: 700px) {
     :global(.ek > svg) { min-width: 520px; }
     :global(.ek) { overflow-x: auto; }
@@ -642,10 +685,16 @@ const jsonld = {
   }
 
   .limits p { font-size: 16.5px; margin: 0 0 12px; }
+  .limits p:last-child { margin-bottom: 0; }
   .limits { border-left: 3px solid var(--yellow); padding-left: 20px; }
+  @media (min-width: 1000px) {
+    /* heading left, text right, as in the sections of the other project pages */
+    #limits { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); align-items: start; }
+    #limits > h2 { margin-bottom: 0; }
+  }
 
   /* the full record: one disclosure per part */
-  .record-note { font: 400 14px/1.6 var(--f-ui); color: var(--heading); margin: -12px 0 16px; }
+  .record-note { font: 400 14px/1.6 var(--f-ui); color: var(--heading); margin: -8px 0 var(--s-2); }
   .rec { border-top: 1px solid var(--hairline); }
   .rec:last-of-type { border-bottom: 1px solid var(--hairline); }
   .rec > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; }
@@ -661,6 +710,7 @@ const jsonld = {
   .langswitch button { height: 40px; padding: 0 16px; font: 500 13px/1 var(--f-ui); color: var(--navy); background: var(--white);
     border: 1px solid var(--hairline); border-radius: var(--r-pill); cursor: pointer; }
   .langswitch button[aria-pressed='true'] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  @media (pointer: coarse) { .langswitch button { height: 44px; } }
   .sumlabel { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 6px; }
   .sumpanel[lang='ko'] p:not(.sumlabel) { word-break: keep-all; line-height: 1.95; }
 
@@ -674,15 +724,21 @@ const jsonld = {
   .ev { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font: 400 13.5px/1.6 var(--f-ui); color: var(--heading); }
   .ev-v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
   .claim-more { margin-top: 8px; }
-  .claim-more summary { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 32px; display: flex; align-items: center; }
+  /* a 44px target that overhangs its 32px row by 6px each way, so the claim keeps its spacing */
+  .claim-more summary { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--navy); min-height: 44px; margin-block: -6px; display: flex; align-items: center; }
   .claim-more dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 0; font: 400 14px/1.6 var(--f-ui); color: var(--text); }
   .claim-more dt { font-weight: 600; color: var(--heading); }
   .claim-more dd { margin: 0; }
   .claim-more code { font-size: 12.5px; word-break: break-all; }
   @media (max-width: 560px) { .claim-more dl { grid-template-columns: 1fr; } .claim-more dd { margin-bottom: 6px; } }
 
-  .proptable table { min-width: 680px; }
-  .proptable th[scope='row'] { font-weight: 400; text-align: left; min-width: 200px; text-transform: none; letter-spacing: normal; color: var(--text); }
+  /* four columns from 641px; on a phone the layout's .reflow turns each proposition into a block */
+  @media (min-width: 641px) {
+    .proptable table { min-width: 600px; }
+    /* a row's heading cell is ruled and padded like the cells beside it, not like a column heading */
+    .proptable th[scope='row'] { min-width: 200px; border-bottom: 1px solid var(--hairline); padding: 10px 16px 10px 0; }
+  }
+  .proptable th[scope='row'] { font-weight: 400; text-align: left; text-transform: none; letter-spacing: normal; color: var(--text); }
   .proptable td, .proptable th { vertical-align: top; font-size: 14px; line-height: 1.55; }
   .verdict { font-weight: 600; color: var(--heading); }
   .verdict--yes { color: var(--grade-high); }
@@ -694,5 +750,11 @@ const jsonld = {
   .refs { list-style: none; padding: 0; }
   .refs li { padding-left: 1.6em; text-indent: -1.6em; margin-bottom: 8px; font-size: 15px; }
   .refs a { word-break: break-all; }
-  .footrow { font: 400 15px/1.6 var(--f-ui); color: var(--heading); margin: 0 0 12px; }
+  .footrow { font: 400 15px/1.6 var(--f-ui); color: var(--heading); }
+  /* the list of parts above ends on a hairline: the section does not draw a second one */
+  #cite { border-top: 0; padding-top: 0; }
+  /* the two citation lines and the dataset's citation read as one group */
+  #cite > .footrow { margin: var(--s-2) 0 0; }
+  #cite > h2 + .footrow { margin-top: 0; }
+  #cite > :global(.citeblock) { margin-top: var(--s-1); }
 </style>

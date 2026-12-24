@@ -5,12 +5,27 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import Eyebrow from '../components/Eyebrow.astro';
 import { site } from '../data/site';
-import { cv } from '../data/cv';
+import { cv, entriesOf } from '../data/cv';
+import type { CvSection } from '../data/cv';
+
+// The line under a section title: how many entries, and the years they span. Both are read from
+// the record: the count from entriesOf, the years from each entry's date column, and an open end
+// in the record's own word ("present"). A section whose entries carry no year gets no line.
+const noteOf = (s: CvSection): string | null => {
+  const whens = entriesOf(s).map((e) => e.when ?? '');
+  const years = whens.flatMap((w) => w.match(/\b(?:19|20)\d{2}\b/g) ?? []).map(Number);
+  if (!years.length) return null;
+  const open = whens.map((w) => w.match(/–\s*([^\d\s–]+)$/)?.[1]).find(Boolean);
+  const from = Math.min(...years);
+  const to = open ?? Math.max(...years);
+  const n = entriesOf(s).length;
+  return `${n} ${n === 1 ? 'entry' : 'entries'} · ${from === to ? from : `${from}–${to}`}`;
+};
 ---
 <Base title="CV" current="cv"
-  description="Curriculum vitae of Mohd Bilal, Graduate School of Korean Studies, The Academy of Korean Studies: education, publications, digital humanities projects, conference presentations and academic employment.">
+  description="Curriculum vitae of Mohd Bilal, The Academy of Korean Studies: education, publications, digital humanities projects, conference presentations and employment.">
   <div class="wrap">
-    <div class="page-head cv-head">
+    <div class="page-head page-head--plain cv-head">
       <Eyebrow>Curriculum vitae</Eyebrow>
       <h1>{site.name}</h1>
       <p class="lede prose">{cv.header.affiliation}</p>
@@ -24,14 +39,17 @@ import { cv } from '../data/cv';
       </div>
     </div>
 
-    {cv.sections.map((s) => (
-      <section class="cv-section" id={s.id}>
-        <h2>{s.title}</h2>
-        {s.intro?.map((h) => <p class="prose" set:html={h} />)}
-        {(s.groups ?? (s.items ? [{ label: '', items: s.items }] : [])).map((g) => (
-          <Fragment>
-            {g.label && <h3 class="cv-sub">{g.label}</h3>}
-            {s.style === 'list' ? (
+    {cv.sections.map((s) => {
+      const note = noteOf(s);
+      return (
+        <section class="cv-section rec" id={s.id}>
+          <div class="rec-head">
+            <h2>{s.title}</h2>
+            {note && <p class="rec-note mono muted">{note}</p>}
+          </div>
+          {s.intro?.map((h) => <p class="prose" set:html={h} />)}
+          {(s.groups ?? (s.items ? [{ label: '', items: s.items }] : [])).map((g) => {
+            const entries = s.style === 'list' ? (
               <ul class="cv-list">
                 {g.items.map((e) => <li set:html={e.html} />)}
               </ul>
@@ -45,26 +63,30 @@ import { cv } from '../data/cv';
                   </div>
                 </div>
               ))
-            )}
-          </Fragment>
-        ))}
-        {s.outro && <p class="prose outro" set:html={s.outro} />}
-      </section>
-    ))}
+            );
+            // A labelled group is one block, so that on a wide screen its label can sit on the
+            // date track beside its entries.
+            return g.label ? <div class="cv-group"><h3 class="cv-sub">{g.label}</h3>{entries}</div> : entries;
+          })}
+          {s.outro && <p class="prose outro" set:html={s.outro} />}
+        </section>
+      );
+    })}
 
     <p class="small muted pdf-note no-print">The same CV as a PDF (A4, four pages): <a href="/files/mohd-bilal-cv.pdf" download>mohd-bilal-cv.pdf</a>.</p>
   </div>
 </Base>
 <style>
-  .cv-head { border-bottom: 0; margin-bottom: 0; }
   .contact { margin: var(--s-2) 0 0; }
   .contact a { color: var(--muted); }
   .contact a:hover { color: var(--accent); }
-  .cv-section { border-top: var(--rule-w) solid var(--rule); padding-top: var(--s-2); margin-top: var(--s-5); }
-  .cv-section h2 { margin-top: 0; font-size: 1.375rem; margin-bottom: var(--s-3); }
+  /* The ruled section, its title column, the sticky title block and the two tracks of the
+     entries column (--rec-date, --rec-gap) are .rec in base.css. Running text in a section keeps
+     the 68ch measure; entries run to the edge of the entries column. */
+  .cv-section > p { max-width: 68ch; }
   .cv-section .cv-sub { margin: 0 0 var(--s-2); font-size: 1rem; font-style: italic; font-weight: 400; }
-  .cv-section .cv-sub ~ .cv-sub { margin-top: var(--s-3); }
-  .cv-item { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--s-3); margin-bottom: var(--s-3); max-width: var(--w-wide); }
+  .cv-group ~ .cv-group .cv-sub { margin-top: var(--s-3); }
+  .cv-item { display: grid; grid-template-columns: var(--rec-date) minmax(0, 1fr); gap: 0 var(--rec-gap); margin-bottom: var(--s-3); max-width: var(--w-wide); }
   .cv-item.no-when { grid-template-columns: minmax(0, 1fr); }
   .cv-when { padding-top: 0.2rem; }
   .cv-what { overflow-wrap: anywhere; }
@@ -73,23 +95,35 @@ import { cv } from '../data/cv';
   .detail { margin: 0.2rem 0 0; }
   .cv-list { margin: 0 0 var(--s-3); padding-left: 1.25rem; max-width: var(--w-wide); overflow-wrap: anywhere; }
   .cv-list li { margin-bottom: var(--s-2); }
+  .cv-list li:last-child { margin-bottom: 0; }
   .outro { margin-top: 0; }
-  .pdf-note { margin: var(--s-5) 0 var(--s-6); }
+  .pdf-note { margin: var(--gap-block) 0 0; }
   @media screen and (min-width: 900px) {
-    .cv-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 56px; align-items: end; }
+    .cv-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gap-col); align-items: end; }
     .cv-head > * { grid-column: 1; }
     .cv-head .contact { grid-column: 2; grid-row: 2; margin: 0 0 12px; text-align: right; }
     .cv-head :global(.btn-row) { grid-column: 2; grid-row: 3; margin: 0; justify-content: flex-end; }
-    .cv-section { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 56px; }
-    .cv-section > * { grid-column: 2; }
-    .cv-section > h2 { grid-column: 1; grid-row: 1 / span 60; }
   }
-  @media (max-width: 639px) {
+  @media screen and (min-width: 1200px) {
+    /* Wide screens: whatever is text starts on the text track. The label of a group sits on the
+       date track beside its entries, and a list hangs its bullets in the gutter. */
+    .cv-group { display: grid; grid-template-columns: var(--rec-date) minmax(0, 1fr); column-gap: var(--rec-gap); }
+    .cv-group > * { grid-column: 2; }
+    .cv-group > .cv-sub { grid-column: 1; grid-row: 1 / span 40; margin: 0; }
+    .cv-group ~ .cv-group .cv-sub { margin-top: 0; }
+    .cv-group ~ .cv-group { margin-top: var(--s-1); }
+    /* Inside a group the label holds the date track, so a dated entry there stacks. */
+    .cv-group > .cv-item { grid-template-columns: minmax(0, 1fr); }
+    .cv-list { padding-left: 0; }
+    .cv-section > .cv-list { margin-left: calc(var(--rec-date) + var(--rec-gap)); }
+  }
+  @media (max-width: 640px) {
     .cv-item { grid-template-columns: minmax(0, 1fr); }
     .cv-when { margin-bottom: 0.2rem; }
   }
   @media print {
     .cv-section { break-inside: avoid-page; margin-top: 1.2rem; }
+    .cv-section > p { max-width: none; }
     .cv-item, .cv-list li { break-inside: avoid; }
   }
 </style>

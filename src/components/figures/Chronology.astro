@@ -1,231 +1,433 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
-// The centerpiece: one honest linear strip, five era tabs, and an in-place
-// era panel with people lifelines. Click a life to open its cited record.
+// The centerpiece: one honest linear strip, six era tabs, and the people of each era as lifelines.
+// Everything is in the build-time markup: without script the six eras stand one under another; with
+// it the tabs show one at a time. Built on the figure kit (rove mode): each lifeline is a link to
+// that person's record, never inside role="img".
+//
+// What is drawn comes from the data files. Era spans: story.json `bands`. People per era:
+// `cohort_sizes`. Each lifeline: the person's own mark in timeline.json (start, end), checked here
+// against people.json. Solid or dashed is the mark's own `precision` (EXPLICIT: a birth and a death
+// year; FLORUIT: anything less). A record that holds one year only (a birth year, or a one-year
+// floruit) is a point, not a bar of invented length; hatching is a single source.
 import story from '../../data/story.json';
-import people from '../../data/people.json';
+import timeline from '../../data/timeline.json';
+import { carried, life, personHref, DIRECTION, TYPO, type Person } from '../../data/bb';
 
-const sizes = story.cohort_sizes;
-const X0 = 14, X1 = 986, T0 = 300, T1 = 2027, Y = 26, H = 30;
-const x = (yr) => X0 + ((yr - T0) / (T1 - T0)) * (X1 - X0);
-const AX = Y + H + 12;
+const TITLE = 'Sixteen centuries of contact form five separate cohorts, not one continuous exchange';
+const sizes = story.cohort_sizes as Record<string, number>;
 
-const eras = [
-  { id: 'B1', years: '300–900', s: 300, e: 900, name: 'Pilgrims', line: 'Eighteen monastics. In no other era did movement run both ways: eight toward India, eight toward Korea.' },
-  { id: 'B2', years: '900–1392', s: 900, e: 1392, name: 'The master from Magadha', line: 'Six Seon figures around one Indian monk, Dhyānabhadra, whose arrival in 1326 is the era’s only documented journey.' },
-  { id: 'B3', years: '1392–1900', s: 1392, e: 1900, name: 'The silence', line: 'Chosŏn. Eleven candidates were examined and none met the evidence bar.' },
-  { id: 'B4', years: '1900–1945', s: 1900, e: 1945, name: 'Paper bridges', line: 'Six figures, four of them not Buddhists. Both attempted pilgrimages went unrealized; texts crossed instead.' },
-  { id: 'B5', years: '1945–1990', s: 1945, e: 1990, name: 'Thin threads', line: 'Five mediators in forty-five years, a connection held by individuals rather than institutions.' },
-  { id: 'B6', years: '1990–2026', s: 1990, e: 2027, name: 'The institutional turn', line: 'Eight mediators, seven of whom travelled. Orders, universities, relic returns, and the record’s first women.' },
+// The words are the author's. `said` is the count each sentence states, so a change in the data
+// stops the build instead of leaving a sentence behind.
+const copy = [
+  { id: 'B1', years: '300–900', name: 'Pilgrims', said: 18, color: '--b1', line: 'Eighteen monastics. In no other era did movement run both ways: eight toward India, eight toward Korea.' },
+  { id: 'B2', years: '900–1392', name: 'The master from Magadha', said: 6, color: '--b2', line: 'Six Seon figures around one Indian monk, Dhyānabhadra, whose arrival in 1326 is the era’s only documented journey.' },
+  { id: 'B3', years: '1392–1900', name: 'The silence', said: 0, color: '--void', line: 'Chosŏn. Eleven candidates were examined and none met the evidence bar.' },
+  { id: 'B4', years: '1900–1945', name: 'Paper bridges', said: 6, color: '--b4', line: 'Six figures, four of them not Buddhists. Both attempted pilgrimages went unrealized; texts crossed instead.' },
+  { id: 'B5', years: '1945–1990', name: 'Thin threads', said: 5, color: '--b5', line: 'Five mediators in forty-five years, a connection held by individuals rather than institutions.' },
+  { id: 'B6', years: '1990–2026', name: 'The institutional turn', said: 8, color: '--b6', line: 'Eight mediators, seven of whom travelled. Orders, universities, relic returns, and the record’s first women.' },
 ];
 
-const slim = people.people.map((p) => ({
-  id: p.id, name: p.name, band: p.band,
-  b: p.birth ? parseInt(p.birth) : null, d: p.death ? parseInt(p.death) : null,
-  fs: p.floruit && p.floruit[0] ? parseInt(p.floruit[0]) : null,
-  fe: p.floruit && p.floruit[1] ? parseInt(p.floruit[1]) : null,
-  ss: !!p.single_source, conf: p.confidence,
-}));
+const lifelines = new Map(timeline.marks.filter((m) => m.kind === 'lifeline' && m.scope === 'CARRIED').map((m) => [m.id, m]));
+type Kind = 'lifespan' | 'window' | 'birth' | 'year';
+const BASIS: Record<Kind, string> = {
+  lifespan: 'documented lifespan',
+  window: 'floruit-derived window',
+  birth: 'birth year only; the record holds no death date',
+  year: 'floruit of one year',
+};
+const DRAWN: Record<Kind, string> = { lifespan: 'solid bar', window: 'dashed bar', birth: 'dashed point', year: 'dashed point' };
+
+const row = (p: Person) => {
+  const m = lifelines.get(p.id);
+  const s = Number(p.birth || p.floruit?.[0]), e = Number(p.death || p.floruit?.[1] || s);
+  if (!m || m.start !== s || m.end !== e) throw new Error(`Chronology: ${p.id} has no matching lifeline in timeline.json (${s}–${e}).`);
+  const kind: Kind = p.birth && p.death ? 'lifespan' : p.birth ? 'birth' : s === e ? 'year' : 'window';
+  if ((m.precision === 'EXPLICIT') !== (kind === 'lifespan')) throw new Error(`Chronology: ${p.id} is ${m.precision} in timeline.json but people.json reads as a ${kind}.`);
+  const precision = p.birth ? p.birth_precision : p.floruit_precision;
+  const note = [`Confidence ${p.confidence}`, precision && `${p.birth ? 'birth' : 'floruit'} precision ${precision}`, p.single_source && 'rests on a single source'].filter(Boolean).join(' · ');
+  return {
+    p, s, e, kind, point: s === e, dashed: m.precision !== 'EXPLICIT', dates: life(p), note,
+    key: s === e ? `marks[id=${p.id}].start` : `marks[id=${p.id}].{start,end}`,
+    v: s === e ? `${s}` : `${s}–${e}`,
+    read: `${life(p)} · ${BASIS[kind]}\n${DIRECTION[p.direction]} · ${TYPO[p.typology]}`,
+    say: `${p.name}, ${life(p)}, ${BASIS[kind]}. Confidence ${p.confidence}${p.single_source ? ', single source' : ''}. Open the record.`,
+  };
+};
+
+const eras = copy.map((c) => {
+  const band = story.bands.find((b) => b.id === c.id);
+  if (!band || !c.years.startsWith(`${band.start}–`)) throw new Error(`Chronology: era ${c.id} no longer matches story.json bands.`);
+  if (sizes[c.id] !== c.said) throw new Error(`Chronology: the sentence for ${c.id} says ${c.said} people; story.json cohort_sizes holds ${sizes[c.id]}.`);
+  const rows = carried.filter((p) => p.band === c.id).map(row).sort((a, b) => a.s - b.s || a.e - b.e);
+  if (rows.length !== sizes[c.id]) throw new Error(`Chronology: ${c.id} has ${rows.length} people in people.json and ${sizes[c.id]} in cohort_sizes.`);
+  return { ...c, start: band.start, end: band.end, n: sizes[c.id], rows };
+});
+const cohorts = eras.filter((e) => e.n > 0).length;
+if (cohorts !== 5) throw new Error(`Chronology: the title says five cohorts; the data holds ${cohorts}.`);
+
+const T0 = eras[0].start, T1 = eras[eras.length - 1].end;
+const LAST = Number(copy[copy.length - 1].years.split('–')[1]);
+const n1 = (v: number) => Math.round(v * 10) / 10;
+
+// Advance widths of the UI face at weight 600, in em, measured in the browser and rounded up by
+// group: a label is only placed where it fits at the largest type step.
+const ADV: [string, number][] = [[" ',.:·ijlī", 0.29], ['IJ()-', 0.33], ['frt?', 0.45], ['0123456789–acegksvxyzāEFLSTZ', 0.58], ['bdhnopquŏŭñABCKPRVXY', 0.66], ['DGHNOQU', 0.79], ['mwMW', 0.95]];
+const em = (s: string) => [...s].reduce((w, ch) => w + (ADV.find(([set]) => set.includes(ch))?.[1] ?? 0.7), 0);
+
+// ---- the strip: one linear axis, two build-time drawings ----
+const strips = [
+  { narrow: false, W: 1000, X0: 4, X1: 996, bh: 30, H: 120 },
+  { narrow: true, W: 360, X0: 2, X1: 358, bh: 22, H: 72 },
+].map((L) => ({ ...L, x: (yr: number) => L.X0 + ((yr - T0) / (T1 - T0)) * (L.X1 - L.X0) }));
+const stripTicks = (narrow: boolean) => [
+  ...eras.map((e, i) => ({ yr: e.start, label: !(narrow && e.id === 'B4') && i !== 4 && i !== 5, anchor: i === 0 ? 'start' : e.id === 'B4' ? 'end' : 'middle' })),
+  { yr: LAST, label: true, anchor: 'end' },
+];
+
+// ---- the lifelines of one era: a wide drawing and a narrow one ----
+const WIDE = { W: 1000, X0: 6, bar: 12, maxFs: 20, datesFs: 16, pad: 10 };
+const NARROW = { W: 360, X0: 4, X1: 356, bar: 9, maxFs: 16.5 };
+function panel(e: (typeof eras)[number]) {
+  if (!e.rows.length) return null;
+  const lo = Math.min(...e.rows.map((r) => r.s)), hi = Math.max(...e.rows.map((r) => r.e));
+  const step = [10, 20, 25, 50, 100, 200].find((s) => Math.ceil(hi / s) - Math.floor(lo / s) < 8) ?? 500;
+  const d0 = Math.floor(lo / step) * step, d1 = Math.ceil((hi + 1) / (step / 2)) * (step / 2);
+  const ticks = Array.from({ length: Math.floor((d1 - d0) / step) + 1 }, (_, i) => d0 + i * step);
+  const half = WIDE.bar / 2 + 1;
+
+  // Wide: a name stands after its bar where it fits, before it where it does not. The right gutter
+  // grows until every name has a side.
+  const sideOf = (X1: number) => {
+    const x = (yr: number) => WIDE.X0 + ((yr - d0) / (d1 - d0)) * (X1 - WIDE.X0);
+    return e.rows.map((r) => {
+      const w = Math.max(em(r.p.name) * WIDE.maxFs, (em(r.p.name) + 0.6 + em(r.dates)) * WIDE.datesFs) + WIDE.pad;
+      const a = r.point ? x(r.s) - half : x(r.s), z = r.point ? x(r.s) + half : x(r.e);
+      return z + w < WIDE.W - 3 ? { x: z + WIDE.pad, anchor: 'start' } : a - w > 3 ? { x: a - WIDE.pad, anchor: 'end' } : null;
+    });
+  };
+  let X1 = WIDE.W - 6, sides = sideOf(X1);
+  while (sides.some((s) => !s) && X1 > 500) { X1 -= 20; sides = sideOf(X1); }
+  if (sides.some((s) => !s)) throw new Error(`Chronology: a name in ${e.id} has no room beside its lifeline.`);
+
+  const layouts = [
+    { narrow: false, W: WIDE.W, X0: WIDE.X0, X1, bar: WIDE.bar, ticks, H: Math.ceil(WIDE.maxFs * (3.3 + e.rows.length * 2.1)) },
+    { narrow: true, W: NARROW.W, X0: NARROW.X0, X1: NARROW.X1, bar: NARROW.bar, ticks: ticks.filter((_, i) => i % 2 === 0), H: Math.ceil(NARROW.maxFs * 3.1 + e.rows.length * (NARROW.maxFs * 2.5 + NARROW.bar)) },
+  ].map((L) => {
+    const x = (yr: number) => L.X0 + ((yr - d0) / (d1 - d0)) * (L.X1 - L.X0);
+    const tickAnchor = (t: number) => (x(t) - em(`${t}`) * (L.narrow ? NARROW.maxFs : WIDE.maxFs) / 2 < 1 ? 'start' : x(t) + em(`${t}`) * (L.narrow ? NARROW.maxFs : WIDE.maxFs) / 2 > L.W - 1 ? 'end' : 'middle');
+    return { ...L, x, tickAnchor, uid: `chron-${e.id}-${L.narrow ? 'n' : 'w'}` };
+  });
+  return { d0, d1, sides, layouts };
+}
+const panels = new Map(eras.map((e) => [e.id, panel(e)]));
 ---
-<FigureFrame number="1" title="Sixteen centuries of contact form five separate cohorts, not one continuous exchange" id="chronology" labelledby="chron-caption" wide interactive>
-  <svg viewBox="0 0 1000 106" role="img" aria-label="Linear timeline, 300 to 2026: five cohorts of documented mediators with a five-hundred-year gap during Chosŏn. Details for each era open below.">
-    <style>
-      .axis-year { font: 11.5px var(--f-body); fill: var(--muted); }
-      .strip-note { font: italic 13px var(--f-display); fill: var(--muted); }
-      .blk { cursor: pointer; }
-      .blk:hover rect, .blk:focus rect { stroke: var(--ink); stroke-width: 1.5; }
-    </style>
-    <line x1={X0} y1={AX} x2={X1} y2={AX} stroke="var(--hairline)" />
-    {[300, 900, 1392, 1900, 2026].map((yr) => (
-      <>
-        <line x1={x(yr)} y1={AX - 3} x2={x(yr)} y2={AX + 3} stroke="var(--muted)" />
-        <text class="axis-year" x={x(yr)} y={AX + 16} text-anchor={yr === 300 ? 'start' : yr === 2026 ? 'end' : 'middle'}>{yr}</text>
-      </>
+<FigureFrame kicker="Figure 1 · Chronology" title={TITLE} id="chronology" wide interactive kit="rove" cols={1} json="src/data/timeline.json"
+  hint="Point at or tap a lifeline to read its dates and evidence grade. The arrow keys move between people; Enter opens the full record.">
+
+  <div class="cs-wrap" data-fk-json="src/data/story.json">
+    {strips.map((L) => (
+      <svg class:list={['cs', L.narrow ? 'fk-narrow' : 'fk-wide']} viewBox={`0 0 ${L.W} ${L.H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true"
+        data-x-domain={`${T0},${T1}`} data-x-range={`${L.X0},${L.X1}`} style={`--cs-bh:${L.bh}`}>
+        {!L.narrow && <text class="fk-tick cs-note" x={n1((L.x(eras[2].start) + L.x(eras[2].end)) / 2)} y="0" dy="1.15em" text-anchor="middle">Chosŏn: no carried records</text>}
+        <g class="cs-blocks">
+          {eras.map((e) => (
+            <g class:list={['cs-blk', { 'is-open': e.id === 'B1', 'cs-blk--void': !e.n }]} data-era={e.id} style={`--fk-mark: var(${e.color})`}
+              data-key={`bands[id=${e.id}].{start,end}`} data-v={`${e.start}–${e.end}`}>
+              {e.n
+                ? <rect class="fk-m-solid cs-bar" data-fk-geom="span-x" x={n1(L.x(e.start))} y="0" width={n1(L.x(e.end) - L.x(e.start))} height={L.bh} />
+                : <path class="fk-m-void" data-fk-geom="span-x" d={`M${n1(L.x(e.start))} ${L.bh / 2} H${n1(L.x(e.end))}`} />}
+              <rect class="cs-hit" x={n1(L.x(e.start))} y="0" width={n1(L.x(e.end) - L.x(e.start))} height={L.bh} />
+            </g>
+          ))}
+        </g>
+        <g class="cs-axis">
+          {stripTicks(L.narrow).map((t) => (
+            <>
+              <line class="fk-axis" x1={n1(L.x(t.yr))} y1="3" x2={n1(L.x(t.yr))} y2="9" />
+              {t.label && <text class="fk-tick" x={n1(L.x(t.yr))} y="9" dy="1.15em" text-anchor={t.anchor}>{t.yr}</text>}
+            </>
+          ))}
+        </g>
+      </svg>
     ))}
-    <text class="strip-note" x={(x(1392) + x(1900)) / 2} y={Y - 8} text-anchor="middle">Chosŏn: no carried records</text>
-    <g class="blk" data-era="B1" tabindex="0" role="button" aria-label="Open era: Pilgrims, 300 to 900"><rect x={x(300)} y={Y} width={x(900) - x(300) - 2} height={H} rx="2" fill="var(--b1)" /></g>
-    <g class="blk" data-era="B2" tabindex="0" role="button" aria-label="Open era: The master from Magadha, 900 to 1392"><rect x={x(900)} y={Y} width={x(1392) - x(900) - 2} height={H} rx="2" fill="var(--b2)" /></g>
-    <g class="blk" data-era="B3" tabindex="0" role="button" aria-label="Open era: the Chosŏn silence, 1392 to 1900"><rect x={x(1392)} y={Y} width={x(1900) - x(1392) - 2} height={H} rx="2" fill="transparent" stroke="none" /><line x1={x(1392) + 4} y1={Y + H / 2} x2={x(1900) - 6} y2={Y + H / 2} stroke="var(--void)" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round" /></g>
-    <g class="blk" data-era="B4" tabindex="0" role="button" aria-label="Open era: Paper bridges, 1900 to 1945"><rect x={x(1900)} y={Y} width={x(1945) - x(1900) - 1} height={H} rx="2" fill="var(--b4)" /></g>
-    <g class="blk" data-era="B5" tabindex="0" role="button" aria-label="Open era: Thin threads, 1945 to 1990"><rect x={x(1945)} y={Y} width={x(1990) - x(1945) - 1} height={H} rx="2" fill="var(--b5)" /></g>
-    <g class="blk" data-era="B6" tabindex="0" role="button" aria-label="Open era: The institutional turn, 1990 to 2026"><rect x={x(1990)} y={Y} width={x(2027) - x(1990)} height={H} rx="2" fill="var(--b6)" /></g>
-  </svg>
+  </div>
 
   <div class="era-tabs" role="group" aria-label="Eras">
     {eras.map((e) => (
-      <button class="era-tab" type="button" data-era={e.id} aria-pressed="false">
-        <span class="dot" style={e.id === 'B3' ? 'background: transparent; border: 1.5px dashed var(--void);' : `background: var(--${e.id.toLowerCase()});`}></span>
+      <button class="era-tab" type="button" data-era={e.id} aria-pressed={e.id === 'B1' ? 'true' : 'false'} aria-controls="era-panel">
+        <span class:list={['dot', { 'dot--void': !e.n }]} style={e.n ? `background: var(${e.color});` : undefined}></span>
         <span class="tname">{e.name}</span>
-        <span class="tyears">{e.years}{e.id === 'B3' ? '' : ` · ${sizes[e.id]}`}</span>
+        <span class="tyears"><span>{e.years}</span><span>{e.n} {e.n === 1 ? 'person' : 'people'}</span></span>
       </button>
     ))}
   </div>
 
-  <div id="era-panel" hidden></div>
+  <div id="era-panel">
+    {eras.map((e) => {
+      const P = panels.get(e.id);
+      return (
+        <section class:list={['era-pane', { 'is-open': e.id === 'B1', 'era-pane--text': !P }]} data-era={e.id} aria-labelledby={`era-${e.id}-h`} style={`--fk-mark: var(${e.color})`}>
+          <h3 id={`era-${e.id}-h`}>{e.name} <span class="era-meta">{e.years} · <span data-fk-json="src/data/story.json" data-key={`cohort_sizes.${e.id}`} data-v={e.n}>{e.n}</span> {e.n === 1 ? 'person' : 'people'}</span></h3>
+          <p class="era-line">{e.line}</p>
+          {P ? (
+            <div class="fk-plot">
+              {P.layouts.map((L) => (
+                <svg class:list={['cl', L.narrow ? 'fk-narrow' : 'fk-wide']} viewBox={`0 0 ${L.W} ${L.H}`} preserveAspectRatio="xMinYMin slice" role="group"
+                  aria-label={`Lifelines of the ${e.n} people of ${e.name}, ${e.years}, on an axis from ${P.d0} to ${P.d1}. Each is a link to that person's record.`}
+                  data-x-domain={`${P.d0},${P.d1}`} data-x-range={`${L.X0},${L.X1}`} style={`--n:${e.rows.length}; --cl-bar:${L.bar}`}>
+                  <defs>
+                    <pattern id={`${L.uid}-hatch`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+                      <rect class="cl-hatch-ground" width="5" height="5" />
+                      <line class="cl-hatch-line" x1="1" y1="0" x2="1" y2="5" />
+                    </pattern>
+                  </defs>
+                  <g class="cl-axis" aria-hidden="true">
+                    {L.ticks.map((t) => (
+                      <>
+                        <line class="fk-grid" x1={n1(L.x(t))} y1="0" x2={n1(L.x(t))} y2={L.H} />
+                        <text class="fk-tick" x={n1(L.x(t))} y="0" dy="-0.55em" text-anchor={L.tickAnchor(t)}>{t}</text>
+                      </>
+                    ))}
+                    <line class="fk-axis" x1={L.X0} y1="0" x2={L.X1} y2="0" />
+                  </g>
+                  {e.rows.map((r, i) => {
+                    const side = P.sides[i]!;
+                    const shape = ['cl-shape', r.p.single_source ? 'fk-m-hatch' : r.dashed ? 'cl-tint' : 'fk-m-solid', { 'cl-dash': r.dashed }];
+                    return (
+                      <g class="life" style={`--r:${i}`}>
+                        <a class="cl-a" href={personHref(r.p.id)} aria-label={r.say} data-tip={r.p.name} data-tip-v={r.read} data-tip-n={r.note} data-key={r.key} data-v={r.v}>
+                          <title>{`${r.p.name}, ${r.dates}`}</title>
+                          <rect class="cl-band" x="0" y={L.narrow ? 0 : -0.5} width={L.W} height="1" />
+                          {L.narrow ? (
+                            <>
+                              <text class="fk-label cl-halo cl-name" x="2" y="0" dy="1.05em">{r.p.name}</text>
+                              <text class="fk-tick cl-halo" x={L.W - 2} y="0" dy="1.05em" text-anchor="end">{r.dates}</text>
+                            </>
+                          ) : (
+                            <text class="fk-label cl-halo" x={n1(side.x)} y="0" dy="0.36em" text-anchor={side.anchor}>
+                              <tspan class="cl-name">{r.p.name}</tspan>{' '}<tspan class="fk-tick cl-dates" dx="0.34em">{r.dates}</tspan>
+                            </text>
+                          )}
+                          {r.point
+                            ? <circle class:list={shape} data-fk-geom="at-x" cx={n1(L.x(r.s))} cy={L.narrow ? L.bar / 2 : 0} r={L.bar / 2 + 1} fill={r.p.single_source ? `url(#${L.uid}-hatch)` : undefined} />
+                            : <rect class:list={shape} data-fk-geom="span-x" x={n1(L.x(r.s))} y={L.narrow ? 0 : -L.bar / 2} width={n1(L.x(r.e) - L.x(r.s))} height={L.bar} fill={r.p.single_source ? `url(#${L.uid}-hatch)` : undefined} />}
+                          <rect class="fk-hit cl-hit" x="0" y={L.narrow ? 0 : -0.5} width={L.W} height="1" />
+                        </a>
+                      </g>
+                    );
+                  })}
+                </svg>
+              ))}
+            </div>
+          ) : (
+            <div class="era-text">
+              <p class="era-void">
+                The five Chosŏn centuries carry <b>zero records</b>. Eleven candidate rows (three people, three
+                texts, one place, four links) were classified and all excluded on evidence, as the
+                Neo-Confucian state closed the channels Buddhism had used. Between the enshrinement of
+                Dhyānabhadra’s relics in 1370 and the next documented event, a 1981 delegation, lie
+                <b>611 years</b>. One lead remains open for a future collection round: Yi Kyu-gyŏng’s
+                nineteenth-century encyclopedia entries on India.
+              </p>
+              <p class="era-note">The void is a finding under stated inclusion criteria, not a claim that no contact ever occurred.</p>
+            </div>
+          )}
+        </section>
+      );
+    })}
+  </div>
 
-  <div slot="caption" id="chron-caption">
+  <ul class="cl-legend" aria-label="How the lifelines are drawn">
+    <li><svg viewBox="0 0 30 12" aria-hidden="true"><rect class="fk-m-solid cl-shape" x="1" y="1" width="28" height="10" /></svg>Solid bar: a documented lifespan</li>
+    <li><svg viewBox="0 0 30 12" aria-hidden="true"><rect class="cl-tint cl-shape cl-dash" x="1" y="1" width="28" height="10" /></svg>Dashed bar: a floruit-derived window</li>
+    <li><svg viewBox="0 0 30 12" aria-hidden="true"><circle class="cl-tint cl-shape cl-dash" cx="15" cy="6" r="5" /></svg>Dashed point: the record holds one year only, a birth year or a one-year floruit</li>
+    <li><svg viewBox="0 0 30 12" aria-hidden="true"><defs><pattern id="chron-key-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect class="cl-hatch-ground" width="5" height="5" /><line class="cl-hatch-line" x1="1" y1="0" x2="1" y2="5" /></pattern></defs><rect class="fk-m-hatch cl-shape" x="1" y="1" width="28" height="10" fill="url(#chron-key-hatch)" /></svg>Hatched: the life rests on a single source</li>
+  </ul>
+
+  <script is:inline>
+    // Runs as the markup is parsed, so the page is never painted with six eras open and then five closed.
+    (() => {
+      const root = document.getElementById('chronology');
+      if (!root) return;
+      root.classList.add('era-js');
+      const all = (sel) => Array.from(root.querySelectorAll(sel));
+      const open = (id) => {
+        all('.era-tab').forEach((t) => t.setAttribute('aria-pressed', String(t.getAttribute('data-era') === id)));
+        all('.era-pane, .cs-blk').forEach((n) => n.classList.toggle('is-open', n.getAttribute('data-era') === id));
+        // the kit moves its one tab stop to a lifeline that is on screen
+        root.dispatchEvent(new CustomEvent('fk:refresh', { bubbles: true }));
+      };
+      // The era in view is kept in the address (?era=B2), so a reload or a shared link opens the same
+      // era. replaceState: choosing an era adds no history entry. The era the page is built open on
+      // is left out of the address.
+      const built = root.querySelector('.era-tab[aria-pressed="true"]');
+      const home = built ? built.getAttribute('data-era') : '';
+      const ids = all('.era-tab').map((t) => t.getAttribute('data-era'));
+      const keep = (id) => {
+        try {
+          const u = new URL(location.href);
+          if (id === home) u.searchParams.delete('era'); else u.searchParams.set('era', id);
+          history.replaceState(history.state, '', u);
+        } catch (e) { /* an address that cannot be rewritten leaves the figure working */ }
+      };
+      all('.era-tab, .cs-blk').forEach((n) => n.addEventListener('click', () => { const id = n.getAttribute('data-era'); open(id); keep(id); }));
+      const want = new URLSearchParams(location.search).get('era');
+      if (want && want !== home && ids.indexOf(want) !== -1) open(want);
+    })();
+  </script>
+
+  <Fragment slot="caption">
     Documented mediators of India–Korea Buddhist exchange, 300–2026, on a linear axis. Each block
     is one cohort of the frozen V3.0 dataset. The dotted line marks the Chosŏn interruption.
     Select an era to see its people, and a person to read the full cited record. Dashed bars are
     floruit-derived lifespans; hatched bars rest on a single source.
-  </div>
+  </Fragment>
+  <Fragment slot="source">
+    Source: {story._meta.dataset}; people.json and timeline.json. The inclusion criteria and the grading are on
+    <a href="/projects/buddhist-bridges/data/">the project's data page</a>.
+  </Fragment>
+
   <div slot="table">
     <div class="tablewrap"><table>
-      <thead><tr><th>Era</th><th>Period</th><th class="num">People</th><th>Character</th></tr></thead>
-      <tbody>{eras.map((e) => <tr><td>{e.name}</td><td>{e.years}</td><td class="num">{e.id === 'B3' ? 0 : sizes[e.id]}</td><td>{e.line}</td></tr>)}</tbody>
+      <caption class="small muted">The six eras</caption>
+      <thead><tr><th scope="col">Era</th><th scope="col">Period</th><th scope="col" class="num">People</th><th scope="col">Character</th></tr></thead>
+      <tbody>{eras.map((e) => <tr><td>{e.name}</td><td>{e.years}</td><td class="num">{e.n}</td><td>{e.line}</td></tr>)}</tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <caption class="small muted">The {carried.length} lifelines</caption>
+      <thead><tr><th scope="col">Person</th><th scope="col">Korean name</th><th scope="col">Era</th><th scope="col">Dates</th><th scope="col">Drawn as</th><th scope="col">Direction</th><th scope="col">Confidence</th><th scope="col">Single source</th></tr></thead>
+      <tbody>
+        {eras.flatMap((e) => e.rows.map((r) => (
+          <tr>
+            <td><a href={personHref(r.p.id)}>{r.p.name}</a></td>
+            <td>{r.p.hangul ? <span lang="ko">{r.p.hangul}</span> : '—'}</td>
+            <td>{e.name}</td>
+            <td class="num">{r.dates}</td>
+            <td>{DRAWN[r.kind]}: {BASIS[r.kind]}</td>
+            <td>{DIRECTION[r.p.direction]}</td>
+            <td><span class={`badge ${r.p.confidence.toLowerCase()}`}>{r.p.confidence}</span></td>
+            <td>{r.p.single_source ? 'yes' : 'no'}</td>
+          </tr>
+        )))}
+      </tbody>
     </table></div>
   </div>
 </FigureFrame>
 
-<style>
-  .era-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: var(--s-2) 0 0; }
-  @media (max-width: 1100px) { .era-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 620px) { .era-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .era-tab {
+<style is:global>
+  /* The kit steps between marks with focus() and scrollIntoView(), and Tab moves in and out of the
+     figure. Under the site's smooth scrolling the page would still be moving when a readout appears,
+     so on a page with this figure the page scrolls at once while the keyboard holds the focus. */
+  html:has(#chronology):has(:focus-visible) { scroll-behavior: auto; }
+  /* Keyed on the figure id: the kit and the era script write their state classes at run time
+     (DESIGN rows 35, 42). Type is sized in viewBox units and stepped by the width of the plot, so it
+     stays near 12px on screen; rows are placed in em and each drawing is cropped to its rows. */
+  #chronology .cs-wrap { container: fk / inline-size; }
+  :where(#chronology .cs) { display: block; width: 100%; height: auto; }
+  #chronology .fk-wide { --fs: 11; }
+  #chronology .fk-narrow { --fs: 8.5; }
+  #chronology .cs, #chronology .cl { --fk-fs: calc(var(--fs) * 1px); }
+  @container fk (max-width: 1099px) { #chronology .fk-wide { --fs: 12.5; } }
+  @container fk (max-width: 959px) { #chronology .fk-wide { --fs: 14; } }
+  @container fk (max-width: 839px) { #chronology .fk-wide { --fs: 16; } }
+  @container fk (max-width: 739px) { #chronology .fk-wide { --fs: 18; } #chronology .cl-dates { display: none; } }
+  @container fk (max-width: 649px) { #chronology .fk-wide { --fs: 20; } }
+  @container fk (max-width: 519px) { #chronology .fk-narrow { --fs: 9.5; } }
+  @container fk (max-width: 459px) { #chronology .fk-narrow { --fs: 11; } }
+  @container fk (max-width: 399px) { #chronology .fk-narrow { --fs: 12.5; } }
+  @container fk (max-width: 349px) { #chronology .fk-narrow { --fs: 14; } }
+  @container fk (max-width: 309px) { #chronology .fk-narrow { --fs: 15; } }
+  @container fk (max-width: 279px) { #chronology .fk-narrow { --fs: 16; } }
+  @container fk (max-width: 249px) { #chronology .fk-narrow { --fs: 16.5; } }
+
+  /* An outline a shade darker than its fill keeps every mark at 3:1 on white, the first era's included. */
+  #chronology { --cl-edge: var(--fk-mark); }
+  @supports (color: color-mix(in srgb, red, blue)) { #chronology { --cl-edge: color-mix(in srgb, var(--fk-mark) 62%, var(--fk-ink)); } }
+  #chronology .era-pane, #chronology .cs-blk, #chronology .cl-legend { --cl-edge: var(--fk-mark); }
+  @supports (color: color-mix(in srgb, red, blue)) { #chronology .era-pane, #chronology .cs-blk, #chronology .cl-legend { --cl-edge: color-mix(in srgb, var(--fk-mark) 62%, var(--fk-ink)); } }
+
+  /* the strip */
+  #chronology .cs.fk-wide { aspect-ratio: 1000 / calc(var(--fs) * 3.5 + var(--cs-bh) + 12); }
+  #chronology .cs.fk-narrow { aspect-ratio: 360 / calc(var(--fs) * 1.8 + var(--cs-bh) + 12); }
+  #chronology .fk-wide .cs-blocks { transform: translateY(calc(var(--fs) * 1.7px)); }
+  #chronology .fk-wide .cs-axis { transform: translateY(calc((var(--fs) * 1.7 + var(--cs-bh)) * 1px)); }
+  #chronology .fk-narrow .cs-blocks { transform: translateY(1px); }
+  #chronology .fk-narrow .cs-axis { transform: translateY(calc((var(--cs-bh) + 1) * 1px)); }
+  #chronology .cs-bar { stroke: var(--fk-paper); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  #chronology .cs-hit { fill: transparent; stroke: none; }
+  #chronology.era-js .cs-blk { cursor: pointer; }
+  #chronology.era-js .cs-blk:hover .cs-bar, #chronology.era-js .cs-blk.is-open .cs-bar { stroke: var(--fk-accent); }
+  #chronology.era-js .cs-blk--void:hover .fk-m-void, #chronology.era-js .cs-blk--void.is-open .fk-m-void { stroke: var(--fk-accent); }
+
+  /* the tabs: one card per era (the pattern this figure has always had) */
+  #chronology .era-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: var(--s-2) 0 0; }
+  #chronology:not(.era-js) .era-tabs { display: none; }
+  @media (max-width: 1100px) { #chronology .era-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { #chronology .era-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #chronology .era-tab {
     display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 58px; text-align: left;
     border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--paper);
     padding: 8px 10px; cursor: pointer; color: var(--ink); font-family: var(--f-body);
     transition: border-color var(--ease), background var(--ease);
   }
-  .era-tab:hover { border-color: var(--ink); }
-  .era-tab[aria-pressed="true"] { background: var(--surface); border-color: var(--ink); }
-  .era-tab .dot { width: 11px; height: 11px; border-radius: var(--radius); flex: none; }
-  .era-tab .tname { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
-  .era-tab .dot { align-self: flex-start; }
-  .era-tab .tyears { font: 400 11px/1.3 var(--f-mono); color: var(--muted); margin-top: auto; }
-  #era-panel { border: 1px solid var(--hairline); background: var(--surface); padding: var(--s-3); margin-top: var(--s-2); }
-  @media (max-width: 700px) { #era-panel { overflow-x: auto; } #era-panel :global(svg) { min-width: 560px; } }
+  #chronology .era-tab:hover { border-color: var(--ink); }
+  #chronology .era-tab[aria-pressed='true'] { background: var(--surface); border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--navy); }
+  #chronology .era-tab .dot { width: 11px; height: 11px; border-radius: var(--radius); flex: none; align-self: flex-start; }
+  #chronology .era-tab .dot--void { border: 1.5px dashed var(--muted); }
+  #chronology .era-tab .tname { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  #chronology .era-tab .tyears { display: flex; flex-wrap: wrap; gap: 0 1.4ch; font: 400 12px/1.4 var(--f-mono); color: var(--muted); margin-top: auto; }
+  #chronology .era-tab .tyears span { white-space: nowrap; }
+
+  /* the panes: all six in the markup; with script, the open one only */
+  #chronology #era-panel { margin-top: var(--s-2); }
+  #chronology .era-pane { border-top: 3px solid var(--cl-edge); padding: var(--s-2) 0 var(--s-1); }
+  #chronology .era-pane + .era-pane { margin-top: var(--s-3); }
+  #chronology.era-js .era-pane:not(.is-open) { display: none; }
+  #chronology.era-js .era-pane + .era-pane { margin-top: 0; }
+  #chronology .era-pane h3 { margin: 0 0 0.15rem; font-size: 1.125rem; }
+  #chronology .era-meta::before { content: '· '; }
+  @media (max-width: 640px) { #chronology .era-meta { display: block; } #chronology .era-meta::before { content: none; } }
+  #chronology .era-line { font-size: var(--t-small); color: var(--muted); margin: 0 0 var(--s-2); max-width: 68ch; }
+  #chronology .era-void { margin: 0; max-width: 68ch; }
+  #chronology .era-note { font: 400 13px/1.6 var(--f-ui); color: var(--muted); margin: var(--s-2) 0 0; max-width: 68ch; }
+  /* An era with no lifelines is a heading and running text: from 1000px it takes the page's own
+     split, heading left and text right (Project.astro), so the text is not left alone at 68ch in a
+     figure twice as wide. The second row is the flexible one, so the heading and its line stay together. */
+  @media (min-width: 1000px) {
+    #chronology .era-pane--text { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: var(--gap-col); }
+    #chronology .era-pane--text > h3 { grid-area: 1 / 1; }
+    #chronology .era-pane--text > .era-line { grid-area: 2 / 1; }
+    #chronology .era-pane--text > .era-text { grid-area: 1 / 2 / span 2; }
+  }
+
+  /* the lifelines */
+  #chronology .cl.fk-wide { --pitch: calc(var(--fs) * 2.1); aspect-ratio: 1000 / calc(var(--fs) * (3.3 + var(--n) * 2.1)); }
+  #chronology .cl.fk-narrow { --pitch: calc(var(--fs) * 2.5 + var(--cl-bar)); aspect-ratio: 360 / calc(var(--fs) * 3.1 + var(--n) * var(--pitch)); }
+  #chronology .cl-axis { transform: translateY(calc(var(--fs) * 2px)); }
+  #chronology .fk-wide .life { transform: translateY(calc((var(--fs) * 2.6 + (var(--r) + 0.5) * var(--pitch)) * 1px)); }
+  #chronology .fk-narrow .life { transform: translateY(calc((var(--fs) * 2.6 + var(--r) * var(--pitch)) * 1px)); }
+  #chronology .fk-narrow .cl-shape { transform: translateY(calc(var(--fs) * 1.6px)); }
+  #chronology .cl-band, #chronology .cl-hit { transform: scaleY(var(--pitch)); }
+  #chronology .cl-band { fill: none; stroke: none; }
+  #chronology .fk-on .cl-band { fill: var(--fk-band); stroke: none; }
+  #chronology .cl-a:focus-visible { outline: none; }
+  #chronology .cl-a:focus-visible .cl-band { fill: var(--fk-band); stroke: var(--fk-accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  #chronology .cl-a, #chronology .cl-a:hover { text-decoration: none; }
+  #chronology .fk-on .cl-name, #chronology .cl-a:focus-visible .cl-name { text-decoration: underline; }
+  #chronology .cl-halo { paint-order: stroke; stroke: var(--fk-paper); stroke-width: calc(var(--fk-fs) * 0.35); stroke-linejoin: round; }
+  #chronology .fk-on .cl-halo, #chronology .cl-a:focus-visible .cl-halo { stroke: var(--fk-band); }
+  #chronology .cl-dates { font-weight: 500; }
+
+  #chronology .cl-shape { stroke: var(--cl-edge); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #chronology .cl-tint { fill: var(--fk-mark); fill-opacity: 0.22; }
+  #chronology .cl-dash { stroke-width: 1.5px; stroke-dasharray: 4 3; }
+  #chronology .cl-hatch-ground { fill: var(--fk-paper); }
+  #chronology .cl-hatch-line { stroke: var(--cl-edge); stroke-width: 1.6px; }
+  #chronology .fk-on .cl-dash { stroke-dasharray: 4 3; }
+  #chronology .fk-narrow .cl-dash, #chronology .fk-narrow .fk-on .cl-dash { stroke-dasharray: 3 2; }
+
+  #chronology .cl-legend { --fk-mark: var(--fk-soft); list-style: none; display: flex; flex-wrap: wrap; gap: 6px var(--s-3); margin: var(--s-2) 0 var(--s-1); padding: 0; font: 400 13px/1.5 var(--f-ui); color: var(--muted); }
+  #chronology .cl-legend li { display: flex; align-items: center; gap: 8px; margin: 0; }
+  #chronology .cl-legend svg { flex: none; width: 30px; height: 12px; overflow: visible; }
 </style>
-
-<style is:global>
-  #era-panel h3 { margin: 0 0 0.15rem; font-size: 1.125rem; }
-  #era-panel .era-line { font-size: var(--t-small); color: var(--muted); margin: 0 0 var(--s-2); }
-  #era-panel svg { display: block; width: 100%; height: auto; }
-  #era-panel .life { cursor: pointer; }
-  #era-panel .life:hover rect, #era-panel .life:focus rect { stroke: var(--ink); stroke-width: 1.3; }
-  #era-panel .life text { font: 11.5px var(--f-body); fill: var(--ink); }
-  #era-panel .undated { font-size: var(--t-small); color: var(--muted); margin: var(--s-2) 0 0; line-height: 2; }
-  #era-panel .undated button { font: 400 var(--t-meta)/1 var(--f-body); border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--paper); color: var(--ink); padding: 0.35rem 0.6rem; min-height: 32px; cursor: pointer; margin: 0 0.25rem 0.3rem 0; transition: border-color var(--ease); }
-  #era-panel .undated button:hover { border-color: var(--ink); }
-  #era-panel .hint { font: 400 13px/1.6 var(--f-ui); color: var(--muted); margin: var(--s-2) 0 0; }
-</style>
-
-<script define:vars={{ eras, slim }}>
-  // Every person has one stable address; the figure links to it rather than opening a dialog.
-  const personHref = (id) => `/projects/buddhist-bridges/people/${id}/`;
-  const panel = document.getElementById('era-panel');
-  const tabs = [...document.querySelectorAll('.era-tab')];
-  const blocks = [...document.querySelectorAll('#chronology .blk')];
-  const NS = 'http://www.w3.org/2000/svg';
-
-  function openEra(id, scroll) {
-    const era = eras.find((e) => e.id === id);
-    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.era === id)));
-    if (era.id === 'B3') { renderVoid(era); } else { renderEra(era); }
-    panel.hidden = false;
-    if (scroll) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  function renderVoid(era) {
-    panel.innerHTML = `
-      <h3>${era.name} · ${era.years}</h3>
-      <p class="era-line">${era.line}</p>
-      <p style="font-size: 0.92rem; margin: 0;">
-        The five Chosŏn centuries carry <strong>zero records</strong>. Eleven candidate rows
-        (three people, three texts, one place, four links) were classified and all excluded on
-        evidence, as the Neo-Confucian state closed the channels Buddhism had used. Between the
-        enshrinement of Dhyānabhadra’s relics in 1370 and the next documented event, a 1981
-        delegation, lie <strong>611 years</strong>. One lead remains open for a future collection
-        round: Yi Kyu-gyŏng’s nineteenth-century encyclopedia entries on India.
-      </p>
-      <p class="hint">The void is a finding under stated inclusion criteria, not a claim that no contact ever occurred.</p>`;
-  }
-
-  function renderEra(era) {
-    const ppl = slim.filter((p) => p.band === era.id);
-    const dated = ppl.filter((p) => (p.b && p.d) || p.b || p.fs);
-    const undated = ppl.filter((p) => !((p.b && p.d) || p.b || p.fs));
-    const spans = dated.map((p) => {
-      const fuzzy = !(p.b && p.d);
-      let s = p.b ?? p.fs, e = p.d ?? p.fe ?? ((p.b ?? p.fs) + 10);
-      if (e - s < 4) { s -= 2; e += 2; }
-      return { ...p, s, e, fuzzy };
-    }).sort((a, b) => a.s - b.s);
-    const t0 = Math.min(era.s, ...spans.map((p) => p.s)) - 8;
-    const t1 = Math.max(era.e === 2027 ? 2026 : era.e, ...spans.map((p) => p.e)) + 8;
-    const W = 960, RH = 24, Y0 = 8;
-    const px = (yr) => 6 + ((yr - t0) / (t1 - t0)) * (W - 190);
-    const H = Y0 + spans.length * RH + 30;
-
-    panel.innerHTML = `
-      <h3>${era.name} · ${era.years} · ${ppl.length} people</h3>
-      <p class="era-line">${era.line}</p>`;
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.setAttribute('role', 'list');
-    const defs = document.createElementNS(NS, 'defs');
-    defs.innerHTML = `<pattern id="era-hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 L5 0" stroke="var(--paper)" stroke-width="1.6"/></pattern>`;
-    svg.appendChild(defs);
-    const ax = document.createElementNS(NS, 'line');
-    ax.setAttribute('x1', '6'); ax.setAttribute('x2', String(px(t1)));
-    ax.setAttribute('y1', String(H - 20)); ax.setAttribute('y2', String(H - 20));
-    ax.setAttribute('stroke', 'var(--hairline)');
-    svg.appendChild(ax);
-    for (const yr of [era.s, era.e === 2027 ? 2026 : era.e]) {
-      const t = document.createElementNS(NS, 'text');
-      t.setAttribute('x', String(px(yr))); t.setAttribute('y', String(H - 6));
-      t.setAttribute('style', 'font: 10.5px var(--f-body); fill: var(--muted)');
-      t.setAttribute('text-anchor', yr === era.s ? 'start' : 'end');
-      t.textContent = yr;
-      svg.appendChild(t);
-    }
-    spans.forEach((p, i) => {
-      const g = document.createElementNS(NS, 'g');
-      g.setAttribute('class', 'life'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'listitem');
-      const y = Y0 + i * RH;
-      const r = document.createElementNS(NS, 'rect');
-      r.setAttribute('x', String(px(p.s))); r.setAttribute('y', String(y));
-      r.setAttribute('width', String(Math.max(6, px(p.e) - px(p.s)))); r.setAttribute('height', '13'); r.setAttribute('rx', '3');
-      r.setAttribute('fill', `var(--${era.id.toLowerCase()})`);
-      if (p.fuzzy) { r.setAttribute('opacity', '0.45'); r.setAttribute('stroke', `var(--${era.id.toLowerCase()})`); r.setAttribute('stroke-dasharray', '4 3'); }
-      g.appendChild(r);
-      if (p.ss) {
-        const h = r.cloneNode(); h.setAttribute('fill', 'url(#era-hatch)'); h.removeAttribute('opacity'); g.appendChild(h);
-      }
-      const t = document.createElementNS(NS, 'text');
-      t.setAttribute('x', String(px(p.e) + 7)); t.setAttribute('y', String(y + 11));
-      t.textContent = p.name + (p.fuzzy ? ' ?' : '');
-      g.appendChild(t);
-      const ti = document.createElementNS(NS, 'title');
-      ti.textContent = `${p.name} · ${p.fuzzy ? 'floruit-derived' : `${p.s}–${p.e}`} · open record`;
-      g.appendChild(ti);
-      g.addEventListener('click', () => { location.href = personHref(p.id); });
-      g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); location.href = personHref(p.id); } });
-      svg.appendChild(g);
-    });
-    panel.appendChild(svg);
-    if (undated.length) {
-      const div = document.createElement('p');
-      div.className = 'undated';
-      div.append('Known only by name and record, with no safe dates: ');
-      undated.forEach((p) => {
-        const b = document.createElement('button');
-        b.textContent = p.name;
-        b.addEventListener('click', () => { location.href = personHref(p.id); });
-        div.appendChild(b);
-      });
-      panel.appendChild(div);
-    }
-    const hint = document.createElement('p');
-    hint.className = 'hint';
-    hint.textContent = 'Solid bars are documented lifespans; fuzzy dashed bars are floruit-derived windows; hatching marks lives resting on a single source. Select a person for the full cited record.';
-    panel.appendChild(hint);
-  }
-
-  tabs.forEach((t) => t.addEventListener('click', () => openEra(t.dataset.era, false)));
-  blocks.forEach((b) => {
-    b.addEventListener('click', () => openEra(b.dataset.era, true));
-    b.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openEra(b.dataset.era, true); } });
-  });
-  openEra('B1', false);
-</script>

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Eyebrow from '../components/Eyebrow.astro';
+import PageTitle from '../components/PageTitle.astro';
 import PubList from '../components/PubList.astro';
 import { articles, byStatus, venueLine } from '../data/publications';
 import presentations from '../data/presentations.json';
@@ -8,8 +8,25 @@ import presentations from '../data/presentations.json';
 const years = [...new Set(presentations.map((p) => p.year))].sort((a, b) => b - a);
 // The citation metadata describe the co-authored Myanmar Journal article, as before.
 const published = articles.find((a) => a.venue === 'The Myanmar Journal')!;
-// The section renders only when there is something under review, so no empty heading is printed.
+// A section renders only when it has entries, so no empty heading is printed.
+const inPrint = byStatus('published');
+const forthcoming = byStatus('forthcoming');
 const underReview = byStatus('under-review');
+// One list for all presentations: the year is printed on the first entry of each year only.
+const talks = years.flatMap((y) => presentations.filter((p) => p.year === y).map((p, i) => ({
+  when: i === 0 ? String(y) : '',
+  title: p.title,
+  venue: `${p.venue}${p.place ? `, ${p.place}` : ''}, ${p.when}.`,
+})));
+// The line under a section title: how many entries, and the years they span, both counted from
+// the list the section prints. A list that carries no year gets no line.
+const noteOf = (list: { year?: number }[]): string | null => {
+  const ys = list.flatMap((e) => (typeof e.year === 'number' ? [e.year] : []));
+  if (!ys.length) return null;
+  const from = Math.min(...ys);
+  const to = Math.max(...ys);
+  return `${list.length} ${list.length === 1 ? 'entry' : 'entries'} · ${from === to ? from : `${from}–${to}`}`;
+};
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
@@ -42,43 +59,52 @@ const jsonld = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
   </Fragment>
 
-  <div class="wrap">
-    <div class="page-head">
-      <Eyebrow>Scholarship</Eyebrow>
-      <h1>Publications</h1>
+  <PageTitle eyebrow="Scholarship" title="Publications" />
+  <section class="band band--flush">
+    <div class="wrap">
+      {inPrint.length > 0 && (
+        <section class="rec">
+          <div class="rec-head">
+            <h2>Journal articles</h2>
+            {noteOf(inPrint) && <p class="rec-note mono muted">{noteOf(inPrint)}</p>}
+          </div>
+          <PubList items={inPrint.map((a) => ({ when: String(a.year), title: a.title, venue: venueLine(a) }))} />
+        </section>
+      )}
+
+      {forthcoming.length > 0 && (
+        <section class="rec">
+          <div class="rec-head">
+            <h2>Forthcoming</h2>
+            {noteOf(forthcoming) && <p class="rec-note mono muted">{noteOf(forthcoming)}</p>}
+          </div>
+          <PubList items={forthcoming.map((a) => ({ when: String(a.year), title: a.title, venue: venueLine(a), meta: a.note }))} />
+        </section>
+      )}
+
+      {underReview.length > 0 && (
+        <section class="rec">
+          <div class="rec-head">
+            <h2>Under review</h2>
+          </div>
+          <PubList items={underReview.map((a) => ({ title: a.title, venue: `<em>${a.venue}</em>, ${a.note}.` }))} />
+        </section>
+      )}
+
+      {talks.length > 0 && (
+        <section class="rec">
+          <div class="rec-head">
+            <h2>Conference presentations</h2>
+            {noteOf(presentations) && <p class="rec-note mono muted">{noteOf(presentations)}</p>}
+          </div>
+          <PubList items={talks} />
+        </section>
+      )}
+
+      <p class="muted small more">A complete academic record, including training and awards, is on the <a href="/cv/">CV</a>.</p>
     </div>
-
-    <section class="section first">
-      <h2>Journal articles</h2>
-      <PubList items={byStatus('published').map((a) => ({ title: a.title, venue: venueLine(a) }))} />
-    </section>
-
-    <section class="section">
-      <h2>Forthcoming</h2>
-      <PubList items={byStatus('forthcoming').map((a) => ({ title: a.title, venue: venueLine(a), meta: a.note }))} />
-    </section>
-
-    {underReview.length > 0 && (
-      <section class="section">
-        <h2>Under review</h2>
-        <PubList items={underReview.map((a) => ({ title: a.title, venue: `<em>${a.venue}</em>, ${a.note}.` }))} />
-      </section>
-    )}
-
-    <section class="section">
-      <h2>Conference presentations</h2>
-      {years.map((y) => (
-        <>
-          <p class="label year">{y}</p>
-          <PubList items={presentations.filter((p) => p.year === y).map((p) => ({ title: p.title, venue: `${p.venue}${p.place ? `, ${p.place}` : ''}, ${p.when}.` }))} />
-        </>
-      ))}
-    </section>
-
-    <p class="muted small">A complete academic record, including training and awards, is on the <a href="/cv/">CV</a>.</p>
-  </div>
+  </section>
 </Base>
 <style>
-  .first { margin-top: 0; border-top: 0; padding-top: 0; }
-  .year { margin: var(--s-4) 0 var(--s-1); }
+  .more { margin: var(--gap-block) 0 0; }
 </style>

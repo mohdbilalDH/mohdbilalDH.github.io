@@ -7,8 +7,21 @@
 // Counts only from editions_by_year.csv (heritage years sum to 75 / 17 / 69, asserted in kcci-views.mjs);
 // shares from fig1_source.csv. Heritage editions are a subset of each year's editions, so nothing is summed
 // across overlapping domains.
+//
+// Built on the figure kit (read mode, outside FigureFrame): one mark per year, in every state, so the
+// pointer, a tap and the arrow keys read a year's three counts whatever step is showing. The columns are
+// drawn twice from the same rows: with a scale gutter from 480px of plot, and without one below it, where
+// the scale's three values sit inside the first year's empty slot and every column gets the width.
+// The plot is in viewBox units (the kit's test checks each column against the scale); the lettering is
+// placed in em and stepped by the width of the plot, so it stays near 12px on screen at every width.
+import FigKit from '../FigKit.astro';
 import D from '../../data/kcci.json';
+// `chart`: the chart's number on the page (the kicker "Chart 1"). Slot `controls`: the step buttons, which the
+// page writes and its scrolly script drives; they sit under the title, above the plot.
+interface Props { chart: string }
+const { chart } = Astro.props;
 const T = D.timeline, ys = T.years;
+type Y = (typeof ys)[number];
 const day = new Date(D.counts.collected).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const P = ['2012–19', '2020–21', '2022–26'] as const;
 const per = (y: number) => (y <= 2019 ? P[0] : y <= 2021 ? P[1] : P[2]);
@@ -16,57 +29,105 @@ const share = D.figure.find((r) => r.domain === 'Heritage')! as Record<string, n
 const den = (D.figure_n as Record<string, Record<string, number>>).heritage;
 const num = Object.fromEntries(P.map((p) => [p, ys.filter((y) => per(y.year) === p).reduce((a, y) => a + y.heritage, 0)]));
 const max = Math.max(...ys.map((y) => y.editions));
-const X0 = 34, COL = 34, BW = 22, PLOT = 170, Y0 = 46, W = X0 + ys.length * COL + 6, base = Y0 + PLOT, H = base + 26;
-const hOf = (v: number) => (v / max) * PLOT;
-const xOf = (i: number) => X0 + i * COL;
+const YMAX = (Math.floor(max / 10) + 1) * 10; // the next ten above the tallest year, so its count has room under the period rule
+const ticks = [0, 20, 40, 60].filter((v) => v <= max);
+// The title says what is plotted and in what unit, nothing else: the findings stand in the steps beside the
+// chart, each with its reliability mark.
+const title = `Programme editions per year and those that included heritage, ${ys[0].year}–${ys.at(-1)!.year}`;
 const alt = `Column chart of programme editions per year, ${ys[0].year}–${ys.at(-1)!.year}, with the editions that included heritage inside each column. ` +
   ys.map((y) => `${y.year}${y.year === T.partial_year ? ' (partial year)' : ''}: ${y.editions} editions, ${y.heritage} with heritage`).join('; ') +
   `. Heritage share by period: ${P.map((p) => `${p} ${share[p]}% (${num[p]} of ${den[p]})`).join('; ')}.`;
+
+const n2 = (v: number) => Math.round(v * 100) / 100;
+const partial = (y: Y) => y.year === T.partial_year;
+const short = (y: Y) => `’${String(y.year).slice(2)}${partial(y) ? '*' : ''}`;
+// What a year's readout says: its three counts, then the period it belongs to (and, for the last year, why it is short).
+const tipV = (y: Y) => [`${y.editions} programme edition${y.editions === 1 ? '' : 's'}`, `${y.heritage} with heritage`, `${y.unknown} with content unknown`].join('\n');
+const tipN = (y: Y) => {
+  const p = per(y.year);
+  return `Heritage share in ${p}: ${share[p]}% (${num[p]} of ${den[p]}).` + (partial(y) ? `\n${y.year} ends on ${day}, when the posts were collected.` : '');
+};
+
+// Room above the plot for the two period lines, and under it for the years, in em.
+const HEAD = 2.9, FOOT = 1.8;
+const draw = (k: 'w' | 'n') => {
+  const c = k === 'w' ? { W: 600, X0: 34, PAD: 4, PLOT: 250, FS: 14.4 } : { W: 360, X0: 2, PAD: 2, PLOT: 230, FS: 17.5 };
+  const slot = (c.W - c.X0 - c.PAD) / ys.length, bw = slot * 0.64;
+  const h = (v: number) => (v / YMAX) * c.PLOT;
+  return { ...c, k, slot, bw, h, x: (i: number) => c.X0 + i * slot, y: (v: number) => c.PLOT - h(v), H: Math.ceil(c.PLOT + (HEAD + FOOT) * c.FS) };
+};
+const drawings = [draw('w'), draw('n')];
 ---
-<figure class="ek" id="fig-years" data-state="3">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
-    <defs>
-      <pattern id="ek-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="5" height="5" fill="var(--white)" /><line x1="0" y1="0" x2="0" y2="5" stroke="var(--muted)" stroke-width="1.4" />
-      </pattern>
-    </defs>
-    {P.map((p) => {
-      const idx = ys.map((y, i) => [y, i] as const).filter(([y]) => per(y.year) === p).map(([, i]) => i);
-      const x1 = xOf(idx[0]) + 2, x2 = xOf(idx.at(-1)!) + COL - 2;
-      return (
-        <g class="band">
-          <rect x={x1} y={4} width={x2 - x1} height={base - 4} fill="var(--ground)" />
-          <text x={(x1 + x2) / 2} y="20" text-anchor="middle" class="t-strong">{share[p]}%</text>
-          <text x={(x1 + x2) / 2} y="35" text-anchor="middle">{num[p]} of {den[p]}</text>
-        </g>
-      );
-    })}
-    {[0, 20, 40, 60].filter((v) => v <= max).map((v) => (
-      <>
-        <line x1={X0} x2={W - 4} y1={base - hOf(v)} y2={base - hOf(v)} stroke="var(--hairline)" stroke-width="1" />
-        <text x={X0 - 6} y={base - hOf(v) + 4} text-anchor="end">{v}</text>
-      </>
-    ))}
-    {ys.map((y, i) => {
-      const x = xOf(i) + (COL - BW) / 2, partial = y.year === T.partial_year;
-      return (
-        <g style={`--i:${i}`}>
-          <rect class="col" x={x} y={base - hOf(y.editions)} width={BW} height={hOf(y.editions)} fill={partial ? 'var(--white)' : 'var(--navy)'}
-            stroke="var(--navy)" stroke-width="1.2" stroke-dasharray={partial ? '3 2' : undefined} />
-          {y.unknown > 0 && <rect class="col" x={x} y={base - hOf(y.editions)} width={BW} height={hOf(y.unknown)} fill="url(#ek-hatch)" stroke="var(--navy)" stroke-width="1" />}
-          {y.heritage > 0 && <rect class="her" x={x} y={base - hOf(y.heritage)} width={BW} height={hOf(y.heritage)} fill="var(--yellow)" stroke="var(--navy)" stroke-width="1.2" />}
-          <text class="lab-ed" x={x + BW / 2} y={base - hOf(y.editions) - 5} text-anchor="middle">{y.editions}</text>
-          {y.heritage > 0 && <text class="lab-her" x={x + BW / 2} y={base - hOf(y.heritage) - 4} text-anchor="middle">{y.heritage}</text>}
-          <text x={x + BW / 2} y={base + 16} text-anchor="middle">{partial ? `’${String(y.year).slice(2)}*` : `’${String(y.year).slice(2)}`}</text>
-        </g>
-      );
-    })}
-  </svg>
+<FigKit />
+<figure class="ek fk" id="fig-years" data-state="3" data-fk="read" data-fk-json="src/data/kcci.json" aria-labelledby="fig-years-t">
+  <div class="ek-head">
+    <span class="label">Chart {chart}</span>
+    <p class="fig-title" id="fig-years-t">{title}</p>
+  </div>
+  <slot name="controls" />
+  <div class="fk-plot" tabindex="0" role="group"
+    aria-label="Chart. Arrow keys read each year; the same values are in the data table below.">
+    <div role="img" aria-label={alt}>
+      {drawings.map((d) => (
+        <svg class={`ekt-v ekt-${d.k}`} viewBox={`0 0 ${d.W} ${d.H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+          <defs>
+            <pattern id={`fig-years-${d.k}-hatch`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect class="ekt-hg" width="5" height="5" /><rect class="ekt-hs" width="1.5" height="5" />
+            </pattern>
+          </defs>
+          <svg class="ekt-plot" y={`${HEAD}em`} data-y-domain={`0,${YMAX}`} data-y-range={`${d.PLOT},0`}>
+            {P.map((p) => {
+              const idx = ys.map((y, i) => [y, i] as const).filter(([y]) => per(y.year) === p).map(([, i]) => i);
+              const x1 = d.x(idx[0]) + 1.5, x2 = d.x(idx.at(-1)!) + d.slot - 1.5;
+              return (
+                <g class="band">
+                  <rect class="ekt-band" x={n2(x1)} y="0" width={n2(x2 - x1)} height={d.PLOT} />
+                  <line class="ekt-rule" x1={n2(x1)} x2={n2(x2)} y1="0" y2="0" />
+                  <text class="fk-label ekt-share" x={n2((x1 + x2) / 2)} y="0" dy="-1.8em" text-anchor="middle"
+                    data-key={`figure[domain=Heritage].${p}`} data-v={share[p]}>{share[p]}%</text>
+                  <text class="fk-tick" x={n2((x1 + x2) / 2)} y="0" dy="-0.55em" text-anchor="middle">{num[p]} of <tspan
+                    data-key={`figure_n.heritage.${p}`} data-v={den[p]}>{den[p]}</tspan></text>
+                </g>
+              );
+            })}
+            {ticks.map((v) => (
+              <>
+                {v > 0 && <line class="fk-grid" x1={d.X0} x2={d.W - d.PAD} y1={n2(d.y(v))} y2={n2(d.y(v))} />}
+                {d.k === 'w' && <text class="fk-tick" x={d.X0 - 6} y={n2(d.y(v))} dy="0.35em" text-anchor="end">{v}</text>}
+                {d.k === 'n' && v > 0 && <text class="fk-tick" x={d.X0 + 1} y={n2(d.y(v))} dy="-0.35em">{v}</text>}
+              </>
+            ))}
+            <line class="fk-axis" x1={d.X0} x2={d.W - d.PAD} y1={d.PLOT} y2={d.PLOT} />
+            {ys.map((y, i) => {
+              const x = n2(d.x(i) + (d.slot - d.bw) / 2), mid = n2(d.x(i) + d.slot / 2), w = n2(d.bw);
+              return (
+                <g class={`ekt-yr${i % 2 ? ' ekt-odd' : ''}`} id={`fig-years-${d.k}-${y.year}`} style={`--i:${i}`}
+                  data-tip={`${y.year}${partial(y) ? ' (partial year)' : ''}`} data-tip-v={tipV(y)} data-tip-n={tipN(y)}
+                  data-key={`timeline.years[year=${y.year}].editions`} data-v={y.editions}>
+                  <title>{y.year}{partial(y) ? ' (partial year)' : ''}: {y.editions} editions, {y.heritage} with heritage</title>
+                  <rect class={`ekt-col${partial(y) ? ' ekt-col--partial' : ''}`} data-fk-geom="bar-y" x={x} y={n2(d.y(y.editions))} width={w} height={n2(d.h(y.editions))} />
+                  {y.unknown > 0 && <rect class="ekt-unk" data-key={`timeline.years[year=${y.year}].unknown`} data-v={y.unknown} data-fk-geom="bar-y"
+                    x={x} y={n2(d.y(y.editions))} width={w} height={n2(d.h(y.unknown))} fill={`url(#fig-years-${d.k}-hatch)`} />}
+                  {y.heritage > 0 && <rect class="her" data-key={`timeline.years[year=${y.year}].heritage`} data-v={y.heritage} data-fk-geom="bar-y"
+                    x={x} y={n2(d.y(y.heritage))} width={w} height={n2(d.h(y.heritage))} />}
+                  <text class="fk-anno lab-ed" x={mid} y={n2(d.y(y.editions))} dy="-0.45em" text-anchor="middle">{y.editions}</text>
+                  {y.heritage > 0 && <text class="fk-label lab-her" x={mid} y={n2(d.y(y.heritage))} dy="-0.4em" text-anchor="middle">{y.heritage}</text>}
+                  <text class="fk-tick ekt-year" x={mid} y={d.PLOT} dy="1.3em" text-anchor="middle">{short(y)}</text>
+                  <rect class="fk-hit" x={n2(d.x(i))} y="0" width={n2(d.slot)} height={d.PLOT} />
+                </g>
+              );
+            })}
+          </svg>
+        </svg>
+      ))}
+    </div>
+  </div>
   <p class="ek-key" aria-hidden="true">
     <span><i class="sw sw-ed"></i>all programme editions</span>
     <span><i class="sw sw-unk"></i>content unknown</span>
     <span class="k2"><i class="sw sw-her"></i>with heritage</span>
   </p>
+  <p class="fk-hint small muted" hidden>Point at, tap or use the arrow keys on the chart to read each year.<span class="ek-touch"> After a tap, Previous and Next step from year to year.</span></p>
   <figcaption>
     Programme editions per year on the centre’s English and Korean websites. * {T.partial_year} ends on {day}, when the
     posts were collected. Posts missing from the live site can be dated only to a period
@@ -76,8 +137,9 @@ const alt = `Column chart of programme editions per year, ${ys[0].year}–${ys.a
   </figcaption>
   <details class="fig-table">
     <summary>Data table for this chart</summary>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Editions per year, data table">
       <table>
+        <caption>{title}</caption>
         <thead><tr><th scope="col">Year</th><th scope="col" class="num">Editions</th><th scope="col" class="num">Content unknown</th><th scope="col" class="num">With heritage</th></tr></thead>
         <tbody>
           {ys.map((y) => <tr><th scope="row">{y.year}{y.year === T.partial_year ? ' (partial)' : ''}</th><td class="num">{y.editions}</td><td class="num">{y.unknown}</td><td class="num">{y.heritage}</td></tr>)}
@@ -86,17 +148,53 @@ const alt = `Column chart of programme editions per year, ${ys[0].year}–${ys.a
     </div>
   </details>
 </figure>
-<style>
-  .ek text { font: 400 11px var(--f-mono); fill: var(--heading); }
-  .ek .t-strong { font: 700 13px var(--f-ui); }
-  .ek .lab-her { font-weight: 700; fill: var(--navy); }
-  .sw-ed { background: var(--navy); }
-  .sw-unk { background: repeating-linear-gradient(45deg, var(--white) 0 2px, var(--muted) 2px 3.5px); }
-  .sw-her { background: var(--yellow); }
-  .ek .col, .ek .band, .ek .lab-ed, .ek .lab-her { transition: opacity 0.5s ease; }
-  .ek .her { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.6s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i) * 35ms); }
-  .ek[data-state='1'] .her { transform: scaleY(0); }
-  .ek[data-state='1'] .lab-her, .ek[data-state='1'] .band, .ek[data-state='2'] .band { opacity: 0; }
-  .ek[data-state='2'] .col, .ek[data-state='3'] .col { opacity: 0.25; }
-  .ek[data-state='2'] .lab-ed, .ek[data-state='3'] .lab-ed { opacity: 0.45; }
+<style is:global>
+  /* Keyed on the figure id: the kit writes its state classes and the readout at run time. */
+  #fig-years { position: relative; overflow: visible; }
+  #fig-years .ekt-v { font-size: var(--fk-fs); --fk-fs: calc(var(--ekt-fs) * 1px); }
+  #fig-years .ekt-plot { overflow: visible; }
+  /* Two drawings of the same columns; the type is stepped by the width of the plot. */
+  #fig-years .ekt-w { --ekt-fs: 10.4; aspect-ratio: 600 / calc(250 + 4.7 * var(--ekt-fs)); }
+  #fig-years .ekt-n { display: none; --ekt-fs: 9.4; aspect-ratio: 360 / calc(230 + 4.7 * var(--ekt-fs)); }
+  @container fk (max-width: 699px) { #fig-years .ekt-w { --ekt-fs: 11.4; } }
+  @container fk (max-width: 619px) { #fig-years .ekt-w { --ekt-fs: 12.8; } }
+  @container fk (max-width: 539px) { #fig-years .ekt-w { --ekt-fs: 14.4; } }
+  @container fk (max-width: 479px) {
+    #fig-years .ekt-w { display: none; }
+    #fig-years .ekt-n { display: block; }
+  }
+  @container fk (max-width: 429px) { #fig-years .ekt-n { --ekt-fs: 10.4; } }
+  @container fk (max-width: 384px) { #fig-years .ekt-n { --ekt-fs: 11.5; } }
+  @container fk (max-width: 344px) { #fig-years .ekt-n { --ekt-fs: 12.8; } }
+  @container fk (max-width: 309px) {
+    #fig-years .ekt-n { --ekt-fs: 14.2; }
+    #fig-years .ekt-odd .ekt-year { display: none; } /* every second year is named when a column is under 21px */
+  }
+  @container fk (max-width: 279px) { #fig-years .ekt-n { --ekt-fs: 15.9; } }
+  @container fk (max-width: 249px) { #fig-years .ekt-n { --ekt-fs: 17.5; } }
+
+  /* :where keeps these under the kit's rule for the mark in hand, which outlines its shapes. */
+  :where(#fig-years) .ekt-col { fill: var(--navy); stroke: var(--navy); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  :where(#fig-years) .ekt-col--partial { fill: var(--white); stroke-dasharray: 3 2; }
+  :where(#fig-years) .ekt-unk { stroke: var(--navy); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* fill: the hatch, by attribute */
+  :where(#fig-years) .her { fill: var(--yellow); stroke: var(--navy); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #fig-years .ekt-hg { fill: var(--white); }
+  #fig-years .ekt-hs { fill: var(--muted); }
+  #fig-years .ekt-band { fill: var(--white); }
+  #fig-years .ekt-rule { stroke: var(--navy); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  #fig-years .ekt-share, #fig-years .lab-her { font-weight: 700; }
+  #fig-years .lab-her { fill: var(--navy); }
+  #fig-years .sw-ed { background: var(--navy); }
+  #fig-years .sw-unk { background: repeating-linear-gradient(45deg, var(--white) 0 2px, var(--muted) 2px 3.5px); }
+  #fig-years .sw-her { background: var(--yellow); }
+  #fig-years .fk-hint { margin: 6px 0 0; }
+
+  /* The three states. Marks keep their boxes in every state: a part is faded or clipped, never moved. */
+  #fig-years .ekt-col, #fig-years .ekt-unk, #fig-years .band, #fig-years .lab-her { transition: opacity 0.5s ease; }
+  #fig-years .lab-ed { transition: fill 0.5s ease; }
+  #fig-years .her { clip-path: inset(-3px); transition: clip-path 0.6s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i) * 35ms); }
+  #fig-years[data-state='1'] .her { clip-path: inset(100% -3px 0 -3px); }
+  #fig-years[data-state='1'] .lab-her, #fig-years[data-state='1'] .band, #fig-years[data-state='2'] .band { opacity: 0; }
+  #fig-years[data-state='2'] :is(.ekt-col, .ekt-unk), #fig-years[data-state='3'] :is(.ekt-col, .ekt-unk) { opacity: 0.25; }
+  #fig-years[data-state='2'] .lab-ed, #fig-years[data-state='3'] .lab-ed { fill: var(--muted); }
 </style>

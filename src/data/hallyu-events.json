@@ -425,7 +425,8 @@
     ],
     "first": 2012,
     "n": 11,
-    "state": "Delhi"
+    "state": "Delhi",
+    "northeast": false
    },
    {
     "city": "Chennai",
@@ -442,7 +443,8 @@
     ],
     "first": 2014,
     "n": 9,
-    "state": "Tamil Nadu"
+    "state": "Tamil Nadu",
+    "northeast": false
    },
    {
     "city": "Mumbai",
@@ -459,7 +461,8 @@
     ],
     "first": 2014,
     "n": 9,
-    "state": "Maharashtra"
+    "state": "Maharashtra",
+    "northeast": false
    },
    {
     "city": "Dimapur",
@@ -468,7 +471,8 @@
     ],
     "first": 2014,
     "n": 1,
-    "state": "Nagaland"
+    "state": "Nagaland",
+    "northeast": true
    },
    {
     "city": "Bengaluru",
@@ -484,7 +488,8 @@
     ],
     "first": 2015,
     "n": 8,
-    "state": "Karnataka"
+    "state": "Karnataka",
+    "northeast": false
    },
    {
     "city": "Kolkata",
@@ -500,7 +505,8 @@
     ],
     "first": 2015,
     "n": 8,
-    "state": "West Bengal"
+    "state": "West Bengal",
+    "northeast": false
    },
    {
     "city": "Patna",
@@ -513,7 +519,8 @@
     ],
     "first": 2015,
     "n": 5,
-    "state": "Bihar"
+    "state": "Bihar",
+    "northeast": false
    },
    {
     "city": "Aizawl",
@@ -524,7 +531,8 @@
     ],
     "first": 2015,
     "n": 3,
-    "state": "Mizoram"
+    "state": "Mizoram",
+    "northeast": true
    },
    {
     "city": "Hyderabad",
@@ -538,7 +546,8 @@
     ],
     "first": 2017,
     "n": 6,
-    "state": "Telangana"
+    "state": "Telangana",
+    "northeast": false
    },
    {
     "city": "Kohima",
@@ -550,7 +559,8 @@
     ],
     "first": 2017,
     "n": 4,
-    "state": "Nagaland"
+    "state": "Nagaland",
+    "northeast": true
    },
    {
     "city": "Bhubaneswar",
@@ -560,7 +570,8 @@
     ],
     "first": 2017,
     "n": 2,
-    "state": "Odisha"
+    "state": "Odisha",
+    "northeast": false
    },
    {
     "city": "Guwahati",
@@ -570,7 +581,8 @@
     ],
     "first": 2017,
     "n": 2,
-    "state": "Assam"
+    "state": "Assam",
+    "northeast": true
    },
    {
     "city": "Bhopal",
@@ -582,7 +594,8 @@
     ],
     "first": 2019,
     "n": 4,
-    "state": "Madhya Pradesh"
+    "state": "Madhya Pradesh",
+    "northeast": false
    },
    {
     "city": "Itanagar",
@@ -594,7 +607,8 @@
     ],
     "first": 2019,
     "n": 4,
-    "state": "Arunachal Pradesh"
+    "state": "Arunachal Pradesh",
+    "northeast": true
    },
    {
     "city": "Lucknow",
@@ -605,7 +619,8 @@
     ],
     "first": 2019,
     "n": 3,
-    "state": "Uttar Pradesh"
+    "state": "Uttar Pradesh",
+    "northeast": false
    },
    {
     "city": "Dehradun",
@@ -614,7 +629,8 @@
     ],
     "first": 2019,
     "n": 1,
-    "state": "Uttarakhand"
+    "state": "Uttarakhand",
+    "northeast": false
    },
    {
     "city": "Guntur",
@@ -623,7 +639,8 @@
     ],
     "first": 2019,
     "n": 1,
-    "state": "Andhra Pradesh"
+    "state": "Andhra Pradesh",
+    "northeast": false
    },
    {
     "city": "Imphal",
@@ -632,7 +649,8 @@
     ],
     "first": 2019,
     "n": 1,
-    "state": "Manipur"
+    "state": "Manipur",
+    "northeast": true
    },
    {
     "city": "Pune",
@@ -641,7 +659,8 @@
     ],
     "first": 2019,
     "n": 1,
-    "state": "Maharashtra"
+    "state": "Maharashtra",
+    "northeast": false
    },
    {
     "city": "Ahmedabad",
@@ -651,7 +670,8 @@
     ],
     "first": 2024,
     "n": 2,
-    "state": "Gujarat"
+    "state": "Gujarat",
+    "northeast": false
    }
   ],
   "years": [

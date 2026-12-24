@@ -7,13 +7,19 @@ import { kindLabel } from '../data/projects';
 import { buildDate } from '../data/build';
 interface Props { project: Project; scale: { n: string; unit: string }[] }
 const { project: p, scale } = Astro.props;
+// Counts to a row: three, or four from seven counts up, taking whichever of the two leaves no count
+// alone on its row. Up to five counts fit the tablet strip on one line. On a phone the counts sit two
+// to a row, and an odd number of them ends on a row of three.
+const n = scale.length;
+const perRow = n >= 7 ? (n % 4 === 1 && n % 3 !== 1 ? 3 : 4) : (n % 3 === 1 && n % 4 !== 1 ? 4 : 3);
+const scaleClass = ['scale', `scale--c${perRow}`, { 'scale--line': n <= 5, 'scale--odd': n % 2 === 1 && n >= 3 }];
 ---
 <header class="phead">
   <p class="phead-kind">{kindLabel[p.kind]} · {p.dates}</p>
   <h1>{p.title}</h1>
   <p class="phead-sub">{p.subtitle}</p>
 
-  <dl class="scale">
+  <dl class:list={scaleClass}>
     {scale.map((s) => (
       <div class="scale-cell">
         <dt class="scale-n mono">{s.n}</dt>
@@ -23,8 +29,7 @@ const { project: p, scale } = Astro.props;
   </dl>
 
   <p class="phead-status">
-    <span class={`dot dot--${p.state}`} aria-hidden="true"></span>
-    <b>{p.stateLabel}</b>
+    <b><span class={`dot dot--${p.state}`} aria-hidden="true"></span>{p.stateLabel}</b>
     <span class="phead-meta"><span class="mono">{p.version}</span></span>
     <span class="phead-meta">page built {buildDate}</span>
   </p>
@@ -35,49 +40,75 @@ const { project: p, scale } = Astro.props;
   </details>
 </header>
 <style>
-  .phead { padding: 64px 0 32px; border-bottom: 1px solid var(--hairline); margin-bottom: 40px; }
-  .phead-kind { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 14px; }
-  .phead h1 { font: 600 var(--t-page)/1.18 var(--f-title); color: var(--title); margin: 0 0 14px; max-width: 20ch; }
-  .phead-sub { font: 400 21px/1.5 var(--f-ui); color: var(--heading); max-width: 52ch; margin: 0 0 30px; }
+  /* Same geometry as every page title: --band-y under the site header. The header ends on its own
+     rule and the section nav sits directly under it, so no band of ground separates the two. */
+  .phead { padding: var(--band-y) 0 0; border-bottom: 1px solid var(--hairline); }
+  .phead-kind { font: 500 12px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin: 0 0 12px; }
+  .phead h1 { font: 600 var(--t-page)/1.18 var(--f-title); color: var(--title); margin: 0 0 var(--s-2); max-width: 20ch; }
+  .phead-sub { font: 400 21px/1.5 var(--f-ui); color: var(--heading); max-width: 52ch; margin: 0 0 var(--gap-block); }
 
-  /* The scale line: the corpus counted in its own units, before any prose. */
-  .scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 20px; margin: 0 0 26px;
+  /* The scale line: the corpus counted in its own units, before any prose. Its columns are set per
+     width below, from the number of counts, so that no count is left alone on a row. */
+  .scale { display: grid; gap: 0 20px; margin: 0 0 var(--s-3);
     max-width: var(--w-measure); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
-  .scale-cell { padding: 14px 20px 14px 0; border-right: 1px solid var(--hairline); }
-  .scale-cell:last-child { border-right: 0; }
+  .scale-cell { padding: 14px 20px 14px 0; }
   .scale-n { display: block; font: 500 24px/1.15 var(--f-mono); color: var(--navy); font-variant-numeric: tabular-nums; margin: 0; }
   .scale-u { display: block; font: 400 12.5px/1.4 var(--f-ui); color: var(--muted); margin: 4px 0 0; max-width: 16ch; }
 
-  .phead-status { max-width: var(--w-measure); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 400 13px/1.6 var(--f-ui); color: var(--muted); margin: 0; }
+  .phead-status { max-width: var(--w-measure); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 400 13px/1.6 var(--f-ui); color: var(--muted); margin: 0; }
   .phead-status b { color: var(--heading); font-weight: 600; }
-  .phead-meta { display: inline-flex; align-items: center; }
+  .phead-meta { display: inline-flex; align-items: baseline; }
   .phead-meta::before { content: "·"; color: var(--hairline); margin: 0 10px 0 2px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--grade-medium); flex: none; }
+  .dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; border: 1.5px solid var(--grade-medium); }
   .dot--frozen, .dot--released { border-color: var(--grade-high); background: var(--grade-high); }
 
-  .ko-summary { margin-top: 24px; max-width: var(--w-measure); border-top: 1px solid var(--hairline); padding-top: 12px; }
-  .ko-summary summary { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--muted); letter-spacing: 0.04em; min-height: 32px; display: flex; align-items: center; }
-  .ko-summary p { font: 400 14px/1.95 var(--f-body); color: var(--text); margin: 10px 0 0; max-width: 62ch; }
+  /* One 44px row: the last line of the header, ruled above, the header's own rule below. */
+  .ko-summary { margin-top: var(--s-3); max-width: var(--w-measure); border-top: 1px solid var(--hairline); }
+  .ko-summary summary { cursor: pointer; font: 500 13px/1.5 var(--f-ui); color: var(--muted); letter-spacing: 0.04em; min-height: 44px; display: flex; align-items: center; }
+  .ko-summary p { font: 400 14px/1.95 var(--f-body); color: var(--text); margin: 4px 0 var(--s-3); max-width: 62ch; }
 
+  /* Tablet strip: up to five counts on one line, ruled between the counts. More counts wrap into rows
+     of three or four; a wrapped row would leave its separator hanging at the edge, so those rule underneath. */
+  @media (min-width: 641px) and (max-width: 999px) {
+    .scale--line { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .scale--line .scale-cell:not(:last-child) { border-right: 1px solid var(--hairline); }
+    .scale--c3:not(.scale--line) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .scale--c4:not(.scale--line) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .scale:not(.scale--line) .scale-cell { border-bottom: 1px solid var(--hairline); }
+  }
   @media (min-width: 1000px) {
-    .phead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 56px; }
+    .phead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gap-col); }
     .phead > * { grid-column: 1; }
     .phead-sub { margin-bottom: 0; }
-    .phead .scale { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr));
-      background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-tile); padding: 6px 24px; overflow: hidden; }
-    .scale-cell { border-right: 0; border-bottom: 1px solid var(--hairline); margin-bottom: -1px; padding: 16px 0; }
-    .phead .phead-status { grid-column: 1 / -1; margin-top: 30px; }
+    .phead .scale { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0;
+      background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-tile); padding: var(--s-1) var(--s-3); }
+    .scale--c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .scale--c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .scale-cell { border-bottom: 1px solid var(--hairline); padding: 16px 0; }
+    .phead .phead-status { grid-column: 1 / -1; margin-top: var(--gap-block); }
     .phead .ko-summary { grid-column: 1 / -1; }
   }
+  /* Four counts across the narrower panel: tighter sides and gaps, so the longest unit word keeps to its cell. */
+  @media (min-width: 1000px) and (max-width: 1279px) {
+    .phead .scale--c4 { column-gap: var(--s-1); padding-inline: var(--s-2); }
+  }
+  /* From the tablet up, the last row of counts, however many cells it holds, carries no rule. */
+  @media (min-width: 641px) {
+    .scale--c3 .scale-cell:nth-child(3n + 1):nth-last-child(-n + 3),
+    .scale--c3 .scale-cell:nth-child(3n + 1):nth-last-child(-n + 3) ~ .scale-cell,
+    .scale--c4 .scale-cell:nth-child(4n + 1):nth-last-child(-n + 4),
+    .scale--c4 .scale-cell:nth-child(4n + 1):nth-last-child(-n + 4) ~ .scale-cell { border-bottom: 0; }
+  }
   @media (max-width: 768px) {
-    .phead { padding: 60px 0 24px; margin-bottom: 28px; }
     .phead-sub { font-size: 18px; }
     .scale-cell { padding: 12px 14px 12px 0; }
     .scale-n { font-size: 20px; }
   }
-  /* Wrapped rows leave the separator hanging at the edge, so narrow screens rule underneath. */
-  @media (max-width: 560px) {
-    .scale { border-bottom: 0; }
-    .scale-cell { border-right: 0; border-bottom: 1px solid var(--hairline); padding-right: 12px; }
+  /* Phones: two counts to a row, ruled underneath; an odd number of counts ends on a row of three.
+     Six tracks carry both the halves and the thirds. */
+  @media (max-width: 640px) {
+    .scale { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 12px; border-bottom: 0; }
+    .scale-cell { grid-column: span 3; padding-right: 0; border-bottom: 1px solid var(--hairline); }
+    .scale--odd .scale-cell:nth-last-child(-n + 3) { grid-column: span 2; }
   }
 </style>

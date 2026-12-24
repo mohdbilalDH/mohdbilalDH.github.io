@@ -42,21 +42,27 @@
 .hm-notice p { margin: 0; max-width: 40ch; }
 .hm-notice[hidden] { display: none; }
 
-.hm-toolbar { position: absolute; top: 12px; left: 12px; right: 56px; z-index: 1001; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+/* the toolbar stops 12px short of the zoom buttons (10px margin, 46px bar) and wraps when it runs out of room */
+.hm-toolbar { position: absolute; top: 12px; left: 12px; right: 68px; z-index: 1001; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .hm-toolbar > * { pointer-events: auto; }
-.hm-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 13px; border-radius: var(--hm-r-pill); background: var(--hm-white); border: 1px solid var(--hm-hair); color: var(--hm-navy); font: 500 14px/1 var(--hm-f-body); letter-spacing: 0.02em; white-space: nowrap; cursor: pointer; transition: border-color var(--hm-ease), background var(--hm-ease), color var(--hm-ease); }
-.hm-pill:hover { border-color: var(--hm-yellow); }
-.hm-pill:active { transform: translateY(1px); }
-.hm-pill:focus-visible { outline: 2px solid var(--hm-navy); outline-offset: 2px; }
-.hm-pill[aria-expanded="true"] { background: var(--hm-navy); border-color: var(--hm-navy); color: var(--hm-white); }
+/* The pills follow the site's one toggle-button spec at every width: 40px high, 16px side padding,
+   500 13px in the UI face, pill radius, hairline border on white, navy fill while the pill's panel
+   is open. Each rule names .hm as well, so that it outranks `.hm button` above; with one class
+   that reset took the pills' font and colour. */
+.hm .hm-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--hm-r-pill); background: var(--hm-white); border: 1px solid var(--hm-hair); color: var(--hm-navy); font: 500 13px/1.2 var(--hm-f-ui); white-space: nowrap; cursor: pointer; transition: border-color var(--hm-ease), background var(--hm-ease), color var(--hm-ease); }
+.hm .hm-pill:hover { border-color: var(--hm-yellow); }
+.hm .hm-pill:active { transform: translateY(1px); }
+.hm .hm-pill:focus-visible { outline: 2px solid var(--hm-navy); outline-offset: 2px; }
+.hm .hm-pill[aria-expanded="true"] { background: var(--hm-navy); border-color: var(--hm-navy); color: var(--hm-white); }
 .hm-pill svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hm-pill .hm-n { font: 500 11.5px/1 var(--hm-f-mono); padding: 4px 7px; border-radius: 999px; background: var(--hm-yellow); color: #000; }
 .hm-pill[aria-expanded="true"] .hm-n { background: var(--hm-white); color: var(--hm-navy); }
-.hm-pill--ghost { background: transparent; border-color: var(--hm-navy); }
-.hm-pill--ghost:hover { background: var(--hm-white); }
-.hm-pill[hidden] { display: none; }
+.hm .hm-pill--ghost { background: transparent; border-color: var(--hm-navy); }
+.hm .hm-pill--ghost:hover { background: var(--hm-white); }
+.hm .hm-pill[hidden] { display: none; }
 
-.hm-panel { position: absolute; z-index: 1002; top: 62px; left: 12px; width: min(400px, calc(100% - 24px)); max-height: calc(100% - 76px); overflow: auto; background: var(--hm-white); border: 1px solid var(--hm-hair); border-top: 3px solid var(--hm-navy); border-radius: var(--hm-r-tile); padding: 18px 20px 20px; font-size: 13.5px; line-height: 1.5; }
+/* a panel opens 10px below the toolbar; map.js keeps the toolbar's lower edge in --hm-tools (52px for one row) */
+.hm-panel { position: absolute; z-index: 1002; top: calc(var(--hm-tools, 52px) + 10px); left: 12px; width: min(400px, calc(100% - 24px)); max-height: calc(100% - var(--hm-tools, 52px) - 24px); overflow: auto; background: var(--hm-white); border: 1px solid var(--hm-hair); border-top: 3px solid var(--hm-navy); border-radius: var(--hm-r-tile); padding: 18px 20px 20px; font-size: 13.5px; line-height: 1.5; }
 .hm-panel[hidden] { display: none; }
 .hm-panel h3 { font: 700 16px/1.3 var(--hm-f-title); color: var(--hm-heading); margin: 0 0 12px; }
 .hm-panel p { margin: 0 0 10px; }
@@ -90,7 +96,10 @@
 .hm-mk--venue { border-radius: 2px; }
 .hm-mkw:hover .hm-mk { transform: scale(1.3); }
 .hm-mkw.is-selected .hm-mk { outline: 3px solid var(--hm-yellow); outline-offset: 1px; }
-.hm-cl { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; background: var(--hm-navy); color: var(--hm-white); border: 2px solid var(--hm-white); outline: 1px solid var(--hm-navy); font: 600 12px/1 var(--hm-f-body); font-variant-numeric: tabular-nums; transition: outline-color var(--hm-ease), border-color var(--hm-ease); }
+/* a small cluster's icon is 44px across wherever the map has room for it (map.js), a full tap target;
+   the disc inside keeps its drawn size, which map.js writes on it */
+.hm-clw { display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.hm-cl { display: flex; align-items: center; justify-content: center; flex: none; width: 100%; height: 100%; border-radius: 50%; background: var(--hm-navy); color: var(--hm-white); border: 2px solid var(--hm-white); outline: 1px solid var(--hm-navy); font: 600 12px/1 var(--hm-f-body); font-variant-numeric: tabular-nums; transition: outline-color var(--hm-ease), border-color var(--hm-ease); }
 .hm-cl--m { font-size: 13px; }
 .hm-cl--l { font-size: 14px; }
 .hm-clw:hover .hm-cl { border-color: var(--hm-yellow); outline-color: var(--hm-yellow); }
@@ -104,24 +113,33 @@
 .hm .hm-state { fill: none; stroke: var(--hm-white); stroke-opacity: 0.9; stroke-width: 1; }
 .hm .hm-state--in { stroke: var(--hm-muted); stroke-opacity: 0.3; }
 .hm-lblw { background: none; border: 0; pointer-events: none; }
-.hm-lbl { display: inline-block; white-space: nowrap; font: 400 11.5px/1 var(--hm-f-ui); color: var(--hm-text); text-shadow: 0 0 3px var(--hm-white), 0 0 3px var(--hm-white), 0 0 2px var(--hm-white); }
+.hm-lbl { display: inline-block; white-space: nowrap; font: 400 12px/1 var(--hm-f-ui); color: var(--hm-text); text-shadow: 0 0 3px var(--hm-white), 0 0 3px var(--hm-white), 0 0 2px var(--hm-white); }
 .hm-lbl--city { transform: translate(-50%, 24px); }
-.hm-lbl--country { transform: translate(-50%, -50%); font: 500 11px/1 var(--hm-f-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--hm-muted); }
+.hm-lbl--country { transform: translate(-50%, -50%); font: 500 12px/1 var(--hm-f-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--hm-muted); }
 
 /* ---- Leaflet chrome, restyled to the system ---- */
 .hm .leaflet-container { font-family: var(--hm-f-ui); }
 .hm .leaflet-bar { border: 1px solid var(--hm-hair); border-radius: 10px; box-shadow: none; overflow: hidden; }
-.hm .leaflet-bar a { width: 32px; height: 32px; line-height: 30px; color: var(--hm-navy); background: var(--hm-white); border-bottom-color: var(--hm-hair); font: 500 18px/30px var(--hm-f-body); }
+.hm .leaflet-bar a { width: 44px; height: 44px; color: var(--hm-navy); background: var(--hm-white); border-bottom-color: var(--hm-hair); font: 500 18px/42px var(--hm-f-body); }
 .hm .leaflet-bar a:hover { background: var(--hm-ground); }
+/* the bar clips at its rounded edge, so the focus ring is drawn inside the button */
+.hm .leaflet-bar a:focus-visible { outline: 2px solid var(--hm-navy); outline-offset: -5px; }
 .hm .leaflet-bar a.leaflet-disabled { color: var(--hm-hair); }
 .hm .leaflet-control-attribution { font: 400 11px/1.3 var(--hm-f-ui); color: var(--hm-muted); background: rgba(255, 255, 255, 0.88); padding: 0 8px; border-radius: 8px 0 0 0; }
 .hm .leaflet-control-attribution a { color: var(--hm-link); display: inline-block; min-height: 24px; line-height: 24px; }
 .hm .leaflet-popup-content-wrapper { border-radius: var(--hm-r-tile); border: 1px solid var(--hm-hair); box-shadow: none; background: var(--hm-white); color: var(--hm-text); }
 .hm .leaflet-popup-tip { box-shadow: none; border: 1px solid var(--hm-hair); border-top: 0; border-left: 0; background: var(--hm-white); }
 .hm .leaflet-popup-content { margin: 16px 20px 18px; font: 400 13px/1.5 var(--hm-f-body); color: var(--hm-text); }
-.hm .leaflet-popup-close-button { width: 32px; height: 32px; font: 400 20px/32px var(--hm-f-ui); color: var(--hm-muted); top: 4px; right: 4px; }
-.hm .leaflet-popup-close-button:hover { color: var(--hm-navy); background: none; }
-.hm .leaflet-container a.leaflet-popup-close-button { padding: 0; }
+/* The close button is named with the container and the element, as Leaflet names it: with fewer, Leaflet's own
+   rule kept its 24px box, font and colour. The target is 44px; the cross is drawn in its corner, clear of the record. */
+.hm .leaflet-container a.leaflet-popup-close-button { top: 0; right: 0; box-sizing: border-box; width: 44px; height: 44px; padding: 6px 9px 0 0; font: 400 20px/1 var(--hm-f-ui); text-align: right; color: var(--hm-muted); }
+.hm .leaflet-container a.leaflet-popup-close-button:hover, .hm .leaflet-container a.leaflet-popup-close-button:focus { color: var(--hm-navy); background: none; text-decoration: none; }
+.hm .leaflet-container a.leaflet-popup-close-button:focus-visible { outline: 2px solid var(--hm-navy); outline-offset: -6px; border-radius: var(--hm-r-tile); }
+/* a record taller than the map scrolls inside its popup (map.js); where the browser can follow the scroll, the edge with more beyond it fades */
+@supports (animation-timeline: scroll()) {
+  .hm .leaflet-popup-scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent, var(--hm-navy) var(--hm-more-l), var(--hm-navy) calc(100% - var(--hm-more-r)), transparent); mask-image: linear-gradient(to bottom, transparent, var(--hm-navy) var(--hm-more-l), var(--hm-navy) calc(100% - var(--hm-more-r)), transparent);
+    animation: hm-more linear both !important; animation-timeline: scroll(self block) !important; }
+}
 
 /* ---- a record (popup and list detail share this markup) ---- */
 .hm-rec .hm-rec-kicker { font: 500 11px/1.4 var(--hm-f-mono); letter-spacing: 0.04em; color: var(--hm-muted); margin: 0 0 4px; }
@@ -180,7 +198,8 @@
 .hm-list[hidden] { display: none; }
 .hm-list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; }
 .hm-list h3 { font: 700 16px/1.3 var(--hm-f-title); color: var(--hm-heading); margin: 0; }
-.hm-list-wrap { overflow-x: auto; }
+/* positioned, so that the hidden heading of the last column scrolls with the table and cannot widen the page */
+.hm-list-wrap { position: relative; overflow-x: auto; }
 .hm-list table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .hm-list th { text-align: left; font: 700 11.5px/1.4 var(--hm-f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hm-muted); border-bottom: 2px solid var(--hm-navy); padding: 0 14px 7px 0; white-space: nowrap; }
 .hm-list td { border-bottom: 1px solid var(--hm-hair); padding: 7px 14px 7px 0; vertical-align: top; }
@@ -202,18 +221,43 @@
 .hm-opt .hm-opt-sub { font: 400 12px/1.4 var(--hm-f-ui); color: var(--hm-muted); white-space: nowrap; }
 .hm-opt .hm-opt-kind { display: block; font: 400 11px/1.3 var(--hm-f-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hm-muted); }
 
-/* ---- narrow screens: the map first, the tools in one scrolling row, panels as sheets ---- */
+/* ---- narrow screens: the map first, the tools wrapped over it, panels as sheets ---- */
 @media (max-width: 640px) {
   .hm { --hm-height: min(70vh, 560px); }
-  .hm-toolbar { right: 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
-  .hm-toolbar::-webkit-scrollbar { display: none; }
-  .hm-pill { height: 36px; padding: 0 13px 0 11px; font-size: 13px; }
-  .hm-panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: 72%; border-radius: var(--hm-r-tile) var(--hm-r-tile) 0 0; border-left: 0; border-right: 0; border-bottom: 0; padding: 16px 16px 18px; }
-  .hm .leaflet-top.leaflet-right { top: 56px; }
+  /* the toolbar has the full width and wraps to as many rows as its pills need, so no tool waits
+     off-screen; map.js moves the zoom buttons to the bottom corner, above the attribution */
+  .hm-toolbar { right: 12px; }
+  /* a record open on a phone takes the height between the toolbar and the credit line; the zoom buttons
+     come back when it closes (pinching, a double tap and the + and - keys zoom meanwhile) */
+  .hm-reading .leaflet-control-zoom { visibility: hidden; }
+  .hm-panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: min(72%, calc(100% - var(--hm-tools, 52px) - 10px)); border-radius: var(--hm-r-tile) var(--hm-r-tile) 0 0; border-left: 0; border-right: 0; border-bottom: 0; padding: 16px 16px 18px; }
   .hm-labels .hm-lbl-l { display: none; }
   .hm-labels .hm-lbl-s { display: inline; }
   .hm { --hm-bars-h: 48px; }
+  /* each year button is a 24px target (WCAG 2.5.8): the gap moves inside the button, and a track
+     too narrow for fourteen of them scrolls sideways under its heading; the edge with more years
+     beyond it fades */
+  .hm-timeline { padding-left: 0; padding-right: 0; }
+  .hm-tl-head { margin-bottom: 0; }
+  .hm-tl-track { overflow-x: auto; padding-top: 14px; }
+  .hm-bars, .hm-labels, .hm-range { --hm-track: max(100%, 336px); }
+  .hm-bars, .hm-labels { gap: 0; width: var(--hm-track); }
+  .hm-yr { padding: 0 1.5px; }
+  .hm-yr:focus-visible { outline-offset: -2px; }
+  .hm-range { width: calc(var(--hm-track) - 2 * (var(--hm-track) / 28 - 9px)); margin: 2px calc(var(--hm-track) / 28 - 9px) 0; }
+  @supports (animation-timeline: scroll()) {
+    .hm .hm-tl-track { -webkit-mask-image: linear-gradient(to right, transparent, var(--hm-navy) var(--hm-more-l), var(--hm-navy) calc(100% - var(--hm-more-r)), transparent); mask-image: linear-gradient(to right, transparent, var(--hm-navy) var(--hm-more-l), var(--hm-navy) calc(100% - var(--hm-more-r)), transparent);
+      /* it follows the reader's own scrolling, so it stays under reduced motion */
+      animation: hm-more linear both !important; animation-timeline: scroll(self inline) !important; }
+  }
   .hm-list th:nth-child(3), .hm-list td:nth-child(3) { display: none; }
+}
+@property --hm-more-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --hm-more-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes hm-more {
+  0% { --hm-more-l: 0px; --hm-more-r: 36px; }
+  12%, 88% { --hm-more-l: 36px; --hm-more-r: 36px; }
+  100% { --hm-more-l: 36px; --hm-more-r: 0px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hm *, .hm *::before, .hm *::after { transition: none !important; animation: none !important; }

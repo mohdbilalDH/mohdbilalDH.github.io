@@ -1,42 +1,81 @@
 ---
 // Every figure on the site: kicker, a takeaway title stating the finding, the chart,
 // a caption, and a data-table fallback. Charts are hand-built SVG passed in the default slot.
-interface Props { number?: string; title?: string; id?: string; wide?: boolean; labelledby?: string; interactive?: boolean }
-const { number, title, id, wide = false, labelledby, interactive = false } = Astro.props;
+//
+// `kit` opts the figure into the shared figure kit (src/scripts/figkit.ts, src/styles/figkit.css;
+// contract in 24dec/ledgers/figkit-contract.md): "read" for charts whose marks are values, "rove"
+// for collections whose marks are links. A kit figure needs an `id`. Without `kit` the output is
+// what it always was.
+import FigKit from './FigKit.astro';
+
+interface Props {
+  number?: string; title?: string; id?: string; wide?: boolean; labelledby?: string; interactive?: boolean;
+  kit?: 'read' | 'rove';
+  /** The whole kicker, "Figure 2 · The curve". Replaces "Figure {number}". */
+  kicker?: string;
+  /** How to read the marks; shown only once the kit script runs. An empty string leaves it out. */
+  hint?: string;
+  /** The data file the marks' data-key paths point into, from the site root: "src/data/hallyu.json". "none" opts out. */
+  json?: string;
+  /** kit="rove" only: how many marks make a row, so the up and down arrows move by rows. "auto" counts the row as laid out. */
+  cols?: number | 'auto';
+}
+const { number, title, id, wide = false, labelledby, interactive = false, kit, kicker, hint, json, cols } = Astro.props;
+if (kit && !id) throw new Error('FigureFrame: a figure with `kit` needs an `id`.');
+const titleId = kit && title ? `${id}-t` : undefined;
+const HINT = {
+  read: 'Point at, tap or use the arrow keys on the chart to read each value.',
+  rove: 'Point at or tap an item to read it. The arrow keys move between items; Enter opens one.',
+};
+const hintText = kit ? hint ?? HINT[kit] : '';
+const label = kicker ?? (number ? `Figure ${number}` : '');
+// One pattern for every figure's data table: the wrapper that scrolls sideways is a focusable, labelled
+// region, so a keyboard can scroll it (WCAG 2.1.1, 4.1.2). A wrapper that names itself is left as written.
+const attr = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const WRAP = /<div class="tablewrap(?=[\s"])(?![^>]*\srole=)/g;
+let table = Astro.slots.has('table') ? await Astro.slots.render('table') : '';
+const bare = (table.match(WRAP) || []).length;
+let nth = 0;
+table = table.replace(WRAP, () => `<div tabindex="0" role="region" aria-label="${attr(`${label || title || 'Figure'}, data table${bare > 1 ? ` ${++nth}` : ''}`)}" class="tablewrap`);
 ---
-<figure class:list={['fig', { 'fig--wide': wide, 'fig--live': interactive }]} id={id} aria-labelledby={labelledby}>
-  {(number || title) && (
+{kit && <FigKit />}
+<figure class:list={['fig', { 'fig--wide': wide, 'fig--live': interactive, fk: !!kit }]} id={id} data-fk={kit} data-fk-json={kit ? json : undefined} data-fk-cols={kit === 'rove' ? cols : undefined} aria-labelledby={labelledby ?? titleId}>
+  {(label || title) && (
     <div class="fig-head">
-      {number && <span class="label">Figure {number}</span>}
+      {label && <span class="label">{label}</span>}
       {interactive && <span class="fig-live">Interactive</span>}
-      {title && <p class="fig-title">{title}</p>}
+      {title && <p class="fig-title" id={titleId}>{title}</p>}
     </div>
   )}
-  <div class="fig-body"><slot /></div>
-  {Astro.slots.has('caption') && <figcaption class="small muted"><slot name="caption" /></figcaption>}
-  {Astro.slots.has('table') && (
+  <div class="fig-body"><slot />{hintText && <p class="fk-hint small muted" hidden>{hintText}</p>}</div>
+  {(Astro.slots.has('caption') || Astro.slots.has('source')) && <figcaption class="small muted"><slot name="caption" />{Astro.slots.has('source') && <span class="fig-source"><slot name="source" /></span>}</figcaption>}
+  {table && (
     <details class="fig-table">
       <summary>Data table for this figure</summary>
-      <slot name="table" />
+      <Fragment set:html={table} />
     </details>
   )}
 </figure>
+
 <style>
   .fig { margin: 40px 0; background: var(--white); border-radius: var(--r-card); padding: 30px; }
-  /* An instrument is marked so a reader can tell, before scrolling, what they can act on. */
   .fig--live { border-top: 3px solid var(--navy); border-top-left-radius: 0; border-top-right-radius: 0; }
-  .fig-live { display: inline-block; margin-left: 10px; font: 500 10.5px/1.4 var(--f-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); border: 1px solid var(--navy); border-radius: 2px; padding: 2px 7px; vertical-align: 1px; }
-  .fig-head { margin-bottom: 16px; }
-  .fig-title { font: 700 var(--t-h3)/1.35 var(--f-title); color: var(--heading); margin: 0.2rem 0 0; text-wrap: balance; max-width: var(--w-prose); }
+  .fig-live { display: inline-block; font: 500 11px/1.4 var(--f-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); border: 1px solid var(--navy); border-radius: 2px; padding: 2px 7px; vertical-align: 1px; }
+  /* one row for kicker and badge; a badge that wraps on a narrow phone starts at the left edge */
+  .fig-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 16px; }
+  .fig-title { font: 700 var(--t-h3)/1.35 var(--f-title); color: var(--heading); margin: 0; flex: 0 0 100%; text-wrap: balance; max-width: var(--w-prose); }
   .fig-body :global(> svg) { display: block; width: 100%; height: auto; }
   figcaption { margin-top: var(--s-2); max-width: var(--w-prose); }
   .fig-table { margin-top: var(--s-1); }
-  .fig-table summary { cursor: pointer; font-size: var(--t-small); color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+  /* a 44px target that overhangs its 32px row by 6px each way, so the figure keeps its spacing */
+  .fig-table summary { cursor: pointer; font-size: var(--t-small); color: var(--muted); min-height: 44px; margin-block: -6px; display: flex; align-items: center; }
   .fig-table summary:hover { color: var(--accent); }
   .fig--wide { width: 100%; }
   @media (max-width: 700px) {
     .fig { padding: 20px; border-radius: var(--r-tile); }
     .fig-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .fig-body :global(> svg) { min-width: 620px; }
+    /* A kit figure scrolls inside its focusable .fk-plot, or carries a narrow variant: never here. */
+    .fk .fig-body { overflow-x: visible; }
   }
 </style>

@@ -39,7 +39,7 @@ const alt = `Map of ${D.scale.mapped} documented Hallyu occurrences in India, 20
     ({D.scale.pre_register}) and the 2026 addendum ({D.scale.addendum}) are off by default.
   </div>
   <div slot="table">
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="In-person occurrences by city and period, data table">
       <table>
         <caption class="small muted">In-person occurrences by city and period, all domains, 2012–2025. “Pop culture” is the K-pop, K-drama, film, other-music and mixed subset. Online records are not placed.</caption>
         <thead><tr><th scope="col">City</th><th scope="col">State</th>{P.map((p) => <th scope="col" class="num">{p}</th>)}<th scope="col" class="num">Total</th><th scope="col" class="num">Pop culture</th></tr></thead>

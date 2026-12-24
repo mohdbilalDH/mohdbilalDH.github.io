@@ -72,9 +72,14 @@ const { project: p, duration, resources, licence, citation, url, credits } = Ast
   </p>
 </section>
 <style>
-  .facts { margin-top: 55px; padding-top: 28px; border-top: 2px solid var(--navy); max-width: var(--w-measure); }
-  .facts h2 { margin-top: 0; }
-  .factgrid { margin: 20px 0 32px; }
+  /* The page's closing block. Its section draws no rule of its own (Project.astro), so this navy
+     rule is the only one, a section's distance below the block before it. */
+  .facts { margin-top: 0; padding-top: var(--s-3); border-top: var(--rule-w) solid var(--rule); max-width: var(--w-measure); }
+  .facts h2 { margin: 0 0 var(--gap-head); }
+  .factgrid { margin: 0 0 var(--gap-block); }
+  .facts h3 { margin: 0 0 var(--s-1); }
+  /* The citation wraps, so the box never scrolls sideways (WCAG 2.1.1: see CiteBlock). */
+  .facts .cite { margin: var(--s-2) 0 12px; overflow-x: visible; }
   .row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
   .row dt { font: 500 12px/1.6 var(--f-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .row dd { margin: 0; font: 400 15px/1.7 var(--f-ui); color: var(--text); }
@@ -84,7 +89,7 @@ const { project: p, duration, resources, licence, citation, url, credits } = Ast
   .resnote { color: var(--muted); font-size: 13.5px; margin-left: 8px; }
   .doinote { display: block; color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
   .doinote:last-child { margin-bottom: 0; }
-  .citenote { margin-top: 10px; max-width: 68ch; }
+  .citenote { margin: 0; max-width: 68ch; }
   @media (max-width: 700px) { .row { grid-template-columns: 1fr; gap: 4px; } }
 </style>
 <script>

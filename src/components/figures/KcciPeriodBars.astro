@@ -1,71 +1,66 @@
 ---
 import FigureFrame from '../FigureFrame.astro';
+import KcciGroupedBars from './KcciGroupedBars.astro';
+import D from '../../data/kcci.json';
 // Grouped horizontal bars of shares by period, drawn like Figure 1 (KcciDomains, DESIGN row 77):
 // period is told by pattern as well as tone (hollow, hatched, solid, in time order), the value sits at
 // each bar end, and a data table with the denominators repeats every value for non-visual readers.
 // Used for the article's figures 2 and 3b. Categories overlap unless the caption says otherwise.
+//
+// Each row is found again in src/data/kcci.json (fig2 by category, fig3b by rule), so the drawing is
+// tied to the file: the build stops if a row is not there or its values differ. The denominators come
+// from the row's own `n` in the file; fig3b holds shares only, and the readout says so.
 interface Row { label: string; values: Record<string, number> }
-interface Props { number: string; title: string; id: string; rows: Row[]; unit: string; nByPeriod?: Record<string, string>; csv: string; rowHead: string }
-const { number, title, id, rows, unit, nByPeriod, csv, rowHead } = Astro.props;
+interface Props { number: string; title: string; id: string; rows: Row[]; unit: string; csv: string; rowHead: string }
+const { number, title, id, rows, unit, csv, rowHead } = Astro.props;
 const periods = Object.keys(rows[0].values);
-const max = Math.max(100 * 0.5, ...rows.flatMap((r) => periods.map((p) => r.values[p])));
-const X0 = 250, PLOT = 400, BAR = 10, GAP = 2, GROUP = periods.length * (BAR + GAP) + 14, Y0 = 34;
-const W = X0 + PLOT + 50, H = Y0 + rows.length * GROUP + 6;
-const xOf = (v: number) => (v / max) * PLOT;
 const pc = (v: number) => v.toFixed(1);
-const fill = ['var(--white)', `url(#${id}-hatch)`, 'var(--navy)'];
-const stroke = ['var(--muted)', 'var(--navy)', 'var(--navy)'];
 const glyph = ['□', '▨', '■'];
+
+type Rec = Record<string, string | number>;
+const held = (label: string) => {
+  const a = (D.fig2 as Rec[]).filter((r) => r.category === label).map((r) => ({ key: `fig2[category=${label}]`, r }));
+  const b = (D.fig3b as Rec[]).filter((r) => r.rule === label).map((r) => ({ key: `fig3b[rule=${label}]`, r }));
+  if (a.length + b.length !== 1) throw new Error(`KcciPeriodBars #${id}: "${label}" is in kcci.json ${a.length + b.length} times, not once`);
+  return [...a, ...b][0];
+};
+const bars = rows.map((row) => {
+  const { key, r } = held(row.label);
+  for (const p of periods) if (r[p] !== row.values[p]) throw new Error(`KcciPeriodBars #${id}: "${row.label}" ${p} is ${row.values[p]} here and ${r[p]} in kcci.json`);
+  // n reads "75/17/69 heritage editions": the denominators in period order, then what they count
+  const [counts, ...words] = typeof r.n === 'string' ? r.n.split(' ') : [];
+  const n = counts ? Object.fromEntries(counts.split('/').map((v, i) => [periods[i], v])) : undefined;
+  return { label: row.label, key, values: row.values, n, unit: words.join(' ') };
+});
+const nText = (b: (typeof bars)[number]) => (b.n ? periods.map((p) => b.n![p]).join('/') : '');
+const withN = bars.filter((b) => b.n);
+const oneN = withN.length === bars.length && bars.every((b) => nText(b) === nText(bars[0]));
+const note = withN.length ? undefined : 'The data file holds these shares only, not the counts they were worked out from.';
 const alt = `Grouped bars of ${unit}, by period (${periods.join(', ')}). ` +
   rows.map((r) => `${r.label}: ${periods.map((p) => `${pc(r.values[p])}%`).join(', ')}`).join('; ') + '.';
 ---
-<FigureFrame number={number} title={title} id={id} wide>
-  <svg class="kpb" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
-    <defs>
-      <pattern id={`${id}-hatch`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="0" y1="0" x2="0" y2="5" stroke="var(--navy)" stroke-width="1.5" />
-      </pattern>
-    </defs>
-    {periods.map((p, j) => (
-      <>
-        <rect x={X0 + j * 120} y="6" width="12" height="12" fill={fill[j]} stroke={stroke[j]} stroke-width="1.2" />
-        <text x={X0 + j * 120 + 18} y="16" font-family="var(--f-mono)" font-size="12.5" fill="var(--heading)">{p}</text>
-      </>
-    ))}
-    {rows.map((r, i) => {
-      const y = Y0 + i * GROUP;
-      return (
-        <>
-          <text x={X0 - 12} y={y + (periods.length * (BAR + GAP)) / 2 + 4} text-anchor="end" font-family="var(--f-body)" font-size="13" fill="var(--heading)">{r.label}</text>
-          {periods.map((p, j) => (
-            <>
-              <rect x={X0} y={y + j * (BAR + GAP)} width={Math.max(xOf(r.values[p]), 1)} height={BAR} fill={fill[j]} stroke={stroke[j]} stroke-width="1" />
-              <text x={X0 + xOf(r.values[p]) + 6} y={y + j * (BAR + GAP) + BAR - 1} font-family="var(--f-mono)" font-size="10.5" fill="var(--heading)">{pc(r.values[p])}</text>
-            </>
-          ))}
-        </>
-      );
-    })}
-    <line x1={X0} y1={Y0 - 4} x2={X0} y2={H - 6} stroke="var(--hairline)" stroke-width="1" />
-  </svg>
+<FigureFrame number={number} title={title} id={id} wide interactive kit="read" json="src/data/kcci.json"
+  hint="Point at, tap or use the arrow keys on the chart to read a row’s three shares. A period key sets that period apart.">
+  <KcciGroupedBars id={id} rows={bars} periods={periods} floor={50} alt={alt} note={note} />
   <div slot="caption">
     Per cent of {unit}, by period ({periods.map((p, j) => `${glyph[j]} ${p}`).join(', ')}).
     <slot name="caption" />
     <a href={csv} download>Source data (CSV)</a>
   </div>
   <div slot="table">
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label={`Figure ${number}, data table`}>
       <table>
+        <caption class="small muted">Figure {number}. Per cent of {unit}, by period</caption>
         <thead><tr><th scope="col">{rowHead}</th>{periods.map((p) => <th scope="col" class="num">{p} (%)</th>)}</tr></thead>
         <tbody>
           {rows.map((r) => <tr><th scope="row">{r.label}</th>{periods.map((p) => <td class="num">{pc(r.values[p])}</td>)}</tr>)}
-          {nByPeriod && <tr><th scope="row">n</th>{periods.map((p) => <td class="num">{nByPeriod[p]}</td>)}</tr>}
+          {oneN && <tr><th scope="row">n</th>{periods.map((p) => <td class="num">{bars[0].n![p]}</td>)}</tr>}
+          {!oneN && withN.map((b) => <tr><th scope="row">n, {b.label}</th>{periods.map((p) => <td class="num">{b.n![p]}</td>)}</tr>)}
         </tbody>
       </table>
     </div>
   </div>
 </FigureFrame>
 <style>
-  .kpb { max-width: 860px; }
   th[scope='row'] { font-weight: 400; text-align: left; text-transform: none; letter-spacing: normal; }
 </style>

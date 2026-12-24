@@ -4,12 +4,14 @@
 // legend in the same document as the data it describes.
 ---
 <section class="grammar-block" aria-labelledby="grammar-h">
-  <h3 id="grammar-h">How to read the figures</h3>
-  <p class="prose">
-    Colonial-era and premodern sources are fragmentary, contested and often hostile to the people
-    they describe. Most computational work smooths that away; these projects draw it. Four marks
-    carry evidential status across every figure on this site.
-  </p>
+  <div class="g-intro">
+    <h3 id="grammar-h">How to read the figures</h3>
+    <p>
+      Colonial-era and premodern sources are fragmentary, contested and often hostile to the people
+      they describe. Most computational work smooths that away; these projects draw it. Four marks
+      carry evidential status across every figure on this site.
+    </p>
+  </div>
   <dl class="grammar">
     <div class="g-row">
       <dt><svg viewBox="0 0 120 22" role="img" aria-label="A solid bar."><rect x="2" y="5" width="116" height="12" fill="var(--b2)"></rect></svg></dt>
@@ -27,7 +29,7 @@
       <dd><b>Hatched</b><span>The record rests on a single source, or the figure is marking a value it treats as suspect. It is in the dataset and it is not corroborated.</span></dd>
     </div>
     <div class="g-row">
-      <dt><svg viewBox="0 0 120 22" role="img" aria-label="A dotted horizontal line."><line x1="2" y1="11" x2="118" y2="11" stroke="var(--void)" stroke-width="2" stroke-dasharray="2 5"></line></svg></dt>
+      <dt><svg viewBox="0 0 120 22" role="img" aria-label="A dotted horizontal line."><line x1="2" y1="11" x2="118" y2="11" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"></line></svg></dt>
       <dd><b>Dotted, annotated</b><span>An absence shown in place. Where the evidence bar admits nothing, the figure says so on the axis rather than closing the gap.</span></dd>
     </div>
   </dl>
@@ -58,13 +60,24 @@
   </div>
 </section>
 <style>
-  .grammar-block { margin: 0 0 8px; max-width: var(--w-measure); }
-  .grammar { margin: 20px 0 24px; border-top: 1px solid var(--hairline); }
-  .g-row { display: grid; grid-template-columns: 130px 1fr; gap: 24px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--hairline); }
+  /* One column on small screens: introduction, the four marks, the rules. From 1000px the
+     introduction takes the 5fr column and the marks and the rules the 7fr column, like every other
+     section of a project page, so no line runs the full page and no column is left empty. */
+  .grammar-block { margin: 0; max-width: var(--w-measure); display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--gap-block); }
+  .g-intro h3 { margin: 0 0 var(--s-1); }
+  .g-intro p { margin: 0; max-width: 68ch; font-size: var(--t-intro); line-height: 1.75; }
+  .grammar { margin: 0; border-top: 1px solid var(--hairline); }
+  .grammar-block > .prose > :last-child { margin-bottom: 0; }
+  .g-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--s-3); align-items: center; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+  @media (min-width: 1000px) {
+    .grammar-block { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); align-items: start; }
+    .g-intro { grid-column: 1; grid-row: 1 / span 2; }
+    .grammar, .grammar-block > .prose { grid-column: 2; }
+  }
   .g-row dt { margin: 0; }
   .g-row dt svg { width: 120px; height: 22px; display: block; }
   .g-row dd { margin: 0; }
   .g-row b { display: block; font: 600 14px/1.4 var(--f-ui); color: var(--heading); margin-bottom: 3px; }
   .g-row span { font: 400 14px/1.6 var(--f-ui); color: var(--text); }
-  @media (max-width: 640px) { .g-row { grid-template-columns: 1fr; gap: 10px; } }
+  @media (max-width: 640px) { .g-row { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 </style>

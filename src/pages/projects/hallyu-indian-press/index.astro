@@ -92,7 +92,7 @@ const jsonld = {
           two stages afterwards.
         </p>
       </div>
-      <div class="tablewrap">
+      <div class="tablewrap hs-means">
         <table>
           <caption class="small muted">Mean print articles per year, by block. The final partial year is excluded from every rate.</caption>
           <thead><tr><th scope="col">Block</th><th scope="col" class="num">Articles per year</th><th scope="col">Character</th></tr></thead>
@@ -152,7 +152,6 @@ const jsonld = {
         </p>
       </Apparatus>
 
-      <div class="subsection">
         <h3>The archives change underneath the curve</h3>
         <div class="prose">
           <p>
@@ -173,7 +172,6 @@ const jsonld = {
             national curve.
           </p>
         </Apparatus>
-      </div>
     </section>
 
     <section class="section" id="findings" aria-labelledby="findings-h">
@@ -274,7 +272,11 @@ const jsonld = {
 </Project>
 <style>
   .flush { margin-top: 0; }
-  .subsection { margin-top: var(--s-5); }
   .limits, .willpublish, .findlist { max-width: var(--w-measure); }
   .limits li, .willpublish li, .findlist li { margin-bottom: 12px; }
+  /* the table's caption starts on the table's left edge, like every other block on the page */
+  .tablewrap caption { text-align: left; padding: 0 0 var(--s-1); }
+  /* The block-means table sits in the text column, under the paragraph it supports: paragraph, table
+     and note share one left edge. Below 1000px the section is a single column and nothing changes. */
+  @media (min-width: 1000px) { .hs-means { grid-column: 2; } }
 </style>

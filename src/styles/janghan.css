@@ -6,6 +6,10 @@
 .jh ::selection { background: var(--jh-indigo); color: var(--jh-paper); }
 .jh h1, .jh h2, .jh h3 { color: var(--jh-ink); }
 .jh [lang='ko'] { font-family: var(--f-jh-han); }
+/* Section headings. The site's h2 carries 55px above it for the site's own bands; inside the edition a heading
+   sits on the first line of its band, so the two columns of a split start level and every band opens alike. */
+.jh h2:where(:not(.jh-kicker)) { font: 700 clamp(22px, 1.1rem + 1vw, 32px)/1.2 var(--f-title); margin: 0 0 var(--jh-stack); }
+.jh h2:where(:has(+ .jh-note)) { margin-bottom: 10px; }
 
 /* ---- project bar: the one sticky element ---- */
 .jh-bar { position: sticky; top: 0; z-index: 20; background: var(--jh-paper); border-bottom: 1px solid var(--jh-rule); }
@@ -20,16 +24,25 @@
 .jh-bar nav a { display: inline-flex; align-items: center; min-height: 56px; white-space: nowrap; text-decoration: none;
   font: 500 14px/1 var(--f-ui); color: var(--jh-ink); border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
 .jh-bar nav a:hover, .jh-bar nav a[aria-current] { border-bottom-color: var(--jh-vermilion); color: var(--jh-ink); }
-@media (max-width: 900px) {
-  .jh-bar ul { justify-content: flex-start; padding-right: 32px; }
-  /* the menu scrolls sideways on a phone: fade its right edge so the cut reads as "more" */
-  .jh-bar nav { mask-image: linear-gradient(to right, var(--jh-ink) calc(100% - 40px), transparent); }
+/* tablet: closer spacing lets all eight items stand on the line, so none is cut */
+@media (max-width: 900px) { .jh-bar ul { column-gap: 18px; } }
+@media (max-width: 767px) {
+  /* the row is as wide as its links and the space after the last one, so that space counts when the row scrolls */
+  .jh-bar ul { column-gap: 26px; justify-content: flex-start; width: max-content; padding-right: 40px; }
+  /* The menu scrolls sideways on a phone, and a cut edge fades so it reads as "more". An edge fades only while
+     links are hidden beyond it, by as much as is hidden and by 40px at most: the bar's script reports the two
+     amounts (--jh-more-start, --jh-more-end), and then the row needs no space after its last link, only the
+     pixel that keeps a fraction of that link from being cut where the row's width is rounded. Without the
+     script the right edge fades as it always did, and that space lets the last link scroll clear of the fade. */
+  .jh-bar nav { mask-image: linear-gradient(to right, transparent, var(--jh-ink) min(40px, var(--jh-more-start, 0px)), var(--jh-ink) calc(100% - min(40px, var(--jh-more-end, 40px))), transparent); }
+  .jh-bar nav[data-edges] ul { padding-right: 1px; }
 }
 
 /* ---- type ---- */
 .jh-kicker { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--jh-vermilion-ink); margin: 0 0 12px; }
 .jh-title { font: 600 clamp(34px, 5vw, 64px)/1.08 var(--f-title); margin: 0; letter-spacing: -0.01em; }
 .jh-lede { font: 400 clamp(17px, 1.5vw, 21px)/1.6 var(--f-title); max-width: 52ch; margin: 20px 0 0; }
+.jh-lede + p { margin-top: 16px; }
 .jh-prose { max-width: var(--jh-measure); font-size: 17px; line-height: 1.75; }
 .jh-prose p { margin: 0 0 1.1em; }
 .jh-prose h2 { font: 600 28px/1.25 var(--f-title); margin: 2.2em 0 0.6em; }
@@ -37,10 +50,14 @@
 .jh-prose blockquote { margin: 1.6em 0 1.6em 1.5em; }
 .jh-prose blockquote p[lang='ko'] { font-size: 18px; line-height: 1.9; }
 .jh-note { font-size: 13px; line-height: 1.55; color: var(--jh-muted); }
+.jh-prose > :last-child, .jh-split > div > :last-child { margin-bottom: 0; }
 .jh-vert { writing-mode: vertical-rl; text-orientation: upright; font-family: var(--f-jh-han); }
 
 /* ---- structure ---- */
-.jh-band { padding: clamp(48px, 7vw, 96px) 0; }
+/* One rhythm: every band, the page head included, is padded by --jh-band above and below. A plain band that
+   follows the head on the same paper drops its top padding, so the pair reads as one band. */
+.jh-band { padding: var(--jh-band) 0; }
+.jh-head + .jh-band:not([class*='jh-band--']) { padding-top: 0; }
 .jh-band--deep { background: var(--jh-paper-deep); }
 .jh-band--leaf { background: var(--jh-leaf); }
 .jh-band--night, .jh--night { background: var(--jh-night); color: var(--jh-on-night); }
@@ -48,9 +65,18 @@
 .jh-band--night a { color: var(--jh-on-night); }
 .jh-band--night .jh-kicker { color: var(--jh-on-night); }
 .jh-rule { border: 0; border-top: 1px solid var(--jh-rule); margin: 0; }
-.jh-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+.jh-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--jh-stack) var(--jh-gutter); align-items: start; }
+.jh-split > h2 { margin-bottom: 0; }
 @media (max-width: 999px) { .jh-split { grid-template-columns: minmax(0, 1fr); } }
-.jh-head { padding: clamp(40px, 6vw, 80px) 0 clamp(24px, 3vw, 40px); }
+/* Beside a long ledger the heading column would be empty below its first lines: it keeps its place under
+   the section bar while its own list scrolls past (as the reading notes do on a text page). */
+@media (min-width: 1000px) {
+  .jh-band > .jh-split > :first-child { position: sticky; top: calc(var(--jh-bar-h) + 24px); }
+  /* A band that holds a long list and no prose: the heading column is a narrow label (the heading and a line
+     or two under it) and the list takes the rest of the page width, where its rows are set across. */
+  .jh-split--ledger { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
+}
+.jh-head { padding: var(--jh-band) 0; }
 
 /* ---- evidence grammar: the same three marks everywhere ---- */
 .jh-ev { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.04em; color: var(--jh-ink); white-space: nowrap; }
@@ -63,7 +89,7 @@
 /* uncertain and illegible readings inside transcriptions */
 .jh-unc { text-decoration: underline dotted var(--jh-doubt); text-underline-offset: 4px; }
 .jh-gap { color: var(--jh-muted); }
-.jh-var { font: 400 0.8em var(--f-mono); color: var(--jh-doubt); }
+.jh-var { font: 400 0.8em var(--f-mono); color: var(--jh-doubt); word-break: keep-all; overflow-wrap: anywhere; }
 
 /* ---- controls (figure-toolbar spec: 40px pill) ---- */
 .jh-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -75,20 +101,51 @@
 /* ---- ledger: the list form used instead of cards ---- */
 .jh-ledger { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); }
 .jh-ledger > li { margin: 0; border-bottom: 1px solid var(--jh-rule); }
-.jh-ledger a.jh-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 14rem); gap: 16px; padding: 14px 0; text-decoration: none; color: var(--jh-ink); align-items: baseline; }
+/* the last column is as wide as its own words, up to 14rem: a short record number does not hold a 14rem
+   strip open while the title beside it wraps */
+.jh-ledger a.jh-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) fit-content(14rem); gap: 16px; padding: 14px 0; text-decoration: none; color: var(--jh-ink); align-items: baseline; }
 .jh-ledger a.jh-row:hover { background: var(--jh-leaf); }
 .jh-ledger a.jh-row:hover .jh-row__t { color: var(--jh-vermilion-ink); }
 .jh-row__n { font: 400 12px var(--f-mono); color: var(--jh-muted); }
 .jh-row__t { font: 500 18px/1.35 var(--f-jh-han); }
 .jh-row__t small { display: block; font: 400 14px/1.4 var(--f-body); color: var(--jh-muted); }
 .jh-row__m { font-size: 13px; color: var(--jh-muted); text-align: right; }
+/* A ledger of onward links: the arrow needs no column of its own width. */
+.jh-ledger--go a.jh-row { grid-template-columns: 3rem minmax(0, 1fr) auto; }
+/* A ledger that runs the full page width sets the 1927 title and its English side by side, so the row is
+   read across four columns and no empty strip opens between the title and the byline. */
+@media (min-width: 1000px) {
+  @supports (grid-template-columns: subgrid) {
+    /* --jh-row-meta is the width of the last column: a page sets it to fit what its rows carry there (a byline,
+       a length and page range, one word), so the column is no wider than its longest entry */
+    .jh-ledger--wide a.jh-row { grid-template-columns: 6.5rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, var(--jh-row-meta, 15rem)); column-gap: 24px; }
+    .jh-ledger--wide .jh-row__t { grid-column: 2 / 4; display: grid; grid-template-columns: subgrid; align-items: baseline; }
+    .jh-ledger--wide .jh-row__t small { font-size: 15px; line-height: 1.45; }
+  }
+}
+/* A long ledger of short rows (a number, a title, one word) runs in two columns at page width, read down
+   the first and then down the second, so the rows do not each leave half a line empty. */
+@media (min-width: 1000px) {
+  .jh-ledger--cols { columns: 2; column-gap: var(--jh-gutter); }
+  .jh-ledger--cols > li { break-inside: avoid; }
+  .jh-ledger--cols a.jh-row { grid-template-columns: 3.5rem minmax(0, 1fr) auto; }
+}
+/* Phone: the reference and the byline share the first line, and the title takes the full width under them. */
 @media (max-width: 640px) {
-  .jh-ledger a.jh-row { grid-template-columns: 3rem minmax(0, 1fr); }
-  .jh-row__m { grid-column: 2; text-align: left; }
+  .jh-ledger a.jh-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'n m' 't t'; gap: 4px 16px; padding: 12px 0; }
+  .jh-row__n { grid-area: n; }
+  .jh-row__t { grid-area: t; }
+  .jh-row__m { grid-area: m; }
+  .jh-ledger--go a.jh-row { grid-template-columns: 2.25rem minmax(0, 1fr) auto; grid-template-areas: 'n t m'; column-gap: 8px; }
 }
 
-.jh-foot { border-top: 2px solid var(--jh-ink); padding: 32px 0 48px; font-size: 13px; line-height: 1.6; color: var(--jh-muted); background: var(--jh-paper); }
-.jh-foot p { max-width: 80ch; margin: 0 0 8px; }
+.jh-foot { border-top: 2px solid var(--jh-ink); padding: 28px 0 36px; font-size: 13px; line-height: 1.6; color: var(--jh-muted); background: var(--jh-paper); }
+.jh-foot__in { display: grid; gap: 8px var(--jh-gutter); }
+.jh-foot p { max-width: 80ch; margin: 0; }
+@media (min-width: 1000px) {
+  .jh-foot__in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+  .jh-foot__in p:last-child { text-align: right; justify-self: end; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .jh-reveal { opacity: 0; transform: translateY(12px); transition: opacity 600ms ease-out, transform 600ms ease-out; }
@@ -96,3 +153,15 @@
 }
 
 .jh .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- figures on the figure kit (figkit.css maps its --fk-* names to the theme above) ----------
+   The edition's figures stand on the paper, not in the site's white figure card, so each figure is the
+   kit root itself: it anchors its own readout. The readout's first line is a name or a title as the
+   source prints it, so it is set in the face that holds the 1927 spellings. */
+.jh .fk { position: relative; }
+.jh .fk-tip { box-shadow: 4px 4px 0 var(--jh-rule); }
+.jh .fk-tip.fk-open { box-shadow: inset 3px 0 0 var(--fk-accent), 4px 4px 0 var(--jh-rule); }
+.jh .fk-tip-h { font: 700 15px/1.4 var(--f-jh-han); }
+/* the hint is a paragraph of its own: a gap a little under one line parts it from the caption below it
+   (three classes, to stand over the kit's own margin rule for the hint, which keeps its gap above) */
+.jh .fk .fk-hint { margin-bottom: 16px; }
