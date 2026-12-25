@@ -1,0 +1,36 @@
+---
+// The way back from a project's sub-page (method and data, explore, a person record). One pattern on every
+// such page: above the h1, an arrow and the project's short title read from src/data/projects.ts, one quiet
+// line in the mono voice with a 44px target for the finger.
+//   <BackLink slug="buddhist-bridges" />        inside a title block the page writes itself (.page-head),
+//                                               directly before its h1
+//   <BackLink slug="buddhist-bridges" band />   directly before <PageTitle>, whose h1 opens a band of its own:
+//                                               the link takes that band's space above and the title follows it
+//   <BackLink slug="buddhist-bridges" href={p.explore.href} label="The register" />
+//                                               one level deeper: a person record goes back to the register
+// Give the layout the same step as its trail, so that the page's BreadcrumbList names the page this link opens:
+//   <Project trail={[[p.shortTitle, p.href]]} …>
+import { projects } from '../data/projects';
+interface Props { slug: string; href?: string; label?: string; band?: boolean }
+const { slug, href, label, band = false } = Astro.props;
+const project = projects.find((p) => p.slug === slug);
+if (!project) throw new Error(`BackLink: no project with the slug "${slug}" in src/data/projects.ts`);
+// Hanja and hangul in a title are marked as Korean, as everywhere else on the site.
+const parts = (label ?? project.shortTitle).split(/([\u3400-\u9fff\uac00-\ud7af]+)/);
+---
+<p class:list={['mono', 'backlink', band && 'backlink--band wrap']}>
+  <a href={href ?? project.href}>← {parts.map((t, i) => (i % 2 ? <span lang="ko">{t}</span> : t))}</a>
+</p>
+<style>
+  .backlink { margin: 0 0 var(--s-2); }
+  /* The target is 44px high and overhangs its line equally above and below, so the block is one line of
+     text tall and the space around it is the spacing scale's, not the target's. */
+  .backlink a { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc((1.5em - 44px) / 2);
+    color: var(--muted); }
+  .backlink a:hover { color: var(--accent); }
+  /* Before a page title band: --band-y above the link, as above any page title, and one step (--s-2) between
+     the link and the h1, the same distance as inside a .page-head. It is a paragraph, not a div: base.css gives
+     the last bare div.wrap in <main> the page's closing space, and this line must not take it. */
+  .backlink--band { margin: 0 auto; padding-top: var(--band-y); }
+  .backlink--band + :global(.band--title) { padding-top: var(--s-2); }
+</style>

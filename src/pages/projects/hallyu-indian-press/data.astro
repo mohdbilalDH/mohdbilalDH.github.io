@@ -1,6 +1,7 @@
 ---
 import Project from '../../../layouts/Project.astro';
 import PageTitle from '../../../components/PageTitle.astro';
+import BackLink from '../../../components/BackLink.astro';
 import Apparatus from '../../../components/Apparatus.astro';
 import CiteBlock from '../../../components/CiteBlock.astro';
 import FigureGrammar from '../../../components/FigureGrammar.astro';
@@ -19,13 +20,13 @@ const rows = [
 ];
 ---
 <Project title="Looking for Hallyu in the Indian press: method and data"
-  description="Sources, coverage windows, pipeline, ethics, limits and citation for the Indian press corpus project.">
+  description="Sources, coverage windows, pipeline, ethics, limits and citation for the Indian press corpus project."
+  trail={[[p.shortTitle, p.href]]}>
+  <BackLink slug={p.slug} band />
   <PageTitle title="Method and data"
     lede="Which archives were searched, what each one can and cannot support, how the pipeline works, and what will be published." />
   <section class="band band--flush">
     <div class="wrap">
-      <p class="small muted breadcrumb"><a href={p.href}>← {p.shortTitle}</a></p>
-
       <section class="section first">
         <h2>The source audit</h2>
         <div class="prose">
@@ -105,6 +106,5 @@ const rows = [
   </section>
 </Project>
 <style>
-  .breadcrumb { margin: 0 0 24px; }
   .first { margin-top: 0; }
 </style>

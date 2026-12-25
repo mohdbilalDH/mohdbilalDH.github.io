@@ -22,7 +22,7 @@ const noteOf = (s: CvSection): string | null => {
   return `${n} ${n === 1 ? 'entry' : 'entries'} · ${from === to ? from : `${from}–${to}`}`;
 };
 ---
-<Base title="CV" current="cv"
+<Base title="CV" current="cv" alternates={{ en: '/cv/', ko: '/cv/ko/' }}
   description="Curriculum vitae of Mohd Bilal, The Academy of Korean Studies: education, publications, digital humanities projects, conference presentations and employment.">
   <div class="wrap">
     <div class="page-head page-head--plain cv-head">

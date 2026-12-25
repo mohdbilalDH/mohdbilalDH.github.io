@@ -4,10 +4,14 @@ import PageTitle from '../components/PageTitle.astro';
 import PubList from '../components/PubList.astro';
 import { articles, byStatus, venueLine } from '../data/publications';
 import presentations from '../data/presentations.json';
+import { site } from '../data/site';
 
 const years = [...new Set(presentations.map((p) => p.year))].sort((a, b) => b - a);
 // The citation metadata describe the co-authored Myanmar Journal article, as before.
 const published = articles.find((a) => a.venue === 'The Myanmar Journal')!;
+// First and last page are the two ends of the article's page range in the data, not typed a second time.
+const [firstPage, lastPage] = (published.pages ?? '').split('–');
+if (!firstPage || !lastPage) throw new Error('publications: the Myanmar Journal article has no page range in src/data/publications.ts');
 // A section renders only when it has entries, so no empty heading is printed.
 const inPrint = byStatus('published');
 const forthcoming = byStatus('forthcoming');
@@ -32,7 +36,7 @@ const jsonld = {
   '@type': 'ScholarlyArticle',
   headline: published.title,
   author: [
-    { '@type': 'Person', name: 'Mohd Bilal', sameAs: 'https://orcid.org/0009-0007-8367-4690' },
+    { '@type': 'Person', name: site.name, sameAs: site.orcid },
     { '@type': 'Person', name: 'Santosh Kumar Ranjan' },
   ],
   datePublished: String(published.year),
@@ -54,8 +58,8 @@ const jsonld = {
     <meta name="citation_journal_title" content={published.venue} />
     <meta name="citation_volume" content={published.volume} />
     <meta name="citation_issue" content={published.issue} />
-    <meta name="citation_firstpage" content="165" />
-    <meta name="citation_lastpage" content="188" />
+    <meta name="citation_firstpage" content={firstPage} />
+    <meta name="citation_lastpage" content={lastPage} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
   </Fragment>
 
