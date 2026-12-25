@@ -59,7 +59,7 @@
 :where(.fk) :where(.fk-hit) { fill: transparent; stroke: none; stroke-width: 0; pointer-events: all; }
 
 /* ---------- states (2.3): never colour alone. The mark in hand is outlined, the rest step back. ---------- */
-:where(.fk) [data-tip], :where(.fk) [data-series] { transition: opacity 150ms ease-out, stroke 150ms ease-out; }
+:where(.fk) [data-tip], :where(.fk) [data-series] { transition: opacity var(--ease-mark), stroke var(--ease-mark); }
 :where(.fk-ready) :where([data-href], a[data-tip]) { cursor: pointer; }
 :where(.fk).fk-active :where(svg) [data-tip]:not(.fk-on) { opacity: 0.5; } /* drawn marks only: a mark that is a line of text keeps its 4.5:1 */
 :where(.fk) .fk-on:where(rect, circle, ellipse, path, polygon, line, polyline):not(.fk-hit),

@@ -646,7 +646,7 @@ const personLink = (s: Slice, id: string) => {
   #networks [data-panel='b6'] .nw-draw { --nw-fs: 14.5; }
   @container fk (min-width: 1160px) { #networks [data-panel='b6'] .nw-draw { --nw-fs: 13; } }
 
-  #networks .nw-edge { fill: none; stroke: var(--fk-soft); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transition: opacity 150ms ease-out, stroke 150ms ease-out; }
+  #networks .nw-edge { fill: none; stroke: var(--fk-soft); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transition: opacity var(--ease-mark), stroke var(--ease-mark); }
   #networks .nw-edge.nw-weak { stroke-width: 1.25px; stroke-dasharray: 5 4; }
   #networks.fk-active .nw-edge:not(.fk-on) { opacity: 0.22; }
   #networks .nw-edge.fk-on, #networks .nw-edge.lit { stroke: var(--fk-accent); stroke-width: 2px; opacity: 1; }

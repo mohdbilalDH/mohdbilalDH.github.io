@@ -279,7 +279,7 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
   #series .hs-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin: 0 0 4px; }
   #series .hs-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 14px/1.4 var(--f-ui); color: var(--text); cursor: pointer; }
   #series .hs-toggle input { width: 17px; height: 17px; margin: 0; accent-color: var(--navy); cursor: pointer; }
-  #series .hs-toggle .sw { display: inline-block; width: 13px; height: 13px; border-radius: 2px; background: var(--fk-mark); }
+  #series .hs-toggle .sw { display: inline-block; width: 13px; height: 13px; border-radius: var(--r-mark); background: var(--fk-mark); }
   #series .hs-toggle:has(input:not(:checked)) { color: var(--muted); }
   #series .hs-toggle:has(input:not(:checked)) .sw { opacity: 0.3; }
   #series .hs-note { font-size: 12.5px; color: var(--muted); margin-left: auto; }
@@ -321,7 +321,7 @@ const turnSteps = `${ratio(h1)}× then ${ratio(h1 + 1)}×`;
   #series .hs-trough--over { transform: translateY(calc(var(--fk-fs) * -1.25)); }
 
   /* The annotations describe whole-year totals, so they recede while a paper is hidden. */
-  #series .hs-anno { pointer-events: none; transition: opacity 150ms ease-out; }
+  #series .hs-anno { pointer-events: none; transition: opacity var(--ease-mark); }
   #series.hs-partial .hs-anno { opacity: 0.22; }
   /* A period lights its years by stepping the others back; the outline stays on the bracket in hand. */
   #series svg:has(.hs-blk.fk-on) .hs-year.fk-on .fk-m-solid { stroke: none; }
