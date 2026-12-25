@@ -42,6 +42,30 @@ const S = D.scale;
   .explore-map { padding: 16px var(--pad) 0; }
   .explore-map :global(.hm-stage) { border-radius: var(--r-card); }
   .explore-map :global(.hm-map) { min-height: 480px; }
+  /* The instrument is drawn by a script after the first paint, and its years and status sentence
+     only when the register has arrived. Its room is held from the start, so the sheet under it does
+     not move: the stage at its real height (--hm-height on the host, 480px at least, and its two
+     hairlines), then the least the script adds under it, measured on the built page: the years
+     (173px; 167px on a phone) and the status sentence with its 12px margin (one 20px line; two on a
+     phone). The floor is never taller than the built instrument, so it leaves no empty room; where
+     the sentence wraps to more lines the instrument grows, below the fold. Until the script and the
+     register are there, the room shows the outline of the stage and of the years. If the register
+     cannot be loaded the stage says so, and the room under it is given up. */
+  .explore-map :global(.hm-host) { --stage-h: calc(max(480px, var(--hm-height)) + 2px); --years-h: 157px; --status-h: 32px; min-height: calc(var(--stage-h) + 16px + var(--years-h) + var(--status-h)); }
+  .explore-map :global(.hm-host:not(.hm))::before,
+  .explore-map :global(.hm-host:not(.hm))::after,
+  .explore-map :global(.hm-timeline:empty)::before { content: ''; display: block; box-sizing: border-box; border: 1px solid var(--hairline); border-radius: var(--r-tile); }
+  .explore-map :global(.hm-host:not(.hm))::before { height: var(--stage-h); border-radius: var(--r-card); background: var(--ground); }
+  .explore-map :global(.hm-host:not(.hm))::after { height: var(--years-h); margin: 16px 2px 0; }
+  .explore-map :global(.hm-timeline:empty)::before { height: var(--years-h); }
+  .explore-map :global(.hm-host:has(.hm-notice a)) { min-height: 0; }
+  .explore-map :global(.hm-host:has(.hm-notice a) .hm-timeline)::before { content: none; }
+  /* without scripting the host holds one paragraph: no room is held and nothing is outlined (the phone
+     block below sets the two heights only, never min-height, so this holds at every width) */
+  @media (scripting: none) {
+    .explore-map :global(.hm-host) { min-height: 320px; }
+    .explore-map :global(.hm-host:not(.hm))::before, .explore-map :global(.hm-host:not(.hm))::after { content: none; }
+  }
   .sheet { padding: var(--s-3) 0 var(--band-y); }
   .sheet-in { display: grid; gap: var(--s-3) var(--gap-col); align-items: start; }
   @media (min-width: 960px) { .sheet-in { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
@@ -55,6 +79,9 @@ const S = D.scale;
   @media (max-width: 640px) {
     .explore-map { padding: 12px 12px 0; }
     .explore-map :global(.hm-stage) { border-radius: var(--r-tile); }
+    .explore-map :global(.hm-host) { --years-h: 151px; --status-h: 52px; }
+    .explore-map :global(.hm-host:not(.hm))::before { border-radius: var(--r-tile); }
+    .explore-map :global(.hm-host:not(.hm))::after { margin: 16px 0 0; }
     .sheet-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   }
 </style>

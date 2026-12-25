@@ -213,9 +213,14 @@ export function createHallyuMap(L, root, opts = {}) {
   // nothing else is within reach of it: no other mark, and none of the tools that float over the map.
   // Where something is, the icon keeps to the disc, so that no target lies over its neighbour.
   // Measured again whenever the marks on the map change or move, or the toolbar wraps.
+  const coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
   function fitTargets() {
     const frame = mapEl.getBoundingClientRect();
-    const tools = [...toolbar.querySelectorAll('.hm-pill:not([hidden])'), ...mapEl.querySelectorAll('.leaflet-control')].map((el) => el.getBoundingClientRect());
+    const more = coarse.matches ? 2 : 0;               // on a touch screen a pill's hit area is 2px taller each way than its box (map.css)
+    const tools = [
+      ...[...toolbar.querySelectorAll('.hm-pill:not([hidden])')].map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top - more, bottom: r.bottom + more }; }),
+      ...[...mapEl.querySelectorAll('.leaflet-control')].map((el) => el.getBoundingClientRect()),
+    ];
     const marks = [...mapEl.querySelectorAll('.hm-clw, .hm-mkw')].map((el) => {
       const disc = el.classList.contains('hm-clw') ? parseFloat(el.firstElementChild.style.width) : 0;
       return { el, disc, at: map.layerPointToContainerPoint(L.DomUtil.getPosition(el)), reach: disc ? Math.max(disc, TAP) : parseFloat(el.style.width) || 0 };
@@ -284,6 +289,11 @@ export function createHallyuMap(L, root, opts = {}) {
       <p class="hm-note">Online events (most of 2020–2022) have no point and are in the list. Records before 2012 and the 2026 addendum are off by default. The boundaries follow Natural Earth's India point-of-view release, which draws India's international boundary as India represents it.${gaps}${data}</p>`;
   }
 
+  // The finder compares words as a keyboard types them: any dash is a hyphen, a curly quote is a straight
+  // one, a letter loses its marks, and case is ignored. The register's titles are set with en and em
+  // dashes and curly quotes, which few keyboards have; both the query and the text searched are folded.
+  const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
+    .replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2018\u2019\u201A\u201B]/g, "'").replace(/[\u201C\u201D\u201E\u201F]/g, '"').toLowerCase();
   function buildFind() {
     const P = panels.find;
     P.innerHTML = `<h3>Find a place or a record</h3>
@@ -292,7 +302,7 @@ export function createHallyuMap(L, root, opts = {}) {
       <ul role="listbox" aria-label="Matches" id="${id('q-list')}"></ul>`;
     const input = P.querySelector('input'), ul = P.querySelector('ul');
     const run = () => {
-      const q = input.value.trim().toLowerCase();
+      const q = fold(input.value.trim());
       ul.innerHTML = '';
       if (q.length < 2) return;
       const sel = all.filter(matches);
@@ -300,12 +310,12 @@ export function createHallyuMap(L, root, opts = {}) {
       sel.forEach((p) => {
         if (!p._latlng) return;
         const key = p.city;
-        if (!(`${p.city} ${p.state}`.toLowerCase().includes(q))) return;
+        if (!fold(`${p.city} ${p.state}`).includes(q)) return;
         const c = cities.get(key) || { city: p.city, state: p.state, n: 0, lat: 0, lon: 0 };
         c.n++; c.lat += p._latlng[0]; c.lon += p._latlng[1]; cities.set(key, c);
       });
       const cityRows = [...cities.values()].sort((a, b) => b.n - a.n).slice(0, 6);
-      const recRows = sel.filter((p) => p.title_en.toLowerCase().includes(q)).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1).slice(0, 8);
+      const recRows = sel.filter((p) => fold(p.title_en).includes(q)).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1).slice(0, 8);
       cityRows.forEach((c) => {
         const li = h(`<li role="option"><button type="button" class="hm-opt"><span><span class="hm-opt-kind">Place</span>${esc(c.city)}${c.state && c.state !== c.city ? `, ${esc(c.state)}` : ''}</span><span class="hm-opt-sub">${c.n} record${c.n === 1 ? '' : 's'}</span></button></li>`);
         li.querySelector('button').addEventListener('click', () => { goTo([c.lat / c.n, c.lon / c.n], 11); closePanels(); });
