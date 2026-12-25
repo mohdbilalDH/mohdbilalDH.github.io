@@ -23,9 +23,10 @@ const parts = (label ?? project.shortTitle).split(/([\u3400-\u9fff\uac00-\ud7af]
 </p>
 <style>
   .backlink { margin: 0 0 var(--s-2); }
+  /* Positioned so the whole 44px target answers: the heading below reaches a fraction of a pixel into it. */
   /* The target is 44px high and overhangs its line equally above and below, so the block is one line of
      text tall and the space around it is the spacing scale's, not the target's. */
-  .backlink a { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc((1.5em - 44px) / 2);
+  .backlink a { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin-block: calc((1.5em - 44px) / 2);
     color: var(--muted); }
   .backlink a:hover { color: var(--accent); }
   /* Before a page title band: --band-y above the link, as above any page title, and one step (--s-2) between

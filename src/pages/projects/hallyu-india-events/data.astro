@@ -5,6 +5,7 @@ import Apparatus from '../../../components/Apparatus.astro';
 import CiteBlock from '../../../components/CiteBlock.astro';
 import FigureGrammar from '../../../components/FigureGrammar.astro';
 import Factsheet from '../../../components/Factsheet.astro';
+import BackLink from '../../../components/BackLink.astro';
 import D from '../../../data/hallyu-events.json';
 import { projects } from '../../../data/projects';
 import { buildDate } from '../../../data/build';
@@ -51,13 +52,13 @@ const rows = [
 ];
 ---
 <Project title="Hallyu events in India: method and data"
-  description="Channels, codebook, pipeline, known gaps, AI disclosure, licence and citation for the Hallyu events register, 2012–2025.">
+  description="Channels, codebook, pipeline, known gaps, AI disclosure, licence and citation for the Hallyu events register, 2012–2025."
+  trail={[[p.shortTitle, p.href]]}>
+  <BackLink slug={p.slug} band />
   <PageTitle title="Method and data"
     lede="Which records were read, how an occurrence was coded and graded, what the register cannot show, who did the coding, and how to cite it." />
   <section class="band band--flush">
     <div class="wrap">
-      <p class="small muted breadcrumb"><a href={p.href}>← {p.shortTitle}</a></p>
-
       <section class="section first">
         <h2 id="four-channels-h">The four channels</h2>
         <div class="prose">
@@ -193,6 +194,5 @@ const rows = [
   </section>
 </Project>
 <style>
-  .breadcrumb { margin: 0 0 24px; }
   .first { margin-top: 0; }
 </style>

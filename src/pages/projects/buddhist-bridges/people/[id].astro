@@ -4,6 +4,7 @@
 import Project from '../../../../layouts/Project.astro';
 import Apparatus from '../../../../components/Apparatus.astro';
 import CiteBlock from '../../../../components/CiteBlock.astro';
+import BackLink from '../../../../components/BackLink.astro';
 import { carried, life, TYPO, DIRECTION, bandLabel, bandSpan, personHref, CONFIDENCE_LEGEND } from '../../../../data/bb';
 import { buildDate } from '../../../../data/build';
 import { projects } from '../../../../data/projects';
@@ -32,12 +33,11 @@ const jsonld = {
 ---
 <Project title={`${p.name} · Buddhist Bridges`}
   description={`${p.name}${alt ? ` (${alt})` : ''}, ${life(p)}: the full cited record from the frozen Buddhist Bridges dataset v3.0.`}
-  jsonld={jsonld}>
+  jsonld={jsonld}
+  trail={[[bb.shortTitle, bb.href], [bb.explore!.label, bb.explore!.href]]}>
   <div class="wrap">
     <div class="page-head person-head">
-      <p class="mono back">
-        <a href="/projects/buddhist-bridges/explore/">← The register</a>
-      </p>
+      <BackLink slug={bb.slug} href={bb.explore!.href} label="The register" />
       <p class="mono ident">{p.id} · {p.band} · {bandLabel(p.band)}, {bandSpan(p.band)} · frozen v3.0</p>
       {/* The name in three scripts, each character as the record holds it. Between two forms the text
           carries a comma that is not drawn and a space that is, so a screen reader, a search snippet and
@@ -115,7 +115,6 @@ const jsonld = {
   </div>
 </Project>
 <style>
-  .back { margin: 0 0 16px; }
   .ident { color: var(--muted); margin: 0 0 10px; font-size: 12px; letter-spacing: 0.04em; }
   /* The romanised name is not broken inside a word. Under 360px the heading is sized from the screen
      (12.5vw: 40px at 320) so the longest word in the register fits its line; from 360px it is the

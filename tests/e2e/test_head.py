@@ -14,7 +14,9 @@
 #
 # Trail. A project sub-page lists its project (a person record: its project, then the register) between
 # Projects and itself in its BreadcrumbList, and where the page shows a back link, that link opens the
-# page the list names just before this one.
+# page the list names just before this one. Every sub-page shows that link, once, above its h1: the three
+# method and data pages, the two explore pages and each person record (BackLink.astro). Its words are the
+# name the list gives that step, or the words the page was published with where those were kept.
 #
 # Citation metadata. The year and the page range in the citation_* tags are the ones printed on the page.
 import hashlib
@@ -36,11 +38,13 @@ WIDTHS = [320, 390, 768, 1024, 1440, 1500]
 
 
 class Head(HTMLParser):
-    """The language of a document, its meta and link tags, and its JSON-LD blocks."""
+    """The language of a document, its meta and link tags, and its JSON-LD blocks. From the body, only the
+    shared back link (p.backlink): where each one leads and what it says."""
 
     def __init__(self, source):
         super().__init__(convert_charrefs=True)
         self.lang, self.meta, self.links, self.jsonld, self._ld = None, {}, [], [], None
+        self.back, self._line, self._a = [], False, False
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
@@ -53,15 +57,26 @@ class Head(HTMLParser):
             self.links.append(a)
         elif tag == "script" and a.get("type") == "application/ld+json":
             self._ld = []
+        elif tag == "p" and "backlink" in (a.get("class") or "").split():
+            self._line = True
+        elif tag == "a" and self._line:
+            self.back.append([a.get("href"), ""])
+            self._a = True
 
     def handle_data(self, data):
         if self._ld is not None:
             self._ld.append(data)
+        if self._a:
+            self.back[-1][1] += data
 
     def handle_endtag(self, tag):
         if tag == "script" and self._ld is not None:
             self.jsonld.append(json.loads("".join(self._ld)))
             self._ld = None
+        elif tag == "a":
+            self._a = False
+        elif tag == "p":
+            self._line = False
 
     def one(self, key):
         """The content of a meta tag that must occur exactly once (None otherwise)."""
@@ -232,6 +247,11 @@ with Browser() as b:
 
     # ---- the trail of a project page ----
     project = lambda path: next((c["href"] for c in OG.values() if c.get("href") and path.startswith(c["href"])), None)
+    # A back link reads "← " and then the name the page's list gives the step before the page. Two kinds of
+    # page took the shared link on 26 Dec 2026 with the words they were published with, which name that same
+    # step another way: the Buddhist Bridges explore page, and every person record.
+    PEOPLE = "/projects/buddhist-bridges/people/"
+    kept = lambda path: "The register" if path.startswith(PEOPLE) else {"/projects/buddhist-bridges/explore/": "Five bridges, one silence"}.get(path)
     for path in [r for r in ROUTES if r.startswith("/projects/") and r != "/projects/"]:
         items = heads[path].crumbs()
         check(items is not None and [i[0] for i in items] == list(range(1, len(items) + 1)), f"{path}: one BreadcrumbList, numbered in order")
@@ -243,42 +263,88 @@ with Browser() as b:
         if path == project(path):
             check(len(items) == 3 and back.count() == 0, f"{path}: a project's own page is the third and last step, with no back link")
             continue
-        if back.count() == 0:
-            # A sub-page that has not taken the shared back link yet: its list may still be the short one.
-            check(len(items) >= 3, f"{path}: no shared back link yet ({len(items)} steps)")
-            continue
         check(back.count() == 1, f"{path}: one back link")
         name = flat(back.text_content()).strip()
         check(name.startswith("← ") and len(items) >= 4 and items[-2][2] == back.get_attribute("href"),
               f"{path}: the back link opens the page the list names before this one ({items[-2][2]})")
         check(items[2][2] == project(path), f"{path}: the project comes right after Projects")
-        check(items[-2][1] == name[2:] or len(items) > 4, f"{path}: the step is named as the back link names it ({items[-2][1]!r})")
+        check(name[2:] == (kept(path) or items[-2][1]),
+              f"{path}: the back link reads {name!r}: the name of the step before this page ({items[-2][1]!r}), or the words the page was published with")
+        check(p.locator("main .back, main .breadcrumb").count() == 0, f"{path}: no older back link of the page's own beside it")
+        # a step under the project is named by the title of the page it stands for
+        for step, address in [(i[1], i[2]) for i in items[3:-1]]:
+            p.goto(BASE + address)
+            p.wait_for_load_state("networkidle")
+            title = flat(p.locator("main h1").first.text_content()).strip()
+            check(step == title, f"{path}: the step for {address} carries that page's title ({step!r})")
 
-    # ---- the back link on the press project's data page: above the title, a 44px target, at every width ----
-    path = "/projects/hallyu-indian-press/data/"
-    check(len(heads[path].crumbs()) == 4, f"{path}: Home, Projects, the project, this page")
-    for width in WIDTHS:
-        pg = b.page(width, 900)
-        pg.goto(BASE + path)
-        pg.wait_for_load_state("networkidle")
-        g = pg.evaluate("""() => {
-          const a = document.querySelector('.backlink a'), h = document.querySelector('main h1');
-          const r = a.getBoundingClientRect(), q = h.getBoundingClientRect(), s = getComputedStyle(a);
-          const eyebrow = h.parentElement.firstElementChild.getBoundingClientRect();
-          return { links: document.querySelectorAll('.backlink a').length, old: document.querySelectorAll('main .breadcrumb, main .back').length,
-                   height: r.height, width: r.width, left: Math.round(r.left), titleLeft: Math.round(q.left),
-                   before: !!(a.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING), gap: Math.round(eyebrow.top - r.bottom),
-                   top: Math.round(r.top - document.querySelector('main').getBoundingClientRect().top),
-                   lines: Math.round(r.height / parseFloat(s.lineHeight)), href: a.getAttribute('href'),
-                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-        }""")
-        check(g["links"] == 1 and g["old"] == 0, f"{width}px: one back link, and the old one under the title is gone")
-        check(g["href"] == "/projects/hallyu-indian-press/" and g["before"] and g["gap"] >= 0, f"{width}px: it opens the project and stands above the title")
-        check(g["height"] >= 44 and g["width"] >= 44, f"{width}px: the link is a 44px target ({g['width']:.0f} x {g['height']:.0f})")
-        check(g["left"] == g["titleLeft"], f"{width}px: it starts on the title's left edge ({g['left']}px)")
-        check(0 <= g["gap"] <= 32 and 0 <= g["top"] <= 48, f"{width}px: no blank band around it ({g['top']}px above, {g['gap']}px to the title block)")
-        check(g["overflow"] <= 0, f"{width}px: the page does not scroll sideways")
-        pg.context.close()
+    # ---- every sub-page of a project in the sitemap, the person records among them ----
+    subs = [path for path in heads if path.startswith("/projects/") and project(path) not in (None, path)]
+    people = [path for path in subs if path.startswith(PEOPLE)]
+    wrong, names = [], {}
+    for path in subs:
+        items, links = heads[path].crumbs(), [(href, flat(text).strip()) for href, text in heads[path].back]
+        if (items is None or [i[0] for i in items] != list(range(1, len(items) + 1))
+                or [(i[1], i[2]) for i in items[:2]] != [("Home", "/"), ("Projects", "/projects/")]
+                or len(items) != (5 if path in people else 4) or items[2][2] != project(path) or items[-1][2] != path
+                or (path in people and items[3][2] != "/projects/buddhist-bridges/explore/")
+                or links != [(items[-2][2], "← " + (kept(path) or items[-2][1]))]):
+            wrong.append((path, links))
+            continue
+        for i in items[2:-1]:
+            names.setdefault(i[2], set()).add(i[1])
+    check(wrong == [] and len(people) > 1 and len(subs) - len(people) == 5,
+          f"all {len(subs)} project sub-pages ({len(people)} person records): Home, Projects, the project (a record: then the register), the page; "
+          f"one back link, which opens the step before the page: {wrong[:3]}")
+    check(names and all(len(v) == 1 for v in names.values()),
+          f"a page has one name in every list that passes through it: {sorted((k, sorted(v)) for k, v in names.items())}")
+
+    # ---- the back link of every sub-page among the routes: above the title, a 44px target, at every width ----
+    # For each page: the page its link opens, and the block whose top the link line opens. That block is the page,
+    # except on the map page, where the title and its link are in the sheet under the map.
+    BACK = {
+        "/projects/hallyu-indian-press/data/": ("/projects/hallyu-indian-press/", "main"),
+        "/projects/buddhist-bridges/data/": ("/projects/buddhist-bridges/", "main"),
+        "/projects/hallyu-india-events/data/": ("/projects/hallyu-india-events/", "main"),
+        "/projects/buddhist-bridges/explore/": ("/projects/buddhist-bridges/", "main"),
+        "/projects/buddhist-bridges/people/P-0001/": ("/projects/buddhist-bridges/explore/", "main"),
+        "/projects/hallyu-india-events/explore/": ("/projects/hallyu-india-events/", "main .sheet"),
+    }
+    check(sorted(BACK) == sorted(r for r in ROUTES if r in subs), f"the sub-pages among the routes are the {len(BACK)} measured here")
+    for path, (opens, block) in BACK.items():
+        order = ["/", "/projects/", project(path)] + ([opens] if opens != project(path) else []) + [path]
+        check([i[2] for i in heads[path].crumbs()] == order,
+              f"{path}: Home, Projects, the project, {'the register, ' if len(order) == 5 else ''}this page ({len(order)} steps)")
+        for width in WIDTHS:
+            pg = b.page(width, 900)
+            pg.goto(BASE + path)
+            pg.wait_for_load_state("networkidle")
+            g = pg.evaluate("""(block) => {
+              const a = document.querySelector('.backlink a'), h = document.querySelector('main h1'), line = a.parentElement;
+              a.scrollIntoView({ block: 'center', behavior: 'instant' });
+              const r = a.getBoundingClientRect(), q = h.getBoundingClientRect(), s = getComputedStyle(a);
+              // The block under the link line: the first line of the title block where the title is a band of its
+              // own (an eyebrow, or the h1), otherwise what follows the line (the h1, or a record's identifier).
+              const under = (line.classList.contains('backlink--band') ? h.parentElement.firstElementChild : line.nextElementSibling).getBoundingClientRect();
+              // The box answers to the link up to its edges: 1px inside the upper and the lower one, no other
+              // element (the title's first line of text, the block above) lies over it.
+              const reach = (y) => a.contains(document.elementFromPoint(r.left + r.width / 2, y));
+              return { links: document.querySelectorAll('.backlink a').length, old: document.querySelectorAll('main .breadcrumb, main .back').length,
+                       height: r.height, width: r.width, left: Math.round(r.left), titleLeft: Math.round(q.left),
+                       before: !!(a.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING), gap: Math.round(under.top - r.bottom),
+                       title: Math.round(q.top - r.bottom), reach: reach(r.top + 1) && reach(r.bottom - 1),
+                       top: Math.round(r.top - document.querySelector(block).getBoundingClientRect().top),
+                       lines: Math.round(r.height / parseFloat(s.lineHeight)), href: a.getAttribute('href'),
+                       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+            }""", block)
+            at = f"{path} at {width}px"
+            check(g["links"] == 1 and g["old"] == 0, f"{at}: one back link, and no older one of the page's own")
+            check(g["href"] == opens and g["before"] and g["gap"] >= 0 and g["title"] >= 0, f"{at}: it opens {opens} and stands above the title")
+            check(g["height"] >= 44 and g["width"] >= 44 and g["reach"], f"{at}: the link is a 44px target, and the pointer finds it at its upper and its lower edge ({g['width']:.0f} x {g['height']:.0f})")
+            check(g["left"] == g["titleLeft"], f"{at}: it starts on the title's left edge ({g['left']}px)")
+            check(0 <= g["gap"] <= 32 and 0 <= g["top"] <= 48, f"{at}: no blank band around it ({g['top']}px above, {g['gap']}px to the block under it)")
+            check(g["overflow"] <= 0, f"{at}: the page does not scroll sideways")
+            pg.context.close()
 
     # ---- citation metadata: the year and the pages are the ones printed on the page ----
     for path in ["/projects/buddhist-bridges/", "/projects/hallyu-india-events/", "/projects/hallyu-indian-press/"]:

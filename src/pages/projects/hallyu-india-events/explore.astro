@@ -4,13 +4,15 @@
 // Booth map. Same instrument, same data, same filters as the project page; only the frame differs.
 import Project from '../../../layouts/Project.astro';
 import HallyuEventsMap from '../../../components/figures/HallyuEventsMap.astro';
+import BackLink from '../../../components/BackLink.astro';
 import D from '../../../data/hallyu-events.json';
 import { projects } from '../../../data/projects';
 const p = projects.find((x) => x.slug === 'hallyu-india-events')!;
 const S = D.scale;
 ---
 <Project title="Hallyu Events in India: the map"
-  description="Every documented Hallyu occurrence in India, 2012–2025, on one map: filter by year, domain, evidence grade and organiser, and open any record with its sources.">
+  description="Every documented Hallyu occurrence in India, 2012–2025, on one map: filter by year, domain, evidence grade and organiser, and open any record with its sources."
+  trail={[[p.shortTitle, p.href]]}>
   <div class="explore">
     <div class="explore-map">
       <HallyuEventsMap frame={false} id="map" height="calc(100dvh - var(--header-h) - var(--strip-h) - 236px)" scrollWheel />
@@ -18,7 +20,7 @@ const S = D.scale;
     <section class="sheet" aria-labelledby="sheet-h">
       <div class="wrap sheet-in">
         <div class="sheet-text">
-          <p class="mono back"><a href="/projects/hallyu-india-events/">← {p.shortTitle}</a></p>
+          <BackLink slug={p.slug} />
           <h1 id="sheet-h">Hallyu Events in India, 2012–2025</h1>
           <p class="sheet-lede">
             {S.occurrences.toLocaleString('en-US')} documented occurrences read from four channels. {S.mapped} of them
@@ -69,7 +71,11 @@ const S = D.scale;
   .sheet { padding: var(--s-3) 0 var(--band-y); }
   .sheet-in { display: grid; gap: var(--s-3) var(--gap-col); align-items: start; }
   @media (min-width: 960px) { .sheet-in { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
-  .back { margin: 0 0 10px; font-size: 13px; }
+  /* Under the shared back link (BackLink.astro) this sheet leaves only what the link's 44px target takes below
+     its line of text (12.25px), not the full step it has in a page head: the title stays close under the map.
+     The target then ends where the title's box begins; the link is positioned in the component, so the pointer
+     finds it over the whole of its target although the title's first line reaches a few pixels above its box. */
+  .sheet-text :global(.backlink) { margin-bottom: calc((44px - 1.5em) / 2); }
   .sheet h1 { font: 600 clamp(26px, 3vw, 36px)/1.2 var(--f-title); color: var(--title); margin: 0 0 10px; }
   .sheet-lede { font: 400 16px/1.7 var(--f-ui); color: var(--text); max-width: 68ch; margin: 0; }
   .sheet-facts { margin: 6px 0 0; border-top: 1px solid var(--hairline); }

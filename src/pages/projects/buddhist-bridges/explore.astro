@@ -5,8 +5,12 @@ import ChartFrame from '../../../components/ChartFrame.astro';
 import EmptyState from '../../../components/EmptyState.astro';
 import people from '../../../data/people.json';
 import FigureFrame from '../../../components/FigureFrame.astro';
+import BackLink from '../../../components/BackLink.astro';
 import timeline from '../../../data/timeline.json';
 import { renderTimeline, defaultState, BUILD_W, LANE_LABELS } from '../../../lib/bbTimeline';
+import { projects } from '../../../data/projects';
+
+const bb = projects.find((x) => x.slug === 'buddhist-bridges')!;
 
 // The timeline's default view, drawn here so it is in the page without JavaScript. The page script
 // draws every other view with the same function from the same file.
@@ -47,10 +51,11 @@ const columns = [
 ];
 ---
 <Project title="Buddhist Bridges: explore the evidence"
-  description="The full timeline instrument and prosopographical register behind Five Bridges, One Silence.">
+  description="The full timeline instrument and prosopographical register behind Five Bridges, One Silence."
+  trail={[[bb.shortTitle, bb.href]]}>
   <div class="wrap">
     <div class="page-head">
-      <p class="mono back"><a href="/projects/buddhist-bridges/">← Five bridges, one silence</a></p>
+      <BackLink slug={bb.slug} label="Five bridges, one silence" />
       <h1>Explore the evidence</h1>
       <p class="lede prose">
         Every dated mark in the frozen dataset, and the complete register of the 43 mediators.
@@ -364,9 +369,6 @@ const columns = [
   </script>
 </Project>
 <style>
-  .back { margin: 0 0 var(--s-2); }
-  .back a { color: var(--muted); text-decoration: none; }
-  .back a:hover { color: var(--accent); }
   .instrument h2 { margin-top: 0; }
   .tl-controls { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0 0 var(--s-1); }
   /* presets, zoom and the register's clear-search button: the one toggle-button spec (DESIGN.md row 70) */
