@@ -190,7 +190,7 @@ const hatch = Array.from({ length: Math.ceil((xb - xa) / 11 / HP) + 6 }, (_, i) 
 
   <div slot="table">
     <div class="tablewrap">
-      <table>
+      <table aria-labelledby="silence-t">
         <thead><tr><th scope="col">Record</th><th scope="col">ID</th><th scope="col">Type</th><th scope="col" class="num">Date</th><th scope="col">Outcome</th><th scope="col">Note in the record</th></tr></thead>
         <tbody>
           <tr><td>{LAST_BEFORE.label}</td><td>{last.id}</td><td>event</td><td class="num">{LAST_BEFORE.year}</td><td>carried</td><td>{last.card.rationale}</td></tr>

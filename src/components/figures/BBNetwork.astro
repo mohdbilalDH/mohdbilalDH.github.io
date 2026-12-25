@@ -577,7 +577,7 @@ const personLink = (s: Slice, id: string) => {
 
   <div slot="table">
     <div class="tablewrap" tabindex="0" role="region" aria-label="Network ties, data table">
-      <table>
+      <table aria-labelledby="networks-t">
         <thead><tr><th scope="col">Slice</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Tie</th><th scope="col">Confidence</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
           {[['Koryŏ circle', b2] as const, ['Institutional web', b6] as const].flatMap(([name, s]) =>
@@ -616,6 +616,13 @@ const personLink = (s: Slice, id: string) => {
   #networks .nw-mode { font: 500 13px/1.2 var(--f-ui); min-height: 40px; padding: 0 16px; border: 1px solid var(--hairline); background: var(--white); color: var(--navy); cursor: pointer; border-radius: var(--r-pill); transition: background var(--ease), border-color var(--ease), color var(--ease); }
   #networks .nw-mode:hover { border-color: var(--navy); }
   #networks .nw-mode[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  /* Drawn at 40px on every pointer (DESIGN row 70). Under a finger each button takes a 44px press area:
+     2px above and 2px below the drawn pill, inside the 8px between two rows, so two areas never meet.
+     The inset is counted from inside the 1px border. */
+  @media (pointer: coarse) {
+    #networks .nw-mode { position: relative; }
+    #networks .nw-mode::after { content: ''; position: absolute; inset: -3px -1px; }
+  }
   #networks .nw-panel[hidden] { display: none; }
   #networks .nw-ptitle { display: none; font: 600 var(--t-small)/1.4 var(--f-ui); color: var(--heading); margin: 28px 0 10px; }
   #networks .nw-panel:first-of-type .nw-ptitle { margin-top: 0; }

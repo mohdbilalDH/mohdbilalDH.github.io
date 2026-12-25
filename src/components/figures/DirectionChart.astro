@@ -167,7 +167,7 @@ const alt = 'Direction of influence per cohort. Before 900 movement is balanced,
   </Fragment>
 
   <div slot="table">
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table aria-labelledby="direction-t">
       <thead><tr><th scope="col">Cohort</th>{SERIES.map((s) => <th scope="col" class="num">{s.th}</th>)}</tr></thead>
       <tbody>
         {cohorts.filter((c) => c.n > 0).map((c) => (

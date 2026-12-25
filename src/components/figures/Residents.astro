@@ -145,7 +145,7 @@ const layouts = [
 
   <div slot="table">
     <div class="tablewrap">
-      <table>
+      <table aria-labelledby="residents-t">
         <thead><tr><th scope="col">Resident</th><th scope="col">When</th><th scope="col">What the record shows</th><th scope="col">Confidence</th><th scope="col">Drawn at</th></tr></thead>
         <tbody>
           {rows.map((r) => (
