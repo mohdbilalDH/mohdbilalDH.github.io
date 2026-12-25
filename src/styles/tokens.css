@@ -7,7 +7,6 @@
   --ground: #f8f7f3;
   --white: #ffffff;
   --navy: #003366;
-  --navy-deep: #0a2a4d;
   --yellow: #ffb100;
   --button: #f9c349;
   --button-hover: #f0b62e;
@@ -43,9 +42,9 @@
   --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --t-page: 55px;
   --t-section: 32px;
-  --t-card: 32px;
   --t-body: 15px;
   --t-intro: 16px;
+  --t-lede: 19px;           /* the one paragraph that leads a page (the home hero lede) */
   --t-small: 13px;
   --t-nav: 15px;
   --t-button: 14px;
@@ -59,31 +58,26 @@
   --w-page: 1399px;
   --pad: clamp(20px, 3.125vw, 40px);
   --w-measure: var(--w-page);
-  --card-pad: 230px 30px 30px;
-  --card-h: 650px;
 
   /* shape + motion */
   --r-card: 24px;
   --r-pill: 56px;
   --r-tile: 16px;
+  --r-mark: 2px;            /* small marks: inline code, legend swatches, the menu bars, the figure badge */
   --ease: 200ms ease-out;
-  --fade: 600ms ease-out;
+  --ease-mark: 150ms ease-out;  /* marks inside figures: bars, dots, lines that answer a pointer or a toggle */
 
   /* aliases used by the figure components and evidence displays (map onto the system) */
   --paper: var(--white);
   --surface: var(--ground);
   --ink: var(--heading);
   --accent: var(--navy);
-  --accent-tint: rgba(249, 195, 73, 0.35);
-  --on-accent: var(--white);
   --rule: var(--navy);
   --rule-w: 2px;
   --radius: 8px;
   --f-display: var(--f-title);
   --t-label: 12px;
-  --t-meta: 13px;
   --t-h3: 20px;
-  --t-lede: var(--t-intro);
   --w-prose: var(--w-measure);
   --w-wide: var(--w-page);
   --s-1: 0.5rem; --s-2: 1rem; --s-3: 1.5rem; --s-4: 2rem; --s-5: 3rem; --s-6: 4rem; --s-7: 6rem; --s-8: 8rem;
@@ -98,11 +92,13 @@
   --gap-col: 56px;      /* gutter between the two columns of a split layout */
 }
 
+/* A section heading stays a clear step above the titles set under it: 30px over the 24px card title on
+   tablets (1.25), 26px over the 21px card title on phones (1.24). See the DESIGN.md decision log. */
 @media (max-width: 768px) {
-  :root { --t-page: 45px; --t-section: 25px; --t-card: 25px; --card-h: 685px; }
+  :root { --t-page: 45px; --t-section: 30px; }
 }
 @media (max-width: 640px) {
-  :root { --t-section: 20px; --t-card: 20px; --card-pad: 190px 20px 20px; --card-h: 420px; --header-h: 73px;
+  :root { --t-section: 26px; --header-h: 73px;
     --band-y: 40px; --gap-section: 40px; --gap-block: 24px; --gap-head: 16px; }
 }
 

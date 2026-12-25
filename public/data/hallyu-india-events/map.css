@@ -121,7 +121,8 @@
 .hm .leaflet-container { font-family: var(--hm-f-ui); }
 .hm .leaflet-bar { border: 1px solid var(--hm-hair); border-radius: 10px; box-shadow: none; overflow: hidden; }
 .hm .leaflet-bar a { width: 44px; height: 44px; color: var(--hm-navy); background: var(--hm-white); border-bottom-color: var(--hm-hair); font: 500 18px/42px var(--hm-f-body); }
-.hm .leaflet-bar a:hover { background: var(--hm-ground); }
+/* the hover names text-decoration so that `.hm a:hover` does not underline the + and the − */
+.hm .leaflet-bar a:hover { background: var(--hm-ground); text-decoration: none; }
 /* the bar clips at its rounded edge, so the focus ring is drawn inside the button */
 .hm .leaflet-bar a:focus-visible { outline: 2px solid var(--hm-navy); outline-offset: -5px; }
 .hm .leaflet-bar a.leaflet-disabled { color: var(--hm-hair); }
@@ -220,6 +221,19 @@
 .hm-opt:focus-visible { box-shadow: inset 0 0 0 2px var(--hm-navy); }
 .hm-opt .hm-opt-sub { font: 400 12px/1.4 var(--hm-f-ui); color: var(--hm-muted); white-space: nowrap; }
 .hm-opt .hm-opt-kind { display: block; font: 400 11px/1.3 var(--hm-f-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hm-muted); }
+
+/* ---- touch screens ---- */
+@media (pointer: coarse) {
+  /* A pill keeps its 40px drawn box and takes a 44px hit area: the pseudo-element reaches 2px past the
+     border above and below (3px from the padding box), so the rows and the panels under them stay
+     where they are. Rows are 8px apart, which leaves 4px between the hit areas of two rows. map.js
+     counts the same 2px when it keeps a cluster's tap box clear of the pills. */
+  .hm .hm-pill { position: relative; }
+  .hm .hm-pill::after { content: ""; position: absolute; inset: -3px -1px; }
+  /* iOS zooms the page when a field with text under 16px takes focus, so the find field is 16px here;
+     a placeholder too long for a narrow panel ends in an ellipsis */
+  .hm-find input[type="search"] { font-size: 16px; text-overflow: ellipsis; }
+}
 
 /* ---- narrow screens: the map first, the tools wrapped over it, panels as sheets ---- */
 @media (max-width: 640px) {

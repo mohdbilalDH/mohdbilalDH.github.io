@@ -11,7 +11,10 @@ const Tag = href ? 'a' : 'div';
 </Tag>
 <style>
   .tile { display: flex; flex-direction: column; gap: 8px; background: var(--white); border: 1px solid var(--hairline); border-radius: var(--r-tile); padding: 24px; text-decoration: none; color: inherit; transition: border-color var(--ease), transform var(--ease); }
-  a.tile:hover { border-color: var(--yellow); transform: translateY(-2px); text-decoration: none; color: inherit; }
+  a.tile:hover { border-color: var(--yellow); text-decoration: none; color: inherit; }
+  /* The lift is for a pointer that hovers. After a tap on a touch screen :hover stays on, so a tapped tile
+     would stay lifted; the border colour alone marks it there. */
+  @media (hover: hover) and (pointer: fine) { a.tile:hover { transform: translateY(-2px); } }
   .tile-date { font: 500 13px/1.4 var(--f-body); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
   .tile-title { font: 700 18px/1.35 var(--f-title); color: var(--heading); text-wrap: balance; }
   /* The meta line follows the title at one fixed step (the 8px gap plus 4px). In a row of equal

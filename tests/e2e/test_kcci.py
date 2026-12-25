@@ -8,6 +8,9 @@ from _lib import Browser, BASE, check
 D = json.load(open("src/data/kcci.json", encoding="utf-8"))
 KO = "주인도한국문화원의 한국 유산과 문화 프로그램 운영에 관한 내용분석(2012~2026)"
 URL = BASE + "/projects/kcci-heritage/"
+# Two frames and a pause: the page at rest. From 960px a stepped chart's state also follows the scroll position,
+# and the browser reports a scroll to the page one frame after it happens.
+SETTLE = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))))"
 
 
 def value(key):
@@ -38,8 +41,69 @@ with Browser() as b:
         p = b.page(w, 900)
         p.goto(URL)
         p.wait_for_load_state("networkidle")
+        # a closed part of the record is one row across the section: its title starts on the section's left edge and
+        # one drawn mark (a plus, not lettered, hidden from assistive technology) stands on the right edge
+        rows = p.evaluate("""() => {
+          const sec = document.getElementById('record'), cs = getComputedStyle(sec), b = sec.getBoundingClientRect();
+          const boxL = b.left + parseFloat(cs.paddingLeft), boxR = b.right - parseFloat(cs.paddingRight);
+          return [...sec.querySelectorAll(':scope > details.rec')].map((d) => {
+            const s = d.querySelector(':scope > summary'), m = s.querySelectorAll('svg.rec-mark'), h = s.querySelector('h3');
+            const sr = s.getBoundingClientRect(), hr = h.getBoundingClientRect(), mr = m.length ? m[0].getBoundingClientRect() : null;
+            const v = m.length ? m[0].querySelector('.rec-mark-v') : null;
+            return {id: d.id, open: d.open, marks: m.length, hidden: m.length ? m[0].getAttribute('aria-hidden') : null, row: sr.height,
+                    left: hr.left - boxL, right: mr ? boxR - mr.right : 999, clear: mr ? mr.left - hr.right : -1,
+                    size: mr ? Math.min(mr.width, mr.height) : 0, plus: !!v && getComputedStyle(v).display !== 'none',
+                    lettered: getComputedStyle(s, '::before').content};
+          });
+        }""")
+        check(len(rows) >= 1 and all(not r["open"] for r in rows), f"{w}: the record's parts start closed ({[r['id'] for r in rows if r['open']]})")
+        bad = [r for r in rows if not (r["marks"] == 1 and r["hidden"] == "true" and r["plus"] and r["size"] >= 12 and r["lettered"] == "none")]
+        check(bad == [], f"{w}: each closed part carries one drawn plus, not a lettered one: {bad}")
+        bad = [(r["id"], round(r["left"], 1), round(r["right"], 1), round(r["clear"], 1)) for r in rows
+               if abs(r["left"]) > 1 or abs(r["right"]) > 1 or r["clear"] < 8]
+        check(bad == [], f"{w}: each row runs from the section's left edge to its right edge, title clear of the mark: {bad}")
+        check(all(r["row"] >= 55.5 for r in rows), f"{w}: each row is at least 56px high ({[round(r['row']) for r in rows]})")
         # the full record is a set of closed disclosures; open them so their text can be read
         p.evaluate("document.querySelectorAll('details.rec').forEach(d => d.open = true)")
+        minus = p.evaluate("""() => [...document.querySelectorAll('#record > details.rec[open] > summary')].map((s) => {
+          const v = s.querySelector('svg.rec-mark .rec-mark-v'), m = s.querySelector('svg.rec-mark');
+          return !!v && getComputedStyle(v).display === 'none' && m.getBoundingClientRect().width >= 12; })""")
+        check(len(minus) == len(rows) and all(minus), f"{w}: an open part shows a minus in the same place ({minus})")
+        # an open part from 1000px: heading left, text right (DESIGN row 73). Its running text stands in the 7fr column,
+        # a finding's title and a heading of the AI statement stand in the 5fr column beside their text, and the
+        # propositions table and the figures keep the page's width. Below 1000px a part reads as one column.
+        lay = p.evaluate("""() => {
+          const sec = document.getElementById('record'), cs = getComputedStyle(sec), b = sec.getBoundingClientRect();
+          const boxL = b.left + parseFloat(cs.paddingLeft), boxR = b.right - parseFloat(cs.paddingRight);
+          const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap-col'));
+          const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+          const at = (sel) => [...sec.querySelectorAll(sel)].filter(seen).map((e) => { const r = e.getBoundingClientRect();
+            return {id: (e.closest('details.rec') || {}).id, tag: e.localName + (e.className ? '.' + String(e.className).split(' ')[0] : ''),
+                    left: r.left - boxL, right: boxR - r.right, top: r.top, bottom: r.bottom}; });
+          const beside = (hs, ts) => [...sec.querySelectorAll(hs)].filter(seen).map((h) => { const t = h.nextElementSibling;
+            const a = h.getBoundingClientRect(), c = t && t.matches(ts) ? t.getBoundingClientRect() : null;
+            return {text: h.textContent.trim().slice(0, 30), left: a.left - boxL, right: a.right - boxL, top: a.top, bottom: a.bottom,
+                    tLeft: c ? c.left - boxL : -1, tTop: c ? c.top : -1, tBottom: c ? c.bottom : -1}; });
+          return {box: boxR - boxL, col2: (boxR - boxL - gap) * 5 / 12 + gap,
+                  text: at(':scope > details.rec > .prose > :is(p, ul, .langswitch, .sumpanel), .finding > .claims'),
+                  heads: beside('.finding-h, #ai-use .ai-h', '.claims, .ai-list'),
+                  wide: at('#propositions .tablewrap, #figures figure.fig')};
+        }""")
+        split = w >= 1000
+        want = lay["col2"] if split else 0
+        check(len(lay["text"]) >= 12 and len(lay["heads"]) >= 6 and len(lay["wide"]) >= 6,
+              f"{w}: the open record's text blocks, headings, table and figures are found ({len(lay['text'])}, {len(lay['heads'])}, {len(lay['wide'])})")
+        bad = [(t["id"], t["tag"], round(t["left"], 1)) for t in lay["text"] if abs(t["left"] - want) > 1.5 or t["right"] < -1]
+        check(bad == [], f"{w}: running text of an open part starts {'in the 7fr column' if split else 'on the left edge'} ({round(want, 1)}px) and stays inside the page: {bad}")
+        bad = [(h["text"], round(h["left"], 1), round(h["tLeft"], 1)) for h in lay["heads"]
+               if abs(h["left"]) > 1.5 or abs(h["tLeft"] - want) > 1.5
+               or (split and not (h["right"] <= lay["col2"] - 8 and h["top"] < h["tBottom"] and h["bottom"] > h["tTop"]))
+               or (not split and h["tTop"] < h["bottom"] - 1)]
+        check(bad == [], f"{w}: a finding's title and a heading of the AI statement stand {'beside' if split else 'above'} their text: {bad}")
+        bad = [(x["id"], x["tag"], round(x["left"], 1), round(x["right"], 1)) for x in lay["wide"] if abs(x["left"]) > 1.5 or x["right"] < -1
+               or (x["tag"].startswith("div") and abs(x["right"]) > 1.5)]
+        check(bad == [], f"{w}: the propositions table and the record's figures keep the page's width: {bad}")
+        check(p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), f"{w}: no sideways scroll with every part open")
 
         check(p.locator("h1").inner_text().strip() == "Heritage and Hallyu at the Korean Cultural Centre India, 2012–2026", f"{w}: h1 is the short display title")
         check(p.locator(".full-title").inner_text().strip().startswith("Korean Heritage and Cultural Programming: A Content Analysis"), f"{w}: full article title under the h1")
@@ -139,10 +203,21 @@ with Browser() as b:
         for sel, n in (("#years", 3), ("#hallyu", 3), ("#languages", 2)):
             btns = p.locator(f"{sel} .stepper button")
             check(btns.count() == n and p.locator(f"{sel} .stepper").is_visible(), f"{w}: {sel} has {n} step buttons")
+            # The buttons are brought into view and the page comes to rest before the first click. Without this the
+            # click was made in the same frame as the jump that brought the button into view: the click set the
+            # state, the jump then set it again from the scroll position, and the value read back depended on which
+            # was reported first. It passed by timing until 26 Dec 2026 and failed every time once controls took a
+            # scroll margin (DESIGN.md #117), on the tree with and without that margin 400ms later. A reader's
+            # click comes after the scroll has settled, so this one does too, and the state must then stay.
+            btns.nth(n - 1).scroll_into_view_if_needed()
+            p.evaluate(SETTLE)
             for k in range(n, 0, -1):
                 btns.nth(k - 1).click()
                 st = p.locator(f"{sel} .scrolly [data-state]").get_attribute("data-state")
                 check(st == str(k) and btns.nth(k - 1).get_attribute("aria-pressed") == "true", f"{w}: {sel} button {k} sets state {st}")
+                p.evaluate(SETTLE)
+                st = p.locator(f"{sel} .scrolly [data-state]").get_attribute("data-state")
+                check(st == str(k) and btns.nth(k - 1).get_attribute("aria-pressed") == "true", f"{w}: {sel} state {k} stays once the page is at rest ({st})")
         # photographs: alt text, a credit with licence and source, never shown larger than the file
         imgs = p.locator("main img")
         check(imgs.count() == 5, f"{w}: five photographs ({imgs.count()})")

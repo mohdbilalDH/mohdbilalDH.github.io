@@ -129,5 +129,171 @@ with Browser() as b:
         check(ph.locator(".leaflet-popup").count() == 0, f"at {w}px the close button closes the record")
         sw_, iw = ph.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
         check(sw_ <= iw, f"no horizontal overflow at {w}px after a record was opened ({sw_} <= {iw})")
+    # ---------- DESIGN row 108: room held on the explore page, touch areas, stacking, the finder ----------
+    EXPLORE = BASE + "/projects/hallyu-india-events/explore/"
+    PROJECT = BASE + "/projects/hallyu-india-events/"
+    BUILT = "document.querySelector('.hm-status') && /mapped/.test(document.querySelector('.hm-status').textContent)"
+
+    def fresh(w, hgt, url, hold=None, touch=False, init=None):
+        """A page in a context of its own (cold cache), optionally with one request held back or a touch screen."""
+        opts = dict(viewport={"width": w, "height": hgt})
+        if touch:
+            opts.update(has_touch=True, is_mobile=True, device_scale_factor=2)
+        ctx = b.browser.new_context(**opts)
+        pg = ctx.new_page()
+        if init:
+            pg.add_init_script(init)
+        if hold:
+            pg.route(hold, lambda r: r.abort())
+        pg.goto(url, wait_until="load")
+        if not hold:
+            pg.wait_for_function(BUILT, timeout=20000)
+        return ctx, pg
+
+    # 1. The explore page holds the instrument's room before its script runs, so the sheet under it does
+    #    not move. Lab measure, as in test_layout_shift.py: three fresh loads, the median, at most 0.1.
+    SHIFTS = """window.__shifts = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shifts.push(e.value); }).observe({ type: 'layout-shift', buffered: true });"""
+    for w, hgt in ((390, 844), (1440, 900)):
+        scores = []
+        for _ in range(3):
+            ctx = b.browser.new_context(viewport={"width": w, "height": hgt})
+            pg = ctx.new_page()
+            pg.add_init_script(SHIFTS)
+            pg.goto(EXPLORE, wait_until="load")
+            pg.wait_for_function(BUILT, timeout=20000)   # the years and the status line are written when the register arrives
+            pg.wait_for_timeout(700)
+            scores.append(round(sum(pg.evaluate("window.__shifts")), 4))
+            ctx.close()
+        check(sorted(scores)[1] <= 0.1, f"explore page @ {w}px: layout shift {sorted(scores)[1]} (three loads: {scores}) is at most 0.1")
+    #    The room held is never taller than the built instrument (no empty band is left under it), at every width looked at.
+    SIZES = """() => { const host = document.querySelector('[data-hallyu-map]'), q = (s) => host.querySelector(s).getBoundingClientRect().height;
+        return { host: host.getBoundingClientRect().height, floor: parseFloat(getComputedStyle(host).minHeight), stage: q('.hm-stage'), years: q('.hm-timeline') }; }"""
+    built = {}
+    for w, hgt in ((320, 568), (390, 844), (768, 1024), (1024, 768), (1440, 900), (1500, 900), (1920, 1080)):
+        ctx, pg = fresh(w, hgt, EXPLORE)
+        g = built[w] = pg.evaluate(SIZES)
+        ctx.close()
+        check(g["stage"] + 200 <= g["floor"] <= g["host"] + 0.5, f"explore page @ {w}px: the room held ({g['floor']:.0f}px) covers the stage and the years and is no taller than the built instrument ({g['host']:.0f}px, stage {g['stage']:.0f}px)")
+    #    Before the script runs the room is there and shows the outlines of the stage and of the years, at the stage's built height;
+    #    if the register cannot be loaded, the stage says so and no room is kept under it.
+    for w, hgt in ((390, 844), (1440, 900)):
+        ctx, pg = fresh(w, hgt, EXPLORE, hold="**/map.js")
+        pg.wait_for_timeout(300)
+        pre = pg.evaluate("""() => { const host = document.querySelector('[data-hallyu-map]'), a = getComputedStyle(host, '::before'), z = getComputedStyle(host, '::after');
+            return { built: host.classList.contains('hm'), host: host.getBoundingClientRect().height, floor: parseFloat(getComputedStyle(host).minHeight), stage: parseFloat(a.height), years: parseFloat(z.height), line: parseFloat(a.borderTopWidth) }; }""")
+        ctx.close()
+        g = built[w]
+        check(not pre["built"] and abs(pre["host"] - pre["floor"]) <= 0.5 and abs(pre["floor"] - g["floor"]) <= 0.5, f"explore page @ {w}px: with the script held back the host already holds its room ({pre['host']:.0f}px)")
+        check(abs(pre["stage"] - g["stage"]) <= 0.5 and pre["line"] == 1 and 100 <= pre["years"] <= g["years"], f"explore page @ {w}px: the held room outlines the stage at its built height ({pre['stage']:.0f}px) and the years ({pre['years']:.0f}px)")
+        ctx, pg = fresh(w, hgt, EXPLORE, hold="**/events.geojson")
+        pg.wait_for_function("document.querySelector('.hm-notice a')", timeout=20000)
+        lost = pg.evaluate("""() => { const host = document.querySelector('[data-hallyu-map]');
+            return { host: host.getBoundingClientRect().height, stage: host.querySelector('.hm-stage').getBoundingClientRect().height, outline: getComputedStyle(host.querySelector('.hm-timeline'), '::before').content }; }""")
+        ctx.close()
+        check(lost["host"] - lost["stage"] <= 40 and lost["outline"] == "none", f"explore page @ {w}px: when the register cannot be loaded no room is kept under the stage ({lost['host'] - lost['stage']:.0f}px)")
+
+    #    With scripting off the host holds its one paragraph, 320px at least as before: no room is held and nothing is outlined.
+    for w, hgt in ((390, 844), (1440, 900)):
+        ctx = b.browser.new_context(viewport={"width": w, "height": hgt}, java_script_enabled=False)
+        pg = ctx.new_page()
+        pg.goto(EXPLORE, wait_until="load")
+        off = pg.evaluate("""() => { const host = document.querySelector('[data-hallyu-map]');
+            return { host: host.getBoundingClientRect().height, floor: getComputedStyle(host).minHeight, a: getComputedStyle(host, '::before').content, z: getComputedStyle(host, '::after').content }; }""")
+        ctx.close()
+        check(off["floor"] == "320px" and off["host"] <= 320.5 and off["a"] == "none" and off["z"] == "none", f"explore page @ {w}px: with scripting off the host holds its paragraph and no more (floor {off['floor']}, {off['host']:.0f}px high, no outline)")
+
+    # 2. On a touch screen each pill keeps its 40px box and takes a 44px hit area; the hit areas of two wrapped rows do not meet.
+    TOUCH = """() => { const host = document.querySelector('[data-hallyu-map]');
+        // the toolbar is put clear of the sticky section nav, which lies over the map's top edge otherwise (check 3)
+        const nav = document.querySelector('.pnav');
+        host.scrollIntoView({ block: 'start', behavior: 'instant' }); window.scrollBy({ top: -((nav ? nav.getBoundingClientRect().height : 0) + 24), behavior: 'instant' });
+        const pills = [...host.querySelectorAll('.hm-pill:not([hidden])')], rects = pills.map((el) => el.getBoundingClientRect());
+        const on = (el, x, y) => { const t = document.elementFromPoint(x, y); return !!t && (t === el || el.contains(t)); };
+        const mid = (r) => r.left + r.width / 2;
+        const tops = [...new Set(rects.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
+        const gaps = tops.slice(1).map((t, i) => { const upper = rects.filter((r) => Math.round(r.top) === tops[i]); const bottom = Math.max(...upper.map((r) => r.bottom));
+            return { gap: Math.round((t - bottom) * 10) / 10, taken: pills.filter((el, k) => on(el, mid(rects[k]), (bottom + t) / 2)).length }; });
+        return { coarse: matchMedia('(pointer: coarse)').matches, rows: tops.length, gaps, over: document.documentElement.scrollWidth - innerWidth,
+            // the hit area is the pill's ::after; a point is read to about a pixel, so it is tried 1.5px outside the box (inside the area) and 3.5px outside (beyond it)
+            pills: pills.map((el, k) => ({ drawn: rects[k].height, area: parseFloat(getComputedStyle(el, '::after').height), above: on(el, mid(rects[k]), rects[k].top - 1.5), below: on(el, mid(rects[k]), rects[k].bottom + 1.5), beyond: on(el, mid(rects[k]), rects[k].top - 3.5) || on(el, mid(rects[k]), rects[k].bottom + 3.5) })) }; }"""
+    for name, url in (("project", PROJECT), ("explore", EXPLORE)):
+        for w, hgt in ((320, 568), (390, 844)):
+            ctx, pg = fresh(w, hgt, url, touch=True)
+            pg.wait_for_timeout(400)
+            t = pg.evaluate(TOUCH)
+            check(t["coarse"] and len(t["pills"]) >= 4 and all(abs(x["drawn"] - 40) <= 0.5 for x in t["pills"]), f"{name} page @ {w}px, touch: the {len(t['pills'])} pills are drawn 40px high in {t['rows']} rows")
+            check(all(abs(x["area"] - 44) <= 0.5 and x["above"] and x["below"] and not x["beyond"] for x in t["pills"]), f"{name} page @ {w}px, touch: each pill has a 44px hit area ({sorted({x['area'] for x in t['pills']})}px), hit above and below its box and no further")
+            check(t["rows"] >= 2 and all(x["gap"] >= 4.5 and x["taken"] == 0 for x in t["gaps"]), f"{name} page @ {w}px, touch: the hit areas of wrapped rows do not meet ({[x['gap'] for x in t['gaps']]}px between the boxes, 4px taken by the hit areas)")
+            pg.locator(".hm-pill[data-panel='find']").click()
+            size = pg.evaluate("getComputedStyle(document.querySelector('.hm-find input[type=search]')).fontSize")
+            check(size == "16px" and t["over"] <= 0, f"{name} page @ {w}px, touch: the find field is 16px, so iOS does not zoom the page on focus ({size})")
+            ctx.close()
+    mouse = q.evaluate("""() => { const el = document.querySelector('.hm-pill'); el.closest('.hm-toolbar').querySelector('[data-panel=find]').click();
+        return [getComputedStyle(el, '::after').content, getComputedStyle(document.querySelector('.hm-find input[type=search]')).fontSize]; }""")
+    check(mouse == ["none", "14px"], f"with a mouse the pills are their drawn box and the find field keeps 14px ({mouse})")
+    q.keyboard.press("Escape")
+
+    # 3. The instrument's layers stay under the page's sticky section nav, and its own panel, popup and zoom buttons stay over its map.
+    STACK = """async () => { const host = document.querySelector('[data-hallyu-map]'), nav = document.querySelector('.pnav'), stage = host.querySelector('.hm-stage');
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        const who = (x, y) => { const el = document.elementFromPoint(x, y); return !el ? 'nothing' : el.closest('.pnav') ? 'nav' : el.closest('.hm-panel') ? 'panel' : el.closest('.hm-toolbar') ? 'toolbar' : el.closest('.leaflet-popup') ? 'popup' : el.closest('.leaflet-control') ? 'control' : el.closest('.hm-stage') ? 'map' : 'page'; };
+        const abs = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + scrollY, cy: r.top + scrollY + r.height / 2, h: r.height }; };
+        const spread = (a, z, n) => Array.from({ length: n }, (_, i) => a + (z - a) * (i + 0.5) / n);
+        // the page is put so that the given height on the page lies on the nav's middle line; what is on top along that line
+        const under = async (y, xs) => { scrollTo({ top: 0, behavior: 'instant' }); const h = nav.getBoundingClientRect().height;
+            scrollTo({ top: Math.round(y - h / 2), behavior: 'instant' }); await sleep(250);
+            const r = nav.getBoundingClientRect(); return xs.filter((x) => x > r.left + 1 && x < r.right - 1).map((x) => who(x, r.top + r.height / 2)); };
+        const out = { sticky: getComputedStyle(nav).position };
+        const pills = [...host.querySelectorAll('.hm-pill:not([hidden])')].map(abs);
+        out.toolbar = await under(pills[0].cy, pills.map((p) => (p.left + p.right) / 2));
+        const zoom = abs(host.querySelector('.leaflet-control-zoom')); out.zoom = await under(zoom.cy, [(zoom.left + zoom.right) / 2]);
+        const s = abs(stage); out.map = await under(s.cy, spread(s.left + 4, s.right - 4, 12));
+        scrollTo({ top: Math.round(s.top - 140), behavior: 'instant' }); await sleep(150);
+        host.querySelector('.hm-pill[data-panel="filters"]').click(); await sleep(300);
+        const panel = host.querySelector('.hm-panel:not([hidden])'), p = abs(panel);
+        out.panel = await under(p.top + Math.min(60, p.h / 2), spread(p.left + 6, p.right - 6, 8));
+        scrollTo({ top: Math.round(s.top - 140), behavior: 'instant' }); await sleep(250);
+        const pr = panel.getBoundingClientRect(); out.panelOverMap = who(pr.left + pr.width / 2, pr.top + Math.min(60, pr.height / 2));
+        host.querySelector('.hm-pill[data-panel="filters"]').click(); await sleep(300);
+        const zr = host.querySelector('.leaflet-control-zoom-in').getBoundingClientRect(); out.zoomOverMap = who(zr.left + zr.width / 2, zr.top + zr.height / 2);
+        return out; }"""
+    for w, hgt in ((390, 844), (1440, 900)):
+        ctx, pg = fresh(w, hgt, PROJECT)
+        pg.wait_for_timeout(500)
+        st = pg.evaluate(STACK)
+        on_top = {k: (st[k].count("nav"), len(st[k])) for k in ("toolbar", "zoom", "map", "panel")}
+        check(st["sticky"] == "sticky" and all(n == of and of > 0 for n, of in on_top.values()), f"project page @ {w}px: scrolled under the sticky section nav, the nav is on top of the toolbar row, the zoom buttons, the map and an open panel (points with the nav on top: {on_top})")
+        check(st["panelOverMap"] == "panel" and st["zoomOverMap"] == "control", f"project page @ {w}px: the open panel and the zoom buttons are still on top of the map ({st['panelOverMap']}, {st['zoomOverMap']})")
+        pg.evaluate("document.querySelector('.hm-stage').scrollIntoView({ block: 'start', behavior: 'instant' }); document.querySelector('[data-hallyu-map]').hallyuMap.select('HI-2019-0066')")
+        pg.wait_for_function("document.querySelector('.leaflet-popup .hm-rec')", timeout=20000)
+        pg.wait_for_timeout(1200)
+        pop = pg.evaluate("""() => { const r = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!el && !!el.closest('.leaflet-popup'); }""")
+        check(pop, f"project page @ {w}px: an open record is still on top of the map")
+        ctx.close()
+
+    # 4. The finder reads a query as a keyboard types it: a hyphen for the titles' dashes, straight quotes for curly ones,
+    #    letters without their marks. A sample of the register's own titles, each one also still found as written.
+    FIND = """async () => { const host = document.querySelector('[data-hallyu-map]');
+        host.querySelector('.hm-pill[data-panel="find"]').click(); await new Promise((r) => setTimeout(r, 300));
+        const input = host.querySelector('.hm-find input[type="search"]'), ul = host.querySelector('.hm-find ul');
+        const finds = (query, title) => { input.value = query; input.dispatchEvent(new Event('input', { bubbles: true })); return [...ul.querySelectorAll('.hm-opt')].some((o) => o.textContent.includes(title)); };
+        const g = await fetch('/data/hallyu-india-events/events.geojson').then((r) => r.json());
+        const titles = g.features.map((f) => f.properties.title_en);
+        const kinds = { dash: (s) => s.replace(/[\\u2010-\\u2015\\u2212]/g, '-'), quote: (s) => s.replace(/[\\u2018\\u2019]/g, "'").replace(/[\\u201C\\u201D]/g, '"'), mark: (s) => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').normalize('NFC') };
+        const out = {};
+        for (const [kind, plain] of Object.entries(kinds)) {
+            const pool = titles.filter((t) => plain(t) !== t && finds(t, t));          // set with the character, and within the default filters
+            const step = Math.max(1, Math.floor(pool.length / 12)), sample = pool.filter((_, i) => i % step === 0).slice(0, 12);
+            out[kind] = { pool: pool.length, sample: sample.length, typed: sample.filter((t) => finds(plain(t), t)).length, upper: sample.filter((t) => finds(plain(t).toUpperCase(), t)).length, written: sample.filter((t) => finds(t, t)).length };
+        }
+        out.none = finds('zz-none-zz', '') ? 'rows' : ul.textContent.trim();
+        return out; }"""
+    fd = q.evaluate(FIND)
+    for kind, label in (("dash", "a hyphen typed for the title's dash"), ("quote", "straight quotes typed for curly ones"), ("mark", "letters typed without their marks")):
+        r = fd[kind]
+        # the register's titles are full of dashes, so that sample may not be empty; the other two kinds are rarer
+        check(r["sample"] >= (1 if kind == "dash" else 0) and r["typed"] == r["sample"] == r["upper"], f"the finder: {label} finds the record ({r['typed']} of {r['sample']} sampled titles; {r['pool']} such titles within the default filters)")
+        check(r["written"] == r["sample"], f"the finder: the same {r['sample']} titles are still found as written")
+    check(fd["none"] == "Nothing matches within the current filters.", "the finder: a query that matches nothing still says so")
     check(b.errors == [], f"no console errors: {b.errors}")
     check(b.bad_requests() == [], f"no failed resource loads: {b.bad_requests()[:5]}")

@@ -29,7 +29,7 @@ const noteOf = (s: CvSection): string | null => {
   return `${entriesOf(s).length}건 · ${from === to ? from : `${from}–${to}`}`;
 };
 ---
-<Base title="이력서" current="cv"
+<Base title="이력서" current="cv" lang="ko" alternates={{ en: '/cv/', ko: '/cv/ko/' }}
   description="모드 빌랄(Mohd Bilal) 이력서: 한국학중앙연구원 한국학대학원. 학력, 논문, 디지털인문학 프로젝트, 학술대회 발표, 학술 경력.">
   <div class="wrap" lang="ko">
     <div class="page-head page-head--plain cv-head">

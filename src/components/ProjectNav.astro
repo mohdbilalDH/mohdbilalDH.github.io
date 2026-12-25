@@ -29,7 +29,28 @@ const { sections } = Astro.props;
       -webkit-mask-image: linear-gradient(to right, var(--navy) calc(100% - var(--s-5)), transparent);
       mask-image: linear-gradient(to right, var(--navy) calc(100% - var(--s-5)), transparent); }
   }
+  /* Under a finger a link takes a press area at least 44px wide (it is 44px high or more already): a short
+     word such as "Map" or "Limits" is narrower than that. The area overhangs the word by half of what is
+     missing on each side, inside the 22px or 28px between two links. The link's own box does not change,
+     so the word and the rule under it stay where they are. The sum asks for 45px, not 44px: the browser
+     rounds each side to a 64th of a pixel, and 44px came out as 43.98px under "Map". */
+  @media (pointer: coarse) {
+    .pnav a { position: relative; }
+    .pnav a::after { content: ''; position: absolute; inset: 0 min(0px, (100% - 45px) / 2); }
+  }
   @media print { .pnav { display: none; } }
+</style>
+<style is:global>
+  /* The bar's height, as its own rules above make it: the link's padding, one line of its type and the 2px
+     rule, then the list item's margin (base.css) and the hairline. Change one of those and change it here;
+     tests/e2e/test_sticky.py measures the bar against it. */
+  :root { --pnav-h: calc(14px + 1.4 * 13px + 12px + 2px + 0.35rem + 1px); }
+  @media (max-width: 640px) { :root { --pnav-h: calc(12px + 1.4 * 12.5px + 12.5px + 2px + 0.35rem + 1px); } }
+  /* WCAG 2.2 SC 2.4.11: a control that takes focus while the bar is stuck, with Shift+Tab most of all, is
+     scrolled out from under it, by the bar's height and --s-1 for the 4px focus ring. The bar's own links are
+     left out: they sit in the bar and would move the page each time one took focus. The selector weighs
+     nothing, so [id] (base.css) still decides where an in-page link lands. */
+  :where(html:has(.pnav) main) :where(a, button, input, select, textarea, summary, [tabindex]):where(:not(.pnav *)) { scroll-margin-top: calc(var(--pnav-h) + var(--s-1)); }
 </style>
 <script>
   // Mark the section currently in view. Falls back to doing nothing without IntersectionObserver;

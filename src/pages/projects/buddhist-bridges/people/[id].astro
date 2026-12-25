@@ -4,6 +4,7 @@
 import Project from '../../../../layouts/Project.astro';
 import Apparatus from '../../../../components/Apparatus.astro';
 import CiteBlock from '../../../../components/CiteBlock.astro';
+import BackLink from '../../../../components/BackLink.astro';
 import { carried, life, TYPO, DIRECTION, bandLabel, bandSpan, personHref, CONFIDENCE_LEGEND } from '../../../../data/bb';
 import { buildDate } from '../../../../data/build';
 import { projects } from '../../../../data/projects';
@@ -32,14 +33,16 @@ const jsonld = {
 ---
 <Project title={`${p.name} · Buddhist Bridges`}
   description={`${p.name}${alt ? ` (${alt})` : ''}, ${life(p)}: the full cited record from the frozen Buddhist Bridges dataset v3.0.`}
-  jsonld={jsonld}>
+  jsonld={jsonld}
+  trail={[[bb.shortTitle, bb.href], [bb.explore!.label, bb.explore!.href]]}>
   <div class="wrap">
     <div class="page-head person-head">
-      <p class="mono back">
-        <a href="/projects/buddhist-bridges/explore/">← The register</a>
-      </p>
+      <BackLink slug={bb.slug} href={bb.explore!.href} label="The register" />
       <p class="mono ident">{p.id} · {p.band} · {bandLabel(p.band)}, {bandSpan(p.band)} · frozen v3.0</p>
-      <h1>{p.name}{p.hangul && <span class="hangul" lang="ko">{p.hangul}</span>}{p.hanja && <span class="hanja">{p.hanja}</span>}</h1>
+      {/* The name in three scripts, each character as the record holds it. Between two forms the text
+          carries a comma that is not drawn and a space that is, so a screen reader, a search snippet and
+          copied text get three words, and a form that moves to a new line starts at the left edge. */}
+      <h1>{p.name}{p.hangul && <Fragment><span class="visually-hidden">,</span>{' '}<span class="hangul" lang="ko">{p.hangul}</span></Fragment>}{p.hanja && <Fragment><span class="visually-hidden">,</span>{' '}<span class="hanja" lang="ko">{p.hanja}</span></Fragment>}</h1>
       <p class="lede prose">{p.significance || p.role}</p>
       <p class="grades">
         <span class={`badge ${p.confidence.toLowerCase()}`}>{p.confidence}</span>
@@ -112,10 +115,14 @@ const jsonld = {
   </div>
 </Project>
 <style>
-  .back { margin: 0 0 16px; }
   .ident { color: var(--muted); margin: 0 0 10px; font-size: 12px; letter-spacing: 0.04em; }
-  .person-head h1 { line-height: 1.25; }
-  .hangul, .hanja { font-weight: 400; color: var(--muted); font-size: 0.6em; margin-left: 0.4em; }
+  /* The romanised name is not broken inside a word. Under 360px the heading is sized from the screen
+     (12.5vw: 40px at 320) so the longest word in the register fits its line; from 360px it is the
+     page-title token as before. Breaking a word is the last resort, for a longer name than any held. */
+  .person-head h1 { line-height: 1.25; font-size: min(var(--t-page), 12.5vw); overflow-wrap: break-word; }
+  /* Each form is one piece: it stays on the name's line while it fits and otherwise moves down whole,
+     and a Korean word is not cut between two syllables. The gap is the heading's own word space. */
+  .hangul, .hanja { display: inline-block; font-weight: 400; color: var(--muted); font-size: 0.6em; word-break: keep-all; overflow-wrap: anywhere; }
   .grades { margin: 16px 0 0; }
   .record { max-width: var(--w-measure); }
   /* The record, the note on its grades, its sources and its neighbours are four blocks, each opening on a hairline.

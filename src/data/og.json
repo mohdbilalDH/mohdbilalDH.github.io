@@ -1,0 +1,111 @@
+{
+  "default": {
+    "image": "/og.png",
+    "width": 1200,
+    "height": 630,
+    "alt": "Mohd Bilal. Korean Studies and Digital Humanities. The Academy of Korean Studies.",
+    "lines": [
+      "Mohd Bilal",
+      "Korean Studies and Digital Humanities",
+      "mohdbilaldh.github.io",
+      "The Academy of Korean Studies"
+    ],
+    "bytes": 37329,
+    "sha256": "7ec11df66167cccfb6752f21caa9bdcffea452e30d35db692d2ec8379f6a8487"
+  },
+  "janghan": {
+    "image": "/og/janghan.png",
+    "href": "/janghan/",
+    "width": 1200,
+    "height": 630,
+    "alt": "長恨 1927: Reconstructing a Kisaeng Public. Digital edition, 1927. Mohd Bilal, The Academy of Korean Studies.",
+    "lines": [
+      "長恨 1927: Reconstructing a Kisaeng Public",
+      "Digital edition",
+      "1927",
+      "Mohd Bilal",
+      "Korean Studies",
+      "Digital Humanities",
+      "mohdbilaldh.github.io",
+      "The Academy of Korean Studies"
+    ],
+    "bytes": 57001,
+    "sha256": "231e95672cbb117ab55d58152a91cc80455861e16a81922ed3a68ef3a3039715"
+  },
+  "buddhist-bridges": {
+    "image": "/og/buddhist-bridges.png",
+    "href": "/projects/buddhist-bridges/",
+    "width": 1200,
+    "height": 630,
+    "alt": "Buddhist Bridges: five bridges, one silence. Prosopography, 300–2026. Mohd Bilal, The Academy of Korean Studies.",
+    "lines": [
+      "Buddhist Bridges: five bridges, one silence",
+      "Prosopography",
+      "300–2026",
+      "Mohd Bilal",
+      "Korean Studies",
+      "Digital Humanities",
+      "mohdbilaldh.github.io",
+      "The Academy of Korean Studies"
+    ],
+    "bytes": 57750,
+    "sha256": "9e0580461ef907c7b227831aa4ec4a7362da2243089426d2ab7076179b56676d"
+  },
+  "hallyu-indian-press": {
+    "image": "/og/hallyu-indian-press.png",
+    "href": "/projects/hallyu-indian-press/",
+    "width": 1200,
+    "height": 630,
+    "alt": "Looking for Hallyu in the Indian Press. Corpus in development, 2000–2026. Mohd Bilal, The Academy of Korean Studies.",
+    "lines": [
+      "Looking for Hallyu in the Indian Press",
+      "Corpus in development",
+      "2000–2026",
+      "Mohd Bilal",
+      "Korean Studies",
+      "Digital Humanities",
+      "mohdbilaldh.github.io",
+      "The Academy of Korean Studies"
+    ],
+    "bytes": 51935,
+    "sha256": "dec4a834da462f61da2b555d4a13dfc60c8bd06dc3627a61eb86fd901f11989d"
+  },
+  "hallyu-india-events": {
+    "image": "/og/hallyu-india-events.png",
+    "href": "/projects/hallyu-india-events/",
+    "width": 1200,
+    "height": 630,
+    "alt": "Hallyu Events in India, 2012–2025. Event register, 2012–2025. Mohd Bilal, The Academy of Korean Studies.",
+    "lines": [
+      "Hallyu Events in India, 2012–2025",
+      "Event register",
+      "2012–2025",
+      "Mohd Bilal",
+      "Korean Studies",
+      "Digital Humanities",
+      "mohdbilaldh.github.io",
+      "The Academy of Korean Studies"
+    ],
+    "bytes": 47153,
+    "sha256": "66f1f897410ec8f8e4106390ac8e8e94195568ee06610c6dc7a9f0f7ed141c84"
+  },
+  "kcci-heritage": {
+    "image": "/og/kcci-heritage.png",
+    "href": "/projects/kcci-heritage/",
+    "width": 1200,
+    "height": 630,
+    "alt": "Korean Heritage and Cultural Programming: A Content Analysis of the Korean Cultural Centre India, 2012–2026. Research article, 2012–2026. Mohd Bilal, The Academy of Korean Studies.",
+    "lines": [
+      "Korean Heritage and Cultural Programming: A Content Analysis of the Korean Cultural Centre India, 2012–2026",
+      "Research article",
+      "2012–2026",
+      "Mohd Bilal",
+      "Korean Studies",
+      "Digital Humanities",
+      "mohdbilaldh.github.io",
+      "The Academy of Korean Studies"
+    ],
+    "bytes": 72789,
+    "sha256": "2aab9b432d4eacc4e911cc6f4d354913c832f65d37ef3ecb5f9f79d71a075ad0"
+  }
+}

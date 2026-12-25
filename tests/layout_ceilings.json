@@ -1,0 +1,2706 @@
+{
+ "about": "Ceilings for tests/e2e/test_layout_ceilings.py: the empty bands over 96px and the narrow runs of each route and width on the tree named below. A cell that is not listed has none. Generated, never typed: LAYOUT_CEILINGS=write tests/run.sh test_layout_ceilings.py",
+ "generated": "2026-12-25",
+ "tree": "01f7e5c plus the uncommitted changes of 25 Dec 2026, 21:07 KST (private build)",
+ "widths": [
+  320,
+  390,
+  768,
+  1024,
+  1440,
+  1500,
+  1920
+ ],
+ "totals": {
+  "six widths": "40 routes x 6 widths (without 1500, the set of the redesign record): 83 cells with an empty band over 96px, 27324 band px, 7 cells with a narrow run (9 runs), 0 cells with overflow",
+  "all widths": "106 cells with an empty band over 96px, 36595 band px, 10 cells with a narrow run (13 runs), 0 cells with overflow"
+ },
+ "cells": {
+  "/404.html": {
+   "768": {
+    "bands": [
+     {
+      "h": 131,
+      "from": 316,
+      "to": 447,
+      "above": "<p.lede> \"Try the home page, projects, or publ\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   },
+   "1024": {
+    "bands": [
+     {
+      "h": 204,
+      "from": 328,
+      "to": 533,
+      "above": "<p.lede> \"Try the home page, projects, or publ\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 234,
+      "from": 328,
+      "to": 563,
+      "above": "<p.lede> \"Try the home page, projects, or publ\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 234,
+      "from": 328,
+      "to": 563,
+      "above": "<p.lede> \"Try the home page, projects, or publ\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 234,
+      "from": 328,
+      "to": 563,
+      "above": "<p.lede> \"Try the home page, projects, or publ\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/contact/": {
+   "1024": {
+    "bands": [
+     {
+      "h": 113,
+      "from": 474,
+      "to": 587,
+      "above": "<p.muted> \"For questions about a specific proje\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 132,
+      "from": 474,
+      "to": 607,
+      "above": "<p.muted> \"For questions about a specific proje\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 132,
+      "from": 474,
+      "to": 607,
+      "above": "<p.muted> \"For questions about a specific proje\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 132,
+      "from": 474,
+      "to": 607,
+      "above": "<p.muted> \"For questions about a specific proje\"",
+      "below": "the foot of main"
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/": {
+   "320": {
+    "bands": [
+     {
+      "h": 105,
+      "from": 1073,
+      "to": 1178,
+      "above": "<figcaption.caption> \"長恨 (Changhan), 신년창간호, 10 January 192\"",
+      "below": "<h2.section-heading> \"What's New\""
+     },
+     {
+      "h": 105,
+      "from": 1963,
+      "to": 2068,
+      "above": "<span.tile-meta> \"43 documented mediators, 187 graded \"",
+      "below": "<h2.section-heading> \"Explore my Projects\""
+     }
+    ],
+    "narrow": []
+   },
+   "390": {
+    "bands": [
+     {
+      "h": 105,
+      "from": 979,
+      "to": 1084,
+      "above": "<figcaption.caption> \"長恨 (Changhan), 신년창간호, 10 January 192\"",
+      "below": "<h2.section-heading> \"What's New\""
+     },
+     {
+      "h": 105,
+      "from": 1776,
+      "to": 1881,
+      "above": "<span.tile-meta> \"43 documented mediators, 187 graded \"",
+      "below": "<h2.section-heading> \"Explore my Projects\""
+     }
+    ],
+    "narrow": []
+   },
+   "768": {
+    "bands": [
+     {
+      "h": 121,
+      "from": 726,
+      "to": 847,
+      "above": "<img>",
+      "below": "<h2.section-heading> \"What's New\""
+     },
+     {
+      "h": 121,
+      "from": 1280,
+      "to": 1401,
+      "above": "<span.tile-meta> \"43 documented mediators, 187 graded \"",
+      "below": "<h2.section-heading> \"Explore my Projects\""
+     }
+    ],
+    "narrow": []
+   },
+   "1024": {
+    "bands": [
+     {
+      "h": 121,
+      "from": 648,
+      "to": 769,
+      "above": "<figcaption.caption> \"長恨 (Changhan), 신년창간호, 10 January 192\"",
+      "below": "<h2.section-heading> \"What's New\""
+     },
+     {
+      "h": 121,
+      "from": 1052,
+      "to": 1173,
+      "above": "<span.tile-meta> \"2026 Global K-culture Conference, Co\"",
+      "below": "<h2.section-heading> \"Explore my Projects\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 121,
+      "from": 648,
+      "to": 769,
+      "above": "<figcaption.caption> \"長恨 (Changhan), 신년창간호, 10 January 192\"",
+      "below": "<h2.section-heading> \"What's New\""
+     },
+     {
+      "h": 121,
+      "from": 1028,
+      "to": 1149,
+      "above": "<span.tile-meta> \"2026 Global K-culture Conference, Co\"",
+      "below": "<h2.section-heading> \"Explore my Projects\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 121,
+      "from": 648,
+      "to": 769,
+      "above": "<figcaption.caption> \"長恨 (Changhan), 신년창간호, 10 January 192\"",
+      "below": "<h2.section-heading> \"What's New\""
+     },
+     {
+      "h": 121,
+      "from": 1028,
+      "to": 1149,
+      "above": "<span.tile-meta> \"2026 Global K-culture Conference, Co\"",
+      "below": "<h2.section-heading> \"Explore my Projects\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 121,
+      "from": 648,
+      "to": 769,
+      "above": "<figcaption.caption> \"長恨 (Changhan), 신년창간호, 10 January 192\"",
+      "below": "<h2.section-heading> \"What's New\""
+     },
+     {
+      "h": 121,
+      "from": 1028,
+      "to": 1149,
+      "above": "<span.tile-meta> \"2026 Global K-culture Conference, Co\"",
+      "below": "<h2.section-heading> \"Explore my Projects\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/essays/": {
+   "1024": {
+    "bands": [
+     {
+      "h": 106,
+      "from": 345,
+      "to": 452,
+      "above": "<h1.jh-title> \"Arguments from the evidence\"",
+      "below": "<span.jh-row__t> \"Who made 長恨?Every source for the edi\""
+     },
+     {
+      "h": 105,
+      "from": 739,
+      "to": 844,
+      "above": "<span.jh-row__t> \"An organ of four guilds?The press ca\"",
+      "below": "<h2#claims-h> \"What the scholarship holds, and on w\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 143,
+      "from": 391,
+      "to": 534,
+      "above": "<h1.jh-title> \"Arguments from the evidence\"",
+      "below": "<span.jh-row__t> \"Who made 長恨?Every source for the edi\""
+     },
+     {
+      "h": 142,
+      "from": 756,
+      "to": 898,
+      "above": "<span.jh-row__t> \"An organ of four guilds?The press ca\"",
+      "below": "<h2#claims-h> \"What the scholarship holds, and on w\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 144,
+      "from": 392,
+      "to": 536,
+      "above": "<h1.jh-title> \"Arguments from the evidence\"",
+      "below": "<span.jh-row__t> \"Who made 長恨?Every source for the edi\""
+     },
+     {
+      "h": 143,
+      "from": 758,
+      "to": 901,
+      "above": "<span.jh-row__t> \"An organ of four guilds?The press ca\"",
+      "below": "<h2#claims-h> \"What the scholarship holds, and on w\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 144,
+      "from": 392,
+      "to": 536,
+      "above": "<h1.jh-title> \"Arguments from the evidence\"",
+      "below": "<span.jh-row__t> \"Who made 長恨?Every source for the edi\""
+     },
+     {
+      "h": 143,
+      "from": 758,
+      "to": 901,
+      "above": "<span.jh-row__t> \"An organ of four guilds?The press ca\"",
+      "below": "<h2#claims-h> \"What the scholarship holds, and on w\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/essays/organ-of-four-guilds/": {
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 402,
+      "to": 529,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"On 15 January 1927 the new-books col\""
+     },
+     {
+      "h": 127,
+      "from": 3771,
+      "to": 3898,
+      "above": "<p> \"The limits are real. Money can arriv\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 99,
+      "from": 4409,
+      "to": 4508,
+      "above": "<li> \"서지영 (2006), p. 351 and n. 7, for the\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 403,
+      "to": 531,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"On 15 January 1927 the new-books col\""
+     },
+     {
+      "h": 128,
+      "from": 3773,
+      "to": 3901,
+      "above": "<p> \"The limits are real. Money can arriv\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 100,
+      "from": 4412,
+      "to": 4512,
+      "above": "<li> \"서지영 (2006), p. 351 and n. 7, for the\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 403,
+      "to": 531,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"On 15 January 1927 the new-books col\""
+     },
+     {
+      "h": 128,
+      "from": 3773,
+      "to": 3901,
+      "above": "<p> \"The limits are real. Money can arriv\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 100,
+      "from": 4412,
+      "to": 4512,
+      "above": "<li> \"서지영 (2006), p. 351 and n. 7, for the\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/essays/who-made-it/": {
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 368,
+      "to": 495,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"The usual account of 長恨 has two peop\""
+     },
+     {
+      "h": 127,
+      "from": 3282,
+      "to": 3409,
+      "above": "<p> \"The limit runs the other way too. Si\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 99,
+      "from": 3667,
+      "to": 3766,
+      "above": "<li> \"Person records: Kim Pop'ae, Ch'oe Ha\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 369,
+      "to": 497,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"The usual account of 長恨 has two peop\""
+     },
+     {
+      "h": 128,
+      "from": 3284,
+      "to": 3412,
+      "above": "<p> \"The limit runs the other way too. Si\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 100,
+      "from": 3670,
+      "to": 3770,
+      "above": "<li> \"Person records: Kim Pop'ae, Ch'oe Ha\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 369,
+      "to": 497,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"The usual account of 長恨 has two peop\""
+     },
+     {
+      "h": 128,
+      "from": 3284,
+      "to": 3412,
+      "above": "<p> \"The limit runs the other way too. Si\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 100,
+      "from": 3670,
+      "to": 3770,
+      "above": "<li> \"Person records: Kim Pop'ae, Ch'oe Ha\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/essays/whose-words/": {
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 368,
+      "to": 495,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"In March 1927 別乾坤 ran a satire in th\""
+     },
+     {
+      "h": 127,
+      "from": 2286,
+      "to": 2413,
+      "above": "<p> \"What the edition cannot do is show w\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 99,
+      "from": 2606,
+      "to": 2705,
+      "above": "<li> \"서지영 (2006), p. 368; Ruth Barraclough\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 369,
+      "to": 497,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"In March 1927 別乾坤 ran a satire in th\""
+     },
+     {
+      "h": 128,
+      "from": 2288,
+      "to": 2416,
+      "above": "<p> \"What the edition cannot do is show w\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 100,
+      "from": 2609,
+      "to": 2709,
+      "above": "<li> \"서지영 (2006), p. 368; Ruth Barraclough\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 369,
+      "to": 497,
+      "above": "<p.jh-note> \"Mohd Bilal · December 2026 · How the\"",
+      "below": "<p> \"In March 1927 別乾坤 ran a satire in th\""
+     },
+     {
+      "h": 128,
+      "from": 2288,
+      "to": 2416,
+      "above": "<p> \"What the edition cannot do is show w\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 100,
+      "from": 2609,
+      "to": 2709,
+      "above": "<li> \"서지영 (2006), p. 368; Ruth Barraclough\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/": {
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 955,
+      "to": 1082,
+      "above": "<figcaption.jh-note> \"Issue 1, January 1927. Photograph: N\"",
+      "below": "<h2.jh-kicker> \"In its own words\""
+     },
+     {
+      "h": 113,
+      "from": 1453,
+      "to": 1566,
+      "above": "<footer> \"Printed under the name 金月仙, “On the \"",
+      "below": "<p> \"“It is more fitting to call this our\""
+     },
+     {
+      "h": 127,
+      "from": 1755,
+      "to": 1881,
+      "above": "<p.jh-note> \"Working translations by the editor f\"",
+      "below": "<h2#year-h> \"Eleven months, two issues\""
+     },
+     {
+      "h": 127,
+      "from": 3018,
+      "to": 3144,
+      "above": "<span> \"Satire in the voice of Non'gae: kisa\"",
+      "below": "<h2> \"What is known, and what is not\""
+     },
+     {
+      "h": 127,
+      "from": 3541,
+      "to": 3667,
+      "above": "<p> \"Two issues are a small body of evide\"",
+      "below": "<h2> \"The edition\""
+     },
+     {
+      "h": 108,
+      "from": 4204,
+      "to": 4312,
+      "above": "<span.jh-row__t> \"Method and dataSources, marks of dou\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 955,
+      "to": 1083,
+      "above": "<figcaption.jh-note> \"Issue 1, January 1927. Photograph: N\"",
+      "below": "<h2.jh-kicker> \"In its own words\""
+     },
+     {
+      "h": 113,
+      "from": 1458,
+      "to": 1571,
+      "above": "<footer> \"Printed under the name 金月仙, “On the \"",
+      "below": "<p> \"“It is more fitting to call this our\""
+     },
+     {
+      "h": 128,
+      "from": 1760,
+      "to": 1888,
+      "above": "<p.jh-note> \"Working translations by the editor f\"",
+      "below": "<h2#year-h> \"Eleven months, two issues\""
+     },
+     {
+      "h": 128,
+      "from": 3024,
+      "to": 3152,
+      "above": "<span> \"Satire in the voice of Non'gae: kisa\"",
+      "below": "<h2> \"What is known, and what is not\""
+     },
+     {
+      "h": 128,
+      "from": 3549,
+      "to": 3677,
+      "above": "<p> \"Two issues are a small body of evide\"",
+      "below": "<h2> \"The edition\""
+     },
+     {
+      "h": 109,
+      "from": 4213,
+      "to": 4322,
+      "above": "<span.jh-row__t> \"Method and dataSources, marks of dou\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 955,
+      "to": 1083,
+      "above": "<figcaption.jh-note> \"Issue 1, January 1927. Photograph: N\"",
+      "below": "<h2.jh-kicker> \"In its own words\""
+     },
+     {
+      "h": 113,
+      "from": 1458,
+      "to": 1571,
+      "above": "<footer> \"Printed under the name 金月仙, “On the \"",
+      "below": "<p> \"“It is more fitting to call this our\""
+     },
+     {
+      "h": 128,
+      "from": 1760,
+      "to": 1888,
+      "above": "<p.jh-note> \"Working translations by the editor f\"",
+      "below": "<h2#year-h> \"Eleven months, two issues\""
+     },
+     {
+      "h": 128,
+      "from": 3024,
+      "to": 3152,
+      "above": "<span> \"Satire in the voice of Non'gae: kisa\"",
+      "below": "<h2> \"What is known, and what is not\""
+     },
+     {
+      "h": 128,
+      "from": 3549,
+      "to": 3677,
+      "above": "<p> \"Two issues are a small body of evide\"",
+      "below": "<h2> \"The edition\""
+     },
+     {
+      "h": 109,
+      "from": 4213,
+      "to": 4322,
+      "above": "<span.jh-row__t> \"Method and dataSources, marks of dou\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/material/": {
+   "1024": {
+    "bands": [
+     {
+      "h": 105,
+      "from": 3149,
+      "to": 3254,
+      "above": "<small> \"caption\"",
+      "below": "<h2> \"What the reprint left out\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 391,
+      "to": 518,
+      "above": "<h1.jh-title> \"The magazine as an object\"",
+      "below": "<img>"
+     },
+     {
+      "h": 127,
+      "from": 1621,
+      "to": 1748,
+      "above": "<p.jh-note> \"Photographs: National Museum of Kore\"",
+      "below": "<h2> \"Between the first cover and the seco\""
+     },
+     {
+      "h": 127,
+      "from": 2116,
+      "to": 2243,
+      "above": "<img>",
+      "below": "<h2> \"A face beside the name\""
+     },
+     {
+      "h": 142,
+      "from": 3396,
+      "to": 3538,
+      "above": "<small> \"caption\"",
+      "below": "<h2> \"What the reprint left out\""
+     },
+     {
+      "h": 108,
+      "from": 4715,
+      "to": 4824,
+      "above": "<small> \"Advertisement\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 392,
+      "to": 520,
+      "above": "<h1.jh-title> \"The magazine as an object\"",
+      "below": "<img>"
+     },
+     {
+      "h": 128,
+      "from": 1623,
+      "to": 1751,
+      "above": "<p.jh-note> \"Photographs: National Museum of Kore\"",
+      "below": "<h2> \"Between the first cover and the seco\""
+     },
+     {
+      "h": 128,
+      "from": 2119,
+      "to": 2247,
+      "above": "<img>",
+      "below": "<h2> \"A face beside the name\""
+     },
+     {
+      "h": 143,
+      "from": 3400,
+      "to": 3543,
+      "above": "<small> \"caption\"",
+      "below": "<h2> \"What the reprint left out\""
+     },
+     {
+      "h": 109,
+      "from": 4720,
+      "to": 4829,
+      "above": "<small> \"Advertisement\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 392,
+      "to": 520,
+      "above": "<h1.jh-title> \"The magazine as an object\"",
+      "below": "<img>"
+     },
+     {
+      "h": 128,
+      "from": 1623,
+      "to": 1751,
+      "above": "<p.jh-note> \"Photographs: National Museum of Kore\"",
+      "below": "<h2> \"Between the first cover and the seco\""
+     },
+     {
+      "h": 128,
+      "from": 2119,
+      "to": 2247,
+      "above": "<img>",
+      "below": "<h2> \"A face beside the name\""
+     },
+     {
+      "h": 143,
+      "from": 3400,
+      "to": 3543,
+      "above": "<small> \"caption\"",
+      "below": "<h2> \"What the reprint left out\""
+     },
+     {
+      "h": 109,
+      "from": 4720,
+      "to": 4829,
+      "above": "<small> \"Advertisement\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/method/": {
+   "320": {
+    "bands": [
+     {
+      "h": 101,
+      "from": 12150,
+      "to": 12251,
+      "above": "<p.jh-note> \"until read in a library\"",
+      "below": "<h2> \"Data\""
+     }
+    ],
+    "narrow": []
+   },
+   "390": {
+    "bands": [
+     {
+      "h": 101,
+      "from": 10007,
+      "to": 10108,
+      "above": "<p.jh-note> \"until read in a library\"",
+      "below": "<h2> \"Data\""
+     }
+    ],
+    "narrow": []
+   },
+   "768": {
+    "bands": [
+     {
+      "h": 101,
+      "from": 6452,
+      "to": 6553,
+      "above": "<p.jh-note> \"until read in a library\"",
+      "below": "<h2> \"Data\""
+     }
+    ],
+    "narrow": []
+   },
+   "1024": {
+    "bands": [
+     {
+      "h": 107,
+      "from": 6831,
+      "to": 6938,
+      "above": "<p.jh-note> \"until read in a library\"",
+      "below": "<h2> \"Data\""
+     },
+     {
+      "h": 105,
+      "from": 7475,
+      "to": 7580,
+      "above": "<span.jh-row__t> \"janghan-scholarship.bibBibliography \"",
+      "below": "<h2> \"Cite\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 460,
+      "to": 587,
+      "above": "<h1.jh-title> \"How this edition was made, and how f\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 127,
+      "from": 1121,
+      "to": 1248,
+      "above": "<p> \"Originals of both issues are reporte\"",
+      "below": "<h2> \"Transcription and its marks\""
+     },
+     {
+      "h": 127,
+      "from": 1658,
+      "to": 1785,
+      "above": "<p> \"A byline is recorded exactly as prin\"",
+      "below": "<h2> \"What a machine did\""
+     },
+     {
+      "h": 127,
+      "from": 2574,
+      "to": 2701,
+      "above": "<p> \"Errors: write to the editor through \"",
+      "below": "<h2> \"Rights\""
+     },
+     {
+      "h": 127,
+      "from": 3866,
+      "to": 3993,
+      "above": "<p> \"If you hold rights in anything here \"",
+      "below": "<h2> \"Limits\""
+     },
+     {
+      "h": 144,
+      "from": 5927,
+      "to": 6071,
+      "above": "<p.jh-note> \"until read in a library\"",
+      "below": "<h2> \"Data\""
+     },
+     {
+      "h": 142,
+      "from": 6607,
+      "to": 6749,
+      "above": "<span.jh-row__t> \"janghan-scholarship.bibBibliography \"",
+      "below": "<h2> \"Cite\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 461,
+      "to": 589,
+      "above": "<h1.jh-title> \"How this edition was made, and how f\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 128,
+      "from": 1123,
+      "to": 1251,
+      "above": "<p> \"Originals of both issues are reporte\"",
+      "below": "<h2> \"Transcription and its marks\""
+     },
+     {
+      "h": 128,
+      "from": 1662,
+      "to": 1790,
+      "above": "<p> \"A byline is recorded exactly as prin\"",
+      "below": "<h2> \"What a machine did\""
+     },
+     {
+      "h": 128,
+      "from": 2578,
+      "to": 2706,
+      "above": "<p> \"Errors: write to the editor through \"",
+      "below": "<h2> \"Rights\""
+     },
+     {
+      "h": 128,
+      "from": 3872,
+      "to": 4000,
+      "above": "<p> \"If you hold rights in anything here \"",
+      "below": "<h2> \"Limits\""
+     },
+     {
+      "h": 145,
+      "from": 5934,
+      "to": 6079,
+      "above": "<p.jh-note> \"until read in a library\"",
+      "below": "<h2> \"Data\""
+     },
+     {
+      "h": 143,
+      "from": 6616,
+      "to": 6759,
+      "above": "<span.jh-row__t> \"janghan-scholarship.bibBibliography \"",
+      "below": "<h2> \"Cite\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 461,
+      "to": 589,
+      "above": "<h1.jh-title> \"How this edition was made, and how f\"",
+      "below": "<h2> \"Sources\""
+     },
+     {
+      "h": 128,
+      "from": 1123,
+      "to": 1251,
+      "above": "<p> \"Originals of both issues are reporte\"",
+      "below": "<h2> \"Transcription and its marks\""
+     },
+     {
+      "h": 128,
+      "from": 1662,
+      "to": 1790,
+      "above": "<p> \"A byline is recorded exactly as prin\"",
+      "below": "<h2> \"What a machine did\""
+     },
+     {
+      "h": 128,
+      "from": 2578,
+      "to": 2706,
+      "above": "<p> \"Errors: write to the editor through \"",
+      "below": "<h2> \"Rights\""
+     },
+     {
+      "h": 128,
+      "from": 3872,
+      "to": 4000,
+      "above": "<p> \"If you hold rights in anything here \"",
+      "below": "<h2> \"Limits\""
+     },
+     {
+      "h": 145,
+      "from": 5934,
+      "to": 6079,
+      "above": "<p.jh-note> \"until read in a library\"",
+      "below": "<h2> \"Data\""
+     },
+     {
+      "h": 143,
+      "from": 6616,
+      "to": 6759,
+      "above": "<span.jh-row__t> \"janghan-scholarship.bibBibliography \"",
+      "below": "<h2> \"Cite\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/people/": {
+   "320": {
+    "bands": [
+     {
+      "h": 102,
+      "from": 1303,
+      "to": 1406,
+      "above": "<small> \"Kim Kihwa\"",
+      "below": "<span.jh-ev> \"probable\""
+     },
+     {
+      "h": 102,
+      "from": 2034,
+      "to": 2137,
+      "above": "<small> \"Cho Tonghŭm\"",
+      "below": "<span.jh-ev> \"possible\""
+     },
+     {
+      "h": 102,
+      "from": 3115,
+      "to": 3217,
+      "above": "<small> \"Sŏk Chŏnghŭi\"",
+      "below": "<span.jh-ev> \"unidentified\""
+     }
+    ],
+    "narrow": []
+   },
+   "390": {
+    "bands": [
+     {
+      "h": 102,
+      "from": 1157,
+      "to": 1259,
+      "above": "<small> \"Kim Kihwa\"",
+      "below": "<span.jh-ev> \"probable\""
+     },
+     {
+      "h": 102,
+      "from": 1888,
+      "to": 1990,
+      "above": "<small> \"Cho Tonghŭm\"",
+      "below": "<span.jh-ev> \"possible\""
+     },
+     {
+      "h": 102,
+      "from": 2969,
+      "to": 3071,
+      "above": "<small> \"Sŏk Chŏnghŭi\"",
+      "below": "<span.jh-ev> \"unidentified\""
+     }
+    ],
+    "narrow": []
+   },
+   "768": {
+    "bands": [
+     {
+      "h": 107,
+      "from": 965,
+      "to": 1072,
+      "above": "<small> \"Kim Kihwa\"",
+      "below": "<span.jh-ev> \"probable\""
+     },
+     {
+      "h": 107,
+      "from": 1563,
+      "to": 1670,
+      "above": "<small> \"Cho Tonghŭm\"",
+      "below": "<span.jh-ev> \"possible\""
+     },
+     {
+      "h": 107,
+      "from": 2476,
+      "to": 2584,
+      "above": "<small> \"Sŏk Chŏnghŭi\"",
+      "below": "<span.jh-ev> \"unidentified\""
+     }
+    ],
+    "narrow": []
+   },
+   "1024": {
+    "bands": [
+     {
+      "h": 105,
+      "from": 456,
+      "to": 561,
+      "above": "<h1.jh-title> \"Names, and what can be shown about t\"",
+      "below": "<span> \"金銀姬 (號 梅軒)\""
+     },
+     {
+      "h": 120,
+      "from": 844,
+      "to": 964,
+      "above": "<small> \"Kim Kihwa\"",
+      "below": "<span> \"金月仙\""
+     },
+     {
+      "h": 120,
+      "from": 1374,
+      "to": 1494,
+      "above": "<small> \"Cho Tonghŭm\"",
+      "below": "<span> \"金綠珠\""
+     },
+     {
+      "h": 120,
+      "from": 2243,
+      "to": 2363,
+      "above": "<small> \"Sŏk Chŏnghŭi\"",
+      "below": "<span> \"金蘭紅\""
+     },
+     {
+      "h": 105,
+      "from": 4124,
+      "to": 4229,
+      "above": "<small> \"No Kijŏng\"",
+      "below": "<h2#ties-h> \"Ties between them\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 142,
+      "from": 460,
+      "to": 602,
+      "above": "<h1.jh-title> \"Names, and what can be shown about t\"",
+      "below": "<span> \"金銀姬 (號 梅軒)\""
+     },
+     {
+      "h": 157,
+      "from": 866,
+      "to": 1022,
+      "above": "<small> \"Kim Kihwa\"",
+      "below": "<span> \"金月仙\""
+     },
+     {
+      "h": 157,
+      "from": 1432,
+      "to": 1589,
+      "above": "<small> \"Cho Tonghŭm\"",
+      "below": "<span> \"金綠珠\""
+     },
+     {
+      "h": 157,
+      "from": 2314,
+      "to": 2470,
+      "above": "<small> \"Sŏk Chŏnghŭi\"",
+      "below": "<span> \"金蘭紅\""
+     },
+     {
+      "h": 142,
+      "from": 4168,
+      "to": 4309,
+      "above": "<small> \"No Kijŏng\"",
+      "below": "<h2#ties-h> \"Ties between them\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 143,
+      "from": 461,
+      "to": 604,
+      "above": "<h1.jh-title> \"Names, and what can be shown about t\"",
+      "below": "<span> \"金銀姬 (號 梅軒)\""
+     },
+     {
+      "h": 158,
+      "from": 868,
+      "to": 1026,
+      "above": "<small> \"Kim Kihwa\"",
+      "below": "<span> \"金月仙\""
+     },
+     {
+      "h": 158,
+      "from": 1435,
+      "to": 1593,
+      "above": "<small> \"Cho Tonghŭm\"",
+      "below": "<span> \"金綠珠\""
+     },
+     {
+      "h": 158,
+      "from": 2318,
+      "to": 2476,
+      "above": "<small> \"Sŏk Chŏnghŭi\"",
+      "below": "<span> \"金蘭紅\""
+     },
+     {
+      "h": 143,
+      "from": 4173,
+      "to": 4316,
+      "above": "<small> \"No Kijŏng\"",
+      "below": "<h2#ties-h> \"Ties between them\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 143,
+      "from": 461,
+      "to": 604,
+      "above": "<h1.jh-title> \"Names, and what can be shown about t\"",
+      "below": "<span> \"金銀姬 (號 梅軒)\""
+     },
+     {
+      "h": 158,
+      "from": 868,
+      "to": 1026,
+      "above": "<small> \"Kim Kihwa\"",
+      "below": "<span> \"金月仙\""
+     },
+     {
+      "h": 158,
+      "from": 1435,
+      "to": 1593,
+      "above": "<small> \"Cho Tonghŭm\"",
+      "below": "<span> \"金綠珠\""
+     },
+     {
+      "h": 158,
+      "from": 2318,
+      "to": 2476,
+      "above": "<small> \"Sŏk Chŏnghŭi\"",
+      "below": "<span> \"金蘭紅\""
+     },
+     {
+      "h": 143,
+      "from": 4173,
+      "to": 4316,
+      "above": "<small> \"No Kijŏng\"",
+      "below": "<h2#ties-h> \"Ties between them\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/places/": {
+   "320": {
+    "bands": [
+     {
+      "h": 99,
+      "from": 3792,
+      "to": 3891,
+      "above": "<span.gz__n> \"2\"",
+      "below": "<h2> \"Kisaeng guilds (券番)\""
+     },
+     {
+      "h": 99,
+      "from": 8506,
+      "to": 8605,
+      "above": "<span.gz__n> \"10\"",
+      "below": "<h2> \"Restaurants\""
+     },
+     {
+      "h": 99,
+      "from": 12114,
+      "to": 12213,
+      "above": "<span.gz__n> \"16\"",
+      "below": "<h2> \"Theatres and halls\""
+     },
+     {
+      "h": 99,
+      "from": 15549,
+      "to": 15648,
+      "above": "<span.gz__n> \"21\"",
+      "below": "<h2> \"Advertisers and others\""
+     },
+     {
+      "h": 99,
+      "from": 19091,
+      "to": 19190,
+      "above": "<span.gz__n> \"27\"",
+      "below": "<h2> \"Places named outside the city\""
+     }
+    ],
+    "narrow": []
+   },
+   "390": {
+    "bands": [
+     {
+      "h": 99,
+      "from": 3446,
+      "to": 3545,
+      "above": "<span.gz__n> \"2\"",
+      "below": "<h2> \"Kisaeng guilds (券番)\""
+     },
+     {
+      "h": 99,
+      "from": 7296,
+      "to": 7395,
+      "above": "<span.gz__n> \"10\"",
+      "below": "<h2> \"Restaurants\""
+     },
+     {
+      "h": 99,
+      "from": 10385,
+      "to": 10484,
+      "above": "<span.gz__n> \"16\"",
+      "below": "<h2> \"Theatres and halls\""
+     },
+     {
+      "h": 99,
+      "from": 13521,
+      "to": 13620,
+      "above": "<span.gz__n> \"21\"",
+      "below": "<h2> \"Advertisers and others\""
+     },
+     {
+      "h": 99,
+      "from": 16721,
+      "to": 16820,
+      "above": "<span.gz__n> \"27\"",
+      "below": "<h2> \"Places named outside the city\""
+     }
+    ],
+    "narrow": []
+   },
+   "768": {
+    "bands": [
+     {
+      "h": 99,
+      "from": 2693,
+      "to": 2792,
+      "above": "<span.gz__n> \"2\"",
+      "below": "<h2> \"Kisaeng guilds (券番)\""
+     },
+     {
+      "h": 99,
+      "from": 5229,
+      "to": 5328,
+      "above": "<span.gz__n> \"10\"",
+      "below": "<h2> \"Restaurants\""
+     },
+     {
+      "h": 99,
+      "from": 7510,
+      "to": 7609,
+      "above": "<span.gz__n> \"16\"",
+      "below": "<h2> \"Theatres and halls\""
+     },
+     {
+      "h": 99,
+      "from": 10013,
+      "to": 10112,
+      "above": "<span.gz__n> \"21\"",
+      "below": "<h2> \"Advertisers and others\""
+     },
+     {
+      "h": 99,
+      "from": 12308,
+      "to": 12407,
+      "above": "<span.gz__n> \"27\"",
+      "below": "<h2> \"Places named outside the city\""
+     }
+    ],
+    "narrow": []
+   },
+   "1024": {
+    "bands": [
+     {
+      "h": 109,
+      "from": 2715,
+      "to": 2824,
+      "above": "<span.gz__n> \"2\"",
+      "below": "<h2> \"Kisaeng guilds (券番)\""
+     },
+     {
+      "h": 109,
+      "from": 5280,
+      "to": 5389,
+      "above": "<span.gz__n> \"10\"",
+      "below": "<h2> \"Restaurants\""
+     },
+     {
+      "h": 109,
+      "from": 7371,
+      "to": 7480,
+      "above": "<span.gz__n> \"16\"",
+      "below": "<h2> \"Theatres and halls\""
+     },
+     {
+      "h": 109,
+      "from": 9833,
+      "to": 9942,
+      "above": "<span.gz__n> \"21\"",
+      "below": "<h2> \"Advertisers and others\""
+     },
+     {
+      "h": 109,
+      "from": 12162,
+      "to": 12271,
+      "above": "<span.gz__n> \"27\"",
+      "below": "<h2> \"Places named outside the city\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 481,
+      "to": 608,
+      "above": "<p> \"10 places are located to a documente\"",
+      "below": "<svg> \"Plot of 25 located places in central\""
+     },
+     {
+      "h": 127,
+      "from": 1730,
+      "to": 1856,
+      "above": "<p> \"The sheet was fitted to modern coord\"",
+      "below": "<h2> \"Making the magazine\""
+     },
+     {
+      "h": 146,
+      "from": 2589,
+      "to": 2735,
+      "above": "<span.gz__n> \"2\"",
+      "below": "<h2> \"Kisaeng guilds (券番)\""
+     },
+     {
+      "h": 146,
+      "from": 4625,
+      "to": 4771,
+      "above": "<span.gz__n> \"9\"",
+      "below": "<h2> \"Restaurants\""
+     },
+     {
+      "h": 146,
+      "from": 6308,
+      "to": 6454,
+      "above": "<span.gz__n> \"16\"",
+      "below": "<h2> \"Theatres and halls\""
+     },
+     {
+      "h": 146,
+      "from": 8130,
+      "to": 8275,
+      "above": "<span.gz__n> \"21\"",
+      "below": "<h2> \"Advertisers and others\""
+     },
+     {
+      "h": 146,
+      "from": 9789,
+      "to": 9935,
+      "above": "<span.gz__n> \"26\"",
+      "below": "<h2> \"Places named outside the city\""
+     },
+     {
+      "h": 112,
+      "from": 11110,
+      "to": 11223,
+      "above": "<span.gz__n> \"38\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 482,
+      "to": 610,
+      "above": "<p> \"10 places are located to a documente\"",
+      "below": "<svg> \"Plot of 25 located places in central\""
+     },
+     {
+      "h": 128,
+      "from": 1731,
+      "to": 1859,
+      "above": "<p> \"The sheet was fitted to modern coord\"",
+      "below": "<h2> \"Making the magazine\""
+     },
+     {
+      "h": 147,
+      "from": 2593,
+      "to": 2740,
+      "above": "<span.gz__n> \"2\"",
+      "below": "<h2> \"Kisaeng guilds (券番)\""
+     },
+     {
+      "h": 147,
+      "from": 4630,
+      "to": 4777,
+      "above": "<span.gz__n> \"9\"",
+      "below": "<h2> \"Restaurants\""
+     },
+     {
+      "h": 147,
+      "from": 6314,
+      "to": 6461,
+      "above": "<span.gz__n> \"16\"",
+      "below": "<h2> \"Theatres and halls\""
+     },
+     {
+      "h": 147,
+      "from": 8135,
+      "to": 8282,
+      "above": "<span.gz__n> \"21\"",
+      "below": "<h2> \"Advertisers and others\""
+     },
+     {
+      "h": 147,
+      "from": 9817,
+      "to": 9964,
+      "above": "<span.gz__n> \"26\"",
+      "below": "<h2> \"Places named outside the city\""
+     },
+     {
+      "h": 113,
+      "from": 11139,
+      "to": 11252,
+      "above": "<span.gz__n> \"38\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 482,
+      "to": 610,
+      "above": "<p> \"10 places are located to a documente\"",
+      "below": "<svg> \"Plot of 25 located places in central\""
+     },
+     {
+      "h": 128,
+      "from": 1731,
+      "to": 1859,
+      "above": "<p> \"The sheet was fitted to modern coord\"",
+      "below": "<h2> \"Making the magazine\""
+     },
+     {
+      "h": 147,
+      "from": 2593,
+      "to": 2740,
+      "above": "<span.gz__n> \"2\"",
+      "below": "<h2> \"Kisaeng guilds (券番)\""
+     },
+     {
+      "h": 147,
+      "from": 4630,
+      "to": 4777,
+      "above": "<span.gz__n> \"9\"",
+      "below": "<h2> \"Restaurants\""
+     },
+     {
+      "h": 147,
+      "from": 6314,
+      "to": 6461,
+      "above": "<span.gz__n> \"16\"",
+      "below": "<h2> \"Theatres and halls\""
+     },
+     {
+      "h": 147,
+      "from": 8135,
+      "to": 8282,
+      "above": "<span.gz__n> \"21\"",
+      "below": "<h2> \"Advertisers and others\""
+     },
+     {
+      "h": 147,
+      "from": 9817,
+      "to": 9964,
+      "above": "<span.gz__n> \"26\"",
+      "below": "<h2> \"Places named outside the city\""
+     },
+     {
+      "h": 113,
+      "from": 11139,
+      "to": 11252,
+      "above": "<span.gz__n> \"38\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/read/doubt/": {
+   "320": {
+    "bands": [
+     {
+      "h": 370,
+      "from": 840,
+      "to": 1210,
+      "above": "<p.jh-note> \"Some lines quoted here come from tex\"",
+      "below": "<span.kk> \"second reading done (210 pages, not \""
+     },
+     {
+      "h": 105,
+      "from": 23046,
+      "to": 23151,
+      "above": "<li> \"[?ᄶᅵᆨ] in ᄭᅦ름ᄶᅵᆨ; 씩-, 제면쩍은, 찌르며, 힘썻,\"",
+      "below": "<h2#lines-h> \"Every marked reading, in context\""
+     }
+    ],
+    "narrow": []
+   },
+   "390": {
+    "bands": [
+     {
+      "h": 295,
+      "from": 723,
+      "to": 1018,
+      "above": "<p.jh-note> \"Some lines quoted here come from tex\"",
+      "below": "<span.kk> \"second reading done (210 pages, not \""
+     },
+     {
+      "h": 105,
+      "from": 20309,
+      "to": 20413,
+      "above": "<li> \"[?ᄶᅵᆨ] in ᄭᅦ름ᄶᅵᆨ; 씩-, 제면쩍은, 찌르며, 힘썻,\"",
+      "below": "<h2#lines-h> \"Every marked reading, in context\""
+     }
+    ],
+    "narrow": []
+   },
+   "768": {
+    "bands": [
+     {
+      "h": 170,
+      "from": 545,
+      "to": 715,
+      "above": "<p.jh-note> \"Some lines quoted here come from tex\"",
+      "below": "<span.kk> \"second reading done (210 pages, not \""
+     },
+     {
+      "h": 105,
+      "from": 14144,
+      "to": 14249,
+      "above": "<li> \"[?ᄶᅵᆨ] in ᄭᅦ름ᄶᅵᆨ; 씩-, 제면쩍은, 찌르며, 힘썻,\"",
+      "below": "<h2#lines-h> \"Every marked reading, in context\""
+     }
+    ],
+    "narrow": []
+   },
+   "1024": {
+    "bands": [
+     {
+      "h": 145,
+      "from": 492,
+      "to": 637,
+      "above": "<p.jh-note> \"Some lines quoted here come from tex\"",
+      "below": "<span.kk> \"second reading done (210 pages, not \""
+     },
+     {
+      "h": 115,
+      "from": 12580,
+      "to": 12695,
+      "above": "<li> \"[?ᄶᅵᆨ] in ᄭᅦ름ᄶᅵᆨ; 씩-, 제면쩍은, 찌르며, 힘썻,\"",
+      "below": "<h2#lines-h> \"Every marked reading, in context\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 120,
+      "from": 481,
+      "to": 601,
+      "above": "<p.jh-note> \"Some lines quoted here come from tex\"",
+      "below": "<span.kk> \"second reading done (210 pages, not \""
+     },
+     {
+      "h": 127,
+      "from": 621,
+      "to": 747,
+      "above": "<span.kk> \"second reading done (210 pages, not \"",
+      "below": "<h2#first-h> \"Pages to proofread first\""
+     },
+     {
+      "h": 146,
+      "from": 11022,
+      "to": 11168,
+      "above": "<p.jh-note> \"14 corrections made · confidence med\"",
+      "below": "<h2#lines-h> \"Every marked reading, in context\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 120,
+      "from": 481,
+      "to": 601,
+      "above": "<p.jh-note> \"Some lines quoted here come from tex\"",
+      "below": "<span.kk> \"second reading done (210 pages, not \""
+     },
+     {
+      "h": 128,
+      "from": 621,
+      "to": 749,
+      "above": "<span.kk> \"second reading done (210 pages, not \"",
+      "below": "<h2#first-h> \"Pages to proofread first\""
+     },
+     {
+      "h": 147,
+      "from": 11024,
+      "to": 11171,
+      "above": "<p.jh-note> \"14 corrections made · confidence med\"",
+      "below": "<h2#lines-h> \"Every marked reading, in context\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 120,
+      "from": 481,
+      "to": 601,
+      "above": "<p.jh-note> \"Some lines quoted here come from tex\"",
+      "below": "<span.kk> \"second reading done (210 pages, not \""
+     },
+     {
+      "h": 128,
+      "from": 621,
+      "to": 749,
+      "above": "<span.kk> \"second reading done (210 pages, not \"",
+      "below": "<h2#first-h> \"Pages to proofread first\""
+     },
+     {
+      "h": 147,
+      "from": 11024,
+      "to": 11171,
+      "above": "<p.jh-note> \"14 corrections made · confidence med\"",
+      "below": "<h2#lines-h> \"Every marked reading, in context\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/read/": {
+   "1024": {
+    "bands": [
+     {
+      "h": 105,
+      "from": 5095,
+      "to": 5200,
+      "above": "<small> \"Advertisement\"",
+      "below": "<h2> \"Issue 2, February 1927\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 851,
+      "to": 978,
+      "above": "<figcaption.jh-note> \"127 scanned pages in printed order, \"",
+      "below": "<label.jh-note> \"Search titles, printed names and the\""
+     },
+     {
+      "h": 142,
+      "from": 4841,
+      "to": 4982,
+      "above": "<small> \"Advertisement\"",
+      "below": "<h2> \"Issue 2, February 1927\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 852,
+      "to": 980,
+      "above": "<figcaption.jh-note> \"127 scanned pages in printed order, \"",
+      "below": "<label.jh-note> \"Search titles, printed names and the\""
+     },
+     {
+      "h": 143,
+      "from": 4843,
+      "to": 4986,
+      "above": "<small> \"Advertisement\"",
+      "below": "<h2> \"Issue 2, February 1927\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 852,
+      "to": 980,
+      "above": "<figcaption.jh-note> \"127 scanned pages in printed order, \"",
+      "below": "<label.jh-note> \"Search titles, printed names and the\""
+     },
+     {
+      "h": 143,
+      "from": 4843,
+      "to": 4986,
+      "above": "<small> \"Advertisement\"",
+      "below": "<h2> \"Issue 2, February 1927\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/read/issue-1/": {
+   "1440": {
+    "bands": [
+     {
+      "h": 126,
+      "from": 391,
+      "to": 517,
+      "above": "<h1.jh-title> \"The whole issue, in one sitting\"",
+      "below": "<a> \"長恨 新年創刊號 (front cover)\""
+     },
+     {
+      "h": 108,
+      "from": 146575,
+      "to": 146684,
+      "above": "<p.jt-para> \"昭和二年一月□…\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 392,
+      "to": 519,
+      "above": "<h1.jh-title> \"The whole issue, in one sitting\"",
+      "below": "<a> \"長恨 新年創刊號 (front cover)\""
+     },
+     {
+      "h": 109,
+      "from": 146577,
+      "to": 146686,
+      "above": "<p.jt-para> \"昭和二年一月□…\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 392,
+      "to": 519,
+      "above": "<h1.jh-title> \"The whole issue, in one sitting\"",
+      "below": "<a> \"長恨 新年創刊號 (front cover)\""
+     },
+     {
+      "h": 109,
+      "from": 146577,
+      "to": 146686,
+      "above": "<p.jt-para> \"昭和二年一月□…\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/read/issue-2/": {
+   "1024": {
+    "bands": [
+     {
+      "h": 103,
+      "from": 3878,
+      "to": 3981,
+      "above": "<p.jh-note> \"The number is the 2009 editors' item\"",
+      "below": "<h2> \"The issue as a library catalogued it\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 999,
+      "to": 1126,
+      "above": "<p.jh-note> \"A library catalogue lists 44 titles \"",
+      "below": "<h2> \"The text\""
+     },
+     {
+      "h": 140,
+      "from": 3720,
+      "to": 3860,
+      "above": "<p.jh-note> \"The number is the 2009 editors' item\"",
+      "below": "<h2> \"The issue as a library catalogued it\""
+     },
+     {
+      "h": 108,
+      "from": 5128,
+      "to": 5236,
+      "above": "<span.jh-row__m> \"catalogue record\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 1000,
+      "to": 1128,
+      "above": "<p.jh-note> \"A library catalogue lists 44 titles \"",
+      "below": "<h2> \"The text\""
+     },
+     {
+      "h": 141,
+      "from": 3722,
+      "to": 3863,
+      "above": "<p.jh-note> \"The number is the 2009 editors' item\"",
+      "below": "<h2> \"The issue as a library catalogued it\""
+     },
+     {
+      "h": 109,
+      "from": 5131,
+      "to": 5240,
+      "above": "<span.jh-row__m> \"catalogue record\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 1000,
+      "to": 1128,
+      "above": "<p.jh-note> \"A library catalogue lists 44 titles \"",
+      "below": "<h2> \"The text\""
+     },
+     {
+      "h": 141,
+      "from": 3722,
+      "to": 3863,
+      "above": "<p.jh-note> \"The number is the 2009 editors' item\"",
+      "below": "<h2> \"The issue as a library catalogued it\""
+     },
+     {
+      "h": 109,
+      "from": 5131,
+      "to": 5240,
+      "above": "<span.jh-row__m> \"catalogue record\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/reception/": {
+   "320": {
+    "bands": [
+     {
+      "h": 118,
+      "from": 1026,
+      "to": 1144,
+      "above": "<p> \"Nothing found so far mentions a thir\"",
+      "below": "<time> \"11 November 1926\""
+     }
+    ],
+    "narrow": []
+   },
+   "390": {
+    "bands": [
+     {
+      "h": 118,
+      "from": 870,
+      "to": 988,
+      "above": "<p> \"Nothing found so far mentions a thir\"",
+      "below": "<time> \"11 November 1926\""
+     }
+    ],
+    "narrow": []
+   },
+   "768": {
+    "bands": [
+     {
+      "h": 118,
+      "from": 618,
+      "to": 736,
+      "above": "<p> \"Nothing found so far mentions a thir\"",
+      "below": "<time> \"11 November 1926\""
+     }
+    ],
+    "narrow": []
+   },
+   "1024": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 583,
+      "to": 711,
+      "above": "<p> \"Nothing found so far mentions a thir\"",
+      "below": "<time> \"11 November 1926\""
+     },
+     {
+      "h": 105,
+      "from": 13899,
+      "to": 14004,
+      "above": "<small> \"Pak Sang-yop's memoir of Ch'oe Sohae\"",
+      "below": "<h2> \"What was searched, and what was not\""
+     }
+    ],
+    "narrow": [
+     {
+      "h": 280,
+      "from": 4064,
+      "to": 4344,
+      "reach": 308,
+      "box": 960
+     }
+    ]
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 165,
+      "from": 512,
+      "to": 677,
+      "above": "<p> \"Nothing found so far mentions a thir\"",
+      "below": "<time> \"11 November 1926\""
+     },
+     {
+      "h": 127,
+      "from": 7742,
+      "to": 7869,
+      "above": "<p.jh-note> \"Seen as: full text (NIKH transcripti\"",
+      "below": "<h2> \"Kept apart\""
+     },
+     {
+      "h": 142,
+      "from": 10773,
+      "to": 10915,
+      "above": "<small> \"Pak Sang-yop's memoir of Ch'oe Sohae\"",
+      "below": "<h2> \"What was searched, and what was not\""
+     }
+    ],
+    "narrow": [
+     {
+      "h": 360,
+      "from": 1064,
+      "to": 1424,
+      "reach": 420,
+      "box": 1319
+     },
+     {
+      "h": 360,
+      "from": 3744,
+      "to": 4104,
+      "reach": 308,
+      "box": 1319
+     }
+    ]
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 166,
+      "from": 512,
+      "to": 678,
+      "above": "<p> \"Nothing found so far mentions a thir\"",
+      "below": "<time> \"11 November 1926\""
+     },
+     {
+      "h": 128,
+      "from": 7744,
+      "to": 7872,
+      "above": "<p.jh-note> \"Seen as: full text (NIKH transcripti\"",
+      "below": "<h2> \"Kept apart\""
+     },
+     {
+      "h": 143,
+      "from": 10776,
+      "to": 10919,
+      "above": "<small> \"Pak Sang-yop's memoir of Ch'oe Sohae\"",
+      "below": "<h2> \"What was searched, and what was not\""
+     }
+    ],
+    "narrow": [
+     {
+      "h": 320,
+      "from": 1104,
+      "to": 1424,
+      "reach": 420,
+      "box": 1319
+     },
+     {
+      "h": 360,
+      "from": 3744,
+      "to": 4104,
+      "reach": 308,
+      "box": 1319
+     }
+    ]
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 166,
+      "from": 512,
+      "to": 678,
+      "above": "<p> \"Nothing found so far mentions a thir\"",
+      "below": "<time> \"11 November 1926\""
+     },
+     {
+      "h": 128,
+      "from": 7744,
+      "to": 7872,
+      "above": "<p.jh-note> \"Seen as: full text (NIKH transcripti\"",
+      "below": "<h2> \"Kept apart\""
+     },
+     {
+      "h": 143,
+      "from": 10776,
+      "to": 10919,
+      "above": "<small> \"Pak Sang-yop's memoir of Ch'oe Sohae\"",
+      "below": "<h2> \"What was searched, and what was not\""
+     }
+    ],
+    "narrow": [
+     {
+      "h": 320,
+      "from": 1104,
+      "to": 1424,
+      "reach": 420,
+      "box": 1319
+     },
+     {
+      "h": 360,
+      "from": 3744,
+      "to": 4104,
+      "reach": 308,
+      "box": 1319
+     }
+    ]
+   }
+  },
+  "/janghan/read/jh01-068/": {
+   "1440": {
+    "bands": [
+     {
+      "h": 126,
+      "from": 453,
+      "to": 579,
+      "above": "<dd> \"none\"",
+      "below": "<input>"
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 454,
+      "to": 581,
+      "above": "<dd> \"none\"",
+      "below": "<input>"
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 454,
+      "to": 581,
+      "above": "<dd> \"none\"",
+      "below": "<input>"
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/read/jh01-043/": {
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 479,
+      "to": 606,
+      "above": "<span> \"田蘭紅 (encyclopedia: 全蘭紅)\"",
+      "below": "<input>"
+     }
+    ],
+    "narrow": [
+     {
+      "h": 880,
+      "from": 944,
+      "to": 1824,
+      "reach": 600,
+      "box": 1319
+     }
+    ]
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 129,
+      "from": 480,
+      "to": 608,
+      "above": "<span> \"田蘭紅 (encyclopedia: 全蘭紅)\"",
+      "below": "<input>"
+     }
+    ],
+    "narrow": [
+     {
+      "h": 920,
+      "from": 944,
+      "to": 1864,
+      "reach": 600,
+      "box": 1319
+     }
+    ]
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 129,
+      "from": 480,
+      "to": 608,
+      "above": "<span> \"田蘭紅 (encyclopedia: 全蘭紅)\"",
+      "below": "<input>"
+     }
+    ],
+    "narrow": [
+     {
+      "h": 920,
+      "from": 944,
+      "to": 1864,
+      "reach": 600,
+      "box": 1319
+     }
+    ]
+   }
+  },
+  "/janghan/read/jh02-040/": {
+   "1440": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 487,
+      "to": 615,
+      "above": "<dd> \"8,751 characters\"",
+      "below": "<h2> \"About this text\""
+     }
+    ],
+    "narrow": [
+     {
+      "h": 19920,
+      "from": 1024,
+      "to": 20944,
+      "reach": 600,
+      "box": 1319
+     }
+    ]
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 129,
+      "from": 487,
+      "to": 616,
+      "above": "<dd> \"8,751 characters\"",
+      "below": "<h2> \"About this text\""
+     }
+    ],
+    "narrow": [
+     {
+      "h": 19920,
+      "from": 1024,
+      "to": 20944,
+      "reach": 600,
+      "box": 1319
+     }
+    ]
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 129,
+      "from": 487,
+      "to": 616,
+      "above": "<dd> \"8,751 characters\"",
+      "below": "<h2> \"About this text\""
+     }
+    ],
+    "narrow": [
+     {
+      "h": 19920,
+      "from": 1024,
+      "to": 20944,
+      "reach": 600,
+      "box": 1319
+     }
+    ]
+   }
+  },
+  "/janghan/people/wang-paekpa/": {
+   "1024": {
+    "bands": [
+     {
+      "h": 98,
+      "from": 634,
+      "to": 732,
+      "above": "<p.jh-note> \"Project article tables janghan_artic\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 116,
+      "from": 584,
+      "to": 700,
+      "above": "<p.jh-note> \"Project article tables janghan_artic\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 117,
+      "from": 585,
+      "to": 702,
+      "above": "<p.jh-note> \"Project article tables janghan_artic\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 117,
+      "from": 585,
+      "to": 702,
+      "above": "<p.jh-note> \"Project article tables janghan_artic\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/people/burns/": {
+   "1024": {
+    "bands": [
+     {
+      "h": 105,
+      "from": 576,
+      "to": 681,
+      "above": "<small> \"Have a Noble Character\"",
+      "below": "<h2> \"Evidence\""
+     },
+     {
+      "h": 98,
+      "from": 844,
+      "to": 942,
+      "above": "<p.jh-note> \"『長恨』 창간호 (1927-01-10), project trans\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 383,
+      "to": 510,
+      "above": "<dd> \"米國 [?ᄯᅴ]・와이・번쓰\"",
+      "below": "<h2> \"In issue 1 under this name\""
+     },
+     {
+      "h": 142,
+      "from": 570,
+      "to": 711,
+      "above": "<small> \"Have a Noble Character\"",
+      "below": "<h2> \"Evidence\""
+     },
+     {
+      "h": 116,
+      "from": 849,
+      "to": 965,
+      "above": "<p.jh-note> \"『長恨』 창간호 (1927-01-10), project trans\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 384,
+      "to": 512,
+      "above": "<dd> \"米國 [?ᄯᅴ]・와이・번쓰\"",
+      "below": "<h2> \"In issue 1 under this name\""
+     },
+     {
+      "h": 143,
+      "from": 571,
+      "to": 714,
+      "above": "<small> \"Have a Noble Character\"",
+      "below": "<h2> \"Evidence\""
+     },
+     {
+      "h": 117,
+      "from": 852,
+      "to": 969,
+      "above": "<p.jh-note> \"『長恨』 창간호 (1927-01-10), project trans\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 384,
+      "to": 512,
+      "above": "<dd> \"米國 [?ᄯᅴ]・와이・번쓰\"",
+      "below": "<h2> \"In issue 1 under this name\""
+     },
+     {
+      "h": 143,
+      "from": 571,
+      "to": 714,
+      "above": "<small> \"Have a Noble Character\"",
+      "below": "<h2> \"Evidence\""
+     },
+     {
+      "h": 117,
+      "from": 852,
+      "to": 969,
+      "above": "<p.jh-note> \"『長恨』 창간호 (1927-01-10), project trans\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  },
+  "/janghan/people/kim-wolson/": {
+   "320": {
+    "bands": [
+     {
+      "h": 103,
+      "from": 3521,
+      "to": 3624,
+      "above": "<p.jh-note> \"松岳山人, 「開城 夜話, 妓生尾行의 尾行記」, 『별건곤』 57호,\"",
+      "below": "<h2> \"Guilds and ties\""
+     }
+    ],
+    "narrow": []
+   },
+   "390": {
+    "bands": [
+     {
+      "h": 103,
+      "from": 3062,
+      "to": 3165,
+      "above": "<p.jh-note> \"松岳山人, 「開城 夜話, 妓生尾行의 尾行記」, 『별건곤』 57호,\"",
+      "below": "<h2> \"Guilds and ties\""
+     }
+    ],
+    "narrow": []
+   },
+   "768": {
+    "bands": [
+     {
+      "h": 103,
+      "from": 2219,
+      "to": 2322,
+      "above": "<p.jh-note> \"松岳山人, 「開城 夜話, 妓生尾行의 尾行記」, 『별건곤』 57호,\"",
+      "below": "<h2> \"Guilds and ties\""
+     }
+    ],
+    "narrow": []
+   },
+   "1024": {
+    "bands": [
+     {
+      "h": 105,
+      "from": 688,
+      "to": 793,
+      "above": "<small> \"On the Occasion of the First Issue\"",
+      "below": "<h2> \"Evidence\""
+     },
+     {
+      "h": 113,
+      "from": 2248,
+      "to": 2361,
+      "above": "<p.jh-note> \"松岳山人, 「開城 夜話, 妓生尾行의 尾行記」, 『별건곤』 57호,\"",
+      "below": "<h2> \"Guilds and ties\""
+     },
+     {
+      "h": 98,
+      "from": 2848,
+      "to": 2946,
+      "above": "<p> \"travelled together to Osaka 1926 (sa\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1440": {
+    "bands": [
+     {
+      "h": 127,
+      "from": 584,
+      "to": 711,
+      "above": "<dd> \"卜順 (복순) — applies only if the 1936 朝\"",
+      "below": "<h2> \"In issue 1 under this name\""
+     },
+     {
+      "h": 142,
+      "from": 771,
+      "to": 912,
+      "above": "<small> \"On the Occasion of the First Issue\"",
+      "below": "<h2> \"Evidence\""
+     },
+     {
+      "h": 150,
+      "from": 2044,
+      "to": 2194,
+      "above": "<p.jh-note> \"松岳山人, 「開城 夜話, 妓生尾行의 尾行記」, 『별건곤』 57호,\"",
+      "below": "<h2> \"Guilds and ties\""
+     },
+     {
+      "h": 116,
+      "from": 2630,
+      "to": 2747,
+      "above": "<p> \"travelled together to Osaka 1926 (sa\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1500": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 585,
+      "to": 713,
+      "above": "<dd> \"卜順 (복순) — applies only if the 1936 朝\"",
+      "below": "<h2> \"In issue 1 under this name\""
+     },
+     {
+      "h": 143,
+      "from": 772,
+      "to": 915,
+      "above": "<small> \"On the Occasion of the First Issue\"",
+      "below": "<h2> \"Evidence\""
+     },
+     {
+      "h": 151,
+      "from": 2048,
+      "to": 2199,
+      "above": "<p.jh-note> \"松岳山人, 「開城 夜話, 妓生尾行의 尾行記」, 『별건곤』 57호,\"",
+      "below": "<h2> \"Guilds and ties\""
+     },
+     {
+      "h": 117,
+      "from": 2635,
+      "to": 2752,
+      "above": "<p> \"travelled together to Osaka 1926 (sa\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   },
+   "1920": {
+    "bands": [
+     {
+      "h": 128,
+      "from": 585,
+      "to": 713,
+      "above": "<dd> \"卜順 (복순) — applies only if the 1936 朝\"",
+      "below": "<h2> \"In issue 1 under this name\""
+     },
+     {
+      "h": 143,
+      "from": 772,
+      "to": 915,
+      "above": "<small> \"On the Occasion of the First Issue\"",
+      "below": "<h2> \"Evidence\""
+     },
+     {
+      "h": 151,
+      "from": 2048,
+      "to": 2199,
+      "above": "<p.jh-note> \"松岳山人, 「開城 夜話, 妓生尾行의 尾行記」, 『별건곤』 57호,\"",
+      "below": "<h2> \"Guilds and ties\""
+     },
+     {
+      "h": 117,
+      "from": 2635,
+      "to": 2752,
+      "above": "<p> \"travelled together to Osaka 1926 (sa\"",
+      "below": "<p> \"長恨 1927: Reconstructing a Kisaeng Pu\""
+     }
+    ],
+    "narrow": []
+   }
+  }
+ }
+}

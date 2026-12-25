@@ -129,7 +129,7 @@ const withOf = (k: string, id: string) => tiesOf(id).flatMap((x) => [`${k}-tie-$
   <section class="jh-band jh-band--deep" id="ties">
     <div class="wrap">
       <div class="jh-split ties-head">
-        <h2>Ties between them</h2>
+        <h2 id="ties-h">Ties between them</h2>
         <p class="jh-note">
           {ties.length} ties have any evidence. A filled mark is a tie a source states; a half mark is
           one inferred from two names standing in the same list. Two issues are too few to draw a
@@ -172,7 +172,7 @@ const withOf = (k: string, id: string) => tiesOf(id).flatMap((x) => [`${k}-tie-$
           Filled circle: a person identified with documentation. Every name is a link. The table below gives the same ties in words.
         </figcaption>
       </figure>
-      <table class="ties">
+      <table class="ties" aria-labelledby="ties-h">
         <thead><tr><th scope="col">Between</th><th scope="col">Tie</th><th scope="col">Basis</th></tr></thead>
         <tbody>
           {ties.map((t) => (

@@ -901,6 +901,369 @@ def phone(route, pg, r):
     return len(shapes)
 
 
+# ---------- the knowledge-base pass (25 Dec): the hint's room, what a button answers, the caption's measure ----------
+kb = {"hints": 0, "steps": 0, "hovers": 0, "keys": 0, "caps": 0, "pairs": 0, "solos": 0, "short": 0, "cut": 0, "own": 0, "tops": 0, "lines": 0, "over": 0}
+
+ROOM = """() => ({ kit: document.documentElement.getAttribute('data-figkit'),
+  figs: Object.fromEntries(Array.from(document.querySelectorAll('[data-fk]')).map((r) => {
+    const hs = Array.from(r.querySelectorAll('.fk-hint')).filter((h) => h.closest('[data-fk]') === r);
+    const boxed = (h) => { const q = h.getBoundingClientRect(); return q.width > 0 && q.height > 0; };
+    return [r.id, { h: r.getBoundingClientRect().height, hints: hs.length, boxed: hs.filter(boxed).length, hidden: hs.filter((h) => h.hidden).length }]; })) })"""
+
+
+def kit_held_back(browser, route, **ctx):
+    """Script allowed, the kit's own script not yet arrived: the page as it is first painted."""
+    c = browser.new_context(**ctx)
+    pg = c.new_page()
+    pg.route("**/*", lambda q: q.abort() if q.request.resource_type == "script" and "figkit" in q.request.url.lower() else q.fallback())
+    pg.goto(BASE + route)
+    pg.wait_for_load_state("networkidle")
+    return c, pg
+
+
+def hint_room(b, route, found):
+    """Where script is allowed the hint has its room before the kit's script arrives, so the figure is as high
+    at first paint as it is once the script has run. (Without script it stays out of the page: the check above.)"""
+    for vp in ({"width": 1280, "height": 900}, {"width": 390, "height": 844}):
+        c, pg = kit_held_back(b.browser, route, viewport=vp)
+        early = pg.evaluate(ROOM)
+        c.close()
+        c, pg = open_page(b, route, viewport=vp)
+        late = pg.evaluate(ROOM)
+        c.close()
+        check(early["kit"] is None and late["kit"] == "1", f"{route} at {vp['width']}: read once with the kit's script held back and once after it has run")
+        for r in found:
+            e, l = early["figs"][r["id"]], late["figs"][r["id"]]
+            if not l["hints"]:
+                continue
+            tag = f"{route} #{r['id']} at {vp['width']}"
+            check(e["hidden"] == e["hints"] and e["boxed"] == l["boxed"] == l["hints"],
+                  f"{tag}: the hint has its room before the kit's script arrives ({e['boxed']} of {e['hints']}, still marked hidden)")
+            check(abs(e["h"] - l["h"]) <= 0.5, f"{tag}: the figure is as high before the kit's script as after it ({e['h']:.1f}px, {l['h']:.1f}px)")
+            kb["hints"] += 1
+
+
+def hint_in(b, engine, pages):
+    """The hint's room rests on a media feature (scripting). A second engine has to read it the same way:
+    there before the kit's script where script is allowed, absent where it is not."""
+    br = getattr(b._p, engine).launch()
+    try:
+        for route, found in pages.items():
+            c, pg = kit_held_back(br, route, viewport={"width": 1280, "height": 900})
+            early = pg.evaluate(ROOM)
+            c.close()
+            c = br.new_context(viewport={"width": 1280, "height": 900}, java_script_enabled=False)
+            pg = c.new_page()
+            pg.goto(BASE + route)
+            pg.wait_for_load_state("networkidle")
+            off = pg.evaluate(ROOM)
+            c.close()
+            for r in found:
+                e, o = early["figs"][r["id"]], off["figs"][r["id"]]
+                if not e["hints"]:
+                    continue
+                check(early["kit"] is None and e["boxed"] == e["hints"], f"{route} #{r['id']} in {engine}: the hint has its room before the kit's script arrives")
+                check(o["boxed"] == 0, f"{route} #{r['id']} in {engine}, without script: the hint stays hidden")
+    finally:
+        br.close()
+
+
+# What a control looks like now: its colours, the contrast of its label on its ground, its box, and whether
+# anything about it is set to move.
+PAINT = """(n) => { const s = getComputedStyle(n), q = n.getBoundingClientRect();
+  const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number), f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+  const a = lum(s.color), b = lum(s.backgroundColor);
+  return { bg: s.backgroundColor, fg: s.color, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+    box: [q.left, q.top, q.width, q.height].map((v) => Math.round(v * 10) / 10),
+    moves: s.transitionDuration.split(',').some((d) => parseFloat(d) > 0), turn: s.transform }; }"""
+
+LIVE_STEP = ".fk-steps:not([hidden]) .fk-step:not([aria-disabled='true'])"
+
+
+def centre(loc):
+    q = loc.bounding_box()
+    return q["x"] + q["width"] / 2, q["y"] + q["height"] / 2
+
+
+def still(a, b):
+    return a["box"] == b["box"] and not b["moves"] and b["turn"] == "none"
+
+
+def answer(route, pg, r):
+    """Under a finger: Previous and Next answer a press in colour, at once, and nothing moves. The test's mouse
+    holds the button down, which a tap cannot do; the page is a phone's all the same (it cannot hover)."""
+    rid = r["id"]
+    tag = f"{route} #{rid} on a phone"
+    pt = point(pg, rid, 0)
+    if pt is None:
+        return
+    pg.touchscreen.tap(*pt)
+    settle(pg, 300)
+    go = pg.locator(f"[id='{rid}'] {LIVE_STEP}").first
+    if not go.count():
+        pg.keyboard.press("Escape")
+        return  # one mark only: no bar
+    go.scroll_into_view_if_needed()
+    settle(pg, 200)
+    rest = go.evaluate(PAINT)
+    pg.mouse.move(*centre(go))
+    over = go.evaluate(PAINT)
+    pg.mouse.down()
+    down = go.evaluate(PAINT)
+    pg.mouse.up()
+    settle(pg, 300)
+    check(not pg.evaluate("matchMedia('(hover: hover)').matches") and over["bg"] == rest["bg"] and over["fg"] == rest["fg"],
+          f"{tag}: a pointer that cannot hover leaves a step button as it rests")
+    check(down["bg"] != rest["bg"] and down["ratio"] >= 4.5,
+          f"{tag}: a step button answers a press with another ground, its label at {down['ratio']:.1f}:1 ({rest['bg']} to {down['bg']})")
+    check(still(rest, down), f"{tag}: and nothing about it moves: the same box, no transition, no transform")
+    # the button at the end of the series does nothing, and does not answer
+    back = pg.locator(f"[id='{rid}'] .fk-steps:not([hidden]) .fk-step[data-fk-step='-1']")
+    if back.count() and back.get_attribute("aria-disabled") != "true":
+        back.tap()
+        settle(pg, 300)
+    end = pg.locator(f"[id='{rid}'] .fk-steps:not([hidden]) .fk-step[aria-disabled='true']").first
+    if end.count():
+        end.scroll_into_view_if_needed()
+        settle(pg, 200)
+        was = end.evaluate(PAINT)
+        pg.mouse.move(*centre(end))
+        pg.mouse.down()
+        held = end.evaluate(PAINT)
+        pg.mouse.up()
+        check(held["bg"] == was["bg"] and held["fg"] == was["fg"], f"{tag}: the button at the end of the series does not answer a press")
+    pg.keyboard.press("Escape")
+    pg.mouse.move(2, 2)
+    settle(pg, 100)
+    kb["steps"] += 1
+
+
+def hover(route, pg, r):
+    """With a pointer that can hover, at a phone's width: the step button under it takes a tint, colour only."""
+    rid = r["id"]
+    if r["mode"] != "read":
+        return  # a click on a rove mark follows its link
+    ms = marks(pg, rid)
+    free = next((i for i, m in enumerate(ms) if not m["href"]), None)
+    pt = point(pg, rid, free) if free is not None else None
+    if pt is None:
+        return
+    pg.mouse.click(*pt)
+    settle(pg, 300)
+    go = pg.locator(f"[id='{rid}'] {LIVE_STEP}").first
+    if not go.count():
+        pg.keyboard.press("Escape")
+        return
+    go.scroll_into_view_if_needed()
+    pg.mouse.move(2, 2)
+    settle(pg, 200)
+    rest = go.evaluate(PAINT)
+    pg.mouse.move(*centre(go))
+    over = go.evaluate(PAINT)
+    pg.mouse.move(2, 2)
+    gone = go.evaluate(PAINT)
+    pg.keyboard.press("Escape")
+    tag = f"{route} #{rid} at 390 with a mouse"
+    check(pg.evaluate("matchMedia('(hover: hover)').matches") and over["bg"] != rest["bg"] and over["ratio"] >= 4.5,
+          f"{tag}: a step button under the pointer takes a tint, its label at {over['ratio']:.1f}:1 ({rest['bg']} to {over['bg']})")
+    check(still(rest, over) and gone["bg"] == rest["bg"], f"{tag}: nothing about it moves, and the tint goes when the pointer does")
+    kb["hovers"] += 1
+
+
+def key_answer(route, pg, r):
+    """A legend key answers the press itself, at rest and held, before its state changes on release."""
+    rid = r["id"]
+    key = pg.locator(f"[id='{rid}'] .fk-key").first
+    if not (key.count() and key.is_visible()):
+        return
+    tag = f"{route} #{rid}"
+    key.scroll_into_view_if_needed()
+    pg.mouse.move(2, 2)
+    settle(pg, 300)
+    turns = []
+    for _ in range(2):
+        was = key.get_attribute("aria-pressed")
+        rest = key.evaluate(PAINT)
+        pg.mouse.move(*centre(key))
+        pg.mouse.down()
+        down = key.evaluate(PAINT)
+        pg.mouse.up()
+        pg.mouse.move(2, 2)
+        settle(pg, 300)  # its colours have eased back by now
+        turns.append((was, rest, down))
+    pg.keyboard.press("Escape")
+    settle(pg, 300)
+    for was, rest, down in turns:
+        what = "a held legend key" if was == "true" else "a legend key at rest"
+        check(down["bg"] != rest["bg"] and down["ratio"] >= 4.5,
+              f"{tag}: {what} answers a press with another ground, its label at {down['ratio']:.1f}:1 ({rest['bg']} to {down['bg']})")
+        check(still(rest, down), f"{tag}: and nothing about it moves while it is down: the same box, no transition, no transform")
+    kb["keys"] += 1
+
+
+# A phone held sideways: the pinned readout leaves its mark room.
+SHORT = dict(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True, device_scale_factor=2)
+
+LONGEST = """const ms = marks(), len = (m) => ['data-tip', 'data-tip-v', 'data-tip-n'].reduce((n, k) => n + (m.getAttribute(k) || '').length, 0);
+  let best = -1; ms.forEach((m, i) => { if (best < 0 || len(m) > len(ms[best])) best = i; });
+  return best;"""
+
+CUT = """const tip = own('.fk-tip')[0];
+  if (!tip || tip.hidden) return null;
+  const q = tip.getBoundingClientRect(), cs = getComputedStyle(tip), last = tip.lastElementChild;
+  const out = { h: q.height, sticky: cs.position === 'sticky', open: tip.classList.contains('fk-open'), flow: cs.overflowY,
+    full: tip.scrollHeight, shown: tip.clientHeight, vh: document.documentElement.clientHeight,
+    rem: parseFloat(getComputedStyle(document.documentElement).fontSize), end: null };
+  if (last && out.full > out.shown + 1) {
+    // a finger drags the readout to its end: its last line is then inside the readout's box
+    tip.scrollTop = tip.scrollHeight;
+    out.end = tip.scrollTop > 0 && last.getBoundingClientRect().bottom <= q.bottom + 0.5;
+    tip.scrollTop = 0;
+  }
+  return out;"""
+
+
+def short(route, pg, r):
+    """A finger on a short screen (844 by 390): the mark with the longest readout is tapped. The pinned readout
+    that keeps to the foot of the screen leaves the step bar's 60px and a band of 12rem above itself, the
+    tapped mark lies whole in what is free, and what the readout cuts off can be scrolled to."""
+    rid = r["id"]
+    tag = f"{route} #{rid} on a short screen (844 by 390, a finger)"
+    i = ask(pg, rid, LONGEST)
+    pt = point(pg, rid, i) if i is not None and i >= 0 else None
+    if pt is None:
+        return
+    pg.touchscreen.tap(*pt)
+    try:
+        pg.wait_for_function("(id) => !!(window.__fkShown || {})[id]", arg=rid, timeout=4000)
+    except Late:
+        check(False, f"{tag}: a tap shows the readout")
+        return
+    settle(pg, 300)
+    d, s = ask(pg, rid, CUT), look(pg, rid)
+    if d and s and d["sticky"]:
+        room = max(5 * d["rem"], d["vh"] - 60 - 12 * d["rem"])
+        check(d["open"] and d["h"] <= room + 1,
+              f"{tag}: the pinned readout is {d['h']:.0f}px high, within the {room:.0f}px a screen {d['vh']}px high leaves it")
+        if s["big"]:
+            print(f"note: {tag}: the mark is bigger than the free band; it shows from where it starts")
+        else:
+            check(s["flaws"] == [], f"{tag}: the tapped mark lies whole in the free band, under neither the readout nor the step bar" + (f": {s['name']}: {s['flaws']}" if s["flaws"] else ""))
+        if d["full"] > d["shown"] + 1:
+            check(d["flow"] in ("auto", "scroll") and d["end"] is True,
+                  f"{tag}: the readout shows {d['shown']}px of {d['full']}px and scrolls to its last line")
+            kb["cut"] += 1
+            # left at its end, then a step: the next readout starts at its first line
+            ways = [w for w in ("1", "-1") if pg.locator(f"[id='{rid}'] .fk-steps:not([hidden]) .fk-step[data-fk-step='{w}']:not([aria-disabled='true'])").count()]
+            if ways:
+                ask(pg, rid, "const t = own('.fk-tip')[0]; t.scrollTop = t.scrollHeight; return t.scrollTop;")
+                if press(pg, rid, ways[0]):
+                    settle(pg, 200)
+                    top = ask(pg, rid, "return own('.fk-tip')[0].scrollTop;")
+                    check(top == 0, f"{tag}: after a step the readout starts at its first line again ({top}px down)")
+                    kb["tops"] += 1
+        kb["short"] += 1
+    elif d and s:
+        check(d["full"] <= d["shown"] + 1, f"{tag}: a readout with a place of its own is not cut ({d['shown']}px of {d['full']}px)")
+        kb["own"] += 1
+    pg.keyboard.press("Escape")
+    settle(pg, 60)
+
+
+# ---------- an axis or a grid line leaves the pointer to the mark under it ----------
+RULES = """(id) => { const root = document.getElementById(id);
+  const own = (s) => Array.from(root.querySelectorAll(s)).filter((n) => n.closest('[data-fk]') === root && n.getClientRects().length);
+  const marks = own('[data-tip]');
+  const out = { lines: 0, taking: [], on: [], over: 0 };
+  for (const l of own('.fk-plot .fk-axis, .fk-plot .fk-grid')) {
+    out.lines++;
+    const what = l.localName + '.' + (l.getAttribute('class') || '');
+    if (getComputedStyle(l).pointerEvents !== 'none') out.taking.push(what);
+    l.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    const q = l.getBoundingClientRect();
+    for (const t of [0.08, 0.3, 0.5, 0.7, 0.92]) {   // five points along the line (the diagonal of its thin box)
+      const x = q.left + q.width * t, y = q.top + q.height * t;
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      const e = document.elementFromPoint(x, y);
+      if (e === l) out.on.push(what);
+      else if (e && root.contains(e) && marks.some((m) => m.contains(e))) out.over++;
+    }
+  }
+  return out; }"""
+
+
+def rules(route, pg, r, w):
+    """No axis and no grid line of a kit plot takes the pointer: a mark's hit area under one keeps the readout up."""
+    d = pg.evaluate(RULES, r["id"])
+    if not d["lines"]:
+        return
+    bad = d["taking"] + d["on"]
+    check(not bad, f"{route} #{r['id']} at {w}: none of the {d['lines']} axis and grid lines takes the pointer; "
+                   f"{d['over']} points on them answer for the mark underneath" + (f": {bad[:4]}" if bad else ""))
+    kb["lines"] += d["lines"]
+    kb["over"] += d["over"]
+
+
+
+# A figure's caption (FigureFrame): the lines of the caption and of the source, in the caption's own type.
+CAPTIONS = """() => Array.from(document.querySelectorAll('figure.fig > figcaption')).map((fc) => {
+  const fig = fc.parentElement, cap = fc.querySelector(':scope > .fig-cap'), src = fc.querySelector(':scope > .fig-source');
+  const table = fig.querySelector(':scope > details.fig-table');
+  const em = parseFloat(getComputedStyle(fc).fontSize);
+  const box = (n) => { if (!n) return null; const q = n.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width }; };
+  // the lines of a text: the boxes of its runs, joined where they share a line and touch
+  const lines = (n) => { const out = []; if (!n) return out;
+    const walk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) { range.selectNodeContents(t);
+      for (const q of range.getClientRects()) { if (q.width < 1) continue;
+        const on = out.find((o) => Math.abs(o.t - q.top) < 4 && q.left < o.r + em && q.right > o.l - em);
+        if (on) { on.l = Math.min(on.l, q.left); on.r = Math.max(on.r, q.right); } else out.push({ t: q.top, l: q.left, r: q.right }); } }
+    return out; };
+  // 68ch of the caption's own type: the site's text measure
+  let measure = 0;
+  if (cap) { const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;width:68ch;height:0';
+    cap.appendChild(probe); measure = probe.getBoundingClientRect().width; probe.remove(); }
+  const cl = lines(cap), sl = lines(src), lefts = [];
+  cl.forEach((x) => { if (!lefts.some((v) => Math.abs(v - x.l) < 3)) lefts.push(x.l); });
+  return { id: fig.id, em, measure, fc: box(fc), cap: box(cap), src: box(src), lines: cl.length, cols: lefts.length,
+    capMax: Math.max(0, ...cl.map((x) => x.r - x.l)), srcMax: Math.max(0, ...sl.map((x) => x.r - x.l)), reach: Math.max(0, ...cl.map((x) => x.r)),
+    gap: cap ? parseFloat(getComputedStyle(cap).columnGap) || 0 : 0,
+    order: !!cap && fc.firstElementChild === cap && (!src || cap.nextElementSibling === src) && (!table || !!(fc.compareDocumentPosition(table) & 4)) };
+})"""
+
+
+def captions(route, pg, w):
+    """A caption is running text: it keeps a reading measure, and the foot of the figure still ends at the
+    card's right edge (DESIGN rows 27 and 72). From 1000px a caption with a source shares the row with it, the
+    caption on the wider track and held to 68ch; a caption alone runs in two even columns. Below 1000px, and in
+    a side column too narrow for two, it is one column."""
+    for f in pg.evaluate(CAPTIONS):
+        if not f["cap"] or not f["lines"]:
+            continue  # a source line only, or a figure in a closed record
+        tag = f"{route} #{f['id']} at {w}"
+        kb["caps"] += 1
+        check(f["order"], f"{tag}: the caption comes first, then its source, then the data table")
+        if w < 1000:
+            check(f["cols"] == 1 and (not f["src"] or f["src"]["t"] >= f["cap"]["b"] - 0.5), f"{tag}: below 1000px the caption is one column, with the source under it")
+            continue
+        if f["src"]:
+            check(f["cap"]["r"] <= f["src"]["l"] and abs(f["cap"]["t"] - f["src"]["t"]) <= 1 and f["cap"]["w"] + 0.5 >= f["src"]["w"],
+                  f"{tag}: caption and source share the row and start on one line, the caption on the wider track ({f['cap']['w']:.0f}px, {f['src']['w']:.0f}px)")
+            check(f["cols"] == 1 and max(f["capMax"], f["srcMax"]) <= f["measure"] + 1,
+                  f"{tag}: no line of the caption or of the source is longer than 68ch ({f['capMax']:.0f}px and {f['srcMax']:.0f}px of {f['measure']:.0f}px)")
+            check(abs(f["src"]["r"] - f["fc"]["r"]) <= 1, f"{tag}: the source ends at the right edge of the figure's foot")
+            kb["pairs"] += 1
+        elif f["fc"]["w"] + 0.5 >= 2 * 22 * f["em"] + f["gap"] and f["lines"] >= 2:
+            half = (f["fc"]["w"] - f["gap"]) / 2
+            check(f["cols"] == 2 and f["capMax"] <= half + 1 and f["reach"] > f["fc"]["l"] + f["fc"]["w"] / 2,
+                  f"{tag}: a caption with no source runs in two even columns, so neither half of the foot is empty ({f['capMax']:.0f}px lines in {half:.0f}px columns)")
+            check(f["capMax"] <= 1.15 * f["measure"], f"{tag}: and its lines stay within 15 per cent of 68ch ({f['capMax']:.0f}px of {f['measure']:.0f}px)")
+            kb["solos"] += 1
+        else:
+            check(f["cols"] == 1 and f["capMax"] <= f["measure"] + 1, f"{tag}: a caption in a narrow column stays one column, under 68ch ({f['capMax']:.0f}px)")
+
+
 with Browser() as b:
     kit_pages, bare = {}, []
     for route in PAGES:
@@ -930,6 +1293,8 @@ with Browser() as b:
         drawn = {r["id"]: desktop(route, pg, r) for r in found}
         named = pg.evaluate("Array.from(document.querySelectorAll('.fig-table .tablewrap[role=\"region\"]')).map((w) => w.getAttribute('aria-label'))")
         check(len(set(named)) == len(named), f"{route}: the {len(named)} table regions each have a name of their own")
+        for r in found:
+            key_answer(route, pg, r)
 
         # the lettering, at every width the site is checked at
         for w in WIDTHS:
@@ -988,12 +1353,58 @@ with Browser() as b:
             check(any(narrow) and gone == [], f"{route} #{r['id']} without script: each of the {len(narrow)} marks has a box at 1280 or at 390" + (f": missing {gone[:8]}" if gone else ""))
         c.close()
 
+        # the knowledge-base pass: the hint's room at first paint, and what Previous and Next answer
+        hint_room(b, route, found)
+        c, t = open_page(b, route, reduced_motion="reduce", **PHONE)
+        for r in found:
+            answer(route, t, r)
+        c.close()
+        c, m = open_page(b, route, viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+        for r in found:
+            hover(route, m, r)
+        c.close()
+        c, t = open_page(b, route, reduced_motion="reduce", **SHORT)
+        if t.evaluate("""() => { const ds = Array.from(document.querySelectorAll('details:not([open])')).filter((d) => d.querySelector('.fk, [data-fk]'));
+            ds.forEach((d) => { d.open = true; }); return ds.length; }"""):
+            settle(t, 400)
+        for r in roots(t):
+            short(route, t, r)
+        c.close()
+
+        # axis and grid lines leave the pointer to the marks, in the wide drawing and in the narrow one
+        c, m = open_page(b, route, viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+        if m.evaluate("""() => { const ds = Array.from(document.querySelectorAll('details:not([open])')).filter((d) => d.querySelector('.fk, [data-fk]'));
+            ds.forEach((d) => { d.open = true; }); return ds.length; }"""):
+            settle(m, 400)
+        for w in (1280, 390):
+            m.set_viewport_size({"width": w, "height": 900})
+            settle(m, 200)
+            for r in roots(m):
+                rules(route, m, r, w)
+        c.close()
+
+        # the caption's measure at every width, the figures of a closed record opened first
+        c, m = open_page(b, route, viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+        if m.locator("figure.fig > figcaption").count():
+            m.evaluate("document.querySelectorAll('details:not([open])').forEach((d) => { if (d.querySelector('figure.fig')) d.open = true; })")
+            for w in WIDTHS + [1920]:
+                m.set_viewport_size({"width": w, "height": 900})
+                settle(m, 200)
+                captions(route, m, w)
+        c.close()
+
     other_engine(b, "webkit", kit_pages)
+    hint_in(b, "webkit", kit_pages)
 
     check(tally["moves"] > 0, f"a finger stepped {tally['steps']} times through {tally['plots']} plots, and the page followed the mark {tally['moves']} times")
     check(tally["rested"] > 0, f"the resting-pointer rule was tried on {tally['rested']} figures whose first tap moved the page")
     check(tally["choice"] > 0, f"the floating readout was placed for {tally['placed']} marks; {tally['choice']} had a plain place to compare with")
     check(tally["keys"] > 0, f"the keyboard read {tally['keys']} marks with the readout on screen")
+    check(kb["hints"] > 0, f"the hint's room was measured on {kb['hints']} figure loads, before the kit's script and after it")
+    check(kb["steps"] > 0 and kb["hovers"] > 0 and kb["keys"] > 0, f"{kb['steps']} step bars and {kb['keys']} legend keys were held down, and {kb['hovers']} step bars pointed at")
+    check(kb["pairs"] > 0 and kb["solos"] > 0, f"the caption's measure was read {kb['caps']} times: {kb['pairs']} with the source beside it, {kb['solos']} in two columns")
+    check(kb["short"] > 0 and kb["cut"] > 0 and kb["tops"] > 0, f"on a short screen {kb['short']} pinned readouts kept to their room; {kb['cut']} of them were cut and scrolled to their last line, {kb['tops']} started at the first line after a step; {kb['own']} with a place of their own were left whole")
+    check(kb["lines"] > 0 and kb["over"] > 0, f"{kb['lines']} axis and grid lines were tried in the wide and the narrow drawings: none takes the pointer, and {kb['over']} points on them answer for the mark underneath")
     check("/cv/" in bare, "/cv/ has no kit figure and loads no figure-kit script")
     check(len(bare) + len(kit_pages) == len(PAGES), f"{len(bare)} pages without a kit figure load no figure-kit script; {len(kit_pages)} use the kit")
     check(len(kit_pages) >= 1, f"the kit is in use: {sum(len(v) for v in kit_pages.values())} figures on {', '.join(kit_pages)}")

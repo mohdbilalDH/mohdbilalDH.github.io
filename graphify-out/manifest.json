@@ -5,8 +5,8 @@
     "semantic_hash": ""
   },
   ".impeccable/hook.cache.json": {
-    "mtime": 1798145394.029425,
-    "ast_hash": "697f8f243b1c76a12cef1afe00da74dd",
+    "mtime": 1798216512.9171948,
+    "ast_hash": "6555ced5929e2961a5868f57a507c5fe",
     "semantic_hash": ""
   },
   "astro.config.mjs": {
@@ -15,7 +15,7 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798110869.518575,
+    "mtime": 1798152707.18257,
     "ast_hash": "234b9366de10812a63d2c8783fe04935",
     "semantic_hash": ""
   },
@@ -40,8 +40,8 @@
     "semantic_hash": ""
   },
   "public/data/hallyu-india-events/map.js": {
-    "mtime": 1798137034.3593645,
-    "ast_hash": "3fcccca8c09b38fdd5ae35b7017c5848",
+    "mtime": 1798179243.2554324,
+    "ast_hash": "2a20310231e092724206aa18e5ac7984",
     "semantic_hash": ""
   },
   "public/data/hallyu-india-events/stats.json": {
@@ -150,7 +150,7 @@
     "semantic_hash": ""
   },
   "scripts/hallyu-events-views.mjs": {
-    "mtime": 1798116075.944743,
+    "mtime": 1798152707.1856966,
     "ast_hash": "ba9dd94934775d50690e785e3f4174f2",
     "semantic_hash": ""
   },
@@ -165,8 +165,8 @@
     "semantic_hash": ""
   },
   "scripts/make-og.mjs": {
-    "mtime": 1789317878.1459029,
-    "ast_hash": "960d8830777de49eb670c6a1ad2009d5",
+    "mtime": 1798181528.015469,
+    "ast_hash": "6c33816cb289b109db8056a6d3b8c756",
     "semantic_hash": ""
   },
   "scripts/romanise.mjs": {
@@ -175,32 +175,32 @@
     "semantic_hash": ""
   },
   "src/components/Apparatus.astro": {
-    "mtime": 1798112133.8826373,
+    "mtime": 1798152707.1861408,
     "ast_hash": "b6529b656d53a6ba0619a8a253c27480",
     "semantic_hash": ""
   },
   "src/components/Button.astro": {
-    "mtime": 1798108140.4352562,
+    "mtime": 1798152707.1864681,
     "ast_hash": "8560c8ada9e1e318176c8dc9e44c62cf",
     "semantic_hash": ""
   },
   "src/components/CardRow.astro": {
-    "mtime": 1798110586.2376559,
+    "mtime": 1798152707.1867788,
     "ast_hash": "6df95af64d5875077d87b3fb6376fdf7",
     "semantic_hash": ""
   },
   "src/components/ChartFrame.astro": {
-    "mtime": 1798120617.4467237,
+    "mtime": 1798152707.1872058,
     "ast_hash": "f4df0e85ecf1ad4e9989b9662beef342",
     "semantic_hash": ""
   },
   "src/components/CiteBlock.astro": {
-    "mtime": 1798112133.8824842,
+    "mtime": 1798152707.1874802,
     "ast_hash": "fc101cb12cca1d327134451e4af58476",
     "semantic_hash": ""
   },
   "src/components/DataTable.astro": {
-    "mtime": 1798134038.289477,
+    "mtime": 1798152707.1878867,
     "ast_hash": "42b78a8d30fd76739cc2fa9239c478e7",
     "semantic_hash": ""
   },
@@ -215,57 +215,57 @@
     "semantic_hash": ""
   },
   "src/components/Eyebrow.astro": {
-    "mtime": 1798108140.4350958,
+    "mtime": 1798152707.1882427,
     "ast_hash": "c34b1e1a00c7a24e8bccf2e3772d5a0e",
     "semantic_hash": ""
   },
   "src/components/Factsheet.astro": {
-    "mtime": 1798108140.4358542,
+    "mtime": 1798152707.1888437,
     "ast_hash": "242f2f11bf6006957812403a630ce7af",
     "semantic_hash": ""
   },
   "src/components/FigureFrame.astro": {
-    "mtime": 1798139620.9547036,
-    "ast_hash": "6a73814e4e24b7ef3a6af458ca0748ca",
+    "mtime": 1798213060.1899931,
+    "ast_hash": "8e2ad4d4041f92a41498cf8091143830",
     "semantic_hash": ""
   },
   "src/components/FigureGrammar.astro": {
-    "mtime": 1798121335.4834776,
+    "mtime": 1798152707.1901395,
     "ast_hash": "298d70ab689639a751c9fdee2b369261",
     "semantic_hash": ""
   },
   "src/components/PageTitle.astro": {
-    "mtime": 1798108140.4346416,
+    "mtime": 1798152707.1909418,
     "ast_hash": "5fc1d880e97ff0399fa906c46a1b7dc3",
     "semantic_hash": ""
   },
   "src/components/ProjectCard.astro": {
-    "mtime": 1798111989.2200322,
+    "mtime": 1798152707.191305,
     "ast_hash": "25b0cbb38563276da87db73c51148897",
     "semantic_hash": ""
   },
   "src/components/ProjectFacts.astro": {
-    "mtime": 1798112153.657962,
+    "mtime": 1798152707.1916661,
     "ast_hash": "bdbab1c8f3b1ce122fd35db3081417d8",
     "semantic_hash": ""
   },
   "src/components/ProjectHeader.astro": {
-    "mtime": 1798132971.7587194,
+    "mtime": 1798152707.192034,
     "ast_hash": "c24ed1e51f4c58d7e29bd40893288563",
     "semantic_hash": ""
   },
   "src/components/ProjectNav.astro": {
-    "mtime": 1798132910.775574,
-    "ast_hash": "8cc7020ceda9657eb2a61099a7250d91",
+    "mtime": 1798218948.6097777,
+    "ast_hash": "cef1735afbfd29daf8dcbe247b252483",
     "semantic_hash": ""
   },
   "src/components/PubList.astro": {
-    "mtime": 1798145435.835648,
+    "mtime": 1798152707.192657,
     "ast_hash": "3b6977d69b02dbe6867c929a4fab207d",
     "semantic_hash": ""
   },
   "src/components/ResearchQuestion.astro": {
-    "mtime": 1798113647.8996918,
+    "mtime": 1798152707.1929698,
     "ast_hash": "6143e85ae0b48436a56ceb7977081677",
     "semantic_hash": ""
   },
@@ -275,13 +275,13 @@
     "semantic_hash": ""
   },
   "src/components/SiteFooter.astro": {
-    "mtime": 1798133186.8923554,
-    "ast_hash": "7fda8b88d23edaf73b002e566d362e6f",
+    "mtime": 1798180811.1023738,
+    "ast_hash": "790a1790b316cece7900a4a52101ad09",
     "semantic_hash": ""
   },
   "src/components/SiteHeader.astro": {
-    "mtime": 1798145393.882389,
-    "ast_hash": "4e42c80c1bf2a1d45e2b25e2e4fe80d3",
+    "mtime": 1798213061.0304637,
+    "ast_hash": "6e4c662ed7ffa9971234f2430d5a989c",
     "semantic_hash": ""
   },
   "src/components/StatusMark.astro": {
@@ -290,73 +290,73 @@
     "semantic_hash": ""
   },
   "src/components/Tile.astro": {
-    "mtime": 1798132054.0108216,
-    "ast_hash": "b0cf456073432e3a804831d4fc344194",
+    "mtime": 1798178954.1114793,
+    "ast_hash": "367e5be42b71180b5393f9972b7b5cc0",
     "semantic_hash": ""
   },
   "src/components/WaysIn.astro": {
-    "mtime": 1798112133.8822777,
-    "ast_hash": "4248a22e9da2bf22324ee3d2ed7725e1",
+    "mtime": 1798178954.1262639,
+    "ast_hash": "94f75d4f6b0d05e6af6b2cff5924a88a",
     "semantic_hash": ""
   },
   "src/components/figures/BBNetwork.astro": {
-    "mtime": 1798134038.2907948,
-    "ast_hash": "d0cb86112e3f01821eaa4ffff03f1ac3",
+    "mtime": 1798213065.081806,
+    "ast_hash": "a08c9ac289d4bf682006edede4114d41",
     "semantic_hash": ""
   },
   "src/components/figures/BBSilence.astro": {
-    "mtime": 1798133736.7818656,
-    "ast_hash": "a28910f97557fa1934346a48414c9b2d",
+    "mtime": 1798179575.4619834,
+    "ast_hash": "8a229e7f08e32701c64ddc24bbfeef54",
     "semantic_hash": ""
   },
   "src/components/figures/Chronology.astro": {
-    "mtime": 1798134005.3105347,
+    "mtime": 1798152707.1997473,
     "ast_hash": "607db8e8d44a3c74e6bb5912156d1f31",
     "semantic_hash": ""
   },
   "src/components/figures/Corridor.astro": {
-    "mtime": 1798134022.1518486,
-    "ast_hash": "1ab35b3642305ac05d6f5a375e2afea0",
+    "mtime": 1798179586.7267356,
+    "ast_hash": "5b3d8e0c7ac826a670337311379eeb1f",
     "semantic_hash": ""
   },
   "src/components/figures/DirectionChart.astro": {
-    "mtime": 1798120555.1473186,
-    "ast_hash": "65d5bfc6e7a2c2a93cddfe9d07364c34",
+    "mtime": 1798179586.727454,
+    "ast_hash": "e012bfc332bb822724ed61e1a2b75439",
     "semantic_hash": ""
   },
   "src/components/figures/HallyuCoverage.astro": {
-    "mtime": 1798133779.3528244,
-    "ast_hash": "9a81a70361475f88d2a7cdc69f36f38f",
+    "mtime": 1798201999.6612673,
+    "ast_hash": "977e38f8f5a4dec1bbd90ebd57d9b0e3",
     "semantic_hash": ""
   },
   "src/components/figures/HallyuEventsChannels.astro": {
-    "mtime": 1798134787.5049114,
+    "mtime": 1798152707.2020214,
     "ast_hash": "1c304e1dc781695b1503fc5dacf13d1d",
     "semantic_hash": ""
   },
   "src/components/figures/HallyuEventsContest.astro": {
-    "mtime": 1798120600.444003,
+    "mtime": 1798152707.2027774,
     "ast_hash": "a36b01cc157880c43b0acd7c049e3557",
     "semantic_hash": ""
   },
   "src/components/figures/HallyuEventsMap.astro": {
-    "mtime": 1798120600.4447613,
-    "ast_hash": "bff4a0b8f7fd57866d5dc58ccb792940",
+    "mtime": 1798179275.905151,
+    "ast_hash": "85b6c187c93d403d2ff864ccd5983fa6",
     "semantic_hash": ""
   },
   "src/components/figures/HallyuSeries.astro": {
-    "mtime": 1798134080.8866882,
-    "ast_hash": "08726e333e0ae831723e9dff6f6fae21",
+    "mtime": 1798213062.560484,
+    "ast_hash": "846f043bdfba1fcb0bf223ba45f7d5c4",
     "semantic_hash": ""
   },
   "src/components/figures/MechanismChart.astro": {
-    "mtime": 1798120555.1487927,
-    "ast_hash": "4370ce80a0b67889a7de38531b8d9ce3",
+    "mtime": 1798179586.728001,
+    "ast_hash": "1a5ca1ee16fff01f59810f57a1352d4a",
     "semantic_hash": ""
   },
   "src/components/figures/Residents.astro": {
-    "mtime": 1798120110.984909,
-    "ast_hash": "c72da3cb4404fef0c7552ca2911b6bd0",
+    "mtime": 1798179586.7284267,
+    "ast_hash": "a9e5ae837230e4b4b09ca623633e10f7",
     "semantic_hash": ""
   },
   "src/data/bb.ts": {
@@ -385,7 +385,7 @@
     "semantic_hash": ""
   },
   "src/data/hallyu-events.json": {
-    "mtime": 1798116076.0638862,
+    "mtime": 1798152707.2077465,
     "ast_hash": "d0abeb0c197fa31a9d92854a71b8233e",
     "semantic_hash": ""
   },
@@ -445,7 +445,7 @@
     "semantic_hash": ""
   },
   "src/data/projects.ts": {
-    "mtime": 1798110869.5179768,
+    "mtime": 1798152707.2081885,
     "ast_hash": "ff20937eb861e26b7c587f1a3d531515",
     "semantic_hash": ""
   },
@@ -475,23 +475,23 @@
     "semantic_hash": ""
   },
   "src/layouts/Base.astro": {
-    "mtime": 1798147764.6234188,
-    "ast_hash": "519574896cf7a86a70cc601f1c7e8a3e",
+    "mtime": 1798179784.1640482,
+    "ast_hash": "79ba15e2ce2336f71b91d72181b79ae3",
     "semantic_hash": ""
   },
   "src/layouts/Janghan.astro": {
-    "mtime": 1798133663.6661727,
+    "mtime": 1798152707.2089124,
     "ast_hash": "4dd1f144769b984eb14882999f1052d0",
     "semantic_hash": ""
   },
   "src/layouts/JanghanEssay.astro": {
-    "mtime": 1798111183.1412783,
-    "ast_hash": "75b3af8cc58f2d2ed5a1a92f5a832938",
+    "mtime": 1798178646.179487,
+    "ast_hash": "db974df032c765a24f12b2544fec17b8",
     "semantic_hash": ""
   },
   "src/layouts/Project.astro": {
-    "mtime": 1798132910.774985,
-    "ast_hash": "3da33e6d9011fc37bc9aba6184816b6f",
+    "mtime": 1798181053.4612591,
+    "ast_hash": "a70d419ff59cc83987a6477e7d280564",
     "semantic_hash": ""
   },
   "src/lib/jh.ts": {
@@ -500,113 +500,113 @@
     "semantic_hash": ""
   },
   "src/pages/404.astro": {
-    "mtime": 1798110867.4079392,
+    "mtime": 1798152707.2104774,
     "ast_hash": "a6b8fe8bf28d578cf4fef296e8a553e5",
     "semantic_hash": ""
   },
   "src/pages/about.astro": {
-    "mtime": 1798108889.2341063,
+    "mtime": 1798152707.211149,
     "ast_hash": "a3c713f2741af3d6689e7105433a0cbe",
     "semantic_hash": ""
   },
   "src/pages/contact.astro": {
-    "mtime": 1798108290.7849607,
-    "ast_hash": "0b30042247542254fbcbfc5fe3d7ea37",
+    "mtime": 1798178818.4667559,
+    "ast_hash": "f38d3eb87ce58389c2370f60e0328ac9",
     "semantic_hash": ""
   },
   "src/pages/cv.astro": {
-    "mtime": 1798132911.8712986,
-    "ast_hash": "83e2feb3114e189e3a61b2473ea96026",
+    "mtime": 1798179398.6109567,
+    "ast_hash": "b0027a49e6dee351c556c080888f11fb",
     "semantic_hash": ""
   },
   "src/pages/cv/ko.astro": {
-    "mtime": 1798132911.8715239,
-    "ast_hash": "cc04067ca1de3ddefdb1ad8395c5261a",
+    "mtime": 1798179398.6116176,
+    "ast_hash": "db3b020fefe66455b71d3004d4f65e74",
     "semantic_hash": ""
   },
   "src/pages/index.astro": {
-    "mtime": 1798133054.515943,
-    "ast_hash": "c69fbc64774bb8b755c1ea761f5bfcdb",
+    "mtime": 1798199454.2936206,
+    "ast_hash": "30891a346b873c819eb5a6f60f36a85c",
     "semantic_hash": ""
   },
   "src/pages/janghan/essays/index.astro": {
-    "mtime": 1798111183.141611,
-    "ast_hash": "b335cebb054fe02ee77ba46814739ddc",
+    "mtime": 1798178646.2215555,
+    "ast_hash": "c25aead0f2f5147463d60f9a5cfc3304",
     "semantic_hash": ""
   },
   "src/pages/janghan/essays/organ-of-four-guilds.astro": {
-    "mtime": 1798114307.5113242,
-    "ast_hash": "8fbc8705eaf3be65f39923b1ce2d54d7",
+    "mtime": 1798178646.192613,
+    "ast_hash": "703862d1263d638542bc5bf10204b211",
     "semantic_hash": ""
   },
   "src/pages/janghan/essays/who-made-it.astro": {
-    "mtime": 1797939367.092077,
-    "ast_hash": "b1334453089c59e15f6ca8fafe6337be",
+    "mtime": 1798178646.1803925,
+    "ast_hash": "954859e6e6bd6953739aa8a2c57776c1",
     "semantic_hash": ""
   },
   "src/pages/janghan/essays/whose-words.astro": {
-    "mtime": 1797939367.092237,
-    "ast_hash": "1a22b283da06622dde2b94b3064948d5",
+    "mtime": 1798178646.235626,
+    "ast_hash": "83728f8be2381f22e8806a99d74a2da6",
     "semantic_hash": ""
   },
   "src/pages/janghan/index.astro": {
-    "mtime": 1798133247.5299013,
+    "mtime": 1798152707.2154155,
     "ast_hash": "1af07392cfdef87cd53dddff413f71c0",
     "semantic_hash": ""
   },
   "src/pages/janghan/material/index.astro": {
-    "mtime": 1798133236.1528983,
+    "mtime": 1798152707.2158508,
     "ast_hash": "3ccbf8b7c16fdfdb47b8b57a5fab34e5",
     "semantic_hash": ""
   },
   "src/pages/janghan/method/index.astro": {
-    "mtime": 1798132916.2056596,
+    "mtime": 1798152707.2164161,
     "ast_hash": "4aff9b1146a02c2718b683ac696a63df",
     "semantic_hash": ""
   },
   "src/pages/janghan/people/[id].astro": {
-    "mtime": 1798109471.5060563,
+    "mtime": 1798152707.216804,
     "ast_hash": "7bb79d85080080a927b7472354449ff2",
     "semantic_hash": ""
   },
   "src/pages/janghan/people/index.astro": {
-    "mtime": 1798133236.5615942,
-    "ast_hash": "c0f183c0f1ad36447759ca44a0edb845",
+    "mtime": 1798178646.269098,
+    "ast_hash": "239e5e36e4c052b5546e9c61b7e6b51d",
     "semantic_hash": ""
   },
   "src/pages/janghan/places/index.astro": {
-    "mtime": 1798134417.8321962,
+    "mtime": 1798152707.2176068,
     "ast_hash": "ce7f6dce06ead896971f34eb086b8d43",
     "semantic_hash": ""
   },
   "src/pages/janghan/read/[id].astro": {
-    "mtime": 1798113493.1001422,
+    "mtime": 1798152707.218092,
     "ast_hash": "d00be6ab0bab742bc4223d9797ad2f8b",
     "semantic_hash": ""
   },
   "src/pages/janghan/read/index.astro": {
-    "mtime": 1798133534.5783665,
+    "mtime": 1798152707.218815,
     "ast_hash": "0b32c40f3d2f55f1aa2194ca749d982d",
     "semantic_hash": ""
   },
   "src/pages/janghan/read/issue-2.astro": {
-    "mtime": 1798114322.2272897,
+    "mtime": 1798152707.2195184,
     "ast_hash": "6c9314ba3c6bc417fa9d70459184ea7f",
     "semantic_hash": ""
   },
   "src/pages/janghan/reception/index.astro": {
-    "mtime": 1798129084.7554884,
+    "mtime": 1798152707.2199154,
     "ast_hash": "d93539a12536c934333130c0decef91f",
     "semantic_hash": ""
   },
   "src/pages/projects/buddhist-bridges/data.astro": {
-    "mtime": 1798113175.3777914,
-    "ast_hash": "c37ba4fcb9562ba29ec6109f77d5c06f",
+    "mtime": 1798212937.21561,
+    "ast_hash": "dda37abaf5f933bac5cd70ae444b5338",
     "semantic_hash": ""
   },
   "src/pages/projects/buddhist-bridges/explore.astro": {
-    "mtime": 1798135247.2622814,
-    "ast_hash": "4d5cf770e337253ca329829989f13980",
+    "mtime": 1798212935.9214232,
+    "ast_hash": "94e0e215851add9824d73e25acb438ec",
     "semantic_hash": ""
   },
   "src/pages/projects/buddhist-bridges/index.astro": {
@@ -615,43 +615,43 @@
     "semantic_hash": ""
   },
   "src/pages/projects/buddhist-bridges/people/[id].astro": {
-    "mtime": 1798121345.407111,
-    "ast_hash": "15567e008ab165c24025e94421cacf54",
+    "mtime": 1798212938.2936118,
+    "ast_hash": "5cb78ae7359d30d6b394b5d26901556b",
     "semantic_hash": ""
   },
   "src/pages/projects/hallyu-india-events/data.astro": {
-    "mtime": 1798133833.5616808,
-    "ast_hash": "d82517108cebf7c9566b9b89a8e98351",
+    "mtime": 1798212941.3180075,
+    "ast_hash": "24807912e89b7387b75384547e6f9112",
     "semantic_hash": ""
   },
   "src/pages/projects/hallyu-india-events/explore.astro": {
-    "mtime": 1798114283.9386728,
-    "ast_hash": "416a247453c3900011ce3204797249f6",
+    "mtime": 1798214822.3761106,
+    "ast_hash": "d85a3c423e5ebf50a779b34de9056e90",
     "semantic_hash": ""
   },
   "src/pages/projects/hallyu-india-events/index.astro": {
-    "mtime": 1798112183.2918422,
+    "mtime": 1798152707.2224643,
     "ast_hash": "39c193dd07535f0dbdedc8d3453bbe0f",
     "semantic_hash": ""
   },
   "src/pages/projects/hallyu-indian-press/data.astro": {
-    "mtime": 1789534906.1986737,
-    "ast_hash": "b535ca82e4f60e6d5e36f456e8ac277e",
+    "mtime": 1798179385.7889786,
+    "ast_hash": "85c38cdd791c9f65c6700ce9b80d6983",
     "semantic_hash": ""
   },
   "src/pages/projects/hallyu-indian-press/index.astro": {
-    "mtime": 1798132910.773978,
+    "mtime": 1798152707.223066,
     "ast_hash": "b76d791a8c8f1d6cb604b7ea1430c2dc",
     "semantic_hash": ""
   },
   "src/pages/projects/index.astro": {
-    "mtime": 1798112690.7712307,
+    "mtime": 1798152707.223585,
     "ast_hash": "8994d4f176c05b0c40700d9c68f39bc0",
     "semantic_hash": ""
   },
   "src/pages/publications.astro": {
-    "mtime": 1798132365.2737646,
-    "ast_hash": "2c353c927d199bb33ce9775892829a81",
+    "mtime": 1798179385.7879279,
+    "ast_hash": "c032fa65382ebfb0ce7bc6c83764fc15",
     "semantic_hash": ""
   },
   "tests/e2e/_lib.py": {
@@ -660,7 +660,7 @@
     "semantic_hash": ""
   },
   "tests/e2e/test_cards.py": {
-    "mtime": 1798111989.2206337,
+    "mtime": 1798152707.2280076,
     "ast_hash": "0067ce32d3209d01571fdabfa3c9af77",
     "semantic_hash": ""
   },
@@ -685,27 +685,27 @@
     "semantic_hash": ""
   },
   "tests/e2e/test_edition.py": {
-    "mtime": 1797939367.2585785,
-    "ast_hash": "b4701aa0745e754df4bee2554a673070",
+    "mtime": 1798201626.2675164,
+    "ast_hash": "16e93923143b15f77cda32fc42e0ea7e",
     "semantic_hash": ""
   },
   "tests/e2e/test_figures.py": {
-    "mtime": 1797939367.2589202,
-    "ast_hash": "34c27ce3b3694ed31d42182dffcb9c46",
+    "mtime": 1798182025.1906903,
+    "ast_hash": "800241d26b0dff4ae7f69929f86ece79",
     "semantic_hash": ""
   },
   "tests/e2e/test_hallyu_map.py": {
-    "mtime": 1798137230.3820267,
-    "ast_hash": "18d637e2205f06792eb8ff1bd2641cc3",
+    "mtime": 1798200939.9424746,
+    "ast_hash": "8035bccf2330bd16fd4ba5dd6fe758ba",
     "semantic_hash": ""
   },
   "tests/e2e/test_home.py": {
-    "mtime": 1798147916.6403773,
-    "ast_hash": "cc3982c22f708818177ad976c2236164",
+    "mtime": 1798199472.4331005,
+    "ast_hash": "641fa119811b5bd6c5c097d9f3500597",
     "semantic_hash": ""
   },
   "tests/e2e/test_menu.py": {
-    "mtime": 1798147916.6409554,
+    "mtime": 1798152707.230196,
     "ast_hash": "f1ce27af7a7e06a0dd81c80006565bfd",
     "semantic_hash": ""
   },
@@ -715,13 +715,13 @@
     "semantic_hash": ""
   },
   "tests/e2e/test_person.py": {
-    "mtime": 1789480654.3959546,
-    "ast_hash": "1fecb6456991eb94017fdf600bef4058",
+    "mtime": 1798179860.198551,
+    "ast_hash": "a7b2ed6856f3aa33873bf75a68d5add7",
     "semantic_hash": ""
   },
   "tests/e2e/test_register.py": {
-    "mtime": 1789479057.1676984,
-    "ast_hash": "d33022ca6149fa0986824a337a035a7b",
+    "mtime": 1798200170.1039727,
+    "ast_hash": "2d277a9c14338a8da715c7929625274d",
     "semantic_hash": ""
   },
   "tests/e2e/test_responsive.py": {
@@ -730,13 +730,13 @@
     "semantic_hash": ""
   },
   "tests/e2e/test_timeline.py": {
-    "mtime": 1789314277.583356,
-    "ast_hash": "532f7f5b4893e26dcbe9ebd147a1abe5",
+    "mtime": 1798182025.1604903,
+    "ast_hash": "bf6c75cc2e2389457203fb13c325f3a7",
     "semantic_hash": ""
   },
   "tests/run.sh": {
-    "mtime": 1797939367.2598834,
-    "ast_hash": "f5c8e5aa4e45db50c05d7bf08286eff9",
+    "mtime": 1798180673.1106186,
+    "ast_hash": "1df3a5f4f076b10971e21c534ed5a9c1",
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
@@ -745,7 +745,7 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798110881.2996354,
+    "mtime": 1798152707.133794,
     "ast_hash": "7c0ff88878fdad479fa13ab9489f30e7",
     "semantic_hash": ""
   },
@@ -1700,8 +1700,8 @@
     "semantic_hash": ""
   },
   "public/og.png": {
-    "mtime": 1789317878.145416,
-    "ast_hash": "25831e27a6bf2aefc6a9684d4c85468d",
+    "mtime": 1798180280.447588,
+    "ast_hash": "68788ac172af248b8d46f7e697e35988",
     "semantic_hash": ""
   },
   "public/vendor/leaflet/images/layers-2x.png": {
@@ -1735,7 +1735,7 @@
     "semantic_hash": ""
   },
   "src/components/JhText.astro": {
-    "mtime": 1798108729.6669366,
+    "mtime": 1798152707.190641,
     "ast_hash": "dbf56b4d60dda9798e720de70ea43611",
     "semantic_hash": ""
   },
@@ -1755,12 +1755,12 @@
     "semantic_hash": ""
   },
   "src/pages/janghan/read/doubt.astro": {
-    "mtime": 1798133512.854743,
+    "mtime": 1798152707.2185063,
     "ast_hash": "9a2c6621ad180b210d187bab0cda3030",
     "semantic_hash": ""
   },
   "src/pages/janghan/read/issue-1.astro": {
-    "mtime": 1798114307.510833,
+    "mtime": 1798152707.2191727,
     "ast_hash": "778590b7feb19e6d01033b1a64266bfa",
     "semantic_hash": ""
   },
@@ -1855,7 +1855,7 @@
     "semantic_hash": ""
   },
   "tests/e2e/test_a11y.py": {
-    "mtime": 1798123488.34614,
+    "mtime": 1798152707.2276232,
     "ast_hash": "b272a66bfe69996a0427f15eec6a01ee",
     "semantic_hash": ""
   },
@@ -1885,62 +1885,62 @@
     "semantic_hash": ""
   },
   "src/components/cards/PlateBuddhistBridges.astro": {
-    "mtime": 1798112616.1637142,
+    "mtime": 1798152707.1948762,
     "ast_hash": "5bc0d24b92b9b29bb35b1af96b36d2f2",
     "semantic_hash": ""
   },
   "src/components/cards/PlateFrame.astro": {
-    "mtime": 1798109960.1356602,
+    "mtime": 1798152707.1953306,
     "ast_hash": "7d76552ee2cdaf2f5c7bf21eef34d840",
     "semantic_hash": ""
   },
   "src/components/cards/PlateHallyuEvents.astro": {
-    "mtime": 1798110409.812336,
+    "mtime": 1798152707.1956613,
     "ast_hash": "a5aa2b643d4d2781e7695858cf001d86",
     "semantic_hash": ""
   },
   "src/components/cards/PlateHallyuPress.astro": {
-    "mtime": 1798110586.237515,
+    "mtime": 1798152707.196991,
     "ast_hash": "6997fb107cdf28ca84a977d53c1ccf29",
     "semantic_hash": ""
   },
   "src/components/cards/PlateJanghan.astro": {
-    "mtime": 1798112616.1633153,
+    "mtime": 1798152707.19735,
     "ast_hash": "1e974d48c9bc2c9f548283a9ed00fea1",
     "semantic_hash": ""
   },
   "src/components/cards/PlateKcci.astro": {
-    "mtime": 1798110409.812568,
+    "mtime": 1798152707.1976655,
     "ast_hash": "b9513908024d3013844b7d4f4631f844",
     "semantic_hash": ""
   },
   "src/components/cards/PlateKey.astro": {
-    "mtime": 1798110586.2371085,
+    "mtime": 1798152707.1979055,
     "ast_hash": "249f683f4203dd736360c32b2ebeda17",
     "semantic_hash": ""
   },
   "src/components/figures/KcciDomains.astro": {
-    "mtime": 1798133968.0943358,
+    "mtime": 1798152707.2039697,
     "ast_hash": "dc7e412052dc60731fe87d953434899a",
     "semantic_hash": ""
   },
   "src/components/figures/KcciLanguages.astro": {
-    "mtime": 1798134427.7052472,
+    "mtime": 1798152707.2048962,
     "ast_hash": "5321be130b50a4a313eeb144ebc87cd6",
     "semantic_hash": ""
   },
   "src/components/figures/KcciPeriodBars.astro": {
-    "mtime": 1798133968.0955749,
+    "mtime": 1798152707.2052362,
     "ast_hash": "4f20b7c6692bedf817ff33e380f324b4",
     "semantic_hash": ""
   },
   "src/components/figures/KcciRelation.astro": {
-    "mtime": 1798133808.8306115,
+    "mtime": 1798152707.205742,
     "ast_hash": "c170a7c7ac433ca044b1a79bcf3087f2",
     "semantic_hash": ""
   },
   "src/components/figures/KcciTimeline.astro": {
-    "mtime": 1798133800.9488742,
+    "mtime": 1798152707.2062047,
     "ast_hash": "9ffe6068e32e2e77bd0a5f4d21bc2dc4",
     "semantic_hash": ""
   },
@@ -1955,13 +1955,13 @@
     "semantic_hash": ""
   },
   "src/pages/projects/kcci-heritage/index.astro": {
-    "mtime": 1798135026.5521615,
-    "ast_hash": "81ef1f55115a77a947c6372670e9d376",
+    "mtime": 1798216512.784884,
+    "ast_hash": "37c7ba7b7553e537e22bf95373f9fe5f",
     "semantic_hash": ""
   },
   "tests/e2e/test_kcci.py": {
-    "mtime": 1796897513.223071,
-    "ast_hash": "9912245c4cc3d93f1617ca96637f74c7",
+    "mtime": 1798218913.045247,
+    "ast_hash": "115b807078d0485e25cbc0a323706a9b",
     "semantic_hash": ""
   },
   "tests/e2e/test_kcci_data.py": {
@@ -1995,33 +1995,118 @@
     "semantic_hash": ""
   },
   "src/components/FigKit.astro": {
-    "mtime": 1798114764.9691708,
+    "mtime": 1798152707.1892152,
     "ast_hash": "db486a0ff5dd6efc78551a739f800ab1",
     "semantic_hash": ""
   },
   "src/components/figures/KcciGroupedBars.astro": {
-    "mtime": 1798133968.097712,
+    "mtime": 1798152707.204377,
     "ast_hash": "2bce1b676d5e13fd841cbf29781a2f5c",
     "semantic_hash": ""
   },
   "src/lib/bbTimeline.ts": {
-    "mtime": 1798135147.159054,
+    "mtime": 1798152707.2099857,
     "ast_hash": "7b9e62b95c973ce5ea9076952bb9ab3b",
     "semantic_hash": ""
   },
   "src/scripts/figkit.ts": {
-    "mtime": 1798139956.3221035,
-    "ast_hash": "172e179203f4326f8e4302869207c1ce",
+    "mtime": 1798203468.527813,
+    "ast_hash": "298d4874fcc924a3c13b3884fff5adea",
     "semantic_hash": ""
   },
   "tests/e2e/test_figkit.py": {
-    "mtime": 1798139620.9556296,
-    "ast_hash": "6dd11067db14e5057b79c326e7996bd7",
+    "mtime": 1798205078.600743,
+    "ast_hash": "d75185f034263d3f9a899dd087adc589",
     "semantic_hash": ""
   },
   "public/images/jh02-cover-600.webp": {
-    "mtime": 1798112604.3543408,
+    "mtime": 1798152707.1850944,
     "ast_hash": "7dc021cf8a17b603a994d1097e14380c",
+    "semantic_hash": ""
+  },
+  "src/components/BackLink.astro": {
+    "mtime": 1798214822.3755715,
+    "ast_hash": "c5a3f1ec6c0c724fda76412de54435c8",
+    "semantic_hash": ""
+  },
+  "src/data/og.json": {
+    "mtime": 1798180342.3902426,
+    "ast_hash": "2663fa052c01a12b60ade9e4160a19d3",
+    "semantic_hash": ""
+  },
+  "tests/e2e/test_footer.py": {
+    "mtime": 1798180822.3122237,
+    "ast_hash": "d20e81277460adfbf26c7b3b04a2bf15",
+    "semantic_hash": ""
+  },
+  "tests/e2e/test_head.py": {
+    "mtime": 1798214000.649001,
+    "ast_hash": "ed560699e01cccb8e898009cf4c030ca",
+    "semantic_hash": ""
+  },
+  "tests/e2e/test_layout_ceilings.py": {
+    "mtime": 1798202282.9253917,
+    "ast_hash": "c0dd8130182187d7317544ddcff48e51",
+    "semantic_hash": ""
+  },
+  "tests/e2e/test_layout_shift.py": {
+    "mtime": 1798215622.1507998,
+    "ast_hash": "bde50d1568a1ffac5eac132a5a61d732",
+    "semantic_hash": ""
+  },
+  "tests/e2e/test_sticky.py": {
+    "mtime": 1798216311.772228,
+    "ast_hash": "1b1463a907298e4674c52268accab08e",
+    "semantic_hash": ""
+  },
+  "tests/e2e/test_type_and_tiles.py": {
+    "mtime": 1798200506.5280464,
+    "ast_hash": "22147712881edc5b462132cdf73b3618",
+    "semantic_hash": ""
+  },
+  "tests/layout_ceilings.json": {
+    "mtime": 1798202695.0132468,
+    "ast_hash": "b45466d32186363bd5f2ea101bcb073f",
+    "semantic_hash": ""
+  },
+  "tests/site_checks.py": {
+    "mtime": 1798178021.6372917,
+    "ast_hash": "4587de7455ba41b70b833dd38d1d354b",
+    "semantic_hash": ""
+  },
+  "tests/layout_routes.txt": {
+    "mtime": 1798178404.2417276,
+    "ast_hash": "34a543bfeb240fdfcb33212b8b8aee1a",
+    "semantic_hash": ""
+  },
+  "public/apple-touch-icon.png": {
+    "mtime": 1798179100.1459517,
+    "ast_hash": "24893adbfa334708c20143c2c086541d",
+    "semantic_hash": ""
+  },
+  "public/og/buddhist-bridges.png": {
+    "mtime": 1798180299.2323928,
+    "ast_hash": "4bf22427a2bdbea278822b1839675a10",
+    "semantic_hash": ""
+  },
+  "public/og/hallyu-india-events.png": {
+    "mtime": 1798180336.9434693,
+    "ast_hash": "e2dc21d2160692bc2d87a78427f520ec",
+    "semantic_hash": ""
+  },
+  "public/og/hallyu-indian-press.png": {
+    "mtime": 1798180312.2284784,
+    "ast_hash": "2db4e6e73903233a9611e9925b222e01",
+    "semantic_hash": ""
+  },
+  "public/og/janghan.png": {
+    "mtime": 1798180286.7154045,
+    "ast_hash": "41023c7f0cbd464bbaecf5138166ba67",
+    "semantic_hash": ""
+  },
+  "public/og/kcci-heritage.png": {
+    "mtime": 1798180342.2717896,
+    "ast_hash": "8153c055d632859512c0c656464d42b3",
     "semantic_hash": ""
   }
 }

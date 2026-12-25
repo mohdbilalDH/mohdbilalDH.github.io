@@ -2,19 +2,25 @@
 import { site } from '../data/site';
 import { buildDate, buildISO } from '../data/build';
 const year = new Date().getFullYear();
+// The Contact page carries the invitation and the address in its own lede and factsheet, so the
+// footer does not say them a second time there. The sentence about data pages stays on every page.
+const onContact = /^\/contact\/?$/.test(Astro.url.pathname);
 ---
 <footer class="site-footer">
   <div class="wrap">
-    <p class="contact intro">
-      If you work on adjacent questions in Korean Studies, digital humanities, or comparative colonial history,
-      write to <a href={`mailto:${site.email}`}>{site.email}</a>. Each project's
-      <a href="/projects/">data page</a> carries its version, licence and citation.
-    </p>
-    <hr class="hairline" />
-    <p class="note">
-      This site and its research outputs are published openly: data is CC-BY-4.0 and code MIT where each project
-      states so. Source texts remain with their rights holders.
-    </p>
+    <div class="lead">
+      <p class="contact intro">
+        {!onContact && <>If you work on adjacent questions in Korean Studies, digital humanities, or comparative colonial history,
+        write to <a href={`mailto:${site.email}`}>{site.email}</a>.</>}
+        Each project's
+        <a href="/projects/">data page</a> carries its version, licence and citation.
+      </p>
+      <hr class="hairline" />
+      <p class="note">
+        This site and its research outputs are published openly: data is CC-BY-4.0 and code MIT where each project
+        states so. Source texts remain with their rights holders.
+      </p>
+    </div>
   </div>
   <div class="wrap">
     <div class="copy">
@@ -43,8 +49,17 @@ const year = new Date().getFullYear();
      only space above it. Inside, the three blocks sit one --s-3 step apart, and both rules run
      exactly the content width. */
   .site-footer { padding-top: var(--band-y); border-top: 1px solid var(--hairline); }
-  .contact { text-align: center; margin: 0 auto var(--s-3); }
-  .note { font-style: italic; font-size: var(--t-small); color: var(--muted); text-align: center; max-width: 900px; margin: 0 auto var(--s-3); }
+  /* The invitation and the rights note are sentences to be read, so they start on the content edge
+     like every other text on the site. Stacked, a rule parts them. From 900px they are two tracks,
+     7fr and 5fr with the column gutter between: the invitation left at its 68ch measure, the note
+     in the right track, which ends on the content edge like the two rows under it. Their first lines
+     sit on one baseline. */
+  .contact { margin: 0 0 var(--s-3); }
+  .note { font-style: italic; font-size: var(--t-small); color: var(--muted); max-width: 68ch; margin: 0 0 var(--s-3); }
+  @media screen and (min-width: 900px) {
+    .lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gap-col); align-items: baseline; }
+    .lead .hairline { display: none; }
+  }
   .copy { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; font-size: var(--t-small); color: var(--muted); padding: var(--s-3) 0 var(--s-1); border-top: 1px solid var(--hairline); }
   /* Endings Principles: a build date on every page, so a reader can tell how current it is. */
   .stamp { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; font-size: 12px; color: var(--muted); padding-bottom: var(--s-3); }
@@ -64,5 +79,5 @@ const year = new Date().getFullYear();
   /* The site's focus ring is navy, which cannot be seen on the navy bar: here it is white, a 2px band
      directly outside the ring and inside the link's own box, so it clears the neighbouring icon. */
   .icon:focus-visible { outline-color: var(--white); outline-offset: -3px; }
-  @media (max-width: 640px) { .copy, .stamp { flex-direction: column; } .contact { text-align: left; } .note { text-align: left; } }
+  @media (max-width: 640px) { .copy, .stamp { flex-direction: column; } }
 </style>

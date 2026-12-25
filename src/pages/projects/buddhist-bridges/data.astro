@@ -5,6 +5,7 @@ import Apparatus from '../../../components/Apparatus.astro';
 import CiteBlock from '../../../components/CiteBlock.astro';
 import FigureGrammar from '../../../components/FigureGrammar.astro';
 import Factsheet from '../../../components/Factsheet.astro';
+import BackLink from '../../../components/BackLink.astro';
 import core from '../../../data/core.json';
 import { projects } from '../../../data/projects';
 import { buildDate } from '../../../data/build';
@@ -20,13 +21,13 @@ const rows = [
 ];
 ---
 <Project title="Buddhist Bridges: method and data"
-  description="Inclusion criteria, confidence grading, reproducibility, limits, licence and citation for the Buddhist Bridges dataset v3.0.">
+  description="Inclusion criteria, confidence grading, reproducibility, limits, licence and citation for the Buddhist Bridges dataset v3.0."
+  trail={[[p.shortTitle, p.href]]}>
+  <BackLink slug={p.slug} band />
   <PageTitle title="Method and data"
     lede="What counts as a record, how confidence is graded, how the release is verified, and how to cite it." />
   <section class="band band--flush">
     <div class="wrap">
-      <p class="small muted breadcrumb"><a href={p.href}>← {p.shortTitle}</a></p>
-
       <section class="section first">
         <h2>The rule of collection</h2>
         <div class="prose">
@@ -128,7 +129,6 @@ const rows = [
   </section>
 </Project>
 <style>
-  .breadcrumb { margin: 0 0 24px; }
   .first { margin-top: 0; }
   .rule-line { font-style: italic; border-left: 3px solid var(--yellow); padding-left: 20px; }
   .grades > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }

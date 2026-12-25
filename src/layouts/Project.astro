@@ -1,24 +1,44 @@
 ---
 // Project pages carry the full site chrome plus optional Google Scholar citation
 // metadata and a Dataset JSON-LD block.
+//   trail         the pages between Projects and this one, as [name, path] pairs: a sub-page names its
+//                 project ([[p.shortTitle, p.href]]), a person record its project and then the register.
+//                 They go into the BreadcrumbList in that order; the last one is the page that the visible
+//                 back link (BackLink.astro) opens. Without a trail the list is Home, Projects, this page.
+//   citationDate  the year for citation_publication_date. Left out, it is read from the project's record in
+//                 src/data/projects.ts: the month and year in `version`, or else the year in `stateLabel`.
+// The share card is the project's own, from src/data/og.json: a project with no card stops the build.
 import Base from './Base.astro';
 interface Props { title: string; description?: string; citationTitle?: string; citationAuthors?: string[]; jsonld?: object;
-  citationDoi?: string; citationJournal?: string; citationVolume?: string }
-const { title, description = 'A Digital Humanities research project by Mohd Bilal.', citationTitle, citationAuthors = ['Bilal, Mohd'], jsonld,
-  citationDoi, citationJournal, citationVolume } = Astro.props;
+  citationDoi?: string; citationJournal?: string; citationVolume?: string; citationDate?: string; trail?: [string, string][] }
+// The data files are read with import(), not with an import line above. Astro orders a page's stylesheets by
+// the position of the imports that bring them in, and this layout's own style block counts as its last import:
+// one more import line before it moved that block behind the page's and the figures' stylesheets on all 52
+// project pages (measured on 25 Dec 2026). import() leaves the position as it is.
+const [{ site }, { projects }, { default: og }] = await Promise.all([import('../data/site'), import('../data/projects'), import('../data/og.json')]);
+const { title, description = `A Digital Humanities research project by ${site.name}.`, citationTitle, citationAuthors = ['Bilal, Mohd'], jsonld,
+  citationDoi, citationJournal, citationVolume, citationDate, trail = [] } = Astro.props;
+const project = projects.find((p) => Astro.url.pathname.startsWith(p.href));
+const card = project && (og as Record<string, { image: string; alt: string }>)[project.slug];
+if (project && !card) throw new Error(`Project: no share card for "${project.slug}" in src/data/og.json: run npm run og`);
+const MONTH = 'January|February|March|April|May|June|July|August|September|October|November|December';
+const year = citationDate
+  ?? project?.version.match(new RegExp(`\\b(?:${MONTH}) ((?:19|20)\\d{2})\\b`))?.[1]
+  ?? project?.stateLabel.match(/\b(?:19|20)\d{2}\b/)?.[0];
+if (citationTitle && !year) throw new Error(`Project: no publication year for ${Astro.url.pathname}: pass citationDate, or date the project's version in src/data/projects.ts`);
 const crumbs = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-  itemListElement: [['Home', '/'], ['Projects', '/projects/'], [title, Astro.url.pathname]].map(([name, path], i) => (
+  itemListElement: [['Home', '/'], ['Projects', '/projects/'], ...trail, [title, Astro.url.pathname]].map(([name, path], i) => (
     { '@type': 'ListItem', position: i + 1, name, item: new URL(path, Astro.site).href })),
 };
 ---
-<Base title={title} description={description} current="projects">
+<Base title={title} description={description} current="projects" image={card?.image} imageAlt={card?.alt}>
   <Fragment slot="head">
     {citationTitle && (
       <>
         <meta name="citation_title" content={citationTitle} />
         {citationAuthors.map((a) => <><meta name="citation_author" content={a} /> </>)}
-        <meta name="citation_publication_date" content="2026" />
+        <meta name="citation_publication_date" content={year} />
         {citationJournal && <meta name="citation_journal_title" content={citationJournal} />}
         {citationVolume && <meta name="citation_volume" content={citationVolume} />}
         {citationDoi && <meta name="citation_doi" content={citationDoi} />}

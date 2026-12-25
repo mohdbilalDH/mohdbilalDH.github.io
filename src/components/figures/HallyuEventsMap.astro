@@ -38,6 +38,10 @@ const alt = `Map of ${D.scale.mapped} documented Hallyu occurrences in India, 20
     no street map underneath, because the register's places are cities and venues. Records before 2012
     ({D.scale.pre_register}) and the 2026 addendum ({D.scale.addendum}) are off by default.
   </div>
+  <Fragment slot="source">
+    Source: this project’s events register, {D.scale.mapped} placed occurrences, 2012–2025.
+    Channels, codebook and downloads are on <a href="/projects/hallyu-india-events/data/">the project's data page</a>.
+  </Fragment>
   <div slot="table">
     <div class="tablewrap" tabindex="0" role="region" aria-label="In-person occurrences by city and period, data table">
       <table>
@@ -68,7 +72,10 @@ const alt = `Map of ${D.scale.mapped} documented Hallyu occurrences in India, 20
   });
 </script>
 <style is:global>
-  /* The instrument writes its own markup at runtime, so its styles are global (DESIGN.md #35). */
-  .hm-host { min-height: 320px; }
+  /* The instrument writes its own markup at runtime, so its styles are global (DESIGN.md #35).
+     Its layers (Leaflet's panes run to 1000, the toolbar, panels and notice to 1005) order among
+     themselves in a stacking context of their own, so the page's sticky section nav (z-index 20)
+     stays above the map when the page is scrolled under it. */
+  .hm-host { min-height: 320px; isolation: isolate; }
   .fig--live .fig-body > .hm-host { margin: 0; }
 </style>

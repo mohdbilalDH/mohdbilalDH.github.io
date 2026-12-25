@@ -5,8 +5,12 @@ import ChartFrame from '../../../components/ChartFrame.astro';
 import EmptyState from '../../../components/EmptyState.astro';
 import people from '../../../data/people.json';
 import FigureFrame from '../../../components/FigureFrame.astro';
+import BackLink from '../../../components/BackLink.astro';
 import timeline from '../../../data/timeline.json';
 import { renderTimeline, defaultState, BUILD_W, LANE_LABELS } from '../../../lib/bbTimeline';
+import { projects } from '../../../data/projects';
+
+const bb = projects.find((x) => x.slug === 'buddhist-bridges')!;
 
 // The timeline's default view, drawn here so it is in the page without JavaScript. The page script
 // draws every other view with the same function from the same file.
@@ -47,10 +51,11 @@ const columns = [
 ];
 ---
 <Project title="Buddhist Bridges: explore the evidence"
-  description="The full timeline instrument and prosopographical register behind Five Bridges, One Silence.">
+  description="The full timeline instrument and prosopographical register behind Five Bridges, One Silence."
+  trail={[[bb.shortTitle, bb.href]]}>
   <div class="wrap">
     <div class="page-head">
-      <p class="mono back"><a href="/projects/buddhist-bridges/">← Five bridges, one silence</a></p>
+      <BackLink slug={bb.slug} label="Five bridges, one silence" />
       <h1>Explore the evidence</h1>
       <p class="lede prose">
         Every dated mark in the frozen dataset, and the complete register of the 43 mediators.
@@ -133,7 +138,7 @@ const columns = [
       <h2 id="reg-title">The register</h2>
       <p class="small muted prose">All {people.people.length} carried mediators. Search by name, era, or mediation type; select a row for the full record.</p>
       <div class="search-row">
-        <input class="reg-search" id="reg-search" type="search" placeholder="Search the 43 mediators…" aria-label="Search register" name="q" autocomplete="off" spellcheck="false" />
+        <input class="reg-search" id="reg-search" type="search" placeholder={`Search the ${people.people.length} mediators…`} aria-label="Search register" name="q" autocomplete="off" spellcheck="false" />
         <p class="mono muted" id="reg-count" aria-live="polite"></p>
       </div>
       <DataTable id="reg-table" columns={columns} labelledby="reg-title">
@@ -178,12 +183,29 @@ const columns = [
     // The era codes the hint offers are the ones the register holds, read from its rows.
     const regEras = [...new Set(regRows.map((r) => r.dataset.band).filter(Boolean))].sort();
     const regEraList = regEras.length > 1 ? `${regEras.slice(0, -1).join(', ')} or ${regEras[regEras.length - 1]}` : regEras.join('');
+    // A name typed without its marks finds its row: "wonhyo" finds Wŏnhyo and "hyecho" finds Hyech'o.
+    // What is typed is matched at the level it was typed. With no accent in it (breve, macron), the
+    // accents are dropped from a copy of the text the row already holds; with no apostrophe in it, the
+    // apostrophes are. A query that carries an accent or an apostrophe, straight or curled, is held to
+    // it, so "ch'" finds the aspirated names only, as before. The row's own text is still tested first,
+    // and no other spelling of a name is added.
+    const ACCENTS = /[\u0300-\u036f]/g;
+    const APOSTROPHES = /['’‘ʼʻ`´′]/g;
+    const noAccents = (s) => s.normalize('NFD').replace(ACCENTS, '').normalize('NFC');
+    // four copies of each row's text: as held, without accents, without apostrophes, without both
+    const regForms = new Map(regRows.map((r) => {
+      const held = r.dataset.search.normalize('NFC');
+      const bare = noAccents(held);
+      return [r, [held, bare, held.replace(APOSTROPHES, ''), bare.replace(APOSTROPHES, '')]];
+    }));
     function filterRegister() {
       const raw = regInput.value.trim();
       const q = raw.toLowerCase();
+      const typed = q.normalize('NFC').replace(APOSTROPHES, "'");
+      const form = (noAccents(typed) === typed ? 1 : 0) + (typed.includes("'") ? 0 : 2);
       let shown = 0;
       regRows.forEach((r) => {
-        const hit = !q || r.dataset.search.includes(q);
+        const hit = !q || r.dataset.search.includes(q) || regForms.get(r)[form].includes(typed);
         r.hidden = !hit;
         if (hit) shown++;
       });
@@ -347,9 +369,6 @@ const columns = [
   </script>
 </Project>
 <style>
-  .back { margin: 0 0 var(--s-2); }
-  .back a { color: var(--muted); text-decoration: none; }
-  .back a:hover { color: var(--accent); }
   .instrument h2 { margin-top: 0; }
   .tl-controls { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0 0 var(--s-1); }
   /* presets, zoom and the register's clear-search button: the one toggle-button spec (DESIGN.md row 70) */
@@ -369,12 +388,21 @@ const columns = [
   .register :global(th button) { min-height: 40px; }
   /* 40px is the toolbar height on this page; a finger gets the full 44px */
   @media (pointer: coarse) { details.adv label, .register :global(th button) { min-height: 44px; } }
+  /* Presets and zoom are drawn at 40px on every pointer (row 70). Under a finger each takes a 44px
+     press area: 2px above and 2px below the drawn pill, inside the 8px between two rows of buttons,
+     so two press areas never meet. The inset is counted from inside the 1px border. */
+  @media (pointer: coarse) {
+    .preset, .zoombar button { position: relative; }
+    .preset::after, .zoombar button::after { content: ""; position: absolute; inset: -3px -1px; }
+  }
   details.adv input { accent-color: var(--accent); }
   #tl-count { margin: var(--s-2) 0 0; }
   .search-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin: var(--s-2) 0 0; }
   .reg-search { font: 400 var(--t-body)/1 var(--f-body); min-height: 44px; padding: 0 var(--s-2); border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); width: min(320px, 100%); transition: border-color var(--ease); }
   .reg-search:hover { border-color: var(--accent); }
   .reg-search::placeholder { color: var(--muted); }
+  /* under 16px an iPhone zooms the page when the field is tapped; the height stays 44px */
+  @media (pointer: coarse) { .reg-search { font-size: var(--t-intro); } }
   #reg-count { margin: 0; }
   .register :global(td.name) { font-weight: 600; }
   /* era badge: the era code in ink beside a swatch of the era colour (the timeline's own key), so the

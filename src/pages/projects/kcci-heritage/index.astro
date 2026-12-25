@@ -279,7 +279,7 @@ const jsonld = {
       <p class="record-note">Each part opens on its own. Links to a part (for example <a href="#propositions">#propositions</a>) open it.</p>
 
       <details class="rec" id="summary">
-        <summary><h3>The article in brief: abstract and 국문요약</h3></summary>
+        <summary><h3>The article in brief: abstract and 국문요약</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
         <div class="prose">
           <div class="langswitch" role="group" aria-label="Language of the summary" hidden>
             <button type="button" data-lang="en" aria-pressed="true">English</button>
@@ -292,7 +292,7 @@ const jsonld = {
       </details>
 
       <details class="rec" id="findings">
-        <summary><h3 id="findings-h">All {D.findings.flatMap((f) => f.claims).length} claims, with counts, checks and sources</h3></summary>
+        <summary><h3 id="findings-h">All {D.findings.flatMap((f) => f.claims).length} claims, with counts, checks and sources</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
@@ -346,7 +346,7 @@ const jsonld = {
       </details>
 
       <details class="rec" id="propositions">
-        <summary><h3 id="prop-h">Five propositions, fixed before coding</h3></summary>
+        <summary><h3 id="prop-h">Five propositions, fixed before coding</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
       <div class="prose">
         <p>The five propositions and their numerical decision rules were fixed in a dated design file on 14 October 2026,
           before the corpus was coded, and are reported against those rules: <span data-k="hypotheses.supported">{D.hypotheses.length - refuted}</span> supported,
@@ -374,7 +374,7 @@ const jsonld = {
       </details>
 
       <details class="rec" id="figures">
-        <summary><h3 id="figs-h">More figures from the article, with data tables</h3></summary>
+        <summary><h3 id="figs-h">More figures from the article, with data tables</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
       <div class="prose">
         <p>These redraw the article’s figures from their source data in the dataset; its figure 3a is the chart of squares
           in chapter 2, and the chart in chapter 1 is drawn for this page from the dataset’s table of editions per year.
@@ -407,7 +407,7 @@ const jsonld = {
       </details>
 
       <details class="rec" id="method">
-        <summary><h3 id="method-h">How it was made</h3></summary>
+        <summary><h3 id="method-h">How it was made</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
@@ -442,7 +442,7 @@ const jsonld = {
       </details>
 
       <details class="rec" id="ai-use">
-        <summary><h3 id="ai-h">What the model did, and what people decided and checked</h3></summary>
+        <summary><h3 id="ai-h">What the model did, and what people decided and checked</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
       <div class="prose">
         <!-- DRAFT: author check (O4): must match the article's AI statement and table 1 -->
         <h4 class="ai-h">What the AI model did</h4>
@@ -468,7 +468,7 @@ const jsonld = {
       </details>
 
       <details class="rec" id="data">
-        <summary><h3 id="data-h">The published dataset and code</h3></summary>
+        <summary><h3 id="data-h">The published dataset and code</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
       <div class="prose">
         <!-- DRAFT: author check (O4) -->
         <p>
@@ -488,7 +488,7 @@ const jsonld = {
       </details>
 
       <details class="rec" id="references">
-        <summary><h3 id="refs-h">Works cited on this page</h3></summary>
+        <summary><h3 id="refs-h">Works cited on this page</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
       <div class="prose">
         <ul class="refs">
           {D.references.map((r) => <li>{r.text}{r.doi && <> <a href={doi(r.doi)}>{doi(r.doi)}</a></>}</li>)}
@@ -497,7 +497,7 @@ const jsonld = {
       </details>
 
       <details class="rec" id="credits">
-        <summary><h3 id="credits-h">Image credits</h3></summary>
+        <summary><h3 id="credits-h">Image credits</h3><svg class="rec-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1 8h14" /><path class="rec-mark-v" d="M8 1v14" /></svg></summary>
         <div class="prose">
           <p>The photographs are Korea.net’s, published on Wikimedia Commons under the Creative Commons Attribution-ShareAlike 2.0
             licence (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>). They are shown unaltered; captions
@@ -671,7 +671,7 @@ const jsonld = {
   :global(.ek > svg, .el > svg) { display: block; width: 100%; height: auto; }
   :global(.ek-key) { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 13px/1.5 var(--f-ui); color: var(--heading); margin: 10px 0 0; }
   :global(.ek-key span) { display: inline-flex; align-items: center; gap: 6px; }
-  :global(.sw) { display: inline-block; width: 13px; height: 13px; border: 1.2px solid var(--navy); border-radius: 2px; }
+  :global(.sw) { display: inline-block; width: 13px; height: 13px; border: 1.2px solid var(--navy); border-radius: var(--r-mark); }
   :global(.ek figcaption, .ew figcaption, .el figcaption) { font: 400 13px/1.6 var(--f-ui); color: var(--heading); margin-top: 10px; max-width: 70ch; }
   /* a 44px target on a 36px row: the caption above runs straight into this row and carries links, so the
      extra 8px hangs below the row, in the space under the figure, and the label stays where it was */
@@ -697,11 +697,13 @@ const jsonld = {
   .record-note { font: 400 14px/1.6 var(--f-ui); color: var(--heading); margin: -8px 0 var(--s-2); }
   .rec { border-top: 1px solid var(--hairline); }
   .rec:last-of-type { border-bottom: 1px solid var(--hairline); }
-  .rec > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; }
+  .rec > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 6px 0; }
   .rec > summary::-webkit-details-marker { display: none; }
-  .rec > summary::before { content: "+"; font: 500 20px/1 var(--f-mono); color: var(--navy); width: 18px; flex: none; }
-  .rec[open] > summary::before { content: "–"; }
-  .rec > summary h3 { font: 600 19px/1.35 var(--f-title); color: var(--heading); margin: 0; }
+  /* the open and close mark is drawn, not lettered, and stands at the row's right edge: the title starts on the
+     section's left edge and a closed row runs the page's width. A plus when closed, a minus when open. */
+  .rec-mark { flex: none; width: 16px; height: 16px; color: var(--navy); fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .rec[open] > summary .rec-mark-v { display: none; }
+  .rec > summary h3 { font: 600 19px/1.35 var(--f-title); color: var(--heading); margin: 0; min-width: 0; }
   .rec[open] { padding-bottom: 24px; }
   .rec .prose { margin-top: 8px; }
 
@@ -750,6 +752,25 @@ const jsonld = {
   .refs { list-style: none; padding: 0; }
   .refs li { padding-left: 1.6em; text-indent: -1.6em; margin-bottom: 8px; font-size: 15px; }
   .refs a { word-break: break-all; }
+
+  /* An open part from 1000px: heading left, text right (DESIGN row 73), so that its text is not a column on the
+     left with the right half of the page empty. Running text stands in the 7fr column under the part's title; the
+     propositions table and the figures keep the page's width. Each finding sets its title beside its claims, and
+     each list of the AI statement stands beside its heading. Below 1000px a part reads as one column. */
+  @media (min-width: 1000px) {
+    .rec > .prose, #findings > .prose > p { margin-left: calc((100% - var(--gap-col)) * 5 / 12 + var(--gap-col)); }
+    #findings > .prose, #ai-use > .prose { margin-left: 0; }
+    .finding, #ai-use > .prose { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-col); align-items: baseline; }
+    .findlist, .claims { max-width: none; }
+    .finding { margin: 0; border-top: 1px solid var(--hairline); }
+    .finding-h { margin: 0; }
+    .claims { border-top: 0; }
+    .claim:last-child { border-bottom: 0; padding-bottom: 28px; }
+    .finding:last-child .claim:last-child { padding-bottom: 0; }
+    #ai-use > .prose > .ai-h { grid-column: 1; margin: 0; }
+    #ai-use > .prose > :not(.ai-h) { grid-column: 2; }
+    #ai-use > .prose > .ai-list { margin-bottom: 22px; }
+  }
   .footrow { font: 400 15px/1.6 var(--f-ui); color: var(--heading); }
   /* the list of parts above ends on a hairline: the section does not draw a second one */
   #cite { border-top: 0; padding-top: 0; }

@@ -364,6 +364,7 @@ function show(root: Element, mark: Element, how: How = 'hover') {
     a.textContent = LINK;
     tip.appendChild(a);
   }
+  tip.scrollTop = 0; // a readout cut on a short screen (figkit.css) starts at its first line, wherever the last one was left
   tip.classList.toggle('fk-open', open);
   tip.hidden = false;
   place(root, tip, mark);
