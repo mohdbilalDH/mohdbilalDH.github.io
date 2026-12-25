@@ -8,6 +8,9 @@ from _lib import Browser, BASE, check
 D = json.load(open("src/data/kcci.json", encoding="utf-8"))
 KO = "주인도한국문화원의 한국 유산과 문화 프로그램 운영에 관한 내용분석(2012~2026)"
 URL = BASE + "/projects/kcci-heritage/"
+# Two frames and a pause: the page at rest. From 960px a stepped chart's state also follows the scroll position,
+# and the browser reports a scroll to the page one frame after it happens.
+SETTLE = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))))"
 
 
 def value(key):
@@ -200,10 +203,21 @@ with Browser() as b:
         for sel, n in (("#years", 3), ("#hallyu", 3), ("#languages", 2)):
             btns = p.locator(f"{sel} .stepper button")
             check(btns.count() == n and p.locator(f"{sel} .stepper").is_visible(), f"{w}: {sel} has {n} step buttons")
+            # The buttons are brought into view and the page comes to rest before the first click. Without this the
+            # click was made in the same frame as the jump that brought the button into view: the click set the
+            # state, the jump then set it again from the scroll position, and the value read back depended on which
+            # was reported first. It passed by timing until 26 Dec 2026 and failed every time once controls took a
+            # scroll margin (DESIGN.md #117), on the tree with and without that margin 400ms later. A reader's
+            # click comes after the scroll has settled, so this one does too, and the state must then stay.
+            btns.nth(n - 1).scroll_into_view_if_needed()
+            p.evaluate(SETTLE)
             for k in range(n, 0, -1):
                 btns.nth(k - 1).click()
                 st = p.locator(f"{sel} .scrolly [data-state]").get_attribute("data-state")
                 check(st == str(k) and btns.nth(k - 1).get_attribute("aria-pressed") == "true", f"{w}: {sel} button {k} sets state {st}")
+                p.evaluate(SETTLE)
+                st = p.locator(f"{sel} .scrolly [data-state]").get_attribute("data-state")
+                check(st == str(k) and btns.nth(k - 1).get_attribute("aria-pressed") == "true", f"{w}: {sel} state {k} stays once the page is at rest ({st})")
         # photographs: alt text, a credit with licence and source, never shown larger than the file
         imgs = p.locator("main img")
         check(imgs.count() == 5, f"{w}: five photographs ({imgs.count()})")

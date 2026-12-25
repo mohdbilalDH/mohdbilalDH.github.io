@@ -9,11 +9,10 @@
 #
 # Cells: the six that row 107 names (24dec/ledgers/fix-P.md lists them: five were over 0.1 before that fix,
 # the sixth was at 0.0616), then the home page, the projects index and one figure page at 390 and 1440.
-# Left out on purpose: /projects/hallyu-india-events/explore/. It measured 0.2142 at 390 and 0.1219 at 1440
-# on the published tree 01f7e5c (the map script builds the instrument after the first paint), so it could
-# not pass there. A change that reserves the map's space was in the working tree, not yet accepted, when
-# this file was written (with it the page measured 0.0003 and 0, the same method). When that change is
-# accepted, add ("/projects/hallyu-india-events/explore/", 390) and (.., 1440) to CELLS below.
+# Then /projects/hallyu-india-events/explore/ at 390 and 1440, added on 26 Dec 2026. It measured 0.2142 and
+# 0.1219 on the published tree 01f7e5c (the map script builds the instrument after the first paint), so it
+# was left out when this file was written. The page now reserves the map's space before the script runs
+# and measures 0.0003 and 0 by the same method.
 import statistics
 from _lib import Browser, BASE, check
 
@@ -23,6 +22,7 @@ CELLS = [
     ("/projects/hallyu-indian-press/", 1440), ("/janghan/essays/organ-of-four-guilds/", 1440),  # row 107
     ("/", 390), ("/", 1440), ("/projects/", 390), ("/projects/", 1440),
     ("/projects/buddhist-bridges/", 390), ("/projects/buddhist-bridges/", 1440),  # the figure page
+    ("/projects/hallyu-india-events/explore/", 390), ("/projects/hallyu-india-events/explore/", 1440),  # the map
 ]
 # Records every shift with what moved, so a failure can say which element to look at.
 INIT = """

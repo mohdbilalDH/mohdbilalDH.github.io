@@ -13,7 +13,7 @@
 
 /* ---- project bar: the one sticky element ---- */
 .jh-bar { position: sticky; top: 0; z-index: 20; background: var(--jh-paper); border-bottom: 1px solid var(--jh-rule); }
-.jh-bar__in { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; }
+.jh-bar__in { display: flex; align-items: center; gap: var(--s-3); min-height: var(--jh-bar-h); }
 .jh-seal { display: inline-flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 8px 0; text-decoration: none;
   font: 700 22px/1 var(--f-jh-han); color: var(--jh-vermilion-ink); white-space: nowrap; }
 .jh-seal span + span { font: 500 13px/1 var(--f-mono); color: var(--jh-indigo); letter-spacing: 0.08em; }
@@ -21,7 +21,7 @@
 .jh-bar nav::-webkit-scrollbar { display: none; }
 .jh-bar ul { display: flex; column-gap: 26px; list-style: none; margin: 0; padding: 0; justify-content: flex-end; }
 .jh-bar li { margin: 0; }
-.jh-bar nav a { display: inline-flex; align-items: center; min-height: 56px; white-space: nowrap; text-decoration: none;
+.jh-bar nav a { display: inline-flex; align-items: center; min-height: var(--jh-bar-h); white-space: nowrap; text-decoration: none;
   font: 500 14px/1 var(--f-ui); color: var(--jh-ink); border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
 .jh-bar nav a:hover, .jh-bar nav a[aria-current] { border-bottom-color: var(--jh-vermilion); color: var(--jh-ink); }
 /* tablet: closer spacing lets all eight items stand on the line, so none is cut */
@@ -37,6 +37,12 @@
   .jh-bar nav { mask-image: linear-gradient(to right, transparent, var(--jh-ink) min(40px, var(--jh-more-start, 0px)), var(--jh-ink) calc(100% - min(40px, var(--jh-more-end, 40px))), transparent); }
   .jh-bar nav[data-edges] ul { padding-right: 1px; }
 }
+/* WCAG 2.2 SC 2.4.11: a control that takes focus while the bar is stuck, with Shift+Tab most of all, is
+   scrolled out from under it, by the bar's height (--jh-bar-h, which the bar above is drawn from) and --s-1
+   for its hairline and the 4px focus ring. The bar's own links are left out: they sit in the bar and would
+   move the page each time one took focus. The selector weighs nothing, so [id] (base.css) and the pages that
+   set a margin of their own (the gazetteer, the plot, the timeline) still decide where an in-page link lands. */
+:where(.jh) :where(a, button, input, select, textarea, summary, [tabindex]):where(:not(.jh-bar *)) { scroll-margin-top: calc(var(--jh-bar-h) + var(--s-1)); }
 
 /* ---- type ---- */
 .jh-kicker { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--jh-vermilion-ink); margin: 0 0 12px; }
