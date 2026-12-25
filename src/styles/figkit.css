@@ -42,6 +42,9 @@
 :where(.fk) :where(.fk-anno) { font-weight: 500; fill: var(--fk-ink); }
 :where(.fk) :where(.fk-axis) { fill: none; stroke: var(--fk-soft); stroke-width: 1px; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
 :where(.fk) :where(.fk-grid) { fill: none; stroke: var(--fk-line); stroke-width: 1px; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+/* An axis or a grid line is never what the pointer is on. Where one is drawn over a mark's hit area the mark
+   keeps the pointer, so the readout does not hide for the width of a line and come back. */
+:where(.fk) :where(.fk-axis, .fk-grid) { pointer-events: none; }
 :where(.fk) :where(.fk-anno-line) { fill: none; stroke: var(--fk-soft); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 :where(.fk) :where(.fk-anno-dot) { fill: var(--fk-soft); stroke: none; }
 :where(.fk) :where(.fk-band) { fill: var(--fk-band); stroke: none; }
@@ -70,6 +73,10 @@
 :where(.fk-key) { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1.2 var(--fk-font); min-height: 40px; padding: 0 16px; border: 1px solid var(--fk-line); background: var(--fk-paper); color: var(--fk-accent); cursor: pointer; border-radius: var(--r-pill); transition: background var(--ease), border-color var(--ease), color var(--ease); }
 :where(.fk-key):hover { border-color: var(--fk-accent); }
 :where(.fk-key)[aria-pressed='true'] { background: var(--fk-accent); border-color: var(--fk-accent); color: var(--fk-paper); }
+/* A key answers the press itself, held or not, before its state changes on release: the line colour under the
+   accent label (9.6:1 on the site, 5.7:1 in the 長恨 theme), at once. Colour only; nothing moves. A figure that
+   recolours its keys restates this rule. */
+:where(.fk-key):active { background: var(--fk-line); border-color: var(--fk-accent); color: var(--fk-accent); transition: none; }
 :where(.fk-sw) { display: block; flex: none; width: 14px; height: 14px; }
 
 /* ---------- the readout: one per figure, hidden with the attribute, never with opacity ---------- */
@@ -86,6 +93,14 @@
 @media (max-width: 640px), (pointer: coarse) {
   .fk-tip { position: sticky; bottom: 8px; width: auto; max-width: none; margin-top: 10px; }
   .fk-tip:has(+ .fk-steps:not([hidden])) { bottom: 60px; }
+  /* A pinned readout that stands on the docked step bar never takes a short screen whole (a phone held
+     sideways, a page at 400% zoom): above the bar's 60px it leaves a band of 12rem for the bar at the top of
+     the screen and the mark, and past that it scrolls inside itself. Only this readout, the one a finger or a
+     wheel can scroll: the readout a key or a resting pointer shows is never cut, nor is one that a figure
+     gives a place of its own (the script docks the bar only under a readout that is sticky). A screen taller
+     than the readout plus 60px and 12rem sees no change. The second line is for browsers that know the
+     dynamic viewport height. */
+  .fk-tip.fk-open:has(+ .fk-steps.fk-dock:not([hidden])) { max-height: max(5rem, calc(100vh - 60px - 12rem)); max-height: max(5rem, calc(100dvh - 60px - 12rem)); overflow-y: auto; overscroll-behavior: contain; }
 }
 /* Previous and Next under a pinned readout: full-size targets that stand in for thin marks (2.5.8). */
 .fk-steps { position: sticky; bottom: 8px; z-index: 5; display: flex; gap: 8px; max-width: 22rem; margin-top: 8px; }
@@ -97,9 +112,23 @@
 .fk-steps.fk-dock .fk-step { max-width: 11rem; }
 .fk-step { flex: 1 1 0; min-height: 44px; padding: 0 16px; border: 1px solid var(--fk-accent); border-radius: var(--r-pill); background: var(--fk-paper); color: var(--fk-accent); font: 500 13px/1.2 var(--fk-font); cursor: pointer; }
 .fk-step[aria-disabled='true'] { border-color: var(--fk-line); color: var(--fk-soft); cursor: default; }
+/* Previous and Next answer a pointer and a press in colour only, with no transition: the answer to a tap is
+   there at once and nothing of the kit's controls moves (2.7). Hover only where a pointer can hover, so a tap
+   leaves no tint behind. The button at the end of the series (aria-disabled) stays as it rests. */
+@media (hover: hover) {
+  .fk-step:not([aria-disabled='true']):hover { background: var(--fk-line); }
+}
+.fk-step:not([aria-disabled='true']):active { background: var(--fk-accent); color: var(--fk-paper); }
 
 /* ---------- words around the plot ---------- */
 .fk .fk-hint { margin: 10px 0 0; } /* two classes: base.css `p` must not put the hint flush under the plot */
+/* The hint is written into the page with the hidden attribute. Where script is allowed it has its box from the
+   first paint, so the figure does not grow by a line when the kit's script arrives and takes the attribute
+   off. With script switched off it stays out of the page, and a browser that does not know the media feature
+   shows it once the script runs, as before. */
+@media (scripting: enabled) {
+  [data-fk] .fk-hint[hidden] { display: block; }
+}
 /* The arrow keys move focus from mark to mark; with the site's smooth scrolling the page is still
    travelling when the next readout is placed. Jump instead while the keyboard is in use. */
 html:has(.fk):has(:focus-visible) { scroll-behavior: auto; }
