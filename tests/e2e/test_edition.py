@@ -1,4 +1,5 @@
 # 長恨 1927: the edition is part of this site, its text is in the HTML, and its rights rules hold.
+import re
 from _lib import Browser, BASE, check
 
 with Browser() as b:
@@ -105,5 +106,108 @@ with Browser() as b:
         p.goto(BASE + old)
         p.wait_for_url("**" + new, timeout=5000)
         check(p.url.endswith(new), f"{old} redirects to {new}")
+
+    # focus rings (WCAG 1.4.11): a ring is at least 3:1 against the ground it is drawn on. On a night band the
+    # vermilion ring of the paper would be 2.53:1, so there the ring takes the band's text colour; a paper slip set
+    # on the band (the figure kit's readout) and every paper and leaf band keep the vermilion ring.
+    RING = """() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return null;
+      const rgb = (s) => s.match(/[\\d.]+/g).map(Number);
+      const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+      let n = e.parentElement, ground = null;   // the ring lies outside the element, on the nearest painted ancestor
+      while (n && !ground) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > 0) ground = c; n = n.parentElement; }
+      const cs = getComputedStyle(e), r = e.getBoundingClientRect(), a = lum(rgb(cs.outlineColor)), g = lum(ground || [255, 255, 255]);
+      return { key: [e.tagName, e.getAttribute('href') || '', Math.round(r.x), Math.round(r.y + scrollY)].join('|'), name: (e.textContent || '').trim().slice(0, 24),
+        night: !!e.closest('.jh-band--night'), slip: !!e.closest('.fk-tip'), jh: !!e.closest('.jh'), seen: e.matches(':focus-visible'),
+        ring: cs.outlineColor, solid: cs.outlineStyle === 'solid' && parseFloat(cs.outlineWidth) >= 2, ratio: (Math.max(a, g) + 0.05) / (Math.min(a, g) + 0.05) };
+    }"""
+    p.goto(BASE + "/janghan/")
+    p.wait_for_load_state("networkidle")
+    ink = p.evaluate("(() => { const s = document.createElement('span'); s.style.color = 'var(--jh-vermilion-ink)'; document.querySelector('.jh').appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; })()")
+    stops = []
+    for _ in range(200):
+        p.keyboard.press("Tab")
+        f = p.evaluate(RING)
+        if not f or (stops and f["key"] == stops[0]["key"]):
+            break
+        stops.append(f)
+    night = [f for f in stops if f["night"] and not f["slip"]]
+    low = [(f["name"], round(f["ratio"], 2)) for f in night if not (f["seen"] and f["solid"] and f["ratio"] >= 3)]
+    check(len(night) >= 10 and low == [], f"/janghan/: every focus ring on a night band is 3:1 or better against the band ({len(night)} stops; under: {low[:5]})")
+    paper = [f for f in stops if f["jh"] and not f["night"]]
+    off = [(f["name"], f["ring"]) for f in paper if not (f["seen"] and f["solid"] and f["ring"] == ink and f["ratio"] >= 3)]
+    check(len(paper) >= 10 and off == [], f"/janghan/: on paper and leaf the ring is still the vermilion ink, 3:1 or better ({len(paper)} stops; off: {off[:5]})")
+    # A readout pinned with a finger adds a link and the Previous and Next buttons to the night band. The link is on
+    # the paper slip. On a phone the two buttons stand on a strip of their own; where the readout is not docked (a
+    # touch screen wider than a phone) they stand on the band itself.
+    for w, h in [(390, 844), (820, 1100)]:
+        touch = b.browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=w < 768)
+        tp = touch.new_page()
+        tp.goto(BASE + "/janghan/")
+        tp.wait_for_load_state("networkidle")
+        mark = tp.locator("#year .fk-plot:visible .year__m").first
+        mark.scroll_into_view_if_needed()
+        mark.tap()
+        tp.wait_for_selector("#year .fk-tip.fk-open .fk-tip-a")
+        pinned = {}
+        for _ in range(10):
+            tp.keyboard.press("Tab")
+            f = tp.evaluate(RING)
+            if f and f["night"] and (f["slip"] or f["name"] in ("Previous", "Next")):
+                pinned[f["name"]] = f
+        low = [(n, round(f["ratio"], 2)) for n, f in pinned.items() if not (f["seen"] and f["solid"] and f["ratio"] >= 3)]
+        check(len(pinned) == 3 and low == [], f"/janghan/ @ {w}px, readout pinned: its link and the two step buttons have a ring of 3:1 or better ({[(n, round(f['ratio'], 2)) for n, f in pinned.items()]})")
+        touch.close()
+    # the other page with a night band: nothing on it takes focus today; if that changes, the same floor holds
+    p.goto(BASE + "/janghan/material/")
+    p.wait_for_load_state("networkidle")
+    stops = []
+    for _ in range(200):
+        p.keyboard.press("Tab")
+        f = p.evaluate(RING)
+        if not f or (stops and f["key"] == stops[0]["key"]):
+            break
+        stops.append(f)
+    low = [(f["name"], round(f["ratio"], 2)) for f in stops if f["jh"] and not (f["seen"] and f["solid"] and f["ratio"] >= 3)]
+    check(len(stops) >= 30 and low == [], f"/janghan/material/: every focus ring of the edition is 3:1 or better against its ground ({len(stops)} stops; under: {low[:5]})")
+
+    # the search box is 16px under a finger: below that, Safari on a phone zooms the page when the box takes focus
+    touch = b.browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    tp = touch.new_page()
+    tp.goto(BASE + "/janghan/read/")
+    coarse, size, tall = tp.evaluate("(() => { const c = getComputedStyle(document.querySelector('#q')); return [matchMedia('(pointer: coarse)').matches, parseFloat(c.fontSize), parseFloat(c.height)]; })()")
+    check(coarse and size >= 16 and tall >= 44, f"search box under a finger is 16px or more and 44px high ({size}px, {tall}px)")
+    touch.close()
+    p.goto(BASE + "/janghan/read/")
+    fine, size, tall = p.evaluate("(() => { const c = getComputedStyle(document.querySelector('#q')); return [matchMedia('(pointer: fine)').matches, parseFloat(c.fontSize), parseFloat(c.height)]; })()")
+    check(fine and size == 15 and tall >= 44, f"with a mouse the search box keeps its 15px ({size}px, {tall}px)")
+
+    # every table of the edition has an accessible name, taken from a heading or a caption that is on the page
+    NAMES = """() => [...document.querySelectorAll('main table')].map((t) => {
+      const by = (t.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean).map((i) => document.getElementById(i));
+      const named = by.length > 0 && by.every((h) => h && /^H[1-6]$/.test(h.tagName) && h.textContent.trim());
+      return [t.className, named || !!t.querySelector(':scope > caption')?.textContent.trim() || !!(t.getAttribute('aria-label') || '').trim()];
+    })"""
+    tables = []
+    for r in ["/janghan/", "/janghan/read/", "/janghan/read/jh01-004/", "/janghan/read/doubt/", "/janghan/people/", "/janghan/people/kim-popae/", "/janghan/places/",
+              "/janghan/reception/", "/janghan/material/", "/janghan/essays/", "/janghan/essays/who-made-it/", "/janghan/essays/whose-words/",
+              "/janghan/essays/organ-of-four-guilds/", "/janghan/method/"]:
+        p.goto(BASE + r)
+        got = p.evaluate(NAMES)
+        tables += [c for c, _ in got]
+        check(all(ok for _, ok in got), f"{r}: every table has an accessible name ({got})")
+    check({"cl", "count", "ties"} <= set(tables), f"the claims table, the count and the ties table were among them ({tables})")
+    for r, cls, head in [("/janghan/essays/", "cl", "claims-h"), ("/janghan/essays/whose-words/", "count", "count-h"), ("/janghan/people/", "ties", "ties-h")]:
+        p.goto(BASE + r)
+        name = p.evaluate(f"document.getElementById(document.querySelector('main table.{cls}').getAttribute('aria-labelledby')).textContent.trim()")
+        check(len(name) > 3 and p.get_by_role("table", name=name, exact=True).count() == 1, f"{r}: table.{cls} is named by its heading ({name!r})")
+
+    # an essay's byline prints the date its own page passes to the layout
+    for r in ["/janghan/essays/who-made-it/", "/janghan/essays/whose-words/", "/janghan/essays/organ-of-four-guilds/"]:
+        p.goto(BASE + r)
+        by = p.locator(".jh-head .jh-note").inner_text()
+        check(re.search(r" · [A-Z][a-z]+ \d{4} · ", by) is not None, f"{r}: byline carries a month and a year ({by[:40]!r})")
+
     check(b.errors == [], f"no console errors: {b.errors}")
     check(b.bad_requests() == [], f"no failed resource loads: {b.bad_requests()[:5]}")

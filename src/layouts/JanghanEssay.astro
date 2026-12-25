@@ -3,8 +3,9 @@
 // column and its text in the right, so the text keeps one left edge from the standfirst to the sources.
 // Slots: default (prose: paragraphs, with an h2 opening each section), "sources".
 import Janghan from './Janghan.astro';
-interface Props { title: string; description: string; n: number; standfirst: string }
-const { title, description, n, standfirst } = Astro.props;
+// date: the month the essay is dated, as its byline prints it; each essay page passes its own.
+interface Props { title: string; description: string; n: number; date: string; standfirst: string }
+const { title, description, n, date, standfirst } = Astro.props;
 // The essay is written as flat prose. Cut it at each h2 so a section can be laid out as a row.
 const html = await Astro.slots.render('default');
 const parts = html.split(/(?=<h2[\s>])/).map((part) => {
@@ -19,7 +20,7 @@ const parts = html.split(/(?=<h2[\s>])/).map((part) => {
         <p class="jh-kicker"><a href="/janghan/essays/">Essays</a> · {n} of 3</p>
         <h1 class="jh-title" set:html={title.replace('長恨', '<span lang="ko">長恨</span>')} />
       </div>
-      <div class="jh-prose"><p class="jh-lede">{standfirst}</p><p class="jh-note">Mohd Bilal · December 2026 · <a href="/janghan/method/#machine">How the quoted texts were made</a></p></div>
+      <div class="jh-prose"><p class="jh-lede">{standfirst}</p><p class="jh-note">Mohd Bilal · {date} · <a href="/janghan/method/#machine">How the quoted texts were made</a></p></div>
     </div>
   </header>
   <article class="jh-band jh-band--leaf">

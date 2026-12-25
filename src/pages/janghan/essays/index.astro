@@ -48,14 +48,14 @@ const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   <section class="jh-band" id="claims">
     <div class="wrap">
       <div class="jh-split cl-head">
-      <h2>What the scholarship holds, and on what grounds</h2>
+      <h2 id="claims-h">What the scholarship holds, and on what grounds</h2>
       <p class="jh-note cl-note">
         {claims.length} claims from the literature on the magazine, with the evidence each rests on, as
         read for this project. The foundational study is Suh Ji-young (2006). Full references:
         <a href="/janghan/data/janghan-scholarship.bib">bibliography (BibTeX)</a>.
       </p>
       </div>
-      <table class="cl">
+      <table class="cl" aria-labelledby="claims-h">
         <thead><tr><th scope="col">Claim</th><th scope="col">Made by</th><th scope="col">Rests on</th><th scope="col">How secure</th></tr></thead>
         <tbody>
           {claims.map((c) => (

@@ -64,6 +64,12 @@
 .jh-band--night h1, .jh-band--night h2, .jh-band--night h3 { color: var(--jh-on-night); }
 .jh-band--night a { color: var(--jh-on-night); }
 .jh-band--night .jh-kicker { color: var(--jh-on-night); }
+/* The vermilion ring is 2.53:1 on the night ground, under the 3:1 a control needs: on a night band the ring
+   takes the band's own text colour (14.84:1). A light slip set on the band (the figure kit's readout, and its
+   Previous and Next bar where that is a strip of its own) is paper again, so the ring inside it stays as it
+   is everywhere else. */
+.jh-band--night :focus-visible { outline-color: var(--jh-on-night); }
+.jh-band--night :is(.fk-tip, .fk-dock) :focus-visible { outline-color: var(--jh-vermilion-ink); }
 .jh-rule { border: 0; border-top: 1px solid var(--jh-rule); margin: 0; }
 .jh-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--jh-stack) var(--jh-gutter); align-items: start; }
 .jh-split > h2 { margin-bottom: 0; }
@@ -97,6 +103,8 @@
   border: 1px solid var(--jh-rule); background: var(--jh-leaf); color: var(--jh-ink); cursor: pointer; }
 .jh-tab[aria-pressed='true'], .jh-tab[aria-selected='true'] { background: var(--jh-indigo); border-color: var(--jh-indigo); color: var(--jh-paper); }
 .jh-input { height: 44px; padding: 0 14px; font: 400 15px var(--f-ui); border: 1px solid var(--jh-rule); border-radius: var(--r-pill); background: var(--jh-leaf); color: var(--jh-ink); width: 100%; max-width: 420px; }
+/* Under a finger the box is set at 16px: below that, Safari on a phone zooms the page when the box takes focus. */
+@media (pointer: coarse) { .jh-input { font-size: var(--t-intro); } }
 
 /* ---- ledger: the list form used instead of cards ---- */
 .jh-ledger { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--jh-ink); }
@@ -145,11 +153,6 @@
 @media (min-width: 1000px) {
   .jh-foot__in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
   .jh-foot__in p:last-child { text-align: right; justify-self: end; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .jh-reveal { opacity: 0; transform: translateY(12px); transition: opacity 600ms ease-out, transform 600ms ease-out; }
-  .jh-reveal.is-in { opacity: 1; transform: none; }
 }
 
 .jh .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

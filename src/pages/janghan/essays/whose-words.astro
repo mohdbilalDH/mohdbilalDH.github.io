@@ -16,7 +16,7 @@ const rows = [
   ['Byline with a name match only, or none', signed.length - grade(['DOCUMENTED', 'PROBABLE'])],
 ];
 ---
-<Essay n={2} title="Whose words?"
+<Essay n={2} date="December 2026" title="Whose words?"
   description="Were the pieces in the kisaeng magazine 長恨 written by the women named? A count of bylines, portraits and identifications in issue 1, and what each can show."
   standfirst="Within two months of the first issue a popular magazine said the kisaeng had not written their own pieces. Scholarship has mostly assumed they had. Neither side counted.">
   <p>
@@ -35,8 +35,8 @@ const rows = [
     in English says the magazine has no anonymous articles. The pages can at least settle that.
   </p>
 
-  <h2>The count</h2>
-  <table class="count">
+  <h2 id="count-h">The count</h2>
+  <table class="count" aria-labelledby="count-h">
     <tbody>{rows.map(([l, v]) => <tr><th scope="row">{l}</th><td>{v}</td></tr>)}</tbody>
   </table>
   <p class="jh-note">
