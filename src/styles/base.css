@@ -55,6 +55,7 @@ a, button, input, summary, [tabindex] { touch-action: manipulation; -webkit-tap-
 ::selection { background: var(--button); color: var(--on-button); }
 
 h1, h2, h3 { font-family: var(--f-title); margin: 0; text-wrap: balance; }
+h4, h5, h6 { text-wrap: balance; }
 h1 { font: 600 var(--t-page)/1.2 var(--f-title); color: var(--title); }
 h2 { font: 700 var(--t-section)/1.4 var(--f-title); color: var(--heading); margin: var(--gap-section) 0 var(--gap-head); }
 h3 { font: 700 1.25rem/1.4 var(--f-title); color: var(--heading); margin: var(--gap-block) 0 var(--s-1); }
@@ -66,7 +67,7 @@ a:hover { color: var(--navy); text-decoration: underline; text-underline-offset:
 :where(p, li, dd, td, figcaption) > a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 em { font-style: italic; }
 strong, b { font-weight: 700; }
-code { font: 0.85em var(--f-mono); background: var(--white); padding: 0.1em 0.35em; border-radius: 4px; border: 1px solid var(--hairline); }
+code { font: 0.85em var(--f-mono); background: var(--white); padding: 0.1em 0.35em; border-radius: var(--r-mark); border: 1px solid var(--hairline); }
 
 /* ---- type roles ---- */
 .page-title { font: 600 var(--t-page)/1.2 var(--f-title); color: var(--title); margin: 0; }
@@ -165,7 +166,7 @@ td { border-bottom: 1px solid var(--hairline); padding: 10px 16px 10px 0; vertic
 .num { font-variant-numeric: tabular-nums; }
 
 /* ---- uncertainty grammar ---- */
-.badge { display: inline-block; font: 700 11px/1.4 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border: 1px solid var(--hairline); border-radius: 999px; color: var(--muted); background: var(--white); margin-right: 4px; }
+.badge { display: inline-block; font: 700 11px/1.4 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border: 1px solid var(--hairline); border-radius: var(--r-pill); color: var(--muted); background: var(--white); margin-right: 4px; }
 .badge.high { color: var(--grade-high); }
 .badge.medium { color: var(--grade-medium); }
 .badge.low, .badge.speculative { color: var(--negative); }
@@ -186,6 +187,9 @@ td { border-bottom: 1px solid var(--hairline); padding: 10px 16px 10px 0; vertic
 /* Readability (DESIGN.md #27): paragraph measure is capped by characters, not by the
    container. Tables, factsheets, figures and citation blocks keep the full --w-measure. */
 .prose p, .prose ul, .prose ol, .prose dl, .intro, .lede, .page-head .lede { max-width: 68ch; }
+/* Running text does not end on a line of one word where the browser can avoid it (Chrome, Safari; Firefox
+   ignores the value). Headings are balanced instead, at the top of this file. */
+.prose p, .prose ul, .prose ol, .prose dl, .intro, .lede { text-wrap: pretty; }
 
 /* Anchored sections clear the sticky in-page project navigation (DESIGN.md #36). */
 [id] { scroll-margin-top: 64px; }
